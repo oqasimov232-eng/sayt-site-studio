@@ -1,24 +1,33 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Qanlı Əfsanə — İnsan və Vampir döyüşü" },
+      { name: "description", content: "Qeydiyyatdan keç, tərəfini seç və döyüşə başla." },
+      { property: "og:title", content: "Qanlı Əfsanə — İnsan və Vampir döyüşü" },
+      { property: "og:description", content: "Qeydiyyatdan keç, tərəfini seç və döyüşə başla." },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-6 px-5 py-10 text-center">
+      <h1 className="text-5xl font-bold text-primary">Qanlı Əfsanə</h1>
+      <p className="text-muted-foreground">
+        İnsanlar və Vampirlərin əbədi müharibəsi. Tərəfini seç, döyüşçünü gücləndir, klanını qur.
+      </p>
+      <div className="panel flex flex-col gap-3 p-5">
+        <Button asChild size="lg">
+          <Link to="/auth" search={{ mode: "login" }}>Giriş</Link>
+        </Button>
+        <Button asChild size="lg" variant="secondary">
+          <Link to="/auth" search={{ mode: "register" }}>Qeydiyyat</Link>
+        </Button>
+      </div>
+    </main>
   );
 }
