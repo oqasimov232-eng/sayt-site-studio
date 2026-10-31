@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Game state (gold, stats) lives in public.profiles with read-only RLS for players; future changes to it must go through server functions or SECURITY DEFINER SQL, so players cannot edit their own currency.
