@@ -11,7 +11,7 @@ type Mode = "login" | "register";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { mode: Mode } => ({
-    mode: s.mode === "register" ? "register" : "login",
+    mode: s["mode"] === "register" ? "register" : "login",
   }),
   head: () => ({
     meta: [
