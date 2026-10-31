@@ -14,13 +14,96 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      profiles: {
+        Row: {
+          about: string
+          anti_crit: number
+          anti_dodge: number
+          brilliant: number
+          created_at: string
+          crit: number
+          damage_max: number
+          damage_min: number
+          defense: number
+          dodge: number
+          draws: number
+          energy: number
+          exp: number
+          gender: string
+          gold: number
+          hp: number
+          id: string
+          level: number
+          login: string
+          losses: number
+          name: string
+          rank: string
+          referrer: string | null
+          side: string
+          wins: number
+        }
+        Insert: {
+          about?: string
+          anti_crit?: number
+          anti_dodge?: number
+          brilliant?: number
+          created_at?: string
+          crit?: number
+          damage_max?: number
+          damage_min?: number
+          defense?: number
+          dodge?: number
+          draws?: number
+          energy?: number
+          exp?: number
+          gender?: string
+          gold?: number
+          hp?: number
+          id: string
+          level?: number
+          login: string
+          losses?: number
+          name?: string
+          rank?: string
+          referrer?: string | null
+          side?: string
+          wins?: number
+        }
+        Update: {
+          about?: string
+          anti_crit?: number
+          anti_dodge?: number
+          brilliant?: number
+          created_at?: string
+          crit?: number
+          damage_max?: number
+          damage_min?: number
+          defense?: number
+          dodge?: number
+          draws?: number
+          energy?: number
+          exp?: number
+          gender?: string
+          gold?: number
+          hp?: number
+          id?: string
+          level?: number
+          login?: string
+          losses?: number
+          name?: string
+          rank?: string
+          referrer?: string | null
+          side?: string
+          wins?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      login_available: { Args: { _login: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
