@@ -5,8 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-display: "Times New Roman", Times, serif;
-  --font-sans: "Times New Roman", Times, serif;
+  --font-display: Roboto, Arial, sans-serif;
+  --font-sans: Roboto, Arial, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -37,28 +37,34 @@
 
 :root {
   --radius: 0.375rem;
-  --background: oklch(1 0 0);
+  --background: #fdf3c8;
   --foreground: oklch(0 0 0);
-  --card: oklch(1 0 0);
+  --card: #fdf3c8;
   --card-foreground: oklch(0 0 0);
   --popover: oklch(0.19 0.02 20);
   --popover-foreground: oklch(0.92 0.02 70);
-  --primary: oklch(0.45 0.3 264);
+  --primary: #8b1414;
   --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.25 0.03 20);
   --secondary-foreground: oklch(0.92 0.02 70);
   --muted: oklch(0.96 0 0);
-  --muted-foreground: oklch(0.35 0 0);
-  --accent: oklch(0.45 0.3 264);
+  --muted-foreground: #7a5a10;
+  --accent: #8b1414;
   --accent-foreground: oklch(1 0 0);
   --destructive: oklch(0.6 0.22 27);
   --destructive-foreground: oklch(0.97 0.01 70);
-  --border: oklch(0.6 0 0);
+  --border: #c9a227;
   --input: oklch(0.3 0.04 25);
   --ring: oklch(0.5 0.19 25);
   --gold: oklch(0.8 0.14 85);
   --brilliant: oklch(0.78 0.12 220);
   --energy: oklch(0.8 0.17 140);
+  --wap-dark: #3b3333;
+  --wap-maroon: #521012;
+  --wap-input: #fbe39a;
+  --wap-pill: #e3d9b0;
+  --wap-gold: #d9a520;
+  --wap-logo: #e01b1b;
   --gradient-blood: linear-gradient(180deg, oklch(0.2 0.05 22), oklch(0.12 0.015 20));
   --shadow-ember: 0 0 24px -6px color-mix(in oklab, var(--primary) 60%, transparent);
 }
@@ -66,8 +72,7 @@
 @layer base {
   * { border-color: var(--color-border); }
   body {
-    background: var(--gradient-blood);
-    background-attachment: fixed;
+    background: var(--wap-maroon);
     color: var(--color-foreground);
     font-family: var(--font-sans);
     min-height: 100vh;
@@ -81,3 +86,9 @@
   border-radius: var(--radius);
   box-shadow: var(--shadow-ember);
 }
+
+@utility wap-divider { height: 8px; background: linear-gradient(180deg, var(--wap-gold), #f6dc7a 50%, var(--wap-gold)); }
+@utility wap-pill { background: var(--wap-pill); border: 1px solid #b9ad84; border-radius: 9999px; }
+@utility wap-input { background: var(--wap-input); border: 1px solid var(--wap-gold); border-radius: 10px; height: 2.4rem; padding: 0 .6rem; width: 100%; outline: none; color: #000; }
+@utility wap-btn { background: linear-gradient(180deg, #a01818, #5a0808); color: #fff; border-radius: 9999px; padding: .35rem 2.2rem; border: 3px solid #e3b53c; box-shadow: inset 0 1px 0 #ff8a8a; }
+@utility wap-dots { border-bottom: 1px dotted #b38a3a; }
