@@ -31,7 +31,10 @@ function Index() {
     setBusy(true);
     const { error } = await supabase.auth.signInWithPassword({ email: loginEmail(login), password: pass });
     setBusy(false);
-    if (error) return toast.error("Loqin və ya parol yanlışdır");
+    if (error) {
+      toast.error("Loqin və ya parol yanlışdır");
+      return;
+    }
     navigate({ to: "/game" });
   }
 
