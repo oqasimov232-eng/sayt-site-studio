@@ -38,6 +38,7 @@ function Choice<T extends string>({ value, options, onChange }: { value: T; opti
 
 function AuthPage() {
   const { mode } = Route.useSearch();
+  const loginEmail = (l: string) => `${l.trim().toLowerCase().replace(/[^a-z0-9_.-]/g, (c) => "x" + c.charCodeAt(0))}@qanli.local`;
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
@@ -53,7 +54,8 @@ function AuthPage() {
     setBusy(true);
     try {
       if (mode === "login") {
-        const { error } = await supabase.auth.signInWithPassword({ email: f.email.trim(), password: f.password });
+        const { error } = await supabase.auth.signInWithPassword({ email: loginEmail(f.login), password: f.password });
+        if (error) throw new Error("Loqin və ya parol yanlışdır");
         if (error) throw error;
         navigate({ to: "/game" });
       } else {
@@ -61,7 +63,7 @@ function AuthPage() {
         const { data: ok } = await supabase.rpc("login_available", { _login: f.login });
         if (ok === false) throw new Error("Bu loqin artıq tutulub");
         const { data, error } = await supabase.auth.signUp({
-          email: f.email.trim(),
+          email: loginEmail(f.login),
           password: f.password,
           options: {
             emailRedirectTo: `${window.location.origin}/game`,
@@ -97,10 +99,7 @@ function AuthPage() {
       <Link to="/" className="font-display text-3xl text-primary">Qanlı Əfsanə</Link>
       <form onSubmit={submit} className="panel mt-5 flex flex-col gap-4 p-5">
         <h1 className="text-2xl">{reg ? "Qeydiyyat" : "Giriş"}</h1>
-        {reg && (
-          <div className="space-y-1.5"><Label>Loqin</Label><Input required maxLength={15} value={f.login} onChange={set("login")} /></div>
-        )}
-        <div className="space-y-1.5"><Label>Email</Label><Input required type="email" maxLength={40} value={f.email} onChange={set("email")} /></div>
+        <div className="space-y-1.5"><Label>Loqin</Label><Input required maxLength={15} value={f.login} onChange={set("login")} /></div>
         <div className="space-y-1.5"><Label>Parol</Label><Input required type="password" minLength={6} maxLength={20} value={f.password} onChange={set("password")} /></div>
         {reg && (
           <>
