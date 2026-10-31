@@ -1,11 +1,9 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { loginEmail } from "@/lib/login-email";
+import { WapShell, WapTitle } from "@/components/wap";
 
 type Mode = "login" | "register";
 
@@ -24,24 +22,9 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-function Choice<T extends string>({ value, options, onChange }: { value: T; options: [T, string][]; onChange: (v: T) => void }) {
-  return (
-    <div className="grid grid-cols-2 gap-2">
-      {options.map(([v, l]) => (
-        <Button key={v} type="button" variant={value === v ? "default" : "secondary"} onClick={() => onChange(v)}>
-          {l}
-        </Button>
-      ))}
-    </div>
-  );
-}
-
 function AuthPage() {
-  const { mode } = Route.useSearch();
-  const loginEmail = (l: string) => `${l.trim().toLowerCase().replace(/[^a-z0-9_.-]/g, (c) => "x" + c.charCodeAt(0))}@qanli.local`;
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState(false);
   const [f, setF] = useState({
     login: "", password: "", name: "", email: "", about: "", referrer: "",
     gender: "kisi" as "kisi" | "xanim", side: "insan" as "insan" | "vampir",
@@ -72,7 +55,7 @@ function AuthPage() {
         });
         if (error) throw error;
         if (data.session) navigate({ to: "/game" });
-        else setSent(true);
+        else navigate({ to: "/" });
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Xəta baş verdi");
@@ -81,44 +64,33 @@ function AuthPage() {
     }
   }
 
-  if (sent)
-    return (
-      <main className="mx-auto max-w-md px-5 py-16 text-center">
-        <div className="panel p-6">
-          <h1 className="text-2xl text-accent">Emailinizi yoxlayın</h1>
-          <p className="mt-3 text-muted-foreground">
-            {f.email} ünvanına təsdiq linki göndərdik. Linkə basdıqdan sonra oyuna daxil olacaqsınız.
-          </p>
-        </div>
-      </main>
-    );
-
-  const reg = mode === "register";
   return (
-    <main className="mx-auto max-w-md px-5 py-8">
-      <Link to="/" className="font-display text-3xl text-primary">Qanlı Əfsanə</Link>
-      <form onSubmit={submit} className="panel mt-5 flex flex-col gap-4 p-5">
-        <h1 className="text-2xl">{reg ? "Qeydiyyat" : "Giriş"}</h1>
-        <div className="space-y-1.5"><Label>Loqin</Label><Input required maxLength={15} value={f.login} onChange={set("login")} /></div>
-        <div className="space-y-1.5"><Label>Parol</Label><Input required type="password" minLength={6} maxLength={20} value={f.password} onChange={set("password")} /></div>
-        {reg && (
-          <>
-            <div className="space-y-1.5"><Label>Ad</Label><Input maxLength={15} value={f.name} onChange={set("name")} /></div>
-            <div className="space-y-1.5"><Label>Cins</Label>
-              <Choice value={f.gender} onChange={(gender) => setF({ ...f, gender })} options={[["kisi", "Kişi"], ["xanim", "Xanım"]]} />
-            </div>
-            <div className="space-y-1.5"><Label>Oyunda mövqeyi</Label>
-              <Choice value={f.side} onChange={(side) => setF({ ...f, side })} options={[["insan", "İnsan"], ["vampir", "Vampir"]]} />
-            </div>
-            <div className="space-y-1.5"><Label>Haqqında</Label><Textarea maxLength={200} value={f.about} onChange={set("about")} /></div>
-            <div className="space-y-1.5"><Label>Dəvət edən (nick, istəyə bağlı)</Label><Input maxLength={15} value={f.referrer} onChange={set("referrer")} /></div>
-          </>
-        )}
-        <Button type="submit" size="lg" disabled={busy}>{busy ? "Gözləyin..." : reg ? "Qeydiyyatdan keç" : "Daxil ol"}</Button>
-        <Link to="/auth" search={{ mode: reg ? "login" : "register" }} className="text-center text-sm text-accent">
-          {reg ? "Hesabın var? Daxil ol" : "Hesabın yoxdur? Qeydiyyat"}
-        </Link>
+    <WapShell>
+      <div className="py-3 text-center text-7xl">⚔️</div>
+      <WapTitle>Yeni Qeydiyyat</WapTitle>
+      <hr className="mt-6 border-muted-foreground/40" />
+      <form onSubmit={submit} className="flex max-w-sm flex-col gap-1 pb-4 text-lg">
+        <label>*Loqin:</label>
+        <input className="wap-input" required maxLength={15} value={f.login} onChange={set("login")} />
+        <label className="mt-2">*Parol:</label>
+        <input className="wap-input" required type="password" minLength={6} maxLength={20} value={f.password} onChange={set("password")} />
+        <label className="mt-2">*Adınız:</label>
+        <input className="wap-input" required maxLength={15} value={f.name} onChange={set("name")} />
+        <label className="mt-2">*Cinsiniz:</label>
+        <select className="wap-input max-w-48 rounded-none" value={f.gender} onChange={(e) => setF({ ...f, gender: e.target.value as "kisi" | "xanim" })}>
+          <option value="kisi">Kişi</option><option value="xanim">Xanım</option>
+        </select>
+        <label className="mt-1">*Haqqınızda:</label>
+        <input className="wap-input" required maxLength={200} value={f.about} onChange={set("about")} />
+        <label className="mt-6">Sizi dəvət edən şəxsin niki:</label>
+        <i className="text-base text-muted-foreground">İstifadəçi niki dəqiq yazılmalı<br />Əks halda bu xananı boş buraxın!</i>
+        <input className="wap-input" maxLength={15} value={f.referrer} onChange={set("referrer")} />
+        <label className="mt-2 font-bold">*Oyunda mövqeyiniz:</label>
+        <select className="wap-input max-w-48 rounded-none" value={f.side} onChange={(e) => setF({ ...f, side: e.target.value as "insan" | "vampir" })}>
+          <option value="insan">İnsan</option><option value="vampir">Vampir</option>
+        </select>
+        <button className="wap-btn mt-6 self-start text-lg" disabled={busy}>{busy ? "Gözləyin..." : "Qeyd OL"}</button>
       </form>
-    </main>
+    </WapShell>
   );
 }
