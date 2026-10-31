@@ -36,12 +36,7 @@ function AuthPage() {
     e.preventDefault();
     setBusy(true);
     try {
-      if (mode === "login") {
-        const { error } = await supabase.auth.signInWithPassword({ email: loginEmail(f.login), password: f.password });
-        if (error) throw new Error("Loqin və ya parol yanlışdır");
-        if (error) throw error;
-        navigate({ to: "/game" });
-      } else {
+      {
         if (!/^[A-Za-z0-9_*.-]{3,15}$/.test(f.login)) throw new Error("Loqin 3-15 simvol olmalıdır (hərf, rəqəm, _ * . -)");
         const { data: ok } = await supabase.rpc("login_available", { _login: f.login });
         if (ok === false) throw new Error("Bu loqin artıq tutulub");
