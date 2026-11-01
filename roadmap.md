@@ -4,4 +4,4 @@
 - [x] Send the preview link for the user to inspect.
 - [x] Explain that payment buys usage, not a guaranteed 24-hour work period.
 - [x] Clarify that external klanaz.com registration has not been attempted.
-- [ ] Attempt external klanaz.com registration and inspect accessible game pages.
+- [ ] Inspect klanaz.com authenticated game pages — blocked by external signup requiring an email and a human-completed verification code; registration page inspected.
