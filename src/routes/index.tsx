@@ -5,11 +5,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { loginEmail } from "@/lib/login-email";
 import { WapMenu, WapShell, WapTitle } from "@/components/wap";
 import { Button } from "@/components/ui/button";
-import logo from "@/assets/logo.jpg.asset.json";
-import registerIcon from "@/assets/register.png.asset.json";
-import forumIcon from "@/assets/forum.png.asset.json";
-import rankingIcon from "@/assets/ranking.png.asset.json";
-import aboutIcon from "@/assets/about.png.asset.json";
+import logo from "@/assets/logo-exact.png.asset.json";
+import registerIcon from "@/assets/register-exact.png.asset.json";
+import forumIcon from "@/assets/forum-exact.png.asset.json";
+import rankingIcon from "@/assets/ranking-exact.png.asset.json";
+import aboutIcon from "@/assets/about-exact.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({

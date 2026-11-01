@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import logo from "@/assets/logo.jpg.asset.json";
-import registerLogo from "@/assets/register-logo.png.asset.json";
+import logo from "@/assets/logo-exact.png.asset.json";
+import registerLogo from "@/assets/register-logo-exact.png.asset.json";
 
 export function WapLogo({ registration = false }: { registration?: boolean }) {
   return (
