@@ -23,6 +23,8 @@ export const Route = createFileRoute("/_authenticated/game")({
       { name: "description", content: "Döyüşçünün parametrləri, təchizatı və oyun menyusu." },
       { property: "og:title", content: "Mənim Döyüşçüm — Qanlı Əfsanə" },
       { property: "og:description", content: "Döyüşçünün parametrləri, təchizatı və oyun menyusu." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Game,
