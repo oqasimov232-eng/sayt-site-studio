@@ -4,6 +4,12 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { loginEmail } from "@/lib/login-email";
 import { WapMenu, WapShell, WapTitle } from "@/components/wap";
+import { Button } from "@/components/ui/button";
+import logo from "@/assets/logo-exact.png.asset.json";
+import registerIcon from "@/assets/register-exact.png.asset.json";
+import forumIcon from "@/assets/forum-exact.png.asset.json";
+import rankingIcon from "@/assets/ranking-exact.png.asset.json";
+import aboutIcon from "@/assets/about-exact.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -24,35 +30,42 @@ function Index() {
   const [login, setLogin] = useState("");
   const [pass, setPass] = useState("");
   const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
   const soon = () => toast("Tezliklə əlavə olunacaq");
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
-    const { error } = await supabase.auth.signInWithPassword({ email: loginEmail(login), password: pass });
-    setBusy(false);
-    if (error) {
-      toast.error("Loqin və ya parol yanlışdır");
-      return;
+    setMessage("");
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email: loginEmail(login), password: pass });
+      if (error) throw new Error("Loqin və ya parol yanlışdır");
+      await navigate({ to: "/game" });
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Giriş alınmadı. Yenidən cəhd edin.");
+    } finally {
+      setBusy(false);
     }
-    navigate({ to: "/game" });
   }
 
   return (
     <WapShell>
-      <WapTitle>[QANLI ƏFSANƏ]</WapTitle>
-      <form onSubmit={submit} className="mx-auto flex max-w-sm flex-col items-center gap-1 px-4 pb-3 text-lg">
-        <label>Login:</label>
-        <input className="wap-input" required maxLength={15} value={login} onChange={(e) => setLogin(e.target.value)} />
-        <label className="mt-2">Parol:</label>
-        <input className="wap-input" required type="password" maxLength={20} value={pass} onChange={(e) => setPass(e.target.value)} />
-        <button className="wap-btn mt-3 text-lg" disabled={busy}>{busy ? "Gözləyin..." : "Oyuna Daxil Ol"}</button>
+      <div className="wap-language"><span className="underline">Türkce: </span><span className="underline">▧türkce</span></div>
+      <div className="wap-home-logo"><img className="wap-logo" src={logo.url} alt="KLANAZ.COM" /></div>
+      <WapTitle>[QANLI EFSANE]</WapTitle>
+      <form onSubmit={submit} className="wap-login-form">
+        <label htmlFor="login">Login:</label>
+        <input id="login" autoComplete="username" className="wap-input" required maxLength={15} value={login} onChange={(e) => setLogin(e.target.value)} />
+        <label htmlFor="password">Parol:</label>
+        <input id="password" autoComplete="current-password" className="wap-input" required type="password" maxLength={20} value={pass} onChange={(e) => setPass(e.target.value)} />
+        {message && <p role="alert" className="wap-error">{message}</p>}
+        <Button type="submit" variant="wap" disabled={busy}>{busy ? "Gözləyin..." : "Oyuna Daxil Ol"}</Button>
       </form>
       <WapMenu items={[
-        { icon: "🛡️", label: "Yeni Qeydiyyat", to: "/auth", search: { mode: "register" } },
-        { icon: "💬", label: "Forum Müzakirə", onClick: soon },
-        { icon: "📊", label: "Top Reyting", onClick: soon },
-        { icon: "❓", label: "Şifrənin Bərpası", onClick: soon },
+        { icon: registerIcon.url, label: "Yeni Qeydiyyat", to: "/auth", search: { mode: "register" } },
+        { icon: forumIcon.url, label: "Forum Muzakire", onClick: soon },
+        { icon: rankingIcon.url, label: "Top Reyting", onClick: soon },
+        { icon: aboutIcon.url, label: "Şifrenin Berpası", onClick: soon },
       ]} />
     </WapShell>
   );
