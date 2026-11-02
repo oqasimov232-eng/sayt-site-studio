@@ -731,6 +731,7 @@ export type Database = {
         Args: { _amount: number; _login: string }
         Returns: number
       }
+      apply_level_up: { Args: { _uid: string }; Returns: number }
       bank_deposit: {
         Args: { _amount: number; _plan: string }
         Returns: undefined
