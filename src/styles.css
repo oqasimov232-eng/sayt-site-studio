@@ -270,3 +270,5 @@
 .game-item-head img, .game-item-noicon { width:44px; height:44px; border:1px solid var(--wap-title-border); display:inline-block; }
 .game-item-block { padding:6px 4px; line-height:1.5; }
 .game-item-back { display:inline-flex; margin:10px 4px; text-decoration:none; }
+.game-item-back { display:flex; justify-content:center; margin:10px 0; }
+.game-confirm { display:flex; justify-content:center; gap:8px; margin:8px 0; }

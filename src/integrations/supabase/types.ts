@@ -214,6 +214,7 @@ export type Database = {
       }
       player_items: {
         Row: {
+          bound_to: string | null
           created_at: string
           equipped: boolean
           id: string
@@ -222,6 +223,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          bound_to?: string | null
           created_at?: string
           equipped?: boolean
           id?: string
@@ -230,6 +232,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          bound_to?: string | null
           created_at?: string
           equipped?: boolean
           id?: string

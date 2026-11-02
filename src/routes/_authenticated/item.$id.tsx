@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { GameShell, GameRow } from "@/components/game-shell";
@@ -21,11 +21,12 @@ const ownedQuery = (own?: string) => queryOptions({
   queryKey: ["item-owned", own ?? ""],
   queryFn: async () => {
     if (!own) return null;
-    const { data, error } = await supabase.from("player_items").select("id,equipped,price_paid,user_id").eq("id", own).maybeSingle();
+    const { data, error } = await supabase.from("player_items").select("id,equipped,price_paid,user_id,bound_to").eq("id", own).maybeSingle();
     if (error) throw error;
     if (!data) return null;
-    const { data: p } = await supabase.from("profiles").select("login").eq("id", data.user_id).maybeSingle();
-    return { ...data, login: p?.login ?? "" };
+    let login = "";
+    if (data.bound_to) { const { data: p } = await supabase.from("profiles").select("login").eq("id", data.bound_to).maybeSingle(); login = p?.login ?? ""; }
+    return { ...data, login };
   },
 });
 
@@ -41,9 +42,10 @@ function ItemPage() {
   const { id } = Route.useParams(); const { own } = Route.useSearch();
   const { data: it } = useSuspenseQuery(itemQuery(id));
   const { data: o } = useSuspenseQuery(ownedQuery(own));
-  const back = o ? <Link to="/bag" className="wap-btn game-item-back">Geri</Link> : <Link to="/shop" className="wap-btn game-item-back">Geri</Link>;
+  const nav = useNavigate();
+  const back = <div className="game-item-back"><Button className="wap-btn" onClick={() => nav({ to: o ? (o.equipped ? "/warrior" : "/bag") : "/shop" })}>Geri</Button></div>;
   if (!it) return <GameShell userId={user.id}><p className="game-inset">Eşya tapılmadı.</p>{back}</GameShell>;
-  const owner = o?.equipped ? o.login : "—";
+  const owner = o?.login || "—";
   const sign = (n: number) => `+${n}`;
   return <GameShell userId={user.id}>
     <div className="game-item-head">
@@ -57,14 +59,13 @@ function ItemPage() {
     <div className="wap-divider" />
     <div className="wap-title">Eşyanın göstericileri</div>
     <div className="game-item-block">
-      <div><b>Zərbə:</b> {it.damage_min}-{it.damage_max}</div>
-      <div><b>Can:</b> {sign(it.hp)}</div>
-      <div><b>Müdafie:</b> {sign(it.defense)}</div>
-      <br />
-      <div><b>Krit:</b> {sign(it.crit)}</div>
-      <div><b>Anti Krit:</b> {sign(it.anti_crit)}</div>
-      <div><b>Uvorot:</b> {sign(it.dodge)}</div>
-      <div><b>Anti Uvorot:</b> {sign(it.anti_dodge)}</div>
+      {it.damage_max > 0 && <div><b>Zərbə:</b> {it.damage_min}-{it.damage_max}</div>}
+      {it.hp > 0 && <div><b>Can:</b> {sign(it.hp)}</div>}
+      {it.defense > 0 && <div><b>Müdafie:</b> {sign(it.defense)}</div>}
+      {it.crit > 0 && <div><b>Krit:</b> {sign(it.crit)}</div>}
+      {it.anti_crit > 0 && <div><b>Anti Krit:</b> {sign(it.anti_crit)}</div>}
+      {it.dodge > 0 && <div><b>Uvorot:</b> {sign(it.dodge)}</div>}
+      {it.anti_dodge > 0 && <div><b>Anti Uvorot:</b> {sign(it.anti_dodge)}</div>}
     </div>
     {o && <><div className="wap-divider" /><div className="game-item-block"><div><b>Qiymet:</b> {o.price_paid} Qızıl</div></div></>}
     {back}
