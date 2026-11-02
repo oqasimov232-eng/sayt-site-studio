@@ -1,0 +1,44 @@
+import { queryOptions } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+
+export const profileQuery = (id: string) => queryOptions({
+  queryKey: ["profile", id],
+  queryFn: async () => {
+    const { data, error } = await supabase.from("profiles").select("*").eq("id", id).single();
+    if (error) throw error;
+    return data;
+  },
+});
+export const onlineQuery = queryOptions({
+  queryKey: ["online"], refetchInterval: 15000,
+  queryFn: async () => {
+    const { data, error } = await supabase.from("player_presence").select("user_id,last_seen,profiles(id,login,level,side)").gte("last_seen", new Date(Date.now() - 90000).toISOString()).order("last_seen", { ascending: false });
+    if (error) throw error;
+    return data;
+  },
+});
+export const chatQuery = queryOptions({
+  queryKey: ["chat"], refetchInterval: 5000,
+  queryFn: async () => {
+    const { data, error } = await supabase.from("chat_messages").select("id,user_id,body,created_at,profiles(id,login,level,side)").order("created_at", { ascending: false }).limit(50);
+    if (error) throw error;
+    return data;
+  },
+});
+export const equipmentQuery = (id: string) => queryOptions({ queryKey: ["equipment", id], queryFn: async () => {
+  const { data, error } = await supabase.from("player_equipment").select("slot,equipped").eq("user_id", id);
+  if (error) throw error;
+  return data;
+}});
+export const equipmentSlots = [
+  { slot: "helmet", label: "Debilqe", item: "Demir Debilqe" },
+  { slot: "sword", label: "Sağ el", item: "Demir Qılınc" },
+  { slot: "amulet", label: "Amulet", item: "Demir Amulet" },
+  { slot: "armor", label: "Zireh", item: "Demir Zireh" },
+  { slot: "belt", label: "Kemer", item: "Demir Kemer" },
+  { slot: "gloves", label: "Elcek", item: "Demir Elcek" },
+  { slot: "boots", label: "Ayaqqabı", item: "Demir Ayaqqabı" },
+] as const;
+export function gameHead(title: string, description: string) {
+  return { meta: [{ title: `${title} — KLAN.AZ` }, { name: "description", content: description }, { property: "og:title", content: `${title} — KLAN.AZ` }, { property: "og:description", content: description }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] };
+}

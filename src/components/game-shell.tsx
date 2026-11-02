@@ -1,0 +1,42 @@
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState, type ReactNode } from "react";
+import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { WapLogo } from "@/components/wap";
+import { supabase } from "@/integrations/supabase/client";
+import { profileQuery } from "@/lib/game-data";
+import { gameAssets } from "@/lib/game-assets";
+
+export function GameShell({ userId, children }: { userId: string; children: ReactNode }) {
+  const { data: p } = useSuspenseQuery(profileQuery(userId));
+  const [time, setTime] = useState("");
+  const navigate = useNavigate();
+  const cache = useQueryClient();
+  useEffect(() => {
+    const beat = async () => {
+      await supabase.rpc("player_heartbeat");
+      cache.invalidateQueries({ queryKey: ["online"] });
+      setTime(new Date().toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Baku" }));
+    };
+    void beat(); const timer = setInterval(beat, 30000);
+    return () => clearInterval(timer);
+  }, [cache]);
+  return <div className="wap-shell game-shell">
+    <WapLogo />
+    <div className="wap-divider" />
+    <div className="game-currency"><span>🪙 {p.gold}</span> <span><img src={gameAssets.diamond} alt="Brilliant" /> {p.brilliant}</span> <span>⚡ {p.energy}</span></div>
+    <div className="game-exp"><span>{Math.floor(p.exp / (512 * p.level) * 100)}%</span><progress aria-label="Təcrübə" value={p.exp} max={512 * p.level} /></div>
+    {children}
+    <footer className="game-footer">
+      <div><Link to="/game">[Menu]</Link> <Link to="/online">[Axtarış]</Link> <Link to="/chat">[Forum]</Link> <Link to="/warrior">[Qurğular]</Link></div>
+      <div className="game-footer-clock">◷ {time}</div>
+      <Button variant="ghost" className="game-exit" onClick={async () => { await supabase.rpc("player_offline"); await supabase.auth.signOut(); await navigate({ to: "/" }); }}>Çıxış ({p.login})</Button>
+      <div className="game-footer-language">Türkce: <span className="underline">türkce</span></div>
+      <div>Sciript name: Qanlı efsane(modern version)</div>
+      <strong>© Klan.az {new Date().getFullYear()}</strong>
+    </footer>
+  </div>;
+}
+export function GameRow({ icon, children }: { icon?: string; children: ReactNode }) {
+  return <div className="game-row">{icon && <img src={icon} alt="" />}{children}</div>;
+}

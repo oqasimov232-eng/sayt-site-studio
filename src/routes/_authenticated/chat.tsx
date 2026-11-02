@@ -1,0 +1,25 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { GameShell } from "@/components/game-shell";
+import { chatQuery, profileQuery, gameHead } from "@/lib/game-data";
+import { sendMessage, deleteMessage } from "@/lib/game.functions";
+
+export const Route = createFileRoute("/_authenticated/chat")({ loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(chatQuery)]); }, head: () => gameHead("Çat Söhbət", "KLAN.AZ döyüşçülərinin ümumi söhbəti."), component: Chat });
+function Chat() {
+  const { user } = Route.useRouteContext();
+  const { data: messages } = useSuspenseQuery(chatQuery);
+  const cache = useQueryClient(); const send = useServerFn(sendMessage); const remove = useServerFn(deleteMessage);
+  const [body, setBody] = useState(""); const [busy, setBusy] = useState(false); const [error, setError] = useState("");
+  return <GameShell userId={user.id}>
+    <div className="game-chat-tabs"><Button variant="ghost" className="game-text-link" onClick={() => cache.invalidateQueries({ queryKey: ["chat"] })}>Yenile</Button> | Ümumi | <Button variant="ghost" className="game-text-link" onClick={() => setError("Heç bir klana üzv deyil")}>Klan</Button></div>
+    <form className="game-chat-form" onSubmit={async e => { e.preventDefault(); if (!body.trim()) return; setBusy(true); setError(""); try { await send({ data: { body } }); setBody(""); await cache.invalidateQueries({ queryKey: ["chat"] }); } catch (err) { setError(err instanceof Error ? err.message : "Göndərilmədi"); } finally { setBusy(false); } }}>
+      <input aria-label="Mesaj" value={body} onChange={e => setBody(e.target.value)} maxLength={500} required />
+      <Button variant="wap" type="submit" disabled={busy}>{busy ? "Gözləyin..." : "Göndər"}</Button>
+      {error && <p role="alert" className="wap-error">{error}</p>}
+    </form>
+    <div className="game-chat-messages">{messages.map(m => <article className="game-inset game-message" key={m.id}>[<Link to="/warrior" search={{ id: m.user_id }}>i</Link>] <Link className={m.profiles?.side === "vampir" ? "game-vampire-name" : "game-player-name"} to="/warrior" search={{ id: m.user_id }}>{m.profiles?.login} [{m.profiles?.level}]</Link> ({new Date(m.created_at).toLocaleDateString("en-GB").replaceAll("/", ".")} | {new Date(m.created_at).toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Baku" })}) » {m.body} {m.user_id === user.id && <Button variant="ghost" aria-label="Mesajı sil" className="game-text-link" onClick={async () => { try { await remove({ data: { id: m.id } }); await cache.invalidateQueries({ queryKey: ["chat"] }); } catch { setError("Mesaj silinmədi"); } }}>[x]</Button>}</article>)}</div>
+  </GameShell>;
+}
