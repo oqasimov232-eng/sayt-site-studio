@@ -129,3 +129,73 @@
 .wap-error { margin:5px 8px; color:var(--primary); }
 .wap-back { border-top:1px solid var(--wap-rule); padding:14px 6px; }
 .wap-back a { color:var(--primary); font-weight:bold; text-decoration:none; }
+
+:root {
+  --game-stat: #24459d;
+  --game-player: #008000;
+  --game-vampire: #e40000;
+  --game-damage: #f461cf;
+  --game-health: #ff0000;
+  --game-item: #edbd00;
+  --game-anket: #c4810d;
+  --game-input-background: #ffffff;
+  --game-input-border: #888888;
+  --game-texture: url('/__l5e/assets-v1/c737cf38-9eb2-45eb-9b89-abebafa9c916/game-texture.png');
+}
+.wap-logo, .wap-register-logo { width:166px; height:29px; object-fit:contain; }
+.wap-header { min-height:44px; display:flex; align-items:center; justify-content:center; }
+.wap-home-logo .wap-logo { margin-top:7px; }
+.game-shell { font-family:Arial,Verdana,sans-serif; font-size:13px; }
+.game-shell .wap-header { height:44px; padding:4px; }
+.game-shell .wap-divider { height:9px; }
+.game-currency { height:34px; display:flex; align-items:center; justify-content:center; gap:3px; background:var(--wap-dark) var(--wap-header-image); color:var(--wap-footer-text); }
+.game-currency span { display:inline-flex; align-items:center; gap:3px; }
+.game-currency img { width:17px; height:17px; }
+.game-exp { height:15px; display:flex; align-items:center; border:1px solid var(--wap-rule); font-size:10px; font-weight:bold; }
+.game-exp span { padding:0 2px; }
+.game-exp progress { appearance:none; height:11px; width:100%; flex:1; border:0; border-left:2px solid var(--wap-rule); }
+.game-exp progress::-webkit-progress-bar { background:var(--background); }
+.game-exp progress::-webkit-progress-value { background:var(--primary); }
+.game-row { min-height:29px; display:flex; align-items:center; gap:5px; padding:6px; border-bottom:1px dotted var(--wap-menu-border); color:var(--primary); font-weight:bold; }
+.game-row img { width:16px; height:16px; flex:none; object-fit:contain; }
+.game-row a { color:inherit; text-decoration:none; }
+.game-menu-button { padding:0; min-height:0; height:auto; border:0; border-radius:0; color:inherit; font:inherit; justify-content:flex-start; white-space:normal; text-align:left; }
+.game-menu-button:hover { background:transparent; color:var(--primary); }
+.game-footer { background:var(--wap-dark) var(--wap-header-image) repeat; text-align:center; color:var(--wap-footer-text); padding:8px 4px; font-size:11px; line-height:14px; }
+.game-footer a { color:inherit; font-weight:bold; text-decoration:none; }
+.game-footer-clock { margin-top:15px; }
+.game-exit { display:block; margin:0 auto; padding:0; height:auto; color:var(--wap-footer-text); font-size:11px; line-height:14px; border-radius:0; font-weight:bold; }
+.game-footer-language { margin-top:16px; margin-bottom:4px; font-weight:bold; }
+.game-player-name { color:var(--game-player); }
+.game-vampire-name { color:var(--game-vampire); }
+.game-stat { color:var(--game-stat); }
+.game-damage { color:var(--game-damage); }
+.game-health { color:var(--game-health); }
+.game-anket-value { color:var(--game-anket); }
+.game-online-player { padding:3px; font-weight:bold; border-bottom:1px dotted var(--wap-rule); }
+.game-online-player a { text-decoration:none; }
+.game-online-rule { border:0; border-top:1px solid var(--wap-rule); margin:6px 0 7px; }
+.game-text-link { display:inline; padding:0; height:auto; min-height:0; border:0; border-radius:0; font:inherit; vertical-align:baseline; color:var(--primary); text-decoration:underline; white-space:normal; }
+.game-text-link:hover { background:transparent; color:var(--primary); }
+.game-chat-tabs { margin:15px 0; }
+.game-chat-form { margin-bottom:8px; display:flex; flex-direction:column; align-items:flex-start; }
+.game-chat-form input { background:var(--game-input-background); border:1px solid var(--game-input-border); width:48%; max-width:100%; height:19px; border-radius:2px; padding:0 2px; }
+.game-chat-form .wap-btn { width:98px; height:25px; }
+.game-chat-messages { border-top:1px solid var(--wap-rule); padding-top:5px; min-height:7px; }
+.game-inset { margin:3px; border:1px solid var(--wap-title-border); background:var(--background) var(--game-texture) repeat; }
+.game-message { padding:3px; overflow-wrap:anywhere; line-height:16px; }
+.game-character { display:flex; gap:5px; align-items:flex-start; padding:30px 5px 15px; }
+.game-equipment-square { width:40px; height:40px; border:1px solid var(--wap-rule); }
+.game-equipment-square img { width:100%; height:100%; object-fit:contain; }
+.game-character-image { width:100px; height:160px; object-fit:contain; }
+.game-warrior-name { padding:0 0 0; }
+.game-section-title { font-weight:bold; padding:5px 6px; border-top:1px dotted var(--wap-title-border); border-bottom:1px dotted var(--wap-title-border); }
+.game-profile-lines { padding:7px 10px; line-height:16px; }
+.game-parameters { min-height:144px; margin-bottom:17px; }
+.game-equipment-list { margin-top:44px; }
+.game-equipment-list > div { margin:0 3px; padding:7px 0; border-bottom:1px solid var(--wap-rule); line-height:15px; }
+.game-equipment-list > div:last-child { border-bottom:0; }
+.game-item-name { color:var(--game-item); text-decoration:underline; }
+.game-profile-bottom { margin-top:40px; }
+.game-bag-item { display:flex; align-items:center; flex-wrap:wrap; gap:5px; padding:5px; border-bottom:1px dotted var(--wap-menu-border); }
+.game-bag-item img { width:40px; height:40px; }

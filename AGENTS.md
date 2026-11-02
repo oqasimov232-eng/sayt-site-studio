@@ -12,3 +12,5 @@
 - Game state (gold, stats) lives in public.profiles with read-only RLS for players; future changes to it must go through server functions or SECURITY DEFINER SQL, so players cannot edit their own currency.
 - Keep WAP reference layouts in the shared WapShell and semantic global CSS; use CDN asset pointers for reference image crops so homepage and registration stay visually consistent.
 - Registration and login must share loginEmail normalization; validate registration limits in the browser without changing read-only player state permissions.
+- Authenticated player pages share GameShell and game-data queries; menu, warrior, chat and online remain separate protected routes so navigation and account values stay consistent.
+- Chat ownership is enforced by RLS and authenticated server functions; presence timestamps and equipment toggles use caller-scoped SQL functions, never player-editable currency columns.
