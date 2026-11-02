@@ -13,4 +13,4 @@
 - [x] Explain that payment buys usage, not a guaranteed 24-hour work period.
 - [x] Clarify that external klanaz.com registration has not been attempted.
 - [ ] Inspect klanaz.com authenticated game pages — blocked by external signup requiring an email and a human-completed verification code; registration page inspected.
-- [ ] Reproduce and fix footer Forum, Axtarış and Qurğular navigation.
+- [x] Verify footer Forum, Axtarış and Qurğular taps; enlarge touch targets and wire homepage Forum link.
