@@ -278,6 +278,63 @@ export type Database = {
         }
         Relationships: []
       }
+      mob_battles: {
+        Row: {
+          created_at: string
+          id: string
+          log: Json
+          mob_hp: number
+          mob_id: string
+          mob_max: number
+          player_hp: number
+          player_max: number
+          round: number
+          status: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          log?: Json
+          mob_hp: number
+          mob_id: string
+          mob_max: number
+          player_hp: number
+          player_max: number
+          round?: number
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          log?: Json
+          mob_hp?: number
+          mob_id?: string
+          mob_max?: number
+          player_hp?: number
+          player_max?: number
+          round?: number
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mob_battles_mob_id_fkey"
+            columns: ["mob_id"]
+            isOneToOne: false
+            referencedRelation: "game_mobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mob_battles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       player_equipment: {
         Row: {
           equipped: boolean
@@ -498,6 +555,7 @@ export type Database = {
           dodge: number
           draws: number
           energy: number
+          energy_at: string
           exp: number
           gender: string
           gold: number
@@ -528,6 +586,7 @@ export type Database = {
           dodge?: number
           draws?: number
           energy?: number
+          energy_at?: string
           exp?: number
           gender?: string
           gold?: number
@@ -558,6 +617,7 @@ export type Database = {
           dodge?: number
           draws?: number
           energy?: number
+          energy_at?: string
           exp?: number
           gender?: string
           gold?: number
@@ -688,8 +748,17 @@ export type Database = {
       }
       login_available: { Args: { _login: string }; Returns: boolean }
       mark_system_read: { Args: never; Returns: undefined }
+      mob_battle_hit: {
+        Args: { _attack: number; _defend: number; _id: string }
+        Returns: undefined
+      }
+      player_battle_stats: {
+        Args: { _uid: string }
+        Returns: Record<string, unknown>
+      }
       player_heartbeat: { Args: never; Returns: undefined }
       player_offline: { Args: never; Returns: undefined }
+      regen_energy: { Args: { _uid: string }; Returns: undefined }
       rename_player: { Args: { _login: string }; Returns: undefined }
       resolve_login: { Args: { _login: string }; Returns: string }
       sell_item: { Args: { _id: string }; Returns: undefined }
@@ -697,6 +766,7 @@ export type Database = {
         Args: { _equipped: boolean; _slot: string }
         Returns: undefined
       }
+      start_mob_battle: { Args: { _mob: string }; Returns: string }
       unequip_item: { Args: { _id: string }; Returns: undefined }
       update_player_profile: {
         Args: { _about: string; _birth: string; _gender: string; _name: string }
