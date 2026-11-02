@@ -63,7 +63,7 @@ function Index() {
       </form>
       <WapMenu items={[
         { icon: registerIcon.url, label: "Yeni Qeydiyyat", to: "/auth", search: { mode: "register" } },
-        { icon: forumIcon.url, label: "Forum Muzakire", onClick: soon },
+        { icon: forumIcon.url, label: "Forum Muzakire", to: "/forum" },
         { icon: rankingIcon.url, label: "Top Reyting", onClick: soon },
         { icon: aboutIcon.url, label: "Şifrenin Berpası", onClick: soon },
       ]} />

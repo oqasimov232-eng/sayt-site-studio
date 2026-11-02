@@ -204,6 +204,8 @@
 .game-bag-item { display:flex; align-items:center; flex-wrap:wrap; gap:5px; padding:5px; border-bottom:1px dotted var(--wap-menu-border); }
 .game-bag-item img { width:40px; height:40px; }
 .game-logo-link { display:block; }
+.game-footer-nav { display:flex; justify-content:center; align-items:center; }
+.game-footer-nav a { display:inline-flex; align-items:center; justify-content:center; min-height:32px; padding:0 3px; touch-action:manipulation; }
 .game-shell a:active, .wap-menu-link:active, .game-text-link:active, .game-menu-button:active { color:var(--game-link-pressed); }
 .game-shell a:focus-visible { outline:1px dotted var(--game-link-pressed); outline-offset:2px; }
 .game-row a { display:block; flex:1; }
