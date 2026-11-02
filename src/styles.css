@@ -308,3 +308,12 @@
 .game-brilliant-content { padding-top:16px; }
 .game-brilliant-copy { margin:16px 0 22px; font-style:italic; line-height:15px; overflow-wrap:anywhere; }
 .game-brilliant-contact { border-top:1px solid var(--wap-rule); padding-top:7px; font-style:italic; }
+.game-mob-title { margin:8px 8px; padding:5px; text-align:center; font-weight:bold; border:1px solid var(--wap-rule); border-radius:999px; background:var(--wap-menu-bg, var(--muted)); }
+.game-mob-card { display:flex; align-items:center; gap:10px; margin:12px 3px; padding:8px 12px; border:1px solid var(--wap-menu-border); color:var(--primary); font-weight:bold; text-decoration:none; }
+.game-mob-card img { width:44px; height:44px; object-fit:contain; }
+.game-mob-detail { display:flex; flex-direction:column; align-items:flex-start; gap:1px; padding:0 0 6px; }
+.game-mob-name { font-weight:bold; }
+.game-mob-photo { width:48px; height:48px; object-fit:contain; margin:12px 4px 2px; }
+.game-mob-attack { margin:2px; padding:3px 18px; border-radius:999px; border:2px solid var(--wap-rule); background:var(--primary); color:var(--primary-foreground); }
+.game-mob-stat { color:var(--wap-link, var(--primary)); }
+.game-mob-back { color:var(--primary); font-weight:bold; text-decoration:none; }
