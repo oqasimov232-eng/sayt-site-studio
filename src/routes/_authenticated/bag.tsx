@@ -20,14 +20,14 @@ function Bag() {
     const { error } = await supabase.rpc(fn, { _id: id });
     setBusy("");
     if (error) { toast(error.message); return; }
-    await Promise.all([cache.invalidateQueries({ queryKey: ["owned", user.id] }), cache.invalidateQueries({ queryKey: ["profile", user.id] })]);
+    await Promise.all([cache.invalidateQueries({ queryKey: ["owned", user.id] }), cache.invalidateQueries({ queryKey: ["profile", user.id] }), cache.invalidateQueries({ queryKey: ["sysmsg", user.id] })]);
     setMsg(ok);
   }
-  const footer = <>
+  const footer = <div className="game-bag-footer">
     <div className="wap-divider" />
     {view === "items" || msg ? <GameRow><Button variant="ghost" className="game-text-link" onClick={() => { setMsg(""); setView("menu"); }}>Eşya çantası</Button></GameRow> : null}
     <GameRow><Link to="/warrior" search={{}}>Menim döyüşçüm</Link></GameRow>
-  </>;
+  </div>;
   if (msg) return <GameShell userId={user.id}>
     <div role="status" className="game-flash-ok">✔ {msg}</div>
     <Button className="wap-btn" onClick={() => setMsg("")}>Geri</Button>
@@ -42,7 +42,7 @@ function Bag() {
   if (view === "menu") return <GameShell userId={user.id}>
     <div className="wap-title">Eşya çantası</div>
     <div className="game-inset">
-      <div><Button variant="ghost" className="game-text-link" onClick={() => setView("items")}><strong>Eşyalar</strong></Button> ({bag.length})</div>
+      <div><Button variant="ghost" className="game-text-link" onClick={() => setView("items")}><strong>Eşyalar</strong></Button> ({bag.length}/{bagCapacity})</div>
       <div><Button variant="ghost" className="game-text-link" onClick={() => toast("Mecunlar hələ yoxdur")}><strong>Mecunlar</strong></Button> (0)</div>
       <div><Button variant="ghost" className="game-text-link" onClick={() => toast("Digər əşyalar hələ yoxdur")}><strong>Diger</strong></Button> (0/10)</div>
     </div>

@@ -7,7 +7,7 @@ import { gameAssets as a } from "@/lib/game-assets";
 import { slotInfo } from "@/lib/items-data";
 import { supabase } from "@/integrations/supabase/client";
 
-type Search = { own?: string | undefined };
+type Search = { own?: string | undefined; from?: string | undefined };
 
 const itemQuery = (id: string) => queryOptions({
   queryKey: ["item", id],
@@ -31,7 +31,7 @@ const ownedQuery = (own?: string) => queryOptions({
 });
 
 export const Route = createFileRoute("/_authenticated/item/$id")({
-  validateSearch: (s: Record<string, unknown>): Search => ({ own: typeof s["own"] === "string" ? s["own"] : undefined }),
+  validateSearch: (s: Record<string, unknown>): Search => ({ own: typeof s["own"] === "string" ? s["own"] : undefined, from: typeof s["from"] === "string" && /^[0-9a-f-]{36}$/i.test(s["from"]) ? s["from"] : undefined }),
   loaderDeps: ({ search }) => ({ own: search.own }),
   loader: async ({ context, params, deps }) => { await Promise.all([context.queryClient.ensureQueryData(itemQuery(params.id)), context.queryClient.ensureQueryData(ownedQuery(deps.own))]); },
   head: () => gameHead("Eşya", "Eşyanın göstəriciləri."), component: ItemPage,
@@ -39,11 +39,11 @@ export const Route = createFileRoute("/_authenticated/item/$id")({
 
 function ItemPage() {
   const { user } = Route.useRouteContext();
-  const { id } = Route.useParams(); const { own } = Route.useSearch();
+  const { id } = Route.useParams(); const { own, from } = Route.useSearch();
   const { data: it } = useSuspenseQuery(itemQuery(id));
   const { data: o } = useSuspenseQuery(ownedQuery(own));
   const nav = useNavigate();
-  const back = <div className="game-item-back"><Button className="wap-btn" onClick={() => nav({ to: o ? (o.equipped ? "/warrior" : "/bag") : "/shop" })}>Geri</Button></div>;
+  const back = <div className="game-item-back"><Button className="wap-btn" onClick={() => from ? nav({ to: "/warrior", search: { id: from } }) : nav({ to: o ? (o.equipped ? "/warrior" : "/bag") : "/shop" })}>Geri</Button></div>;
   if (!it) return <GameShell userId={user.id}><p className="game-inset">Eşya tapılmadı.</p>{back}</GameShell>;
   const owner = o?.login || "—";
   const sign = (n: number) => `+${n}`;

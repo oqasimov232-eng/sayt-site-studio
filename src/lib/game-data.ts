@@ -41,4 +41,11 @@ export const equipmentSlots = [
 ] as const;
 export function gameHead(title: string, description: string) {
   return { meta: [{ title: `${title} — KLAN.AZ` }, { name: "description", content: description }, { property: "og:title", content: `${title} — KLAN.AZ` }, { property: "og:description", content: description }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] };
-}
+}export const systemMessagesQuery = (id: string) => queryOptions({
+  queryKey: ["sysmsg", id], refetchInterval: 30000,
+  queryFn: async () => {
+    const { data, error } = await supabase.from("system_messages").select("id,body,is_read,created_at").eq("user_id", id).order("created_at", { ascending: false }).limit(100);
+    if (error) throw error;
+    return data;
+  },
+});
