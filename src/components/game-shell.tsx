@@ -24,7 +24,7 @@ export function GameShell({ userId, children }: { userId: string; children: Reac
   return <div className="wap-shell game-shell">
     <WapLogo />
     <div className="wap-divider" />
-    <div className="game-currency"><span>🪙 {p.gold}</span> <span><img src={gameAssets.diamond} alt="Brilliant" /> {p.brilliant}</span> <span>⚡ {p.energy}</span></div>
+     <div className="game-currency"><span><img src={gameAssets.coin} alt="Qızıl" /> {p.gold}</span> <span><img src={gameAssets.diamond} alt="Brilliant" /> {p.brilliant}</span> <span><img src={gameAssets.energy} alt="Enerji" /> {p.energy}</span></div>
     <div className="game-exp"><span>{Math.floor(p.exp / (512 * p.level) * 100)}%</span><progress aria-label="Təcrübə" value={p.exp} max={512 * p.level} /></div>
     {children}
     <footer className="game-footer">
