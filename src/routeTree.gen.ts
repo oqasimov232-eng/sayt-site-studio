@@ -12,7 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedAdminItemsRouteImport } from './routes/_authenticated/admin-items'
 import { Route as AuthenticatedBagRouteImport } from './routes/_authenticated/bag'
 import { Route as AuthenticatedBankRouteImport } from './routes/_authenticated/bank'
 import { Route as AuthenticatedBrilliantRouteImport } from './routes/_authenticated/brilliant'
@@ -45,9 +45,9 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const AuthenticatedAdminItemsRoute = AuthenticatedAdminItemsRouteImport.update({
+  id: '/admin-items',
+  path: '/admin-items',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedBagRoute = AuthenticatedBagRouteImport.update({
@@ -140,7 +140,7 @@ const AuthenticatedItemIdRoute = AuthenticatedItemIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/admin': typeof AuthenticatedAdminRoute
+  '/admin-items': typeof AuthenticatedAdminItemsRoute
   '/bag': typeof AuthenticatedBagRoute
   '/bank': typeof AuthenticatedBankRoute
   '/brilliant': typeof AuthenticatedBrilliantRoute
@@ -162,7 +162,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/admin': typeof AuthenticatedAdminRoute
+  '/admin-items': typeof AuthenticatedAdminItemsRoute
   '/bag': typeof AuthenticatedBagRoute
   '/bank': typeof AuthenticatedBankRoute
   '/brilliant': typeof AuthenticatedBrilliantRoute
@@ -186,7 +186,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
-  '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/admin-items': typeof AuthenticatedAdminItemsRoute
   '/_authenticated/bag': typeof AuthenticatedBagRoute
   '/_authenticated/bank': typeof AuthenticatedBankRoute
   '/_authenticated/brilliant': typeof AuthenticatedBrilliantRoute
@@ -210,7 +210,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
-    | '/admin'
+    | '/admin-items'
     | '/bag'
     | '/bank'
     | '/brilliant'
@@ -232,7 +232,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
-    | '/admin'
+    | '/admin-items'
     | '/bag'
     | '/bank'
     | '/brilliant'
@@ -255,7 +255,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
-    | '/_authenticated/admin'
+    | '/_authenticated/admin-items'
     | '/_authenticated/bag'
     | '/_authenticated/bank'
     | '/_authenticated/brilliant'
@@ -304,11 +304,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/admin': {
-      id: '/_authenticated/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+    '/_authenticated/admin-items': {
+      id: '/_authenticated/admin-items'
+      path: '/admin-items'
+      fullPath: '/admin-items'
+      preLoaderRoute: typeof AuthenticatedAdminItemsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/bag': {
@@ -434,7 +434,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
-  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedAdminItemsRoute: typeof AuthenticatedAdminItemsRoute
   AuthenticatedBagRoute: typeof AuthenticatedBagRoute
   AuthenticatedBankRoute: typeof AuthenticatedBankRoute
   AuthenticatedBrilliantRoute: typeof AuthenticatedBrilliantRoute
@@ -455,7 +455,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedAdminItemsRoute: AuthenticatedAdminItemsRoute,
   AuthenticatedBagRoute: AuthenticatedBagRoute,
   AuthenticatedBankRoute: AuthenticatedBankRoute,
   AuthenticatedBrilliantRoute: AuthenticatedBrilliantRoute,
