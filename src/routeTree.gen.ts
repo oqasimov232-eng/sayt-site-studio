@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdminItemsRouteImport } from './routes/_authenticated/admin-items'
 import { Route as AuthenticatedAdminMobsRouteImport } from './routes/_authenticated/admin-mobs'
+import { Route as AuthenticatedArenaRouteImport } from './routes/_authenticated/arena'
 import { Route as AuthenticatedBagRouteImport } from './routes/_authenticated/bag'
 import { Route as AuthenticatedBankRouteImport } from './routes/_authenticated/bank'
 import { Route as AuthenticatedBrilliantRouteImport } from './routes/_authenticated/brilliant'
@@ -63,6 +64,11 @@ const AuthenticatedAdminItemsRoute = AuthenticatedAdminItemsRouteImport.update({
 const AuthenticatedAdminMobsRoute = AuthenticatedAdminMobsRouteImport.update({
   id: '/admin-mobs',
   path: '/admin-mobs',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedArenaRoute = AuthenticatedArenaRouteImport.update({
+  id: '/arena',
+  path: '/arena',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedBagRoute = AuthenticatedBagRouteImport.update({
@@ -173,6 +179,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRoute
   '/admin-items': typeof AuthenticatedAdminItemsRoute
   '/admin-mobs': typeof AuthenticatedAdminMobsRoute
+  '/arena': typeof AuthenticatedArenaRoute
   '/bag': typeof AuthenticatedBagRoute
   '/bank': typeof AuthenticatedBankRoute
   '/brilliant': typeof AuthenticatedBrilliantRoute
@@ -200,6 +207,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminRoute
   '/admin-items': typeof AuthenticatedAdminItemsRoute
   '/admin-mobs': typeof AuthenticatedAdminMobsRoute
+  '/arena': typeof AuthenticatedArenaRoute
   '/bag': typeof AuthenticatedBagRoute
   '/bank': typeof AuthenticatedBankRoute
   '/brilliant': typeof AuthenticatedBrilliantRoute
@@ -229,6 +237,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/admin-items': typeof AuthenticatedAdminItemsRoute
   '/_authenticated/admin-mobs': typeof AuthenticatedAdminMobsRoute
+  '/_authenticated/arena': typeof AuthenticatedArenaRoute
   '/_authenticated/bag': typeof AuthenticatedBagRoute
   '/_authenticated/bank': typeof AuthenticatedBankRoute
   '/_authenticated/brilliant': typeof AuthenticatedBrilliantRoute
@@ -258,6 +267,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/admin-items'
     | '/admin-mobs'
+    | '/arena'
     | '/bag'
     | '/bank'
     | '/brilliant'
@@ -285,6 +295,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/admin-items'
     | '/admin-mobs'
+    | '/arena'
     | '/bag'
     | '/bank'
     | '/brilliant'
@@ -313,6 +324,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/admin-items'
     | '/_authenticated/admin-mobs'
+    | '/_authenticated/arena'
     | '/_authenticated/bag'
     | '/_authenticated/bank'
     | '/_authenticated/brilliant'
@@ -383,6 +395,13 @@ declare module '@tanstack/react-router' {
       path: '/admin-mobs'
       fullPath: '/admin-mobs'
       preLoaderRoute: typeof AuthenticatedAdminMobsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/arena': {
+      id: '/_authenticated/arena'
+      path: '/arena'
+      fullPath: '/arena'
+      preLoaderRoute: typeof AuthenticatedArenaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/bag': {
@@ -532,6 +551,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedAdminItemsRoute: typeof AuthenticatedAdminItemsRoute
   AuthenticatedAdminMobsRoute: typeof AuthenticatedAdminMobsRoute
+  AuthenticatedArenaRoute: typeof AuthenticatedArenaRoute
   AuthenticatedBagRoute: typeof AuthenticatedBagRoute
   AuthenticatedBankRoute: typeof AuthenticatedBankRoute
   AuthenticatedBrilliantRoute: typeof AuthenticatedBrilliantRoute
@@ -558,6 +578,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedAdminItemsRoute: AuthenticatedAdminItemsRoute,
   AuthenticatedAdminMobsRoute: AuthenticatedAdminMobsRoute,
+  AuthenticatedArenaRoute: AuthenticatedArenaRoute,
   AuthenticatedBagRoute: AuthenticatedBagRoute,
   AuthenticatedBankRoute: AuthenticatedBankRoute,
   AuthenticatedBrilliantRoute: AuthenticatedBrilliantRoute,

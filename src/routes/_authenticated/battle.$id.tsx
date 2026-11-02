@@ -33,7 +33,7 @@ function Battle() {
   const [busy, setBusy] = useState(false); const [msg, setMsg] = useState("");
   if (!b) return <GameShell userId={user.id}><p className="game-inset">Döyüş tapılmadı.</p></GameShell>;
   const mob = b.game_mobs as { name: string; level: number } | null;
-  const log = (b.log as Round[]) ?? [];
+  const last = ((b.log as Round[]) ?? [])[0];
   async function hit() {
     setBusy(true); setMsg("");
     const { error } = await supabase.rpc("mob_battle_hit", { _id: id, _attack: att, _defend: def });
@@ -41,12 +41,15 @@ function Battle() {
     if (error) { setMsg(error.message); return; }
     await cache.invalidateQueries({ queryKey: ["battle", id] });
     await cache.invalidateQueries({ queryKey: ["profile", user.id] });
+    await cache.invalidateQueries({ queryKey: ["arena"] });
   }
   return <GameShell userId={user.id}>
     <div className="game-battle">
       <div className="game-battle-box"><Link to="/warrior" className="game-battle-nick">{p.login}</Link> [{p.level}]({b.player_hp}/{b.player_max})</div>
+      {last?.lines[0] && <div className="game-battle-last">{last.lines[0]}</div>}
       <div className="game-battle-vs">vs</div>
       <div className="game-battle-box"><b>{mob?.name} [{mob?.level}]</b>({b.mob_hp}/{b.mob_max})</div>
+      {last?.lines[1] && <div className="game-battle-last">{last.lines[1]}</div>}
       {b.status === "active" ? <>
         <div className="game-battle-round">Raund: {b.round}</div>
         <b>Hucum:</b>
@@ -55,13 +58,13 @@ function Battle() {
         <select className="game-battle-select" value={def} onChange={(e) => setDef(Number(e.target.value))}>{defends.map((t, i) => <option key={t} value={i}>{t}</option>)}</select>
         <button type="button" className="game-mob-attack" disabled={busy} onClick={hit}>Vur</button>
       </> : <div className="game-battle-result">
-        {b.status === "won" ? <><b>Siz qalib gəldiniz!</b><div>Mükafat: +16 təcrübə, +10 qızıl</div></> : b.status === "lost" ? <b>Siz məğlub oldunuz.</b> : <b>Heç-heçə.</b>}
+        {b.status === "won" ? <><div className="game-battle-win">Təbriklər! Siz qalib gəldiniz!</div><div className="game-battle-win">Qazandınız: +16 təcrübə, +10 qızıl</div></>
+          : b.status === "lost" ? <div className="game-battle-lose">Siz məğlub oldunuz!</div> : <b>Heç-heçə!</b>}
         <div><Link to="/game">Ana səhifə</Link> | <Link to="/mobs">Vehşi Moblar</Link></div>
       </div>}
       {msg && <p role="status" className="game-flash">{msg}</p>}
       <div className="wap-divider" />
-      {b.status === "active" && log.length === 0 && <i className="game-battle-hint">Qalib geldiyiniz halda tecrübe,Qızıl ve eşya qazanmaq şansınız var.</i>}
-      {log.map((r) => <div key={r.round} className="game-battle-log"><div className="game-battle-round">Raund {r.round}</div>{r.lines.map((l, i) => <div key={i}>{l}</div>)}</div>)}
+      {b.status === "active" && <i className="game-battle-hint">Qalib geldiyiniz halda tecrübe,Qızıl ve eşya qazanmaq şansınız var.</i>}
     </div>
   </GameShell>;
 }
