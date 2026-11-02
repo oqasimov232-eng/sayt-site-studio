@@ -15,6 +15,27 @@
       "when": 1793591058839,
       "tag": "0001_player_chat_presence_equipment",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793594808601,
+      "tag": "0002_player_forum_and_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1793594997100,
+      "tag": "0003_account_preferences_safety",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793595074168,
+      "tag": "0004_player_mail_auto_reply",
+      "breakpoints": true
     }
   ]
 }

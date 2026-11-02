@@ -15,11 +15,11 @@ function Game() {
   const { data: p } = useSuspenseQuery(profileQuery(user.id));
   const { data: online } = useSuspenseQuery(onlineQuery);
   const groups = [
-    [["ranking", "Günün liderləri"], ["online", `Hal-hazırda Online (${online.length})`, "/online"], ["arena", "Arena"], ["group", "Qrup Döyüşləri"], ["group", "Klan Döyüşləri"], ["chat", "Çat Söhbət", "/chat"], ["forum", "Forum Müzakire"]],
+    [["ranking", "Günün liderləri"], ["online", `Hal-hazırda Online (${online.length})`, "/online"], ["arena", "Arena"], ["group", "Qrup Döyüşləri"], ["group", "Klan Döyüşləri"], ["chat", "Çat Söhbət", "/chat"], ["forum", "Forum Müzakire", "/forum"]],
     [["task", "Günün Tapşırıqları (6)"], ["castle", "Qorxulu Qalalar"], ["mob", "Vəhşi Moblar"]],
-    [["diamond", "Brilliant Hesabını artır"], ["warrior", `Menim Döyüşçüm [${p.level}]`, "/warrior"], ["bag", "Eşya Çantası", "/bag"], ["forge", "Demirçixana"], ["bonus", "Güc Bonusları"], ["settings", "Şexsi Ayarlar"]],
+    [["diamond", "Brilliant Hesabını artır"], ["warrior", `Menim Döyüşçüm [${p.level}]`, "/warrior"], ["bag", "Eşya Çantası", "/bag"], ["forge", "Demirçixana"], ["bonus", "Güc Bonusları"], ["settings", "Şexsi Ayarlar", "/settings"]],
     [["city", "Menim Şeherim"], ["vip", "Vip istifadəçi ol"], ["shop", "Merkezi Dükan"], ["auction", "Auksion (0)"], ["bank", "Bank Xidmetleri"]],
     [["clan", "Klanlar (0)"], ["ranking", "Top Reyting"], ["admin", "İdare heyeti"], ["rules", "Melumat ve Qaydalar"]],
   ];
-  return <GameShell userId={user.id}>{groups.map((group, i) => <div key={i}><div className="wap-divider" />{group.map(([icon, label, to]) => <GameRow key={label} icon={a[icon as keyof typeof a]}>{to === "/online" ? <Link to="/online">{label}</Link> : to === "/chat" ? <Link to="/chat">{label}</Link> : to === "/warrior" ? <Link to="/warrior">{label}</Link> : to === "/bag" ? <Link to="/bag">{label}</Link> : <Button variant="ghost" className="game-menu-button" onClick={() => toast("Bu bölmə hələ hazır deyil")}>{label}</Button>}</GameRow>)}</div>)}</GameShell>;
+  return <GameShell userId={user.id}>{groups.map((group, i) => <div key={i}><div className="wap-divider" />{group.map(([icon, label, to]) => <GameRow key={label} icon={a[icon as keyof typeof a]}>{to === "/forum" ? <Link to="/forum">{label}</Link> : to === "/settings" ? <Link to="/settings">{label}</Link> : to === "/online" ? <Link to="/online">{label}</Link> : to === "/chat" ? <Link to="/chat">{label}</Link> : to === "/warrior" ? <Link to="/warrior">{label}</Link> : to === "/bag" ? <Link to="/bag">{label}</Link> : <Button variant="ghost" className="game-menu-button" onClick={() => toast("Bu bölmə hələ hazır deyil")}>{label}</Button>}</GameRow>)}</div>)}</GameShell>;
 }

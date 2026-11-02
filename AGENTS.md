@@ -14,3 +14,5 @@
 - Registration and login must share loginEmail normalization; validate registration limits in the browser without changing read-only player state permissions.
 - Authenticated player pages share GameShell and game-data queries; menu, warrior, chat and online remain separate protected routes so navigation and account values stay consistent.
 - Chat ownership is enforced by RLS and authenticated server functions; presence timestamps and equipment toggles use caller-scoped SQL functions, never player-editable currency columns.
+- Community and personal-account pages use shared authenticated community queries and validated server actions; owner RLS protects mail, links and preferences, while profile edits, paid renames and consensual side swaps use narrow caller-scoped SQL functions to preserve read-only currency.
+- Nickname authentication resolves the current profile login to an immutable signup alias before applying the shared loginEmail normalization, so paid renames do not modify managed auth records.

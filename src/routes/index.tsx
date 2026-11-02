@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { loginEmail } from "@/lib/login-email";
+import { resolveLoginEmail } from "@/lib/login-email";
 import { WapMenu, WapShell, WapTitle } from "@/components/wap";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/klan-logo.png.asset.json";
@@ -38,7 +38,7 @@ function Index() {
     setBusy(true);
     setMessage("");
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email: loginEmail(login), password: pass });
+      const { error } = await supabase.auth.signInWithPassword({ email: await resolveLoginEmail(login), password: pass });
       if (error) throw new Error("Loqin və ya parol yanlışdır");
       await navigate({ to: "/game" });
     } catch (error) {

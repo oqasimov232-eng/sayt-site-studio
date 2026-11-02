@@ -1,4 +1,7 @@
 # Tasks
+- [x] Wire footer and logo navigation with pressed-link feedback.
+- [x] Add persistent player search, forum topics/replies and personal settings matching uploaded references.
+- [x] Verify new flows with signed-in accounts and run relevant tests.
 - [x] Correct reference image crops, backgrounds and verify requested player pages.
 - [x] Replace branding with uploaded KLAN.AZ logo and favicon.
 - [x] Match player menu and warrior appearance with real account values.

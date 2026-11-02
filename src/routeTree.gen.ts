@@ -14,8 +14,11 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedBagRouteImport } from './routes/_authenticated/bag'
 import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
+import { Route as AuthenticatedForumRouteImport } from './routes/_authenticated/forum'
 import { Route as AuthenticatedGameRouteImport } from './routes/_authenticated/game'
 import { Route as AuthenticatedOnlineRouteImport } from './routes/_authenticated/online'
+import { Route as AuthenticatedSearchRouteImport } from './routes/_authenticated/search'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedWarriorRouteImport } from './routes/_authenticated/warrior'
 
 const IndexRoute = IndexRouteImport.update({
@@ -42,6 +45,11 @@ const AuthenticatedChatRoute = AuthenticatedChatRouteImport.update({
   path: '/chat',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedForumRoute = AuthenticatedForumRouteImport.update({
+  id: '/forum',
+  path: '/forum',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedGameRoute = AuthenticatedGameRouteImport.update({
   id: '/game',
   path: '/game',
@@ -50,6 +58,16 @@ const AuthenticatedGameRoute = AuthenticatedGameRouteImport.update({
 const AuthenticatedOnlineRoute = AuthenticatedOnlineRouteImport.update({
   id: '/online',
   path: '/online',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSearchRoute = AuthenticatedSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedWarriorRoute = AuthenticatedWarriorRouteImport.update({
@@ -63,8 +81,11 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/bag': typeof AuthenticatedBagRoute
   '/chat': typeof AuthenticatedChatRoute
+  '/forum': typeof AuthenticatedForumRoute
   '/game': typeof AuthenticatedGameRoute
   '/online': typeof AuthenticatedOnlineRoute
+  '/search': typeof AuthenticatedSearchRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/warrior': typeof AuthenticatedWarriorRoute
 }
 export interface FileRoutesByTo {
@@ -72,8 +93,11 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/bag': typeof AuthenticatedBagRoute
   '/chat': typeof AuthenticatedChatRoute
+  '/forum': typeof AuthenticatedForumRoute
   '/game': typeof AuthenticatedGameRoute
   '/online': typeof AuthenticatedOnlineRoute
+  '/search': typeof AuthenticatedSearchRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/warrior': typeof AuthenticatedWarriorRoute
 }
 export interface FileRoutesById {
@@ -83,15 +107,38 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/bag': typeof AuthenticatedBagRoute
   '/_authenticated/chat': typeof AuthenticatedChatRoute
+  '/_authenticated/forum': typeof AuthenticatedForumRoute
   '/_authenticated/game': typeof AuthenticatedGameRoute
   '/_authenticated/online': typeof AuthenticatedOnlineRoute
+  '/_authenticated/search': typeof AuthenticatedSearchRoute
+  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/warrior': typeof AuthenticatedWarriorRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/bag' | '/chat' | '/game' | '/online' | '/warrior'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/bag'
+    | '/chat'
+    | '/forum'
+    | '/game'
+    | '/online'
+    | '/search'
+    | '/settings'
+    | '/warrior'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/bag' | '/chat' | '/game' | '/online' | '/warrior'
+  to:
+    | '/'
+    | '/auth'
+    | '/bag'
+    | '/chat'
+    | '/forum'
+    | '/game'
+    | '/online'
+    | '/search'
+    | '/settings'
+    | '/warrior'
   id:
     | '__root__'
     | '/'
@@ -99,8 +146,11 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_authenticated/bag'
     | '/_authenticated/chat'
+    | '/_authenticated/forum'
     | '/_authenticated/game'
     | '/_authenticated/online'
+    | '/_authenticated/search'
+    | '/_authenticated/settings'
     | '/_authenticated/warrior'
   fileRoutesById: FileRoutesById
 }
@@ -147,6 +197,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedChatRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/forum': {
+      id: '/_authenticated/forum'
+      path: '/forum'
+      fullPath: '/forum'
+      preLoaderRoute: typeof AuthenticatedForumRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/game': {
       id: '/_authenticated/game'
       path: '/game'
@@ -159,6 +216,20 @@ declare module '@tanstack/react-router' {
       path: '/online'
       fullPath: '/online'
       preLoaderRoute: typeof AuthenticatedOnlineRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/search': {
+      id: '/_authenticated/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof AuthenticatedSearchRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/warrior': {
@@ -174,16 +245,22 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedBagRoute: typeof AuthenticatedBagRoute
   AuthenticatedChatRoute: typeof AuthenticatedChatRoute
+  AuthenticatedForumRoute: typeof AuthenticatedForumRoute
   AuthenticatedGameRoute: typeof AuthenticatedGameRoute
   AuthenticatedOnlineRoute: typeof AuthenticatedOnlineRoute
+  AuthenticatedSearchRoute: typeof AuthenticatedSearchRoute
+  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedWarriorRoute: typeof AuthenticatedWarriorRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBagRoute: AuthenticatedBagRoute,
   AuthenticatedChatRoute: AuthenticatedChatRoute,
+  AuthenticatedForumRoute: AuthenticatedForumRoute,
   AuthenticatedGameRoute: AuthenticatedGameRoute,
   AuthenticatedOnlineRoute: AuthenticatedOnlineRoute,
+  AuthenticatedSearchRoute: AuthenticatedSearchRoute,
+  AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedWarriorRoute: AuthenticatedWarriorRoute,
 }
 
