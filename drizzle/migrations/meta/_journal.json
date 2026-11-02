@@ -106,6 +106,13 @@
       "when": 1793642292867,
       "tag": "0014_arena_read",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1793643019296,
+      "tag": "0015_level_up_formula",
+      "breakpoints": true
     }
   ]
 }
