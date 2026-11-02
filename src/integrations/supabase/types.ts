@@ -513,6 +513,38 @@ export type Database = {
           },
         ]
       }
+      system_messages: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          is_read: boolean
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "system_messages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -552,6 +584,7 @@ export type Database = {
         Returns: boolean
       }
       login_available: { Args: { _login: string }; Returns: boolean }
+      mark_system_read: { Args: never; Returns: undefined }
       player_heartbeat: { Args: never; Returns: undefined }
       player_offline: { Args: never; Returns: undefined }
       rename_player: { Args: { _login: string }; Returns: undefined }
