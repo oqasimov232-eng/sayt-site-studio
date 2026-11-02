@@ -1,3 +1,4 @@
+import type { ErrorComponentProps } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -13,5 +14,5 @@ export function useCommunityAction(userId: string) {
   }
   return { run, busy, message };
 }
-export function CommunityError({ error }: { error: Error }) { return <p role="alert" className="wap-error">{error.message}</p>; }
+export function CommunityError({ error }: ErrorComponentProps) { return <p role="alert" className="wap-error">{error instanceof Error ? error.message : "Məlumatlar yüklənmədi"}</p>; }
 export function CommunityMissing() { return <p className="wap-error">Səhifə tapılmadı</p>; }
