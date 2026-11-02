@@ -39,20 +39,8 @@ function left(ms: number) {
 }
 
 function BankShell({ userId, children }: { userId: string; children: ReactNode }) {
-  const clearPress = (event: PointerEvent<HTMLDivElement>) => {
-    event.currentTarget.querySelectorAll("[data-bank-pressed]").forEach((link) => link.removeAttribute("data-bank-pressed"));
-  };
-  return <GameShell userId={userId}><div className="game-bank-content"
-    onPointerDownCapture={(event) => {
-      clearPress(event);
-      if (!(event.target instanceof Element)) return;
-      const link = event.target.closest("a, button.game-text-link");
-      if (link && event.currentTarget.contains(link)) link.setAttribute("data-bank-pressed", "true");
-    }}
-    onPointerUpCapture={clearPress}
-    onPointerCancelCapture={clearPress}
-    onPointerLeave={clearPress}
-  >{children}</div></GameShell>;
+  const press = useLinkPress();
+  return <GameShell userId={userId}><div className="game-bank-content" {...press}>{children}</div></GameShell>;
 }
 
 function Bank() {

@@ -54,24 +54,27 @@ export function WapFooter() {
 export type MenuItem = { icon: string; label: string; to?: string; search?: Record<string, string>; onClick?: () => void };
 
 export function WapMenu({ items }: { items: MenuItem[] }) {
+  const press = useLinkPress();
   return (
     <>
       <div className="wap-divider" />
-      <ul>
-        {items.map((m) => {
-           const inner = (<><img src={m.icon} alt="" /><span>{m.label}</span></>);
-           const cls = "wap-menu-link";
-          return (
-            <li key={m.label} className="wap-dots">
-              {m.to ? (
-                <Link to={m.to} search={m.search as never} className={cls}>{inner}</Link>
-              ) : (
-                <Button variant="ghost" type="button" onClick={m.onClick} className={cls}>{inner}</Button>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      <div {...press}>
+        <ul>
+          {items.map((m) => {
+            const inner = (<><img src={m.icon} alt="" /><span>{m.label}</span></>);
+            const cls = "wap-menu-link";
+            return (
+              <li key={m.label} className="wap-dots">
+                {m.to ? (
+                  <Link to={m.to} search={m.search as never} className={cls}>{inner}</Link>
+                ) : (
+                  <Button variant="ghost" type="button" onClick={m.onClick} className={cls}>{inner}</Button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
       <div className="wap-divider" />
     </>
   );
