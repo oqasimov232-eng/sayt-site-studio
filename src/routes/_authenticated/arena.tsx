@@ -1,0 +1,21 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { GameShell } from "@/components/game-shell";
+import { arenaQuery, gameHead, profileQuery } from "@/lib/game-data";
+
+export const Route = createFileRoute("/_authenticated/arena")({
+  loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(arenaQuery)]); },
+  head: () => gameHead("Arena", "Hazırda moblarla döyüşən oyunçular."), component: Arena,
+});
+
+function Arena() {
+  const { user } = Route.useRouteContext();
+  const { data: list } = useSuspenseQuery(arenaQuery);
+  return <GameShell userId={user.id}>
+    <div className="game-mob-title">Arena ({list.length})</div><div className="wap-divider" />
+    {list.length === 0 ? <p className="game-inset">Hazırda arenada heç kim yoxdur.</p> : list.map((b) => {
+      const p = b.profiles as { login: string; level: number } | null; const m = b.game_mobs as { name: string; level: number } | null;
+      return <div key={b.id} className="game-battle-box"><span className="game-battle-nick">{p?.login}</span> [{p?.level}]({b.player_hp}/{b.player_max}) vs <b>{m?.name} [{m?.level}]</b>({b.mob_hp}/{b.mob_max})</div>;
+    })}
+  </GameShell>;
+}

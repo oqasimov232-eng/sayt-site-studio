@@ -95,6 +95,8 @@
   --wap-rule: #A6A6A6;
   --wap-note: #8E7206;
   --wap-mob-stat: #3b7bf0;
+  --wap-win: #1f9d2b;
+  --wap-lose: #d11a1a;
   --wap-header-image: url("/__l5e/assets-v1/a274345d-cd12-4782-ae9c-18152fa79143/header-exact.png");
   --wap-pill-image: url("/__l5e/assets-v1/0370a55d-5398-475c-945a-7fad0b7a59fe/pill-exact.png");
   --wap-button-image: url("/__l5e/assets-v1/2082efcd-452b-4722-a6d9-8ca44e0e11dd/button-empty.png");
@@ -318,13 +320,16 @@
 .game-mob-attack { margin:0 2px 4px; padding:2px 20px; min-width:106px; height:24px; border:0; border-radius:999px; background:var(--wap-button-image) center/100% 100% no-repeat; color:var(--primary-foreground); font-size:13px; }
 .game-mob-stat { color:var(--wap-mob-stat); }
 .game-mob-back { display:block; padding:30px 6px 6px; color:var(--primary); font-weight:bold; text-decoration:none; }
-.game-battle { display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:4px 0; }
-.game-battle-box { align-self:stretch; margin:2px 6px; padding:4px 8px; border:1px solid var(--border); background:var(--wap-texture-image, transparent); }
+.game-battle { display:flex; flex-direction:column; align-items:flex-start; gap:0; padding:8px 0 0; line-height:20px; }
+.game-battle-box { align-self:stretch; margin:6px 6px 0; padding:6px 10px; border:1px solid var(--wap-rule); background:var(--wap-pill) var(--wap-pill-image) repeat; font-size:15px; }
 .game-battle-nick { color:var(--primary); font-weight:bold; text-decoration:none; }
-.game-battle-vs { font-weight:bold; }
-.game-battle-round { color:var(--wap-mob-stat); }
-.game-battle-select { width:60%; max-width:240px; padding:4px 8px; border:1px solid var(--border); background:var(--card); color:var(--foreground); }
-.game-battle-hint { color:var(--wap-mob-stat); font-size:12px; }
-.game-battle-log { padding:2px 4px; font-size:12px; }
-.game-battle-result { padding:6px 4px; display:flex; flex-direction:column; gap:4px; }
-.game-battle-result a { text-decoration:none; color:var(--primary); }
+.game-battle-last { margin:0 8px; font-size:12px; }
+.game-battle-vs { font-weight:bold; margin-top:4px; }
+.game-battle-round { color:var(--wap-note); margin-top:4px; }
+.game-battle-select { width:45%; min-width:180px; padding:3px 8px; border:1px solid var(--wap-gold); background:var(--wap-input); color:var(--foreground); font-size:15px; }
+.game-battle .game-mob-attack { margin:4px 2px 6px; width:80px; min-width:80px; }
+.game-battle-hint { color:var(--wap-note); font-size:12px; font-style:italic; }
+.game-battle-result { padding:8px 4px; display:flex; flex-direction:column; gap:6px; }
+.game-battle-result a { text-decoration:none; color:var(--primary); font-weight:bold; }
+.game-battle-win { color:var(--wap-win); font-size:18px; font-weight:bold; }
+.game-battle-lose { color:var(--wap-lose); font-size:18px; font-weight:bold; }
