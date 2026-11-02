@@ -1,0 +1,1 @@
+export const brilliantTariff = { azn: 1, brilliant: 100 } as const;

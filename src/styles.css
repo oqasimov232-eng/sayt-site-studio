@@ -304,3 +304,7 @@
 .game-bank-content a, .game-bank-content button.game-text-link { -webkit-tap-highlight-color:var(--game-link-pressed); }
 .game-bank-content [data-bank-pressed] { color:var(--game-link-pressed) !important; background:transparent !important; }
 .game-bank-content [data-pressed] { color:var(--game-link-pressed) !important; background:transparent !important; }
+.game-shop-sim a.game-text-link { font-size:13px; font-weight:bold; }
+.game-brilliant-content { padding-top:16px; }
+.game-brilliant-copy { margin:16px 0 22px; font-style:italic; line-height:15px; overflow-wrap:anywhere; }
+.game-brilliant-contact { border-top:1px solid var(--wap-rule); padding-top:7px; font-style:italic; }
