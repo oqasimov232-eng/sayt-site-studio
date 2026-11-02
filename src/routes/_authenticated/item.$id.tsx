@@ -1,0 +1,73 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { GameShell, GameRow } from "@/components/game-shell";
+import { gameHead } from "@/lib/game-data";
+import { gameAssets as a } from "@/lib/game-assets";
+import { slotInfo } from "@/lib/items-data";
+import { supabase } from "@/integrations/supabase/client";
+
+type Search = { own?: string | undefined };
+
+const itemQuery = (id: string) => queryOptions({
+  queryKey: ["item", id],
+  queryFn: async () => {
+    const { data, error } = await supabase.from("game_items").select("*").eq("id", id).maybeSingle();
+    if (error) throw error;
+    return data;
+  },
+});
+const ownedQuery = (own?: string) => queryOptions({
+  queryKey: ["item-owned", own ?? ""],
+  queryFn: async () => {
+    if (!own) return null;
+    const { data, error } = await supabase.from("player_items").select("id,equipped,price_paid,user_id").eq("id", own).maybeSingle();
+    if (error) throw error;
+    if (!data) return null;
+    const { data: p } = await supabase.from("profiles").select("login").eq("id", data.user_id).maybeSingle();
+    return { ...data, login: p?.login ?? "" };
+  },
+});
+
+export const Route = createFileRoute("/_authenticated/item/$id")({
+  validateSearch: (s: Record<string, unknown>): Search => ({ own: typeof s["own"] === "string" ? s["own"] : undefined }),
+  loaderDeps: ({ search }) => ({ own: search.own }),
+  loader: async ({ context, params, deps }) => { await Promise.all([context.queryClient.ensureQueryData(itemQuery(params.id)), context.queryClient.ensureQueryData(ownedQuery(deps.own))]); },
+  head: () => gameHead("Eşya", "Eşyanın göstəriciləri."), component: ItemPage,
+});
+
+function ItemPage() {
+  const { user } = Route.useRouteContext();
+  const { id } = Route.useParams(); const { own } = Route.useSearch();
+  const { data: it } = useSuspenseQuery(itemQuery(id));
+  const { data: o } = useSuspenseQuery(ownedQuery(own));
+  const back = o ? <Link to="/bag" className="wap-btn game-item-back">Geri</Link> : <Link to="/shop" className="wap-btn game-item-back">Geri</Link>;
+  if (!it) return <GameShell userId={user.id}><p className="game-inset">Eşya tapılmadı.</p>{back}</GameShell>;
+  const owner = o?.equipped ? o.login : "—";
+  const sign = (n: number) => `+${n}`;
+  return <GameShell userId={user.id}>
+    <div className="game-item-head">
+      {it.icon_url ? <img src={it.icon_url} alt="" /> : <span className="game-item-noicon" />}
+      <div><div><b>Ad:</b> {it.name}</div>{o ? <div><b>İd nömresi:</b> [{o.id.slice(0, 6)}]</div> : null}<div><b>Merhele:</b> {it.level}</div>{!o && <div><b>Tip:</b> {slotInfo(it.slot).label}</div>}</div>
+    </div>
+    <div className="game-item-block">
+      {!o && <div><b>Qiymet:</b> {it.price_gold} Qızıl</div>}
+      <div><b>Mexsusdur:</b> {owner}</div>
+    </div>
+    <div className="wap-divider" />
+    <div className="wap-title">Eşyanın göstericileri</div>
+    <div className="game-item-block">
+      <div><b>Zərbə:</b> {it.damage_min}-{it.damage_max}</div>
+      <div><b>Can:</b> {sign(it.hp)}</div>
+      <div><b>Müdafie:</b> {sign(it.defense)}</div>
+      <br />
+      <div><b>Krit:</b> {sign(it.crit)}</div>
+      <div><b>Anti Krit:</b> {sign(it.anti_crit)}</div>
+      <div><b>Uvorot:</b> {sign(it.dodge)}</div>
+      <div><b>Anti Uvorot:</b> {sign(it.anti_dodge)}</div>
+    </div>
+    {o && <><div className="wap-divider" /><div className="game-item-block"><div><b>Qiymet:</b> {o.price_paid} Qızıl</div></div></>}
+    {back}
+    <GameRow icon={a.shop}><Link to="/shop">Merkez dükan</Link></GameRow>
+  </GameShell>;
+}
