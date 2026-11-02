@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { renameBalanceError } from "./account-rules";
 
 export const communityData = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const db = context.supabase;
@@ -29,7 +30,7 @@ export const communityAction = createServerFn({ method: "POST" }).middleware([re
       case "profile": result = await db.rpc("update_player_profile", { _name: d.name ?? "", _gender: d.gender ?? "kisi", _about: d.about ?? "", _birth: d.birth || null as unknown as string }); break;
       case "preferences": result = await db.from("player_preferences").upsert({ user_id: c.userId, auto_reply: d.autoReply ?? "", show_online: d.online ?? true, mail_enabled: d.mailEnabled ?? true }); break;
       case "email": if (!d.email) throw new Error("E-mail yazın"); result = await db.from("player_preferences").upsert({ user_id: c.userId, contact_email: d.email }); break;
-      case "rename": result = await db.rpc("rename_player", { _login: d.name ?? "" }); break;
+      case "rename": { const profile = await db.from("profiles").select("brilliant").eq("id", c.userId).single(); if (profile.error) throw new Error("Hesab tapılmadı"); const balanceError = renameBalanceError(profile.data.brilliant); if (balanceError) throw new Error(balanceError); result = await db.rpc("rename_player", { _login: d.name ?? "" }); break; }
       case "link": if (!d.id || !d.kind) throw new Error("Döyüşçü seçin"); result = await db.from("player_links").insert({ user_id: c.userId, target_id: d.id, kind: d.kind }); break;
       case "unlink": result = await db.from("player_links").delete().eq("user_id", c.userId).eq("target_id", d.id ?? "").eq("kind", d.kind ?? "friend"); break;
       case "mail": if (!d.id || !d.body || d.body.length > 2000) throw new Error("Məktub 1–2000 simvol olmalıdır"); result = await db.from("player_mail").insert({ sender_id: c.userId, recipient_id: d.id, body: d.body }); break;
