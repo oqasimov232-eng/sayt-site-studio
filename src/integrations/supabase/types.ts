@@ -364,14 +364,20 @@ export type Database = {
       player_presence: {
         Row: {
           last_seen: string
+          today_date: string
+          today_seconds: number
           user_id: string
         }
         Insert: {
           last_seen?: string
+          today_date?: string
+          today_seconds?: number
           user_id: string
         }
         Update: {
           last_seen?: string
+          today_date?: string
+          today_seconds?: number
           user_id?: string
         }
         Relationships: [

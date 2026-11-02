@@ -64,6 +64,13 @@
       "when": 1793631918394,
       "tag": "0008_system_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1793633273328,
+      "tag": "0009_presence_activity",
+      "breakpoints": true
     }
   ]
 }
