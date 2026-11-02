@@ -288,3 +288,6 @@
 .game-bag-menu { padding:3px; }
 .game-bag-menu > div { padding:0; line-height:16px; }
 .game-bag-menu button.game-text-link { text-decoration:none; }
+.game-logo-link { cursor:pointer; transition:opacity .1s; }
+.game-logo-link:active { opacity:.7; }
+.game-online-player a { cursor:pointer; text-decoration:underline; display:block; padding:4px 0; }
