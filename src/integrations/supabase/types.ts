@@ -14,6 +14,84 @@ export type Database = {
   }
   public: {
     Tables: {
+      chat_messages: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_equipment: {
+        Row: {
+          equipped: boolean
+          slot: string
+          user_id: string
+        }
+        Insert: {
+          equipped?: boolean
+          slot: string
+          user_id: string
+        }
+        Update: {
+          equipped?: boolean
+          slot?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_equipment_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_presence: {
+        Row: {
+          last_seen: string
+          user_id: string
+        }
+        Insert: {
+          last_seen?: string
+          user_id: string
+        }
+        Update: {
+          last_seen?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_presence_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           about: string
@@ -104,6 +182,12 @@ export type Database = {
     }
     Functions: {
       login_available: { Args: { _login: string }; Returns: boolean }
+      player_heartbeat: { Args: never; Returns: undefined }
+      player_offline: { Args: never; Returns: undefined }
+      set_player_equipment: {
+        Args: { _equipped: boolean; _slot: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
