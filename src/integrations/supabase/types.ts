@@ -218,18 +218,21 @@ export type Database = {
       player_preferences: {
         Row: {
           auto_reply: string
+          contact_email: string
           mail_enabled: boolean
           show_online: boolean
           user_id: string
         }
         Insert: {
           auto_reply?: string
+          contact_email?: string
           mail_enabled?: boolean
           show_online?: boolean
           user_id: string
         }
         Update: {
           auto_reply?: string
+          contact_email?: string
           mail_enabled?: boolean
           show_online?: boolean
           user_id?: string
@@ -402,6 +405,7 @@ export type Database = {
     }
     Functions: {
       accept_side_swap: { Args: { _id: string }; Returns: undefined }
+      can_receive_mail: { Args: { _recipient: string }; Returns: boolean }
       login_available: { Args: { _login: string }; Returns: boolean }
       player_heartbeat: { Args: never; Returns: undefined }
       player_offline: { Args: never; Returns: undefined }
