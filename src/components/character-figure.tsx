@@ -1,4 +1,4 @@
-import baseBody from "@/assets/game-base-body.png.asset.json";
+import baseBody from "@/assets/game-base-body-wide.png.asset.json";
 import { hasBodyLayer, slotInfo } from "@/lib/items-data";
 
 export type Layer = { key: string; slot: string; layer_url: string; layer_x: number; layer_y: number; layer_scale: number };
