@@ -64,7 +64,7 @@ function ShopLevel({ level, userId, onBought, onBack }: { level: number; userId:
     <div className="game-shop-caption">{level}-ci Merhelenin eşyaları</div>
     <div className="game-shop-list">
       {isLoading ? <p>Yüklənir…</p> : items.length === 0 ? <p className="game-shop-row">Bu mərhələdə eşya yoxdur.</p> : items.map((it, i) => <div className="game-shop-row" key={it.id}>
-        {i + 1}).<span className="game-item-name">{it.name}</span>[{it.level}] <em>{it.price_gold} qızıl</em>{" "}
+        {i + 1}).<Link to="/item/$id" params={{ id: it.id }} className="game-item-name">{it.name}</Link>[{it.level}] <em>{it.price_gold} qızıl</em>{" "}
         <Button variant="ghost" className="game-text-link" disabled={busy === it.id} onClick={() => buy(it.id)}>[Satın al]</Button>
       </div>)}
     </div>

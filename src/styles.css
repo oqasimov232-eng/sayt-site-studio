@@ -266,3 +266,7 @@
 .game-admin-zoom { width:100px; height:160px; }
 .game-admin-zoom .game-figure-frame { outline:1px dashed var(--wap-rule); }
 .game-admin-nudge { display:flex; gap:4px; flex-wrap:wrap; }
+.game-item-head { display:flex; gap:8px; align-items:flex-start; padding:8px 4px; }
+.game-item-head img, .game-item-noicon { width:44px; height:44px; border:1px solid var(--wap-title-border); display:inline-block; }
+.game-item-block { padding:6px 4px; line-height:1.5; }
+.game-item-back { display:inline-flex; margin:10px 4px; text-decoration:none; }

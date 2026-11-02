@@ -48,7 +48,7 @@ function Bag() {
     {bag.map((o) => <div className="game-bag-box" key={o.id}>
       {o.item.icon_url ? <img src={o.item.icon_url} alt="" /> : null}
       <div>
-        <div className="game-item-name">{o.item.name}</div>
+        <Link to="/item/$id" params={{ id: o.item.id }} search={{ own: o.id }} className="game-item-name">{o.item.name}</Link>
         <div>
           <Button variant="ghost" className="game-text-link" disabled={busy === o.id} onClick={() => act("equip_item", o.id, `Bu ${slotInfo(o.item.slot).label.toLowerCase()} geyindiniz.`)}>Geyin</Button>{" | "}
           <Button variant="ghost" className="game-text-link" disabled={busy === o.id} onClick={() => { if (confirm(`${sellPrice(o.price_paid)} qızıla satılsın?`)) void act("sell_item", o.id, `Eşya ${sellPrice(o.price_paid)} qızıla satıldı.`); }}>Sat</Button>
