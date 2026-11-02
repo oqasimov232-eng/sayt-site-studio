@@ -35,7 +35,7 @@ function Battle() {
   const mob = b.game_mobs as { name: string; level: number } | null;
   const last = ((b.log as Round[]) ?? [])[0];
   const finalHit = last?.lines[0]?.match(/ vurdu (Başa|Sinəyə|Gövdəyə|Ayağa)(?: (\d+)(\(krit\))?)?/);
-  const finalHitText = finalHit
+  const finalHitText = finalHit?.[1]
     ? `Sən ${finalHit[1].toLocaleLowerCase("az")} ${finalHit[2] ? `${finalHit[2]} zərbə vurdun${finalHit[3] ? " (krit)" : ""}.` : last?.lines[0]?.endsWith("yayındı") ? "vurdun, mob yayındı." : "vurdun, zərbə dəf edildi."}`
     : "";
   async function hit() {
