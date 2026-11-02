@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { GameShell } from "@/components/game-shell";
@@ -14,11 +15,12 @@ function MobPage() {
   const { user } = Route.useRouteContext();
   const { id } = Route.useParams();
   const { data: m } = useSuspenseQuery(mobQuery(id));
+  const navigate = useNavigate();
   return <GameShell userId={user.id}>
     {!m ? <p className="game-inset">Mob tapılmadı.</p> : <div className="game-mob-detail">
       <div className="game-mob-name">{m.name} [{m.level}]</div>
       {m.image_url && <img className="game-mob-photo" src={m.image_url} alt={m.name} />}
-      <button type="button" className="game-mob-attack" onClick={() => toast("Döyüş sistemi tezliklə")}>Hucum et</button>
+      <button type="button" className="game-mob-attack" onClick={async () => { const { data, error } = await supabase.rpc("start_mob_battle", { _mob: m.id }); if (error) { toast(error.message); return; } await navigate({ to: "/battle/$id", params: { id: data } }); }}>Hucum et</button>
       <div>» <b>Merhele:</b> {m.level}</div>
       <div>» <b>Canı:</b> {m.hp}</div>
       <div>» <b>Müdafiesi:</b> {m.defense}</div>

@@ -32,6 +32,7 @@ import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedShopRouteImport } from './routes/_authenticated/shop'
 import { Route as AuthenticatedStaffRouteImport } from './routes/_authenticated/staff'
 import { Route as AuthenticatedWarriorRouteImport } from './routes/_authenticated/warrior'
+import { Route as AuthenticatedBattleIdRouteImport } from './routes/_authenticated/battle.$id'
 import { Route as AuthenticatedItemIdRouteImport } from './routes/_authenticated/item.$id'
 import { Route as AuthenticatedMobIdRouteImport } from './routes/_authenticated/mob.$id'
 
@@ -150,6 +151,11 @@ const AuthenticatedWarriorRoute = AuthenticatedWarriorRouteImport.update({
   path: '/warrior',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedBattleIdRoute = AuthenticatedBattleIdRouteImport.update({
+  id: '/battle/$id',
+  path: '/battle/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedItemIdRoute = AuthenticatedItemIdRouteImport.update({
   id: '/item/$id',
   path: '/item/$id',
@@ -184,6 +190,7 @@ export interface FileRoutesByFullPath {
   '/shop': typeof AuthenticatedShopRoute
   '/staff': typeof AuthenticatedStaffRoute
   '/warrior': typeof AuthenticatedWarriorRoute
+  '/battle/$id': typeof AuthenticatedBattleIdRoute
   '/item/$id': typeof AuthenticatedItemIdRoute
   '/mob/$id': typeof AuthenticatedMobIdRoute
 }
@@ -210,6 +217,7 @@ export interface FileRoutesByTo {
   '/shop': typeof AuthenticatedShopRoute
   '/staff': typeof AuthenticatedStaffRoute
   '/warrior': typeof AuthenticatedWarriorRoute
+  '/battle/$id': typeof AuthenticatedBattleIdRoute
   '/item/$id': typeof AuthenticatedItemIdRoute
   '/mob/$id': typeof AuthenticatedMobIdRoute
 }
@@ -238,6 +246,7 @@ export interface FileRoutesById {
   '/_authenticated/shop': typeof AuthenticatedShopRoute
   '/_authenticated/staff': typeof AuthenticatedStaffRoute
   '/_authenticated/warrior': typeof AuthenticatedWarriorRoute
+  '/_authenticated/battle/$id': typeof AuthenticatedBattleIdRoute
   '/_authenticated/item/$id': typeof AuthenticatedItemIdRoute
   '/_authenticated/mob/$id': typeof AuthenticatedMobIdRoute
 }
@@ -266,6 +275,7 @@ export interface FileRouteTypes {
     | '/shop'
     | '/staff'
     | '/warrior'
+    | '/battle/$id'
     | '/item/$id'
     | '/mob/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -292,6 +302,7 @@ export interface FileRouteTypes {
     | '/shop'
     | '/staff'
     | '/warrior'
+    | '/battle/$id'
     | '/item/$id'
     | '/mob/$id'
   id:
@@ -319,6 +330,7 @@ export interface FileRouteTypes {
     | '/_authenticated/shop'
     | '/_authenticated/staff'
     | '/_authenticated/warrior'
+    | '/_authenticated/battle/$id'
     | '/_authenticated/item/$id'
     | '/_authenticated/mob/$id'
   fileRoutesById: FileRoutesById
@@ -492,6 +504,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWarriorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/battle/$id': {
+      id: '/_authenticated/battle/$id'
+      path: '/battle/$id'
+      fullPath: '/battle/$id'
+      preLoaderRoute: typeof AuthenticatedBattleIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/item/$id': {
       id: '/_authenticated/item/$id'
       path: '/item/$id'
@@ -530,6 +549,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedShopRoute: typeof AuthenticatedShopRoute
   AuthenticatedStaffRoute: typeof AuthenticatedStaffRoute
   AuthenticatedWarriorRoute: typeof AuthenticatedWarriorRoute
+  AuthenticatedBattleIdRoute: typeof AuthenticatedBattleIdRoute
   AuthenticatedItemIdRoute: typeof AuthenticatedItemIdRoute
   AuthenticatedMobIdRoute: typeof AuthenticatedMobIdRoute
 }
@@ -555,6 +575,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedShopRoute: AuthenticatedShopRoute,
   AuthenticatedStaffRoute: AuthenticatedStaffRoute,
   AuthenticatedWarriorRoute: AuthenticatedWarriorRoute,
+  AuthenticatedBattleIdRoute: AuthenticatedBattleIdRoute,
   AuthenticatedItemIdRoute: AuthenticatedItemIdRoute,
   AuthenticatedMobIdRoute: AuthenticatedMobIdRoute,
 }

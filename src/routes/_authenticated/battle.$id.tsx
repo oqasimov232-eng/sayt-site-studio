@@ -1,0 +1,67 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { GameShell } from "@/components/game-shell";
+import { gameHead, profileQuery } from "@/lib/game-data";
+import { supabase } from "@/integrations/supabase/client";
+
+const battleQuery = (id: string) => queryOptions({
+  queryKey: ["battle", id],
+  queryFn: async () => {
+    const { data, error } = await supabase.from("mob_battles").select("*, game_mobs(name,level)").eq("id", id).maybeSingle();
+    if (error) throw error;
+    return data;
+  },
+});
+
+export const Route = createFileRoute("/_authenticated/battle/$id")({
+  loader: async ({ context, params }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(battleQuery(params.id))]); },
+  head: () => gameHead("Döyüş", "Mobla döyüş raundları."), component: Battle,
+});
+
+const attacks = ["Başdan", "Sineden", "Gövdeden", "Ayaqdan"];
+const defends = ["Baş ve Sine", "Sine ve Gövde", "Gövde ve Ayaq", "Ayaq ve Baş"];
+type Round = { round: number; lines: string[] };
+
+function Battle() {
+  const { user } = Route.useRouteContext();
+  const { id } = Route.useParams();
+  const { data: p } = useSuspenseQuery(profileQuery(user.id));
+  const { data: b } = useSuspenseQuery(battleQuery(id));
+  const cache = useQueryClient();
+  const [att, setAtt] = useState(0); const [def, setDef] = useState(0);
+  const [busy, setBusy] = useState(false); const [msg, setMsg] = useState("");
+  if (!b) return <GameShell userId={user.id}><p className="game-inset">Döyüş tapılmadı.</p></GameShell>;
+  const mob = b.game_mobs as { name: string; level: number } | null;
+  const log = (b.log as Round[]) ?? [];
+  async function hit() {
+    setBusy(true); setMsg("");
+    const { error } = await supabase.rpc("mob_battle_hit", { _id: id, _attack: att, _defend: def });
+    setBusy(false);
+    if (error) { setMsg(error.message); return; }
+    await cache.invalidateQueries({ queryKey: ["battle", id] });
+    await cache.invalidateQueries({ queryKey: ["profile", user.id] });
+  }
+  return <GameShell userId={user.id}>
+    <div className="game-battle">
+      <div className="game-battle-box"><Link to="/warrior" className="game-battle-nick">{p.login}</Link> [{p.level}]({b.player_hp}/{b.player_max})</div>
+      <div className="game-battle-vs">vs</div>
+      <div className="game-battle-box"><b>{mob?.name} [{mob?.level}]</b>({b.mob_hp}/{b.mob_max})</div>
+      {b.status === "active" ? <>
+        <div className="game-battle-round">Raund: {b.round}</div>
+        <b>Hucum:</b>
+        <select className="game-battle-select" value={att} onChange={(e) => setAtt(Number(e.target.value))}>{attacks.map((t, i) => <option key={t} value={i}>{t}</option>)}</select>
+        <b>Müdafie:</b>
+        <select className="game-battle-select" value={def} onChange={(e) => setDef(Number(e.target.value))}>{defends.map((t, i) => <option key={t} value={i}>{t}</option>)}</select>
+        <button type="button" className="game-mob-attack" disabled={busy} onClick={hit}>Vur</button>
+      </> : <div className="game-battle-result">
+        {b.status === "won" ? <><b>Siz qalib gəldiniz!</b><div>Mükafat: +16 təcrübə, +10 qızıl</div></> : b.status === "lost" ? <b>Siz məğlub oldunuz.</b> : <b>Heç-heçə.</b>}
+        <div><Link to="/game">Ana səhifə</Link> | <Link to="/mobs">Vehşi Moblar</Link></div>
+      </div>}
+      {msg && <p role="status" className="game-flash">{msg}</p>}
+      <div className="wap-divider" />
+      {b.status === "active" && log.length === 0 && <i className="game-battle-hint">Qalib geldiyiniz halda tecrübe,Qızıl ve eşya qazanmaq şansınız var.</i>}
+      {log.map((r) => <div key={r.round} className="game-battle-log"><div className="game-battle-round">Raund {r.round}</div>{r.lines.map((l, i) => <div key={i}>{l}</div>)}</div>)}
+    </div>
+  </GameShell>;
+}

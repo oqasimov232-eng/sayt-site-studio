@@ -318,3 +318,13 @@
 .game-mob-attack { margin:0 2px 4px; padding:2px 20px; min-width:106px; height:24px; border:0; border-radius:999px; background:var(--wap-button-image) center/100% 100% no-repeat; color:var(--primary-foreground); font-size:13px; }
 .game-mob-stat { color:var(--wap-mob-stat); }
 .game-mob-back { display:block; padding:30px 6px 6px; color:var(--primary); font-weight:bold; text-decoration:none; }
+.game-battle { display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:4px 0; }
+.game-battle-box { align-self:stretch; margin:2px 6px; padding:4px 8px; border:1px solid var(--border); background:var(--wap-texture-image, transparent); }
+.game-battle-nick { color:var(--primary); font-weight:bold; text-decoration:none; }
+.game-battle-vs { font-weight:bold; }
+.game-battle-round { color:var(--wap-mob-stat); }
+.game-battle-select { width:60%; max-width:240px; padding:4px 8px; border:1px solid var(--border); background:var(--card); color:var(--foreground); }
+.game-battle-hint { color:var(--wap-mob-stat); font-size:12px; }
+.game-battle-log { padding:2px 4px; font-size:12px; }
+.game-battle-result { padding:6px 4px; display:flex; flex-direction:column; gap:4px; }
+.game-battle-result a { text-decoration:none; color:var(--primary); }
