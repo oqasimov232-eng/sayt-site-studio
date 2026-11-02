@@ -37,27 +37,13 @@ export function WapFooter() {
 export type MenuItem = { icon: string; label: string; to?: string; search?: Record<string, string>; onClick?: () => void };
 
 export function WapMenu({ items }: { items: MenuItem[] }) {
-  const clearPress = (event: React.PointerEvent<HTMLDivElement>) => {
-    event.currentTarget.querySelectorAll("[data-pressed]").forEach((link) => link.removeAttribute("data-pressed"));
-  };
   return (
     <>
       <div className="wap-divider" />
-      <div
-        onPointerDownCapture={(event) => {
-          clearPress(event);
-          if (!(event.target instanceof Element)) return;
-          const link = event.target.closest("a, button");
-          if (link && event.currentTarget.contains(link)) link.setAttribute("data-pressed", "true");
-        }}
-        onPointerUpCapture={clearPress}
-        onPointerCancelCapture={clearPress}
-        onPointerLeave={clearPress}
-      >
-        <ul>
-          {items.map((m) => {
+      <ul>
+        {items.map((m) => {
            const inner = (<><img src={m.icon} alt="" /><span>{m.label}</span></>);
-          const cls = "wap-menu-link";
+           const cls = "wap-menu-link";
           return (
             <li key={m.label} className="wap-dots">
               {m.to ? (
@@ -68,8 +54,7 @@ export function WapMenu({ items }: { items: MenuItem[] }) {
             </li>
           );
         })}
-        </ul>
-      </div>
+      </ul>
       <div className="wap-divider" />
     </>
   );
