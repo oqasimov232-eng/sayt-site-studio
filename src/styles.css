@@ -299,3 +299,6 @@
 .game-bank-head img { width:50px; height:50px; object-fit:contain; flex:0 0 auto; }
 .game-bank-plan { padding:4px 0 2px; border-bottom:1px dotted var(--wap-menu-border); }
 .game-bank-plan .game-text-link { padding-left:5px; font-weight:bold; }
+.game-bank-content { display:contents; }
+.game-bank-content a, .game-bank-content button.game-text-link { -webkit-tap-highlight-color:var(--game-link-pressed); }
+.game-bank-content [data-bank-pressed] { color:var(--game-link-pressed) !important; background:transparent !important; }

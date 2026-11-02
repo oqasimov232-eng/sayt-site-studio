@@ -1,12 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, type ReactNode, type PointerEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { GameShell, GameRow } from "@/components/game-shell";
 import { gameHead, profileQuery } from "@/lib/game-data";
 import { supabase } from "@/integrations/supabase/client";
-import { gameAssets } from "@/lib/game-assets";
 import moneybag from "@/assets/game-bank-moneybag.png.asset.json";
 
 const plans = [
@@ -39,6 +38,23 @@ function left(ms: number) {
   return `${d} gün ${h} saat ${m} dəq`;
 }
 
+function BankShell({ userId, children }: { userId: string; children: ReactNode }) {
+  const clearPress = (event: PointerEvent<HTMLDivElement>) => {
+    event.currentTarget.querySelectorAll("[data-bank-pressed]").forEach((link) => link.removeAttribute("data-bank-pressed"));
+  };
+  return <GameShell userId={userId}><div className="game-bank-content"
+    onPointerDownCapture={(event) => {
+      clearPress(event);
+      if (!(event.target instanceof Element)) return;
+      const link = event.target.closest("a, button.game-text-link");
+      if (link && event.currentTarget.contains(link)) link.setAttribute("data-bank-pressed", "true");
+    }}
+    onPointerUpCapture={clearPress}
+    onPointerCancelCapture={clearPress}
+    onPointerLeave={clearPress}
+  >{children}</div></GameShell>;
+}
+
 function Bank() {
   const { user } = Route.useRouteContext();
   const { data } = useSuspenseQuery(depositsQuery);
@@ -46,7 +62,7 @@ function Bank() {
   const [view, setView] = useState<string>("menu");
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
-  const go = (v: string) => { setTimeout(() => setView(v), 160); };
+  const go = (v: string) => setView(v);
   const active = data.filter((d) => !d.withdrawn_at);
   const mine = active.find((d) => d.user_id === user.id);
   const earned = data.filter((d) => d.user_id === user.id && d.withdrawn_at).reduce((s, d) => s + d.profit, 0);
@@ -74,7 +90,7 @@ function Bank() {
     <GameRow><Link to="/game">Menyu</Link></GameRow></>;
 
   const plan = plans.find((p) => p.id === view);
-  if (plan) return <GameShell userId={user.id}>
+  if (plan) return <BankShell userId={user.id}>
     <div className="wap-title">{plan.name}</div>
     <div className="game-inset">Bank hesabına xoş gəldiz, siz {plan.name} əldə etmək istəyirsiniz, bunun üçün banka qoyduğunuz qızıl {plan.days} gün bankda qalmalıdır və {plan.days} gündən sonra siz {plan.pct} daha çox qızıl götürəcəksiniz.<br /><br />Qeyd: Qızılınızı götürmək üçün {plan.days} gün sonra banka daxil olmalısınız.</div>
     {mine ? <p className="game-inset">Sizin bankda artıq qızılınız var. Əvvəlcə onu götürün.</p> : <>
@@ -83,9 +99,9 @@ function Bank() {
       <Button className="wap-btn" disabled={busy} onClick={() => deposit(plan.id)}>Təsdiq</Button>
     </>}
     {back}
-  </GameShell>;
+  </BankShell>;
 
-  if (view === "account") return <GameShell userId={user.id}>
+  if (view === "account") return <BankShell userId={user.id}>
     <div className="wap-title">Sizin Bank Hesabınız</div>
     {!mine ? <p className="game-inset">Hal hazırda sizin bankda qızılınız yoxdur</p> : <div className="game-inset">
       <div>Bölmə: <b>{planName(mine.plan)}</b> ({mine.percent}%)</div>
@@ -96,9 +112,9 @@ function Bank() {
       {new Date(mine.matures_at).getTime() <= Date.now() && <Button className="wap-btn" disabled={busy} onClick={() => withdraw(mine.id)}>Qızılları Götür ({mine.amount + mine.profit})</Button>}
     </div>}
     {back}
-  </GameShell>;
+  </BankShell>;
 
-  if (view === "users") return <GameShell userId={user.id}>
+  if (view === "users") return <BankShell userId={user.id}>
     <div className="wap-title">Bankdan istifadə edənlər ({active.length})</div>
     {active.length === 0 && <p className="game-inset">Hal hazırda heç kim bankdan istifadə etmir</p>}
     {active.map((d) => <div className="game-inset" key={d.id}>
@@ -109,14 +125,14 @@ function Bank() {
       <div>{new Date(d.matures_at).getTime() <= Date.now() ? "İstədiyi vaxt qızılını götürə bilər" : `Qalan vaxt: ${left(new Date(d.matures_at).getTime() - Date.now())}`}</div>
     </div>)}
     {back}
-  </GameShell>;
+  </BankShell>;
 
-  return <GameShell userId={user.id}>
+  return <BankShell userId={user.id}>
     <div className="game-bank-head"><img src={moneybag.url} alt="" />Bank Sistemi</div>
     <GameRow><Button variant="ghost" className="game-text-link" onClick={() => go("account")}>Sizin Bank Hesabınız</Button></GameRow>
     <GameRow><Button variant="ghost" className="game-text-link" onClick={() => go("users")}>Bankdan istifade edenler({active.length})</Button></GameRow>
     <div style={{ marginTop: 14 }}>Banka qızıl qoy ve daha çox qızıl götür</div>
     {plans.map((p) => <div className="game-bank-plan" key={p.id}><Button variant="ghost" className="game-text-link" onClick={() => go(p.id)}>{p.name}({p.pct})</Button><div>müddet {p.days} gün(e)</div></div>)}
     <div style={{ marginTop: 14, fontWeight: "bold" }}>Bankdan qazandığınız qizillar({earned})</div>
-  </GameShell>;
+  </BankShell>;
 }

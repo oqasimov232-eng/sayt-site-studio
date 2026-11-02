@@ -18,3 +18,4 @@
 - Nickname authentication resolves the current profile login to an immutable signup alias before applying the shared loginEmail normalization, so paid renames do not modify managed auth records.
 - Help, information and contact are separate protected pages using GameShell and profileQuery; informational copy must distinguish implemented systems from unavailable ones and never infer an administrator from a player's nickname.
 - Items: catalog in game_items (admin-only writes via has_role), ownership in player_items; buy/sell/equip/unequip only through caller-scoped SECURITY DEFINER RPCs; item images stored as data URLs because public buckets are blocked; CharacterFigure renders base + calibrated layers identically in admin and warrior pages.
+- Bank link feedback uses pointer-down/up/cancel handling scoped to BankShell; navigation remains immediate so touch feedback does not delay opening views.
