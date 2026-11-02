@@ -9,9 +9,9 @@ import { gameAssets as a } from "@/lib/game-assets";
 import { allItemsQuery, hasBodyLayer, isAdminQuery, itemSlots, slotInfo, statKeys, type GameItem } from "@/lib/items-data";
 import { supabase } from "@/integrations/supabase/client";
 
-export const Route = createFileRoute("/_authenticated/admin")({
+export const Route = createFileRoute("/_authenticated/admin-items")({
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(isAdminQuery(context.user.id))]); },
-  head: () => gameHead("İdarə heyəti", "Əşya əlavə etmə və kalibrasiya paneli."), component: Admin,
+  head: () => gameHead("Əşya əlavə et", "Əşya əlavə etmə və kalibrasiya paneli."), component: Admin,
 });
 
 type Draft = Omit<GameItem, "id" | "created_at"> & { id?: string };
