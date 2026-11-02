@@ -1,4 +1,8 @@
 # Tasks
+- [ ] Replace branding with uploaded KLAN.AZ logo and favicon.
+- [ ] Match player menu and warrior appearance with real account values.
+- [ ] Implement persistent chat and live online player list matching references.
+- [ ] Verify registration → menu, warrior, chat, online and nickname sign-in.
 - [x] Match reference homepage and registration appearance using uploaded reference crops.
 - [x] Verify registration, nickname sign-in, and opening the player page.
 - [x] Send the preview link for the user to inspect.

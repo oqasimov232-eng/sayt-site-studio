@@ -1,13 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import logo from "@/assets/logo-exact.png.asset.json";
-import registerLogo from "@/assets/register-logo-exact.png.asset.json";
+import logo from "@/assets/klan-logo.png.asset.json";
 
 export function WapLogo({ registration = false }: { registration?: boolean }) {
   return (
     <div className="wap-header">
-      <img className={registration ? "wap-register-logo" : "wap-logo"} src={registration ? registerLogo.url : logo.url} alt={registration ? "KLAN . AZ" : "KLANAZ.COM"} />
+      <img className={registration ? "wap-register-logo" : "wap-logo"} src={logo.url} alt="KLAN.AZ" />
     </div>
   );
 }

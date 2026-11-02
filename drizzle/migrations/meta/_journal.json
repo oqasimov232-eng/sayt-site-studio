@@ -8,6 +8,13 @@
       "when": 1793464650010,
       "tag": "0000_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793591058839,
+      "tag": "0001_player_chat_presence_equipment",
+      "breakpoints": true
     }
   ]
 }

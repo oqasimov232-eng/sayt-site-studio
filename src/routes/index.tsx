@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { loginEmail } from "@/lib/login-email";
 import { WapMenu, WapShell, WapTitle } from "@/components/wap";
 import { Button } from "@/components/ui/button";
-import logo from "@/assets/logo-exact.png.asset.json";
+import logo from "@/assets/klan-logo.png.asset.json";
 import registerIcon from "@/assets/register-exact.png.asset.json";
 import forumIcon from "@/assets/forum-exact.png.asset.json";
 import rankingIcon from "@/assets/ranking-exact.png.asset.json";
@@ -51,7 +51,7 @@ function Index() {
   return (
     <WapShell>
       <div className="wap-language"><span className="underline">Türkce: </span><span className="underline">▧türkce</span></div>
-      <div className="wap-home-logo"><img className="wap-logo" src={logo.url} alt="KLANAZ.COM" /></div>
+      <div className="wap-home-logo"><img className="wap-logo" src={logo.url} alt="KLAN.AZ" /></div>
       <WapTitle>[QANLI EFSANE]</WapTitle>
       <form onSubmit={submit} className="wap-login-form">
         <label htmlFor="login">Login:</label>
