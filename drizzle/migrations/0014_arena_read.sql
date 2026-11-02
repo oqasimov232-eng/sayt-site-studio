@@ -1,0 +1,1 @@
+CREATE POLICY battles_read_active ON public.mob_battles FOR SELECT TO authenticated USING (status = 'active');

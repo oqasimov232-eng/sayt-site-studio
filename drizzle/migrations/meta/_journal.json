@@ -99,6 +99,13 @@
       "when": 1793641640382,
       "tag": "0013_mob_battles",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1793642292867,
+      "tag": "0014_arena_read",
+      "breakpoints": true
     }
   ]
 }
