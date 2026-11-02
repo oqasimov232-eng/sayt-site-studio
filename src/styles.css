@@ -242,17 +242,26 @@
 .game-information p + p { margin-top:16px; }
 .game-contact p { margin:16px 0 7px; }
 .game-contact hr { border:0; border-top:1px solid var(--wap-rule); margin:0 0 23px; }
-.game-figure { position:relative; width:100px; height:160px; flex:none; overflow:hidden; }
-.game-figure-base { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; z-index:1; }
+.game-figure { position:relative; width:140px; height:280px; flex:none; overflow:hidden; }
+.game-figure-base { position:absolute; inset:0; width:140px; height:280px; z-index:1; }
 .game-figure-layer { position:absolute; height:auto; max-width:none; pointer-events:none; }
 .game-flash { padding:5px; border:1px dotted var(--wap-menu-border); margin:5px 0; }
-.game-shop-filter { padding:5px; }
+.game-flash-ok { margin:3px 8px; padding:4px 12px; border-radius:32px; background:var(--foreground); color:var(--wap-ok, #2e9e2e); font-weight:bold; }
+.game-shop-filter { padding:8px 0 0; display:flex; flex-direction:column; align-items:flex-start; gap:3px; font-weight:bold; }
+.game-shop-filter select { width:190px; max-width:100%; padding:2px 6px; border:1px solid var(--wap-title-border); background:var(--wap-input, #f6df8a); font-weight:normal; }
+.game-shop-list .game-shop-row { padding:6px 0; border-bottom:1px solid var(--wap-rule); }
+.game-shop-row a, .game-shop-row button.game-text-link { text-decoration:underline; }
+.game-shop-caption { text-align:center; padding:10px 0 6px; }
+.game-bag-box { display:flex; align-items:center; gap:6px; margin:3px; padding:8px 12px; border:1px solid var(--wap-rule); background:var(--wap-pill) var(--wap-pill-image) repeat; }
+.game-bag-box img { width:44px; height:44px; border:1px solid var(--wap-title-border); }
+.game-bag-box .game-item-name { text-decoration:underline; }
+.game-bag-box button.game-text-link { text-decoration:underline; padding:0; height:auto; }
 .game-inline-icon { display:inline; width:14px; height:14px; vertical-align:middle; }
 .game-admin-form { display:flex; flex-direction:column; gap:6px; }
 .game-admin-form label { display:flex; flex-direction:column; gap:2px; }
 .game-admin-form input:not([type=checkbox]), .game-admin-form select { border:1px solid var(--wap-rule); padding:3px; background:var(--background); }
 .game-admin-icon { width:40px; height:40px; object-fit:contain; border:1px solid var(--wap-rule); }
 .game-admin-stage { display:flex; justify-content:center; padding:10px 0; }
-.game-admin-zoom { width:200px; height:320px; }
+.game-admin-zoom { width:280px; height:560px; }
 .game-admin-zoom .game-figure { transform:scale(2); transform-origin:top left; outline:1px dashed var(--wap-rule); }
 .game-admin-nudge { display:flex; gap:4px; flex-wrap:wrap; }
