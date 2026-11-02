@@ -534,6 +534,10 @@ export type Database = {
     }
     Functions: {
       accept_side_swap: { Args: { _id: string }; Returns: undefined }
+      admin_grant_gold: {
+        Args: { _amount: number; _login: string }
+        Returns: number
+      }
       buy_item: { Args: { _item: string }; Returns: undefined }
       can_receive_mail: { Args: { _recipient: string }; Returns: boolean }
       equip_item: { Args: { _id: string }; Returns: undefined }

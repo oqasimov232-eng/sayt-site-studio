@@ -43,6 +43,13 @@
       "when": 1793625521537,
       "tag": "0005_items_shop_bag_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793630046573,
+      "tag": "0006_admin_grant_gold",
+      "breakpoints": true
     }
   ]
 }
