@@ -27,14 +27,18 @@ function readImage(file: File): Promise<string> {
 
 /** Number field that can be fully cleared without snapping back to 0 while typing. */
 function NumInput({ value, onChange }: { value: number; onChange: (n: number) => void }) {
-  const [text, setText] = useState(String(value));
-  useEffect(() => { if (Number(text) !== value) setText(String(value)); /* eslint-disable-line react-hooks/exhaustive-deps */ }, [value]);
+  const show = (v: number) => (v === 0 ? "" : String(v));
+  const [text, setText] = useState(show(value));
+  useEffect(() => { if (Number(text || 0) !== value) setText(show(value)); /* eslint-disable-line react-hooks/exhaustive-deps */ }, [value]);
   return (
     <input
+      type="text"
       inputMode="numeric"
+      placeholder="0"
       value={text}
+      onFocus={(e) => e.currentTarget.select()}
       onChange={(e) => {
-        const raw = e.target.value.replace(/[^0-9]/g, "");
+        const raw = e.target.value.replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "");
         setText(raw);
         onChange(raw === "" ? 0 : Math.trunc(Number(raw)));
       }}
