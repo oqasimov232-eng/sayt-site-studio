@@ -8,8 +8,10 @@ import { gameHead, profileQuery } from "@/lib/game-data";
 import { gameAssets as a } from "@/lib/game-assets";
 import { shopItemsQuery, shopLevels } from "@/lib/items-data";
 import { supabase } from "@/integrations/supabase/client";
-import giftIcon from "@/assets/shop-gift.png";
-import shieldIcon from "@/assets/shop-shield.png";
+import energyIc from "@/assets/shop-icon-energy.png.asset.json";
+import giftIc from "@/assets/shop-icon-gift.png.asset.json";
+import avatarIc from "@/assets/shop-icon-avatar.png.asset.json";
+import shieldIc from "@/assets/shop-icon-shield.png.asset.json";
 
 export const Route = createFileRoute("/_authenticated/shop")({
   loader: ({ context }) => context.queryClient.ensureQueryData(profileQuery(context.user.id)),
@@ -42,10 +44,10 @@ function Shop() {
       <div className="game-shop-filter">Döyüşde istifade olunan mecunlar:<select aria-label="Döyüş mecunları"><option>Can mecunları</option></select><Button className="wap-btn" onClick={soon}>Ok</Button></div>
       <div className="game-shop-filter">Vaxt ile istifade olunan mecunlar:<select aria-label="Vaxt mecunları"><option>Can mecunları</option></select><Button className="wap-btn" onClick={soon}>Ok</Button></div>
       <div className="game-shop-filter">Diger Eşyalar:<select aria-label="Digər əşyalar"><option>Temir çekicleri</option></select><Button className="wap-btn" onClick={soon}>Ok</Button></div>
-      <div className="game-shop-links"><GameRow icon={a.energy}><Button variant="ghost" className="game-text-link" onClick={soon}>Enerji al</Button></GameRow>
-      <GameRow icon={giftIcon}><Button variant="ghost" className="game-text-link" onClick={soon}>Hediyye ver</Button></GameRow>
-      <GameRow icon={a.warrior}><Button variant="ghost" className="game-text-link" onClick={soon}>Avatar Al</Button></GameRow>
-      <GameRow icon={shieldIcon}><Button variant="ghost" className="game-text-link" onClick={soon}>Qalxan Statusu</Button></GameRow></div>
+      <div className="game-shop-links"><GameRow icon={energyIc.url}><Button variant="ghost" className="game-text-link" onClick={soon}>Enerji al</Button></GameRow>
+      <GameRow icon={giftIc.url}><Button variant="ghost" className="game-text-link" onClick={soon}>Hediyye ver</Button></GameRow>
+      <GameRow icon={avatarIc.url}><Button variant="ghost" className="game-text-link" onClick={soon}>Avatar Al</Button></GameRow>
+      <GameRow icon={shieldIc.url}><Button variant="ghost" className="game-text-link" onClick={soon}>Qalxan Statusu</Button></GameRow></div>
       <div className="wap-title game-shop-brilliant">Brilliant hesabını artır</div>
       <div className="game-shop-sim"><Button variant="ghost" className="game-text-link" onClick={soon}>Sim kontur \ Portmanat kod</Button></div>
     </> : <ShopLevel level={level} userId={user.id} onBought={setMsg} onBack={() => setLevel(null)} />}
