@@ -25,6 +25,23 @@ function readImage(file: File): Promise<string> {
   });
 }
 
+/** Number field that can be fully cleared without snapping back to 0 while typing. */
+function NumInput({ value, onChange }: { value: number; onChange: (n: number) => void }) {
+  const [text, setText] = useState(String(value));
+  useEffect(() => { if (Number(text) !== value) setText(String(value)); /* eslint-disable-line react-hooks/exhaustive-deps */ }, [value]);
+  return (
+    <input
+      inputMode="numeric"
+      value={text}
+      onChange={(e) => {
+        const raw = e.target.value.replace(/[^0-9]/g, "");
+        setText(raw);
+        onChange(raw === "" ? 0 : Math.trunc(Number(raw)));
+      }}
+    />
+  );
+}
+
 function Admin() {
   const { user } = Route.useRouteContext();
   const { data: isAdmin } = useSuspenseQuery(isAdminQuery(user.id));
