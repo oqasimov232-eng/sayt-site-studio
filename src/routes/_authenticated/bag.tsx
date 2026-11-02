@@ -20,7 +20,7 @@ function Bag() {
     const { error } = await supabase.rpc(fn, { _id: id });
     setBusy("");
     if (error) { toast(error.message); return; }
-    await Promise.all([cache.invalidateQueries({ queryKey: ["owned", user.id] }), cache.invalidateQueries({ queryKey: ["profile", user.id] })]);
+    await Promise.all([cache.invalidateQueries({ queryKey: ["owned", user.id] }), cache.invalidateQueries({ queryKey: ["profile", user.id] }), cache.invalidateQueries({ queryKey: ["sysmsg", user.id] })]);
     setMsg(ok);
   }
   const footer = <div className="game-bag-footer">

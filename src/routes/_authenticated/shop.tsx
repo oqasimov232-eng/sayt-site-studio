@@ -63,7 +63,7 @@ function ShopLevel({ level, userId, onBought, onBack }: { level: number; userId:
     const { error } = await supabase.rpc("buy_item", { _item: id });
     setBusy("");
     if (error) { toast(error.message); return; }
-    await Promise.all([cache.invalidateQueries({ queryKey: ["profile", userId] }), cache.invalidateQueries({ queryKey: ["owned", userId] })]);
+    await Promise.all([cache.invalidateQueries({ queryKey: ["profile", userId] }), cache.invalidateQueries({ queryKey: ["owned", userId] }), cache.invalidateQueries({ queryKey: ["sysmsg", userId] })]);
     onBought("Emeliyyat yerine yetirildi. Eşya çantaya göndərildi.");
   }
   return <>
