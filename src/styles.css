@@ -179,7 +179,7 @@
 .game-online-player { padding:3px; font-weight:bold; border-bottom:1px dotted var(--wap-rule); }
 .game-online-player a { text-decoration:none; }
 .game-online-rule { border:0; border-top:1px solid var(--wap-rule); margin:6px 0 7px; }
-.game-text-link { display:inline; padding:0; height:auto; min-height:0; border:0; border-radius:0; font:inherit; vertical-align:baseline; color:var(--primary); text-decoration:underline; white-space:normal; }
+.game-text-link { display:inline; padding:0; height:auto; min-height:0; border:0; border-radius:0; font:inherit; vertical-align:baseline; color:var(--primary); text-decoration:none; white-space:normal; }
 .game-text-link:hover { background:transparent; color:var(--primary); }
 .game-chat-tabs { margin:15px 0; }
 .game-chat-form { margin-bottom:8px; display:flex; flex-direction:column; align-items:flex-start; }
@@ -251,12 +251,12 @@
 .game-shop-filter { padding:8px 0 0; display:flex; flex-direction:column; align-items:flex-start; gap:3px; font-weight:bold; }
 .game-shop-filter select { width:171px; height:22px; max-width:100%; padding:2px 6px; border:1px solid var(--wap-title-border); background:var(--wap-input, #f6df8a); font-weight:normal; }
 .game-shop-list .game-shop-row { padding:6px 0; border-bottom:1px solid var(--wap-rule); }
-.game-shop-row a, .game-shop-row button.game-text-link { text-decoration:underline; }
+.game-shop-row a, .game-shop-row button.game-text-link { text-decoration:none; }
 .game-shop-caption { text-align:center; padding:10px 0 6px; }
 .game-bag-box { display:flex; align-items:center; gap:4px; margin:3px; padding:12px 10px; border:1px solid var(--wap-rule); background:var(--wap-pill) var(--wap-pill-image) repeat; }
 .game-bag-box img { width:40px; height:40px; border:1px solid var(--wap-title-border); }
 .game-bag-box .game-item-name { text-decoration:underline; }
-.game-bag-box button.game-text-link { text-decoration:underline; padding:0; height:auto; }
+.game-bag-box button.game-text-link { text-decoration:none; padding:0; height:auto; }
 .game-inline-icon { display:inline; width:14px; height:14px; vertical-align:middle; }
 .game-admin-form { display:flex; flex-direction:column; gap:6px; }
 .game-admin-form label { display:flex; flex-direction:column; gap:2px; }
@@ -280,7 +280,7 @@
 .game-shop-sim { padding:16px 6px 14px; }
 .game-mail-link { display:inline-flex; align-items:center; margin-left:6px; color:var(--game-mail); }
 .game-sysmsg { margin:4px 0; }
-.game-sysmsg button.game-text-link { padding:0; height:auto; text-decoration:underline; }
+.game-sysmsg button.game-text-link { padding:0; height:auto; text-decoration:none; }
 .game-menu-group + .game-menu-group > .wap-divider { margin-top:8px; }
 .game-bag-footer .game-row { border-bottom:0; margin-top:10px; }
 .game-bag-footer .wap-divider { margin-bottom:6px; }
@@ -293,3 +293,8 @@
 .game-online-player a { cursor:pointer; text-decoration:none; display:block; padding:4px 0; }
 
 .game-mail-count { margin-left:2px; font-size:11px; font-weight:bold; color:var(--game-mail); }
+.game-shell a, .game-shell button { text-decoration:none !important; }
+.game-bank-head { display:flex; align-items:center; gap:4px; padding:2px 0 14px; border-bottom:1px solid var(--wap-menu-border); font-weight:bold; }
+.game-bank-head img { width:40px; height:40px; object-fit:contain; }
+.game-bank-plan { padding:4px 0 2px; border-bottom:1px dotted var(--wap-menu-border); }
+.game-bank-plan .game-text-link { padding-left:5px; font-weight:bold; }
