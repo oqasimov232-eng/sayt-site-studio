@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedBagRouteImport } from './routes/_authenticated/bag'
 import { Route as AuthenticatedBankRouteImport } from './routes/_authenticated/bank'
+import { Route as AuthenticatedBrilliantRouteImport } from './routes/_authenticated/brilliant'
 import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
 import { Route as AuthenticatedContactRouteImport } from './routes/_authenticated/contact'
 import { Route as AuthenticatedForumRouteImport } from './routes/_authenticated/forum'
@@ -57,6 +58,11 @@ const AuthenticatedBagRoute = AuthenticatedBagRouteImport.update({
 const AuthenticatedBankRoute = AuthenticatedBankRouteImport.update({
   id: '/bank',
   path: '/bank',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedBrilliantRoute = AuthenticatedBrilliantRouteImport.update({
+  id: '/brilliant',
+  path: '/brilliant',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedChatRoute = AuthenticatedChatRouteImport.update({
@@ -137,6 +143,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRoute
   '/bag': typeof AuthenticatedBagRoute
   '/bank': typeof AuthenticatedBankRoute
+  '/brilliant': typeof AuthenticatedBrilliantRoute
   '/chat': typeof AuthenticatedChatRoute
   '/contact': typeof AuthenticatedContactRoute
   '/forum': typeof AuthenticatedForumRoute
@@ -158,6 +165,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminRoute
   '/bag': typeof AuthenticatedBagRoute
   '/bank': typeof AuthenticatedBankRoute
+  '/brilliant': typeof AuthenticatedBrilliantRoute
   '/chat': typeof AuthenticatedChatRoute
   '/contact': typeof AuthenticatedContactRoute
   '/forum': typeof AuthenticatedForumRoute
@@ -181,6 +189,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/bag': typeof AuthenticatedBagRoute
   '/_authenticated/bank': typeof AuthenticatedBankRoute
+  '/_authenticated/brilliant': typeof AuthenticatedBrilliantRoute
   '/_authenticated/chat': typeof AuthenticatedChatRoute
   '/_authenticated/contact': typeof AuthenticatedContactRoute
   '/_authenticated/forum': typeof AuthenticatedForumRoute
@@ -204,6 +213,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/bag'
     | '/bank'
+    | '/brilliant'
     | '/chat'
     | '/contact'
     | '/forum'
@@ -225,6 +235,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/bag'
     | '/bank'
+    | '/brilliant'
     | '/chat'
     | '/contact'
     | '/forum'
@@ -247,6 +258,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/bag'
     | '/_authenticated/bank'
+    | '/_authenticated/brilliant'
     | '/_authenticated/chat'
     | '/_authenticated/contact'
     | '/_authenticated/forum'
@@ -311,6 +323,13 @@ declare module '@tanstack/react-router' {
       path: '/bank'
       fullPath: '/bank'
       preLoaderRoute: typeof AuthenticatedBankRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/brilliant': {
+      id: '/_authenticated/brilliant'
+      path: '/brilliant'
+      fullPath: '/brilliant'
+      preLoaderRoute: typeof AuthenticatedBrilliantRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/chat': {
@@ -418,6 +437,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedBagRoute: typeof AuthenticatedBagRoute
   AuthenticatedBankRoute: typeof AuthenticatedBankRoute
+  AuthenticatedBrilliantRoute: typeof AuthenticatedBrilliantRoute
   AuthenticatedChatRoute: typeof AuthenticatedChatRoute
   AuthenticatedContactRoute: typeof AuthenticatedContactRoute
   AuthenticatedForumRoute: typeof AuthenticatedForumRoute
@@ -438,6 +458,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedBagRoute: AuthenticatedBagRoute,
   AuthenticatedBankRoute: AuthenticatedBankRoute,
+  AuthenticatedBrilliantRoute: AuthenticatedBrilliantRoute,
   AuthenticatedChatRoute: AuthenticatedChatRoute,
   AuthenticatedContactRoute: AuthenticatedContactRoute,
   AuthenticatedForumRoute: AuthenticatedForumRoute,
