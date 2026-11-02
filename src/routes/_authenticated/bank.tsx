@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, type ReactNode, type PointerEvent } from "react";
+import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { GameShell, GameRow } from "@/components/game-shell";
+import { useLinkPress } from "@/components/wap";
 import { gameHead, profileQuery } from "@/lib/game-data";
 import { supabase } from "@/integrations/supabase/client";
 import moneybag from "@/assets/game-bank-moneybag.png.asset.json";
@@ -39,20 +40,8 @@ function left(ms: number) {
 }
 
 function BankShell({ userId, children }: { userId: string; children: ReactNode }) {
-  const clearPress = (event: PointerEvent<HTMLDivElement>) => {
-    event.currentTarget.querySelectorAll("[data-bank-pressed]").forEach((link) => link.removeAttribute("data-bank-pressed"));
-  };
-  return <GameShell userId={userId}><div className="game-bank-content"
-    onPointerDownCapture={(event) => {
-      clearPress(event);
-      if (!(event.target instanceof Element)) return;
-      const link = event.target.closest("a, button.game-text-link");
-      if (link && event.currentTarget.contains(link)) link.setAttribute("data-bank-pressed", "true");
-    }}
-    onPointerUpCapture={clearPress}
-    onPointerCancelCapture={clearPress}
-    onPointerLeave={clearPress}
-  >{children}</div></GameShell>;
+  const press = useLinkPress();
+  return <GameShell userId={userId}><div className="game-bank-content" {...press}>{children}</div></GameShell>;
 }
 
 function Bank() {

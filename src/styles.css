@@ -115,6 +115,7 @@
 .wap-dots { border-bottom:1px dotted var(--wap-menu-border); }
 .wap-dots:last-child { border-bottom:0; }
 .wap-menu-link { display:flex; justify-content:flex-start; align-items:center; gap:5px; width:100%; height:29px; padding:6px; border-radius:0; text-decoration:none; color:var(--primary); font:bold 13px Verdana,Arial,sans-serif; }
+.wap-menu-link[data-pressed] { color:var(--game-link-pressed) !important; background:transparent !important; }
 .wap-menu-link img { width:17px; height:20px; object-fit:contain; flex-shrink:0; }
 .wap-footer { background:var(--wap-dark) var(--wap-header-image) repeat; padding:21px 8px 13px; text-align:center; color:var(--wap-footer-text); font-size:12px; }
 .wap-footer hr { border:0; border-top:1px solid var(--wap-rule); margin:7px 0 0; }
@@ -302,3 +303,4 @@
 .game-bank-content { display:contents; }
 .game-bank-content a, .game-bank-content button.game-text-link { -webkit-tap-highlight-color:var(--game-link-pressed); }
 .game-bank-content [data-bank-pressed] { color:var(--game-link-pressed) !important; background:transparent !important; }
+.game-bank-content [data-pressed] { color:var(--game-link-pressed) !important; background:transparent !important; }
