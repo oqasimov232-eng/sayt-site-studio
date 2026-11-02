@@ -28,7 +28,7 @@ export function GameShell({ userId, children }: { userId: string; children: Reac
     <div className="game-exp"><span>{Math.floor(p.exp / (512 * p.level) * 100)}%</span><progress aria-label="Təcrübə" value={p.exp} max={512 * p.level} /></div>
     {children}
     <footer className="game-footer">
-      <div><Link to="/game">[Menu]</Link> <Link to="/search">[Axtarış]</Link> <Link to="/forum">[Forum]</Link> <Link to="/settings">[Qurğular]</Link></div>
+      <nav aria-label="Oyun keçidləri" className="game-footer-nav"><Link to="/game">[Menu]</Link><Link to="/search" search={{}}>[Axtarış]</Link><Link to="/forum" search={{}}>[Forum]</Link><Link to="/settings" search={{}}>[Qurğular]</Link></nav>
       <div className="game-footer-clock">◷ {time}</div>
       <Button variant="ghost" className="game-exit" onClick={async () => { await supabase.rpc("player_offline"); await supabase.auth.signOut(); await navigate({ to: "/" }); }}>Çıxış ({p.login})</Button>
       <div className="game-footer-language">Türkce: <span className="underline">türkce</span></div>
