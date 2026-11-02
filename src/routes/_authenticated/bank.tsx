@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { GameShell, GameRow } from "@/components/game-shell";
 import { gameHead, profileQuery } from "@/lib/game-data";
 import { supabase } from "@/integrations/supabase/client";
+import { gameAssets } from "@/lib/game-assets";
 
 const plans = [
   { id: "ani", name: "Ani Qazanc", pct: "1%", days: 1 },
@@ -109,14 +110,11 @@ function Bank() {
   </GameShell>;
 
   return <GameShell userId={user.id}>
-    <div className="wap-title">Bank Xidmetleri</div>
+    <div className="game-bank-head"><img src={gameAssets.bank} alt="" />Bank Sistemi</div>
     <GameRow><Button variant="ghost" className="game-text-link" onClick={() => setView("account")}>Sizin Bank Hesabınız</Button></GameRow>
-    <GameRow><Button variant="ghost" className="game-text-link" onClick={() => setView("users")}>Bankdan istifadə edənlər ({active.length})</Button></GameRow>
-    <div className="wap-divider" />
-    <div><b>Banka qızıl qoy və daha çox qızıl götür</b></div>
-    {plans.map((p) => <GameRow key={p.id}><Button variant="ghost" className="game-text-link" onClick={() => setView(p.id)}>{p.name} ({p.pct})</Button> — {p.days} gün</GameRow>)}
-    <div className="wap-divider" />
-    <div>Bankdan qazandığınız qızıllar ({earned})</div>
-    {back}
+    <GameRow><Button variant="ghost" className="game-text-link" onClick={() => setView("users")}>Bankdan istifade edenler({active.length})</Button></GameRow>
+    <div style={{ marginTop: 14 }}>Banka qızıl qoy ve daha çox qızıl götür</div>
+    {plans.map((p) => <div className="game-bank-plan" key={p.id}><Button variant="ghost" className="game-text-link" onClick={() => setView(p.id)}>{p.name}({p.pct})</Button><div>müddet {p.days} gün(e)</div></div>)}
+    <div style={{ marginTop: 14, fontWeight: "bold" }}>Bankdan qazandığınız qizillar({earned})</div>
   </GameShell>;
 }
