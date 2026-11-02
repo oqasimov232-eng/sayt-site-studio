@@ -16,3 +16,4 @@
 - Chat ownership is enforced by RLS and authenticated server functions; presence timestamps and equipment toggles use caller-scoped SQL functions, never player-editable currency columns.
 - Community and personal-account pages use shared authenticated community queries and validated server actions; owner RLS protects mail, links and preferences, while profile edits, paid renames and consensual side swaps use narrow caller-scoped SQL functions to preserve read-only currency.
 - Nickname authentication resolves the current profile login to an immutable signup alias before applying the shared loginEmail normalization, so paid renames do not modify managed auth records.
+- Help, information and contact are separate protected pages using GameShell and profileQuery; informational copy must distinguish implemented systems from unavailable ones and never infer an administrator from a player's nickname.

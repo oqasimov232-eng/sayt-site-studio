@@ -235,3 +235,10 @@
 .settings-side { padding:16px 0; line-height:16px; }
 .settings-side p { margin:16px 0 0; }
 .smile-list { padding:16px 6px; font-size:20px; line-height:32px; }
+.game-help-menu { padding-top:16px; }
+.game-help-menu .game-row:last-child { border-bottom:0; }
+.game-information { line-height:15px; overflow-wrap:anywhere; }
+.game-information p { margin:0 0 16px; }
+.game-information p + p { margin-top:16px; }
+.game-contact p { margin:16px 0 7px; }
+.game-contact hr { border:0; border-top:1px solid var(--wap-rule); margin:0 0 23px; }
