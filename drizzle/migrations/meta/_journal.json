@@ -71,6 +71,13 @@
       "when": 1793633273328,
       "tag": "0009_presence_activity",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1793634204928,
+      "tag": "0010_equip_level_strict",
+      "breakpoints": true
     }
   ]
 }
