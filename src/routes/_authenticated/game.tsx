@@ -5,7 +5,9 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { GameShell, GameRow } from "@/components/game-shell";
 import { gameHead, onlineQuery, profileQuery } from "@/lib/game-data";
-import { gameAssets as a } from "@/lib/game-assets";
+import { gameAssets } from "@/lib/game-assets";
+import transparentDiamond from "@/assets/game-diamond-transparent.png";
+const a = { ...gameAssets, transparentDiamond };
 
 export const Route = createFileRoute("/_authenticated/game")({
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(onlineQuery)]); },
@@ -21,7 +23,7 @@ function Game() {
   const groups: string[][][] = [
     [["ranking", "Günün liderləri"], ["online", `Hal-hazırda Online (${online.length})`, "/online"], ["arena", "Arena"], ["group", "Qrup Döyüşləri"], ["group", "Klan Döyüşləri"], ["chat", "Çat Söhbət", "/chat"], ["forum", "Forum Müzakire", "/forum"]],
     [["task", "Günün Tapşırıqları (6)"], ["castle", "Qorxulu Qalalar"], ["mob", "Vəhşi Moblar"]],
-    [["diamond", "Brilliant Hesabını artır"], ["warrior", `Menim Döyüşçüm [${p.level}]`, "/warrior"], ["bag", `Eşya Çantası (${bagCount}/${bagCapacity})`, "/bag"], ["forge", "Demirçixana"], ["bonus", "Güc Bonusları"], ["settings", "Şexsi Ayarlar", "/settings"]],
+    [["transparentDiamond", "Brilliant Hesabını artır"], ["warrior", `Menim Döyüşçüm [${p.level}]`, "/warrior"], ["bag", `Eşya Çantası (${bagCount}/${bagCapacity})`, "/bag"], ["forge", "Demirçixana"], ["bonus", "Güc Bonusları"], ["settings", "Şexsi Ayarlar", "/settings"]],
     [["city", "Menim Şeherim"], ["vip", "Vip istifadəçi ol"], ["shop", "Merkezi Dükan", "/shop"], ["auction", "Auksion (0)"], ["bank", "Bank Xidmetleri"]],
     [["clan", "Klanlar (0)"], ["ranking", "Top Reyting"], ["admin", "İdare heyeti", "/staff"], ["rules", "Melumat ve Qaydalar", "/help"], ...(isAdmin ? [["settings", "Admin panel", "/admin"]] : [])],
   ];
