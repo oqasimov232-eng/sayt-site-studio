@@ -12,7 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdminItemsRouteImport } from './routes/_authenticated/admin-items'
+import { Route as AuthenticatedAdminMobsRouteImport } from './routes/_authenticated/admin-mobs'
 import { Route as AuthenticatedBagRouteImport } from './routes/_authenticated/bag'
 import { Route as AuthenticatedBankRouteImport } from './routes/_authenticated/bank'
 import { Route as AuthenticatedBrilliantRouteImport } from './routes/_authenticated/brilliant'
@@ -23,6 +25,7 @@ import { Route as AuthenticatedGameRouteImport } from './routes/_authenticated/g
 import { Route as AuthenticatedHelpRouteImport } from './routes/_authenticated/help'
 import { Route as AuthenticatedInformationRouteImport } from './routes/_authenticated/information'
 import { Route as AuthenticatedMessagesRouteImport } from './routes/_authenticated/messages'
+import { Route as AuthenticatedMobsRouteImport } from './routes/_authenticated/mobs'
 import { Route as AuthenticatedOnlineRouteImport } from './routes/_authenticated/online'
 import { Route as AuthenticatedSearchRouteImport } from './routes/_authenticated/search'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
@@ -30,6 +33,7 @@ import { Route as AuthenticatedShopRouteImport } from './routes/_authenticated/s
 import { Route as AuthenticatedStaffRouteImport } from './routes/_authenticated/staff'
 import { Route as AuthenticatedWarriorRouteImport } from './routes/_authenticated/warrior'
 import { Route as AuthenticatedItemIdRouteImport } from './routes/_authenticated/item.$id'
+import { Route as AuthenticatedMobIdRouteImport } from './routes/_authenticated/mob.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -45,9 +49,19 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAdminItemsRoute = AuthenticatedAdminItemsRouteImport.update({
   id: '/admin-items',
   path: '/admin-items',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminMobsRoute = AuthenticatedAdminMobsRouteImport.update({
+  id: '/admin-mobs',
+  path: '/admin-mobs',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedBagRoute = AuthenticatedBagRouteImport.update({
@@ -101,6 +115,11 @@ const AuthenticatedMessagesRoute = AuthenticatedMessagesRouteImport.update({
   path: '/messages',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMobsRoute = AuthenticatedMobsRouteImport.update({
+  id: '/mobs',
+  path: '/mobs',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedOnlineRoute = AuthenticatedOnlineRouteImport.update({
   id: '/online',
   path: '/online',
@@ -136,11 +155,18 @@ const AuthenticatedItemIdRoute = AuthenticatedItemIdRouteImport.update({
   path: '/item/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMobIdRoute = AuthenticatedMobIdRouteImport.update({
+  id: '/mob/$id',
+  path: '/mob/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/admin-items': typeof AuthenticatedAdminItemsRoute
+  '/admin-mobs': typeof AuthenticatedAdminMobsRoute
   '/bag': typeof AuthenticatedBagRoute
   '/bank': typeof AuthenticatedBankRoute
   '/brilliant': typeof AuthenticatedBrilliantRoute
@@ -151,6 +177,7 @@ export interface FileRoutesByFullPath {
   '/help': typeof AuthenticatedHelpRoute
   '/information': typeof AuthenticatedInformationRoute
   '/messages': typeof AuthenticatedMessagesRoute
+  '/mobs': typeof AuthenticatedMobsRoute
   '/online': typeof AuthenticatedOnlineRoute
   '/search': typeof AuthenticatedSearchRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -158,11 +185,14 @@ export interface FileRoutesByFullPath {
   '/staff': typeof AuthenticatedStaffRoute
   '/warrior': typeof AuthenticatedWarriorRoute
   '/item/$id': typeof AuthenticatedItemIdRoute
+  '/mob/$id': typeof AuthenticatedMobIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/admin-items': typeof AuthenticatedAdminItemsRoute
+  '/admin-mobs': typeof AuthenticatedAdminMobsRoute
   '/bag': typeof AuthenticatedBagRoute
   '/bank': typeof AuthenticatedBankRoute
   '/brilliant': typeof AuthenticatedBrilliantRoute
@@ -173,6 +203,7 @@ export interface FileRoutesByTo {
   '/help': typeof AuthenticatedHelpRoute
   '/information': typeof AuthenticatedInformationRoute
   '/messages': typeof AuthenticatedMessagesRoute
+  '/mobs': typeof AuthenticatedMobsRoute
   '/online': typeof AuthenticatedOnlineRoute
   '/search': typeof AuthenticatedSearchRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -180,13 +211,16 @@ export interface FileRoutesByTo {
   '/staff': typeof AuthenticatedStaffRoute
   '/warrior': typeof AuthenticatedWarriorRoute
   '/item/$id': typeof AuthenticatedItemIdRoute
+  '/mob/$id': typeof AuthenticatedMobIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/admin-items': typeof AuthenticatedAdminItemsRoute
+  '/_authenticated/admin-mobs': typeof AuthenticatedAdminMobsRoute
   '/_authenticated/bag': typeof AuthenticatedBagRoute
   '/_authenticated/bank': typeof AuthenticatedBankRoute
   '/_authenticated/brilliant': typeof AuthenticatedBrilliantRoute
@@ -197,6 +231,7 @@ export interface FileRoutesById {
   '/_authenticated/help': typeof AuthenticatedHelpRoute
   '/_authenticated/information': typeof AuthenticatedInformationRoute
   '/_authenticated/messages': typeof AuthenticatedMessagesRoute
+  '/_authenticated/mobs': typeof AuthenticatedMobsRoute
   '/_authenticated/online': typeof AuthenticatedOnlineRoute
   '/_authenticated/search': typeof AuthenticatedSearchRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
@@ -204,13 +239,16 @@ export interface FileRoutesById {
   '/_authenticated/staff': typeof AuthenticatedStaffRoute
   '/_authenticated/warrior': typeof AuthenticatedWarriorRoute
   '/_authenticated/item/$id': typeof AuthenticatedItemIdRoute
+  '/_authenticated/mob/$id': typeof AuthenticatedMobIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/auth'
+    | '/admin'
     | '/admin-items'
+    | '/admin-mobs'
     | '/bag'
     | '/bank'
     | '/brilliant'
@@ -221,6 +259,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/information'
     | '/messages'
+    | '/mobs'
     | '/online'
     | '/search'
     | '/settings'
@@ -228,11 +267,14 @@ export interface FileRouteTypes {
     | '/staff'
     | '/warrior'
     | '/item/$id'
+    | '/mob/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
+    | '/admin'
     | '/admin-items'
+    | '/admin-mobs'
     | '/bag'
     | '/bank'
     | '/brilliant'
@@ -243,6 +285,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/information'
     | '/messages'
+    | '/mobs'
     | '/online'
     | '/search'
     | '/settings'
@@ -250,12 +293,15 @@ export interface FileRouteTypes {
     | '/staff'
     | '/warrior'
     | '/item/$id'
+    | '/mob/$id'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/_authenticated/admin'
     | '/_authenticated/admin-items'
+    | '/_authenticated/admin-mobs'
     | '/_authenticated/bag'
     | '/_authenticated/bank'
     | '/_authenticated/brilliant'
@@ -266,6 +312,7 @@ export interface FileRouteTypes {
     | '/_authenticated/help'
     | '/_authenticated/information'
     | '/_authenticated/messages'
+    | '/_authenticated/mobs'
     | '/_authenticated/online'
     | '/_authenticated/search'
     | '/_authenticated/settings'
@@ -273,6 +320,7 @@ export interface FileRouteTypes {
     | '/_authenticated/staff'
     | '/_authenticated/warrior'
     | '/_authenticated/item/$id'
+    | '/_authenticated/mob/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -304,11 +352,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin-items': {
       id: '/_authenticated/admin-items'
       path: '/admin-items'
       fullPath: '/admin-items'
       preLoaderRoute: typeof AuthenticatedAdminItemsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin-mobs': {
+      id: '/_authenticated/admin-mobs'
+      path: '/admin-mobs'
+      fullPath: '/admin-mobs'
+      preLoaderRoute: typeof AuthenticatedAdminMobsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/bag': {
@@ -381,6 +443,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMessagesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/mobs': {
+      id: '/_authenticated/mobs'
+      path: '/mobs'
+      fullPath: '/mobs'
+      preLoaderRoute: typeof AuthenticatedMobsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/online': {
       id: '/_authenticated/online'
       path: '/online'
@@ -430,11 +499,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedItemIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/mob/$id': {
+      id: '/_authenticated/mob/$id'
+      path: '/mob/$id'
+      fullPath: '/mob/$id'
+      preLoaderRoute: typeof AuthenticatedMobIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedAdminItemsRoute: typeof AuthenticatedAdminItemsRoute
+  AuthenticatedAdminMobsRoute: typeof AuthenticatedAdminMobsRoute
   AuthenticatedBagRoute: typeof AuthenticatedBagRoute
   AuthenticatedBankRoute: typeof AuthenticatedBankRoute
   AuthenticatedBrilliantRoute: typeof AuthenticatedBrilliantRoute
@@ -445,6 +523,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedHelpRoute: typeof AuthenticatedHelpRoute
   AuthenticatedInformationRoute: typeof AuthenticatedInformationRoute
   AuthenticatedMessagesRoute: typeof AuthenticatedMessagesRoute
+  AuthenticatedMobsRoute: typeof AuthenticatedMobsRoute
   AuthenticatedOnlineRoute: typeof AuthenticatedOnlineRoute
   AuthenticatedSearchRoute: typeof AuthenticatedSearchRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
@@ -452,10 +531,13 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedStaffRoute: typeof AuthenticatedStaffRoute
   AuthenticatedWarriorRoute: typeof AuthenticatedWarriorRoute
   AuthenticatedItemIdRoute: typeof AuthenticatedItemIdRoute
+  AuthenticatedMobIdRoute: typeof AuthenticatedMobIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedAdminItemsRoute: AuthenticatedAdminItemsRoute,
+  AuthenticatedAdminMobsRoute: AuthenticatedAdminMobsRoute,
   AuthenticatedBagRoute: AuthenticatedBagRoute,
   AuthenticatedBankRoute: AuthenticatedBankRoute,
   AuthenticatedBrilliantRoute: AuthenticatedBrilliantRoute,
@@ -466,6 +548,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedHelpRoute: AuthenticatedHelpRoute,
   AuthenticatedInformationRoute: AuthenticatedInformationRoute,
   AuthenticatedMessagesRoute: AuthenticatedMessagesRoute,
+  AuthenticatedMobsRoute: AuthenticatedMobsRoute,
   AuthenticatedOnlineRoute: AuthenticatedOnlineRoute,
   AuthenticatedSearchRoute: AuthenticatedSearchRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
@@ -473,6 +556,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedStaffRoute: AuthenticatedStaffRoute,
   AuthenticatedWarriorRoute: AuthenticatedWarriorRoute,
   AuthenticatedItemIdRoute: AuthenticatedItemIdRoute,
+  AuthenticatedMobIdRoute: AuthenticatedMobIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
