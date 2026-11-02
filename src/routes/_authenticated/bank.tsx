@@ -46,6 +46,7 @@ function Bank() {
   const [view, setView] = useState<string>("menu");
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
+  const go = (v: string) => { setTimeout(() => setView(v), 160); };
   const active = data.filter((d) => !d.withdrawn_at);
   const mine = active.find((d) => d.user_id === user.id);
   const earned = data.filter((d) => d.user_id === user.id && d.withdrawn_at).reduce((s, d) => s + d.profit, 0);
@@ -69,7 +70,7 @@ function Bank() {
   }
 
   const back = <><div className="wap-divider" />
-    {view !== "menu" && <GameRow><Button variant="ghost" className="game-text-link" onClick={() => setView("menu")}>Bank Xidmetleri</Button></GameRow>}
+    {view !== "menu" && <GameRow><Button variant="ghost" className="game-text-link" onClick={() => go("menu")}>Bank Xidmetleri</Button></GameRow>}
     <GameRow><Link to="/game">Menyu</Link></GameRow></>;
 
   const plan = plans.find((p) => p.id === view);
@@ -112,10 +113,10 @@ function Bank() {
 
   return <GameShell userId={user.id}>
     <div className="game-bank-head"><img src={moneybag.url} alt="" />Bank Sistemi</div>
-    <GameRow><Button variant="ghost" className="game-text-link" onClick={() => setView("account")}>Sizin Bank Hesabınız</Button></GameRow>
-    <GameRow><Button variant="ghost" className="game-text-link" onClick={() => setView("users")}>Bankdan istifade edenler({active.length})</Button></GameRow>
+    <GameRow><Button variant="ghost" className="game-text-link" onClick={() => go("account")}>Sizin Bank Hesabınız</Button></GameRow>
+    <GameRow><Button variant="ghost" className="game-text-link" onClick={() => go("users")}>Bankdan istifade edenler({active.length})</Button></GameRow>
     <div style={{ marginTop: 14 }}>Banka qızıl qoy ve daha çox qızıl götür</div>
-    {plans.map((p) => <div className="game-bank-plan" key={p.id}><Button variant="ghost" className="game-text-link" onClick={() => setView(p.id)}>{p.name}({p.pct})</Button><div>müddet {p.days} gün(e)</div></div>)}
+    {plans.map((p) => <div className="game-bank-plan" key={p.id}><Button variant="ghost" className="game-text-link" onClick={() => go(p.id)}>{p.name}({p.pct})</Button><div>müddet {p.days} gün(e)</div></div>)}
     <div style={{ marginTop: 14, fontWeight: "bold" }}>Bankdan qazandığınız qizillar({earned})</div>
   </GameShell>;
 }
