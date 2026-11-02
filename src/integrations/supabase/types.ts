@@ -117,6 +117,75 @@ export type Database = {
           },
         ]
       }
+      game_items: {
+        Row: {
+          anti_crit: number
+          anti_dodge: number
+          created_at: string
+          crit: number
+          damage_max: number
+          damage_min: number
+          defense: number
+          dodge: number
+          hp: number
+          icon_url: string
+          id: string
+          in_shop: boolean
+          layer_scale: number
+          layer_url: string
+          layer_x: number
+          layer_y: number
+          level: number
+          name: string
+          price_gold: number
+          slot: string
+        }
+        Insert: {
+          anti_crit?: number
+          anti_dodge?: number
+          created_at?: string
+          crit?: number
+          damage_max?: number
+          damage_min?: number
+          defense?: number
+          dodge?: number
+          hp?: number
+          icon_url?: string
+          id?: string
+          in_shop?: boolean
+          layer_scale?: number
+          layer_url?: string
+          layer_x?: number
+          layer_y?: number
+          level?: number
+          name: string
+          price_gold?: number
+          slot: string
+        }
+        Update: {
+          anti_crit?: number
+          anti_dodge?: number
+          created_at?: string
+          crit?: number
+          damage_max?: number
+          damage_min?: number
+          defense?: number
+          dodge?: number
+          hp?: number
+          icon_url?: string
+          id?: string
+          in_shop?: boolean
+          layer_scale?: number
+          layer_url?: string
+          layer_x?: number
+          layer_y?: number
+          level?: number
+          name?: string
+          price_gold?: number
+          slot?: string
+        }
+        Relationships: []
+      }
       player_equipment: {
         Row: {
           equipped: boolean
@@ -136,6 +205,48 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "player_equipment_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_items: {
+        Row: {
+          created_at: string
+          equipped: boolean
+          id: string
+          item_id: string
+          price_paid: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          equipped?: boolean
+          id?: string
+          item_id: string
+          price_paid?: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          equipped?: boolean
+          id?: string
+          item_id?: string
+          price_paid?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_items_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "game_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_items_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -399,29 +510,58 @@ export type Database = {
           },
         ]
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
       accept_side_swap: { Args: { _id: string }; Returns: undefined }
+      buy_item: { Args: { _item: string }; Returns: undefined }
       can_receive_mail: { Args: { _recipient: string }; Returns: boolean }
+      equip_item: { Args: { _id: string }; Returns: undefined }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       login_available: { Args: { _login: string }; Returns: boolean }
       player_heartbeat: { Args: never; Returns: undefined }
       player_offline: { Args: never; Returns: undefined }
       rename_player: { Args: { _login: string }; Returns: undefined }
       resolve_login: { Args: { _login: string }; Returns: string }
+      sell_item: { Args: { _id: string }; Returns: undefined }
       set_player_equipment: {
         Args: { _equipped: boolean; _slot: string }
         Returns: undefined
       }
+      unequip_item: { Args: { _id: string }; Returns: undefined }
       update_player_profile: {
         Args: { _about: string; _birth: string; _gender: string; _name: string }
         Returns: undefined
       }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -548,6 +688,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const

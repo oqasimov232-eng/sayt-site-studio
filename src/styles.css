@@ -242,3 +242,17 @@
 .game-information p + p { margin-top:16px; }
 .game-contact p { margin:16px 0 7px; }
 .game-contact hr { border:0; border-top:1px solid var(--wap-rule); margin:0 0 23px; }
+.game-figure { position:relative; width:100px; height:160px; flex:none; overflow:hidden; }
+.game-figure-base { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; z-index:1; }
+.game-figure-layer { position:absolute; height:auto; max-width:none; pointer-events:none; }
+.game-flash { padding:5px; border:1px dotted var(--wap-menu-border); margin:5px 0; }
+.game-shop-filter { padding:5px; }
+.game-inline-icon { display:inline; width:14px; height:14px; vertical-align:middle; }
+.game-admin-form { display:flex; flex-direction:column; gap:6px; }
+.game-admin-form label { display:flex; flex-direction:column; gap:2px; }
+.game-admin-form input:not([type=checkbox]), .game-admin-form select { border:1px solid var(--wap-rule); padding:3px; background:var(--background); }
+.game-admin-icon { width:40px; height:40px; object-fit:contain; border:1px solid var(--wap-rule); }
+.game-admin-stage { display:flex; justify-content:center; padding:10px 0; }
+.game-admin-zoom { width:200px; height:320px; }
+.game-admin-zoom .game-figure { transform:scale(2); transform-origin:top left; outline:1px dashed var(--wap-rule); }
+.game-admin-nudge { display:flex; gap:4px; flex-wrap:wrap; }

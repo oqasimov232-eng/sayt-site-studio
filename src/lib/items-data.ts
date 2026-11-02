@@ -1,0 +1,66 @@
+import { queryOptions } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
+
+export type GameItem = Database["public"]["Tables"]["game_items"]["Row"];
+export type OwnedItem = { id: string; equipped: boolean; price_paid: number; item: GameItem };
+
+export const itemSlots = [
+  { slot: "helmet", label: "Dəbilqə", z: 5 },
+  { slot: "armor", label: "Zireh", z: 3 },
+  { slot: "sword", label: "Silah", z: 6 },
+  { slot: "amulet", label: "Amulet", z: 0 },
+  { slot: "ring", label: "Üzük", z: 0 },
+  { slot: "belt", label: "Kəmər", z: 4 },
+  { slot: "gloves", label: "Əlcək", z: 4 },
+  { slot: "boots", label: "Ayaqqabı", z: 2 },
+] as const;
+export type ItemSlot = (typeof itemSlots)[number]["slot"];
+export const slotInfo = (s: string) => itemSlots.find((x) => x.slot === s) ?? itemSlots[0];
+export const hasBodyLayer = (s: string) => slotInfo(s).z > 0;
+
+/** Shop visibility window: player level -1 .. +1 */
+export function shopLevels(level: number) {
+  return [level - 1, level, level + 1].filter((l) => l >= 1);
+}
+export const sellPrice = (paid: number) => Math.floor(paid / 2);
+export const bagCapacity = 24;
+
+export const statKeys = ["damage_min", "damage_max", "hp", "defense", "crit", "anti_crit", "dodge", "anti_dodge"] as const;
+export function totalStats<T extends Record<(typeof statKeys)[number], number>>(base: T, equipped: OwnedItem[]) {
+  const out = { ...base };
+  for (const o of equipped) for (const k of statKeys) out[k] = (out[k] as number) + (o.item[k] ?? 0);
+  return out;
+}
+
+export const shopItemsQuery = (level: number) => queryOptions({
+  queryKey: ["shop", level],
+  queryFn: async () => {
+    const { data, error } = await supabase.from("game_items").select("*").eq("in_shop", true).eq("level", level).order("slot").order("price_gold");
+    if (error) throw error;
+    return data;
+  },
+});
+export const allItemsQuery = queryOptions({
+  queryKey: ["items-all"],
+  queryFn: async () => {
+    const { data, error } = await supabase.from("game_items").select("*").order("level").order("slot");
+    if (error) throw error;
+    return data;
+  },
+});
+export const ownedItemsQuery = (userId: string) => queryOptions({
+  queryKey: ["owned", userId],
+  queryFn: async () => {
+    const { data, error } = await supabase.from("player_items").select("id,equipped,price_paid,item:game_items(*)").eq("user_id", userId).order("created_at");
+    if (error) throw error;
+    return (data ?? []).filter((r) => r.item) as unknown as OwnedItem[];
+  },
+});
+export const isAdminQuery = (userId: string) => queryOptions({
+  queryKey: ["is-admin", userId],
+  queryFn: async () => {
+    const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin");
+    return (data ?? []).length > 0;
+  },
+});
