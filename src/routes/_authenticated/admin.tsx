@@ -59,11 +59,11 @@ function AdminPanel() {
   return <>
     <GameRow icon={a.admin}><strong>İdarə heyəti — {d.id ? "Əşyanı redaktə et" : "Əşya əlavə et"}</strong></GameRow><div className="wap-divider" />
     <div className="game-inset game-admin-form">
-      <label>1. İkon şəkli <input type="file" accept="image/png,image/webp,image/gif" onChange={(e) => pickImage("icon_url", e.target.files?.[0])} /></label>
+      <label>1. İkon şəkli <input type="file" accept="image/*" onChange={(e) => pickImage("icon_url", e.target.files?.[0])} /></label>
       {d.icon_url && <img className="game-admin-icon" src={d.icon_url} alt="İkon" />}
       <label>Slot <select value={d.slot} onChange={(e) => set("slot", e.target.value)}>{itemSlots.map((s) => <option key={s.slot} value={s.slot}>{s.label}</option>)}</select></label>
       {layered ? <>
-        <label>2. Döyüşçüyə oturan şəkil (şəffaf PNG) <input type="file" accept="image/png,image/webp,image/gif" onChange={(e) => pickImage("layer_url", e.target.files?.[0])} /></label>
+        <label>2. Döyüşçüyə oturan şəkil (şəffaf PNG) <input type="file" accept="image/*" onChange={(e) => pickImage("layer_url", e.target.files?.[0])} /></label>
         <div className="game-admin-stage"><div className="game-admin-zoom"><CharacterFigure layers={d.layer_url ? [{ key: "draft", ...d }] : []} /></div></div>
         <div className="game-admin-nudge">
           <Button variant="outline" onClick={() => nudge("layer_y", -1)}>↑</Button><Button variant="outline" onClick={() => nudge("layer_y", 1)}>↓</Button>
