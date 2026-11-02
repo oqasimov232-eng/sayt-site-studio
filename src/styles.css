@@ -148,7 +148,7 @@
 .wap-logo, .wap-register-logo { width:166px; height:29px; object-fit:contain; }
 .wap-header { min-height:44px; display:flex; align-items:center; justify-content:center; }
 .wap-home-logo .wap-logo { margin-top:7px; }
-.game-shell { font-family:Arial,Verdana,sans-serif; font-size:13px; }
+.game-shell { position:relative; font-family:Arial,Verdana,sans-serif; font-size:13px; }
 .game-shell .wap-header { height:44px; padding:4px; background-image:var(--game-header-image); }
 .game-shell .wap-divider { height:9px; }
 .game-shell > .wap-divider { height:5px; }

@@ -18,6 +18,7 @@ export const Route = createFileRoute("/_authenticated/shop")({
   head: () => gameHead("Mərkəz Dükan", "Mərhələnizə uyğun əşyaları alın."), component: Shop,
 });
 
+const mecun = ["Zerbe mecunu", "Müdafie mecunu", "Can mecunu", "Tecrübe mecunu"];
 const soon = () => toast("Bu bölmə hələ hazır deyil");
 
 function Shop() {
@@ -41,9 +42,9 @@ function Shop() {
         <select aria-label="Mərhələ" value={pick} onChange={(e) => setPick(Number(e.target.value))}>{levels.map((l) => <option key={l} value={l}>Merhele {l}</option>)}</select>
         <Button className="wap-btn" onClick={() => setLevel(pick)}>Ok</Button>
       </div>
-      <div className="game-shop-filter">Döyüşde istifade olunan mecunlar:<select aria-label="Döyüş mecunları"><option>Can mecunları</option></select><Button className="wap-btn" onClick={soon}>Ok</Button></div>
-      <div className="game-shop-filter">Vaxt ile istifade olunan mecunlar:<select aria-label="Vaxt mecunları"><option>Can mecunları</option></select><Button className="wap-btn" onClick={soon}>Ok</Button></div>
-      <div className="game-shop-filter">Diger Eşyalar:<select aria-label="Digər əşyalar"><option>Temir çekicleri</option></select><Button className="wap-btn" onClick={soon}>Ok</Button></div>
+      <div className="game-shop-filter">Döyüşde istifade olunan mecunlar:<select aria-label="Döyüş mecunları">{mecun.map(m => <option key={m}>{m}</option>)}</select><Button className="wap-btn" onClick={soon}>Ok</Button></div>
+      <div className="game-shop-filter">Vaxt ile istifade olunan mecunlar:<select aria-label="Vaxt mecunları">{mecun.map(m => <option key={m}>{m}</option>)}</select><Button className="wap-btn" onClick={soon}>Ok</Button></div>
+      <div className="game-shop-filter">Diger Eşyalar:<select aria-label="Digər əşyalar">{["Temir çekicleri", "Eşya çantası", "Almaz daşlar"].map(m => <option key={m}>{m}</option>)}</select><Button className="wap-btn" onClick={soon}>Ok</Button></div>
       <div className="game-shop-links"><GameRow icon={energyIc.url}><Button variant="ghost" className="game-text-link" onClick={soon}>Enerji al</Button></GameRow>
       <GameRow icon={giftIc.url}><Button variant="ghost" className="game-text-link" onClick={soon}>Hediyye ver</Button></GameRow>
       <GameRow icon={avatarIc.url}><Button variant="ghost" className="game-text-link" onClick={soon}>Avatar Al</Button></GameRow>

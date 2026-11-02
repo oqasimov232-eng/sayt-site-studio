@@ -4,11 +4,14 @@ import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { WapLogo } from "@/components/wap";
 import { supabase } from "@/integrations/supabase/client";
-import { profileQuery } from "@/lib/game-data";
+import { profileQuery, systemMessagesQuery } from "@/lib/game-data";
+import { useQuery } from "@tanstack/react-query";
 import { gameAssets } from "@/lib/game-assets";
 
 export function GameShell({ userId, children }: { userId: string; children: ReactNode }) {
   const { data: p } = useSuspenseQuery(profileQuery(userId));
+  const { data: msgs = [] } = useQuery(systemMessagesQuery(userId));
+  const unread = msgs.filter(m => !m.is_read).length;
   const [time, setTime] = useState("");
   const navigate = useNavigate();
   const cache = useQueryClient();
@@ -23,6 +26,7 @@ export function GameShell({ userId, children }: { userId: string; children: Reac
   }, [cache]);
   return <div className="wap-shell game-shell">
     <Link to="/game" aria-label="KLAN.AZ — Menu" className="game-logo-link"><WapLogo /></Link>
+    {unread > 0 && <Link to="/messages" className="game-mail-link" aria-label={`Sistem mesajı (${unread})`}>✉️</Link>}
     <div className="wap-divider" />
      <div className="game-currency"><span><img src={gameAssets.coin} alt="Qızıl" /> {p.gold}</span> <span><img src={gameAssets.diamond} alt="Brilliant" /> {p.brilliant}</span> <span><img src={gameAssets.energy} alt="Enerji" /> {p.energy}</span></div>
     <div className="game-exp"><span>{Math.floor(p.exp / (512 * p.level) * 100)}%</span><progress aria-label="Təcrübə" value={p.exp} max={512 * p.level} /></div>
