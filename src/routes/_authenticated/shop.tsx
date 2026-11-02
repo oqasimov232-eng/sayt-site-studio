@@ -1,46 +1,73 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { GameShell, GameRow } from "@/components/game-shell";
 import { gameHead, profileQuery } from "@/lib/game-data";
 import { gameAssets as a } from "@/lib/game-assets";
-import { shopItemsQuery, shopLevels, slotInfo } from "@/lib/items-data";
+import { shopItemsQuery, shopLevels } from "@/lib/items-data";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/shop")({
   loader: ({ context }) => context.queryClient.ensureQueryData(profileQuery(context.user.id)),
   head: () => gameHead("Mərkəz Dükan", "Mərhələnizə uyğun əşyaları alın."), component: Shop,
 });
+
+const soon = () => toast("Bu bölmə hələ hazır deyil");
+
 function Shop() {
   const { user } = Route.useRouteContext();
   const { data: p } = useSuspenseQuery(profileQuery(user.id));
   const levels = shopLevels(p.level);
-  const [pick, setPick] = useState(p.level); const [level, setLevel] = useState(p.level);
+  const [pick, setPick] = useState(p.level);
+  const [level, setLevel] = useState<number | null>(null);
+  const [msg, setMsg] = useState("");
+  return <GameShell userId={user.id}>
+    {msg ? <>
+      <div role="status" className="game-flash-ok">✔ {msg}</div>
+      <Button className="wap-btn" onClick={() => setMsg("")}>Geri</Button>
+      <div className="wap-divider" />
+      <GameRow icon={a.bag}><Link to="/bag">Eşya çantası</Link></GameRow>
+      <GameRow icon={a.shop}><Button variant="ghost" className="game-text-link" onClick={() => { setMsg(""); setLevel(null); }}>Merkez dükan</Button></GameRow>
+    </> : level === null ? <>
+      <div className="wap-title">Merkez Dükan</div>
+      <div className="wap-divider" />
+      <div className="game-shop-filter">Eşyalar:
+        <select aria-label="Mərhələ" value={pick} onChange={(e) => setPick(Number(e.target.value))}>{levels.map((l) => <option key={l} value={l}>Merhele {l}</option>)}</select>
+        <Button className="wap-btn" onClick={() => setLevel(pick)}>Ok</Button>
+      </div>
+      <div className="game-shop-filter">Döyüşde istifade olunan mecunlar:<select aria-label="Döyüş mecunları"><option>Can mecunları</option></select><Button className="wap-btn" onClick={soon}>Ok</Button></div>
+      <div className="game-shop-filter">Vaxt ile istifade olunan mecunlar:<select aria-label="Vaxt mecunları"><option>Can mecunları</option></select><Button className="wap-btn" onClick={soon}>Ok</Button></div>
+      <div className="game-shop-filter">Diger Eşyalar:<select aria-label="Digər əşyalar"><option>Temir çekicleri</option></select><Button className="wap-btn" onClick={soon}>Ok</Button></div>
+      <GameRow icon={a.energy}><Button variant="ghost" className="game-text-link" onClick={soon}>Enerji al</Button></GameRow>
+      <GameRow icon={a.bonus}><Button variant="ghost" className="game-text-link" onClick={soon}>Hediyye ver</Button></GameRow>
+      <GameRow icon={a.warrior}><Button variant="ghost" className="game-text-link" onClick={soon}>Avatar Al</Button></GameRow>
+      <GameRow icon={a.vip}><Button variant="ghost" className="game-text-link" onClick={soon}>Qalxan Statusu</Button></GameRow>
+      <div className="wap-title">Brilliant hesabını artır</div>
+    </> : <ShopLevel level={level} userId={user.id} onBought={setMsg} onBack={() => setLevel(null)} />}
+  </GameShell>;
+}
+
+function ShopLevel({ level, userId, onBought, onBack }: { level: number; userId: string; onBought: (m: string) => void; onBack: () => void }) {
   const { data: items = [], isLoading } = useQuery(shopItemsQuery(level));
-  const cache = useQueryClient(); const [msg, setMsg] = useState(""); const [busy, setBusy] = useState("");
+  const cache = useQueryClient(); const [busy, setBusy] = useState("");
   async function buy(id: string) {
-    setBusy(id); setMsg("");
+    setBusy(id);
     const { error } = await supabase.rpc("buy_item", { _item: id });
     setBusy("");
-    if (error) { setMsg(error.message); return; }
-    setMsg("Emelyat yerine yetirildi. Eşya çantaya qönderildi");
-    await Promise.all([cache.invalidateQueries({ queryKey: ["profile", user.id] }), cache.invalidateQueries({ queryKey: ["owned", user.id] })]);
+    if (error) { toast(error.message); return; }
+    await Promise.all([cache.invalidateQueries({ queryKey: ["profile", userId] }), cache.invalidateQueries({ queryKey: ["owned", userId] })]);
+    onBought("Emeliyyat yerine yetirildi. Eşya çantaya göndərildi.");
   }
-  return <GameShell userId={user.id}>
-    <GameRow icon={a.shop}><strong>Mərkəz Dükan</strong></GameRow><div className="wap-divider" />
-    {msg && <p role="status" className="game-flash">{msg}</p>}
-    <div className="game-shop-filter">Eşyalar: <select aria-label="Mərhələ" value={pick} onChange={(e) => setPick(Number(e.target.value))}>{levels.map((l) => <option key={l} value={l}>Mərhələ {l}</option>)}</select> <Button variant="ghost" className="game-text-link" onClick={() => setLevel(pick)}>[Ok]</Button></div>
-    <div className="game-section-title">Eşyalar: Mərhələ {level}</div>
-    <div className="game-inset">
-      {isLoading ? <p>Yüklənir…</p> : items.length === 0 ? <p>Bu mərhələdə eşya yoxdur.</p> : items.map((it, i) => <div className="game-bag-item" key={it.id}>
-        {it.icon_url && <img src={it.icon_url} alt="" />}
-        <span>{i + 1}) <span className="game-item-name">{it.name}[{it.level}]</span> <small>({slotInfo(it.slot).label})</small> <img className="game-inline-icon" src={a.coin} alt="Qızıl" />{it.price_gold}</span>
+  return <>
+    <div className="game-shop-caption">{level}-ci Merhelenin eşyaları</div>
+    <div className="game-shop-list">
+      {isLoading ? <p>Yüklənir…</p> : items.length === 0 ? <p className="game-shop-row">Bu mərhələdə eşya yoxdur.</p> : items.map((it, i) => <div className="game-shop-row" key={it.id}>
+        {i + 1}).<span className="game-item-name">{it.name}</span>[{it.level}] <em>{it.price_gold} qızıl</em>{" "}
         <Button variant="ghost" className="game-text-link" disabled={busy === it.id} onClick={() => buy(it.id)}>[Satın al]</Button>
       </div>)}
     </div>
-    <div className="game-section-title">Mecunlar</div><div className="game-inset"><p>Hələ yoxdur.</p></div>
-    <div className="game-section-title">Digər</div><div className="game-inset"><p>Hələ yoxdur.</p></div>
-    <div className="wap-divider" /><GameRow icon={a.bag}><Link to="/bag">Eşya çantası</Link></GameRow>
-  </GameShell>;
+    <GameRow icon={a.shop}><Button variant="ghost" className="game-text-link" onClick={onBack}>Merkez dükan</Button></GameRow>
+  </>;
 }
