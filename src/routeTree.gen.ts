@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedBagRouteImport } from './routes/_authenticated/bag'
+import { Route as AuthenticatedBankRouteImport } from './routes/_authenticated/bank'
 import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
 import { Route as AuthenticatedContactRouteImport } from './routes/_authenticated/contact'
 import { Route as AuthenticatedForumRouteImport } from './routes/_authenticated/forum'
@@ -51,6 +52,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
 const AuthenticatedBagRoute = AuthenticatedBagRouteImport.update({
   id: '/bag',
   path: '/bag',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedBankRoute = AuthenticatedBankRouteImport.update({
+  id: '/bank',
+  path: '/bank',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedChatRoute = AuthenticatedChatRouteImport.update({
@@ -130,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/bag': typeof AuthenticatedBagRoute
+  '/bank': typeof AuthenticatedBankRoute
   '/chat': typeof AuthenticatedChatRoute
   '/contact': typeof AuthenticatedContactRoute
   '/forum': typeof AuthenticatedForumRoute
@@ -150,6 +157,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/bag': typeof AuthenticatedBagRoute
+  '/bank': typeof AuthenticatedBankRoute
   '/chat': typeof AuthenticatedChatRoute
   '/contact': typeof AuthenticatedContactRoute
   '/forum': typeof AuthenticatedForumRoute
@@ -172,6 +180,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/bag': typeof AuthenticatedBagRoute
+  '/_authenticated/bank': typeof AuthenticatedBankRoute
   '/_authenticated/chat': typeof AuthenticatedChatRoute
   '/_authenticated/contact': typeof AuthenticatedContactRoute
   '/_authenticated/forum': typeof AuthenticatedForumRoute
@@ -194,6 +203,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/admin'
     | '/bag'
+    | '/bank'
     | '/chat'
     | '/contact'
     | '/forum'
@@ -214,6 +224,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/admin'
     | '/bag'
+    | '/bank'
     | '/chat'
     | '/contact'
     | '/forum'
@@ -235,6 +246,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_authenticated/admin'
     | '/_authenticated/bag'
+    | '/_authenticated/bank'
     | '/_authenticated/chat'
     | '/_authenticated/contact'
     | '/_authenticated/forum'
@@ -292,6 +304,13 @@ declare module '@tanstack/react-router' {
       path: '/bag'
       fullPath: '/bag'
       preLoaderRoute: typeof AuthenticatedBagRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/bank': {
+      id: '/_authenticated/bank'
+      path: '/bank'
+      fullPath: '/bank'
+      preLoaderRoute: typeof AuthenticatedBankRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/chat': {
@@ -398,6 +417,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedBagRoute: typeof AuthenticatedBagRoute
+  AuthenticatedBankRoute: typeof AuthenticatedBankRoute
   AuthenticatedChatRoute: typeof AuthenticatedChatRoute
   AuthenticatedContactRoute: typeof AuthenticatedContactRoute
   AuthenticatedForumRoute: typeof AuthenticatedForumRoute
@@ -417,6 +437,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedBagRoute: AuthenticatedBagRoute,
+  AuthenticatedBankRoute: AuthenticatedBankRoute,
   AuthenticatedChatRoute: AuthenticatedChatRoute,
   AuthenticatedContactRoute: AuthenticatedContactRoute,
   AuthenticatedForumRoute: AuthenticatedForumRoute,
