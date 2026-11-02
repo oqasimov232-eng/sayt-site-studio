@@ -43,6 +43,80 @@ export type Database = {
           },
         ]
       }
+      forum_replies: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          topic_id: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          topic_id: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          topic_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "forum_replies_topic_id_fkey"
+            columns: ["topic_id"]
+            isOneToOne: false
+            referencedRelation: "forum_topics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "forum_replies_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      forum_topics: {
+        Row: {
+          body: string
+          category: number
+          created_at: string
+          id: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          category: number
+          created_at?: string
+          id?: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          category?: number
+          created_at?: string
+          id?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "forum_topics_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       player_equipment: {
         Row: {
           equipped: boolean
@@ -64,6 +138,107 @@ export type Database = {
             foreignKeyName: "player_equipment_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_links: {
+        Row: {
+          kind: string
+          target_id: string
+          user_id: string
+        }
+        Insert: {
+          kind: string
+          target_id: string
+          user_id: string
+        }
+        Update: {
+          kind?: string
+          target_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_links_target_id_fkey"
+            columns: ["target_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_links_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_mail: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          recipient_id: string
+          sender_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          recipient_id: string
+          sender_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          recipient_id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_mail_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_mail_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_preferences: {
+        Row: {
+          auto_reply: string
+          mail_enabled: boolean
+          show_online: boolean
+          user_id: string
+        }
+        Insert: {
+          auto_reply?: string
+          mail_enabled?: boolean
+          show_online?: boolean
+          user_id: string
+        }
+        Update: {
+          auto_reply?: string
+          mail_enabled?: boolean
+          show_online?: boolean
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_preferences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -97,6 +272,8 @@ export type Database = {
           about: string
           anti_crit: number
           anti_dodge: number
+          auth_alias: string | null
+          birth_date: string | null
           brilliant: number
           created_at: string
           crit: number
@@ -115,6 +292,7 @@ export type Database = {
           login: string
           losses: number
           name: string
+          player_number: number
           rank: string
           referrer: string | null
           side: string
@@ -124,6 +302,8 @@ export type Database = {
           about?: string
           anti_crit?: number
           anti_dodge?: number
+          auth_alias?: string | null
+          birth_date?: string | null
           brilliant?: number
           created_at?: string
           crit?: number
@@ -142,6 +322,7 @@ export type Database = {
           login: string
           losses?: number
           name?: string
+          player_number?: number
           rank?: string
           referrer?: string | null
           side?: string
@@ -151,6 +332,8 @@ export type Database = {
           about?: string
           anti_crit?: number
           anti_dodge?: number
+          auth_alias?: string | null
+          birth_date?: string | null
           brilliant?: number
           created_at?: string
           crit?: number
@@ -169,6 +352,7 @@ export type Database = {
           login?: string
           losses?: number
           name?: string
+          player_number?: number
           rank?: string
           referrer?: string | null
           side?: string
@@ -176,16 +360,59 @@ export type Database = {
         }
         Relationships: []
       }
+      side_swap_requests: {
+        Row: {
+          created_at: string
+          id: string
+          target_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          target_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          target_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "side_swap_requests_target_id_fkey"
+            columns: ["target_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "side_swap_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      accept_side_swap: { Args: { _id: string }; Returns: undefined }
       login_available: { Args: { _login: string }; Returns: boolean }
       player_heartbeat: { Args: never; Returns: undefined }
       player_offline: { Args: never; Returns: undefined }
+      rename_player: { Args: { _login: string }; Returns: undefined }
+      resolve_login: { Args: { _login: string }; Returns: string }
       set_player_equipment: {
         Args: { _equipped: boolean; _slot: string }
+        Returns: undefined
+      }
+      update_player_profile: {
+        Args: { _about: string; _birth: string; _gender: string; _name: string }
         Returns: undefined
       }
     }

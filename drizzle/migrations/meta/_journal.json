@@ -15,6 +15,13 @@
       "when": 1793591058839,
       "tag": "0001_player_chat_presence_equipment",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793594808601,
+      "tag": "0002_player_forum_and_settings",
+      "breakpoints": true
     }
   ]
 }
