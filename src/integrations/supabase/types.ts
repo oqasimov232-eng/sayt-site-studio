@@ -14,6 +14,50 @@ export type Database = {
   }
   public: {
     Tables: {
+      bank_deposits: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          matures_at: string
+          percent: number
+          plan: string
+          profit: number
+          user_id: string
+          withdrawn_at: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          matures_at: string
+          percent: number
+          plan: string
+          profit: number
+          user_id: string
+          withdrawn_at?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          matures_at?: string
+          percent?: number
+          plan?: string
+          profit?: number
+          user_id?: string
+          withdrawn_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_deposits_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_messages: {
         Row: {
           body: string
@@ -579,6 +623,11 @@ export type Database = {
         Args: { _amount: number; _login: string }
         Returns: number
       }
+      bank_deposit: {
+        Args: { _amount: number; _plan: string }
+        Returns: undefined
+      }
+      bank_withdraw: { Args: { _id: string }; Returns: undefined }
       buy_item: { Args: { _item: string }; Returns: undefined }
       can_receive_mail: { Args: { _recipient: string }; Returns: boolean }
       equip_item: { Args: { _id: string }; Returns: undefined }
