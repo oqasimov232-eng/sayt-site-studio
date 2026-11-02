@@ -8,5 +8,5 @@ export const Route = createFileRoute("/_authenticated/online")({ loader: async (
 function Online() {
   const { user } = Route.useRouteContext();
   const { data: players } = useSuspenseQuery(onlineQuery);
-  return <GameShell userId={user.id}><GameRow icon={gameAssets.online}>Hal-hazırda Online ({players.length})</GameRow><div className="wap-divider" />{players.map(row => row.profiles && <div className="game-online-player" key={row.user_id}><Link className="game-player-name" to="/warrior" search={{ id: row.user_id }}>{row.profiles.login} [{row.profiles.level}]</Link></div>)}<hr className="game-online-rule" /></GameShell>;
+   return <GameShell userId={user.id}><GameRow icon={gameAssets.online}>Hal-hazırda Online ({players.length})</GameRow>{players.map(row => row.profiles && <div className="game-online-player" key={row.user_id}><Link className={row.profiles.side === "vampir" ? "game-vampire-name" : "game-player-name"} to="/warrior" search={{ id: row.user_id }}>{row.profiles.login} [{row.profiles.level}]</Link></div>)}<hr className="game-online-rule" /></GameShell>;
 }
