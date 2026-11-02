@@ -89,9 +89,9 @@ function AdminPanel() {
         <div>X: {d.layer_x} | Y: {d.layer_y} | Ölçü: {d.layer_scale}% | Qat: {slotInfo(d.slot).z}</div>
       </> : <p>{slotInfo(d.slot).label} döyüşçünün üzərində görünmür — yalnız ikon.</p>}
       <label>Adı <input value={d.name} maxLength={60} onChange={(e) => set("name", e.target.value)} /></label>
-      <label>Lvl <input type="number" min={1} max={30} value={d.level} onChange={num("level")} /></label>
-      <label>Qiymət (qızıl) <input type="number" min={0} value={d.price_gold} onChange={num("price_gold")} /></label>
-      {statKeys.map((k) => <label key={k}>{statLabels[k]} <input type="number" value={d[k]} onChange={num(k)} /></label>)}
+      <label>Lvl <NumInput value={d.level} onChange={(n) => set("level", n)} /></label>
+      <label>Qiymət (qızıl) <NumInput value={d.price_gold} onChange={(n) => set("price_gold", n)} /></label>
+      {statKeys.map((k) => <label key={k}>{statLabels[k]} <NumInput value={d[k]} onChange={(n) => set(k, n as never)} /></label>)}
       <label><input type="checkbox" checked={d.in_shop} onChange={(e) => set("in_shop", e.target.checked)} /> Dükanda satılsın</label>
       <div><Button onClick={save} disabled={busy}>{d.id ? "Yadda saxla" : "Əlavə et"}</Button> {d.id && <Button variant="ghost" onClick={() => setD(empty)}>Ləğv et</Button>}</div>
       {msg && <p role="status" className="game-flash">{msg}</p>}
