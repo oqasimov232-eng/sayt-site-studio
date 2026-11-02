@@ -18,7 +18,7 @@ export const communityData = createServerFn({ method: "POST" }).middleware([requ
 });
 
 export const communityAction = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ action: z.enum(["topic", "reply", "deleteTopic", "deleteReply", "profile", "preferences", "rename", "link", "unlink", "mail", "deleteMail", "swap", "acceptSwap", "cancelSwap"]), id: z.string().uuid().optional(), title: z.string().trim().max(100).optional(), body: z.string().trim().max(4000).optional(), category: z.number().int().min(0).max(5).optional(), name: z.string().trim().min(1).max(15).optional(), gender: z.enum(["kisi", "xanim"]).optional(), about: z.string().max(200).optional(), birth: z.string().optional(), autoReply: z.string().max(500).optional(), online: z.boolean().optional(), mailEnabled: z.boolean().optional(), kind: z.enum(["friend", "ignore"]).optional() }))
+  .inputValidator(z.object({ action: z.enum(["topic", "reply", "deleteTopic", "deleteReply", "profile", "preferences", "email", "rename", "link", "unlink", "mail", "deleteMail", "swap", "acceptSwap", "cancelSwap"]), id: z.string().uuid().optional(), title: z.string().trim().max(100).optional(), body: z.string().trim().max(4000).optional(), category: z.number().int().min(0).max(5).optional(), name: z.string().trim().min(1).max(15).optional(), gender: z.enum(["kisi", "xanim"]).optional(), about: z.string().max(200).optional(), birth: z.string().optional(), email: z.string().email().max(40).optional(), autoReply: z.string().max(500).optional(), online: z.boolean().optional(), mailEnabled: z.boolean().optional(), kind: z.enum(["friend", "ignore"]).optional() }))
   .handler(async ({ data: d, context: c }) => {
     const db = c.supabase; let result;
     switch (d.action) {
@@ -28,6 +28,7 @@ export const communityAction = createServerFn({ method: "POST" }).middleware([re
       case "deleteReply": result = await db.from("forum_replies").delete().eq("id", d.id ?? "").eq("user_id", c.userId); break;
       case "profile": result = await db.rpc("update_player_profile", { _name: d.name ?? "", _gender: d.gender ?? "kisi", _about: d.about ?? "", _birth: d.birth || null as unknown as string }); break;
       case "preferences": result = await db.from("player_preferences").upsert({ user_id: c.userId, auto_reply: d.autoReply ?? "", show_online: d.online ?? true, mail_enabled: d.mailEnabled ?? true }); break;
+      case "email": if (!d.email) throw new Error("E-mail yazın"); result = await db.from("player_preferences").upsert({ user_id: c.userId, contact_email: d.email }); break;
       case "rename": result = await db.rpc("rename_player", { _login: d.name ?? "" }); break;
       case "link": if (!d.id || !d.kind) throw new Error("Döyüşçü seçin"); result = await db.from("player_links").insert({ user_id: c.userId, target_id: d.id, kind: d.kind }); break;
       case "unlink": result = await db.from("player_links").delete().eq("user_id", c.userId).eq("target_id", d.id ?? "").eq("kind", d.kind ?? "friend"); break;
