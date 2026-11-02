@@ -29,6 +29,6 @@ function MobPage() {
       <div>» Anti uvorot:<span className="game-mob-stat">{m.anti_dodge} | 0% (0)</span></div>
     </div>}
     <div className="wap-divider" />
-    <div className="game-inset"><Link to="/mobs" className="game-mob-back">Vehşi Moblar</Link></div>
+    <Link to="/mobs" className="game-mob-back">Vehşi Moblar</Link>
   </GameShell>;
 }

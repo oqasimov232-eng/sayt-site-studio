@@ -94,6 +94,7 @@
   --wap-footer-text: #9C9C9C;
   --wap-rule: #A6A6A6;
   --wap-note: #8E7206;
+  --wap-mob-stat: #3b7bf0;
   --wap-header-image: url("/__l5e/assets-v1/a274345d-cd12-4782-ae9c-18152fa79143/header-exact.png");
   --wap-pill-image: url("/__l5e/assets-v1/0370a55d-5398-475c-945a-7fad0b7a59fe/pill-exact.png");
   --wap-button-image: url("/__l5e/assets-v1/2082efcd-452b-4722-a6d9-8ca44e0e11dd/button-empty.png");
@@ -308,12 +309,12 @@
 .game-brilliant-content { padding-top:16px; }
 .game-brilliant-copy { margin:16px 0 22px; font-style:italic; line-height:15px; overflow-wrap:anywhere; }
 .game-brilliant-contact { border-top:1px solid var(--wap-rule); padding-top:7px; font-style:italic; }
-.game-mob-title { margin:8px 8px; padding:5px; text-align:center; font-weight:bold; border:1px solid var(--wap-rule); border-radius:999px; background:var(--wap-menu-bg, var(--muted)); }
-.game-mob-card { display:flex; align-items:center; gap:10px; margin:12px 3px; padding:8px 12px; border:1px solid var(--wap-menu-border); color:var(--primary); font-weight:bold; text-decoration:none; }
+.game-mob-title { margin:16px 8px 18px; padding:5px; text-align:center; font-weight:bold; border:1px solid var(--wap-rule); border-radius:999px; background:var(--wap-pill) var(--wap-pill-image) repeat; }
+.game-mob-card { display:flex; align-items:center; gap:4px; margin:20px 3px; padding:10px 10px; min-height:62px; border:1px solid var(--wap-rule); background:var(--wap-pill) var(--wap-pill-image) repeat; color:var(--primary); font-weight:bold; text-decoration:none; }
 .game-mob-card img { width:44px; height:44px; object-fit:contain; }
-.game-mob-detail { display:flex; flex-direction:column; align-items:flex-start; gap:1px; padding:0 0 6px; }
+.game-mob-detail { display:flex; flex-direction:column; align-items:flex-start; gap:0; padding:0 0 2px; line-height:16px; }
 .game-mob-name { font-weight:bold; }
-.game-mob-photo { width:48px; height:48px; object-fit:contain; margin:12px 4px 2px; }
-.game-mob-attack { margin:2px; padding:3px 18px; border-radius:999px; border:2px solid var(--wap-rule); background:var(--primary); color:var(--primary-foreground); }
-.game-mob-stat { color:var(--wap-link, var(--primary)); }
-.game-mob-back { color:var(--primary); font-weight:bold; text-decoration:none; }
+.game-mob-photo { width:48px; height:48px; object-fit:contain; margin:20px 4px 2px; }
+.game-mob-attack { margin:0 2px 4px; padding:2px 20px; min-width:106px; height:24px; border:0; border-radius:999px; background:var(--wap-button-image) center/100% 100% no-repeat; color:var(--primary-foreground); font-size:13px; }
+.game-mob-stat { color:var(--wap-mob-stat); }
+.game-mob-back { display:block; padding:30px 6px 6px; color:var(--primary); font-weight:bold; text-decoration:none; }
