@@ -54,7 +54,6 @@ function AdminPanel() {
   const cache = useQueryClient();
   const [d, setD] = useState<Draft>(empty); const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false);
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));
-  const num = (k: keyof Draft) => (e: React.ChangeEvent<HTMLInputElement>) => set(k, Math.trunc(Number(e.target.value) || 0) as never);
   const nudge = (k: "layer_x" | "layer_y" | "layer_scale", by: number) => setD((x) => ({ ...x, [k]: x[k] + by }));
   async function pickImage(k: "icon_url" | "layer_url", f?: File) { if (!f) return; try { set(k, await readImage(f)); } catch (e) { setMsg((e as Error).message); } }
   async function save() {
