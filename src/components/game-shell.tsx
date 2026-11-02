@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
-import { Mail } from "lucide-react";
+import mailIcon from "@/assets/mektub-blue.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { WapLogo } from "@/components/wap";
 import { supabase } from "@/integrations/supabase/client";
@@ -28,7 +28,7 @@ export function GameShell({ userId, children }: { userId: string; children: Reac
   return <div className="wap-shell game-shell">
     <Link to="/game" aria-label="KLAN.AZ — Menu" className="game-logo-link"><WapLogo /></Link>
     <div className="wap-divider" />
-     <div className="game-currency"><span><img src={gameAssets.coin} alt="Qızıl" /> {p.gold}</span> <span><img src={gameAssets.diamond} alt="Brilliant" /> {p.brilliant}</span> <span><img src={gameAssets.energy} alt="Enerji" /> {p.energy}</span>{unread > 0 && <Link to="/messages" className="game-mail-link" aria-label={`Sistem mesajı (${unread})`}><Mail size={17} strokeWidth={1.5} fill="currentColor" stroke="var(--wap-dark)" /></Link>}</div>
+     <div className="game-currency"><span><img src={gameAssets.coin} alt="Qızıl" /> {p.gold}</span> <span><img src={gameAssets.diamond} alt="Brilliant" /> {p.brilliant}</span> <span><img src={gameAssets.energy} alt="Enerji" /> {p.energy}</span>{unread > 0 && <Link to="/messages" className="game-mail-link" aria-label={`Sistem mesajı (${unread})`}><img src={mailIcon.url} alt="" width={17} height={17} /></Link>}</div>
     <div className="game-exp"><span>{Math.floor(p.exp / (512 * p.level) * 100)}%</span><progress aria-label="Təcrübə" value={p.exp} max={512 * p.level} /></div>
     {children}
     <footer className="game-footer">
