@@ -12,7 +12,7 @@ export const profileQuery = (id: string) => queryOptions({
 export const onlineQuery = queryOptions({
   queryKey: ["online"], refetchInterval: 15000,
   queryFn: async () => {
-    const { data, error } = await supabase.from("player_presence").select("user_id,last_seen,profiles(id,login,level,side)").gte("last_seen", new Date(Date.now() - 90000).toISOString()).order("last_seen", { ascending: false });
+    const { data, error } = await supabase.from("player_presence").select("user_id,last_seen,profiles(id,login,level,side)").gte("last_seen", new Date(Date.now() - 600000).toISOString()).order("last_seen", { ascending: false });
     if (error) throw error;
     return data;
   },
@@ -45,6 +45,14 @@ export function gameHead(title: string, description: string) {
   queryKey: ["sysmsg", id], refetchInterval: 30000,
   queryFn: async () => {
     const { data, error } = await supabase.from("system_messages").select("id,body,is_read,created_at").eq("user_id", id).order("created_at", { ascending: false }).limit(100);
+    if (error) throw error;
+    return data;
+  },
+});
+export const presenceQuery = (id: string) => queryOptions({
+  queryKey: ["presence", id], refetchInterval: 30000,
+  queryFn: async () => {
+    const { data, error } = await supabase.from("player_presence").select("last_seen,today_date,today_seconds").eq("user_id", id).maybeSingle();
     if (error) throw error;
     return data;
   },

@@ -3,7 +3,7 @@ import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { GameShell, GameRow } from "@/components/game-shell";
-import { profileQuery, gameHead } from "@/lib/game-data";
+import { profileQuery, gameHead, presenceQuery } from "@/lib/game-data";
 import { itemSlots, ownedItemsQuery, totalStats, type ItemSlot } from "@/lib/items-data";
 import { CharacterFigure } from "@/components/character-figure";
 import { gameAssets as a } from "@/lib/game-assets";
@@ -12,12 +12,13 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/_authenticated/warrior")({
   validateSearch: (s: Record<string, unknown>): { id?: string } => typeof s["id"] === "string" && /^[0-9a-f-]{36}$/i.test(s["id"]) ? { id: s["id"] } : {},
   loaderDeps: ({ search }) => ({ id: search.id }),
-  loader: async ({ context, deps }) => { const id = deps.id ?? context.user.id; await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(profileQuery(id)), context.queryClient.ensureQueryData(ownedItemsQuery(id))]); },
+  loader: async ({ context, deps }) => { const id = deps.id ?? context.user.id; await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(profileQuery(id)), context.queryClient.ensureQueryData(ownedItemsQuery(id)), context.queryClient.ensureQueryData(presenceQuery(id))]); },
   head: () => gameHead("Menim Döyüşçüm", "Döyüşçünün parametrləri, anketi və təchizatı."), component: Warrior,
 });
 function Warrior() {
   const { user } = Route.useRouteContext(); const { id } = Route.useSearch(); const target = id ?? user.id;
   const { data: base } = useSuspenseQuery(profileQuery(target)); const { data: owned } = useSuspenseQuery(ownedItemsQuery(target));
+  const { data: pres } = useSuspenseQuery(presenceQuery(target));
   const worn = owned.filter(o => o.equipped); const p = totalStats(base, worn);
   const cache = useQueryClient(); const [error, setError] = useState(""); const [busy, setBusy] = useState("");
   const inSlot = (slot: string) => worn.find(o => o.item.slot === slot);
@@ -37,7 +38,20 @@ function Warrior() {
     {error && <p role="alert" className="wap-error">{error}</p>}
     <div className="wap-divider" /><GameRow icon={a.bag}><Link to="/bag">Menim çantam</Link></GameRow><div className="wap-divider" />
     <div className="game-inset game-profile-lines"><div>🔰Rank: <span className="game-stat">0</span></div><div>⬆️ Qelebeler: <span className="game-stat">{p.wins}</span></div><div>⬇️ Meglubiyyetler: <span className="game-stat">{p.losses}</span></div><div>↪️ Heç-heçeler: <span className="game-stat">{p.draws}</span></div><div>❌ Cemi döyüşler: <span className="game-stat">{p.wins + p.losses + p.draws}</span></div></div>
-    <div className="wap-divider" /><div className="game-inset game-profile-lines"><div>🟢 <span className="game-stat">{target === user.id ? "Hal hazırda saytdadır" : "Döyüşçü profili"}</span></div></div>
+    <div className="wap-divider" /><div className="game-inset game-profile-lines"><ActivityLines pres={pres} createdAt={base.created_at} /></div>
     <div className="game-profile-bottom"><GameRow icon={a.online}><Link to="/online">Online döyüşçüler</Link></GameRow></div>
   </GameShell>;
+}
+const fmt = (iso: string) => new Date(iso).toLocaleString("az-AZ", { timeZone: "Asia/Baku", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+function ActivityLines({ pres, createdAt }: { pres: { last_seen: string; today_date: string; today_seconds: number } | null; createdAt: string }) {
+  const online = !!pres && Date.now() - new Date(pres.last_seen).getTime() < 600000;
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Baku" });
+  const sec = pres && pres.today_date === today ? pres.today_seconds : 0;
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+  return <>
+    <div>{online ? "🟢" : "🔴"} <span className="game-stat">{online ? "Hal hazırda oyundadır" : "Hal hazırda oyunda deyil"}</span></div>
+    {sec > 0 ? <div>⏱️ Bu gün aktiv olub: <span className="game-stat">{h > 0 ? `${h} saat ` : ""}{m} dəq</span></div>
+      : <div>⏱️ Son giriş: <span className="game-stat">{pres ? fmt(pres.last_seen) : "—"}</span></div>}
+    <div>📅 Qeydiyyat tarixi: <span className="game-stat">{fmt(createdAt)}</span></div>
+  </>;
 }
