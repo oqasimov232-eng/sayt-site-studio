@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { GameShell, GameRow } from "@/components/game-shell";
 import { CharacterFigure } from "@/components/character-figure";
@@ -25,6 +25,23 @@ function readImage(file: File): Promise<string> {
   });
 }
 
+/** Number field that can be fully cleared without snapping back to 0 while typing. */
+function NumInput({ value, onChange }: { value: number; onChange: (n: number) => void }) {
+  const [text, setText] = useState(String(value));
+  useEffect(() => { if (Number(text) !== value) setText(String(value)); /* eslint-disable-line react-hooks/exhaustive-deps */ }, [value]);
+  return (
+    <input
+      inputMode="numeric"
+      value={text}
+      onChange={(e) => {
+        const raw = e.target.value.replace(/[^0-9]/g, "");
+        setText(raw);
+        onChange(raw === "" ? 0 : Math.trunc(Number(raw)));
+      }}
+    />
+  );
+}
+
 function Admin() {
   const { user } = Route.useRouteContext();
   const { data: isAdmin } = useSuspenseQuery(isAdminQuery(user.id));
@@ -37,7 +54,6 @@ function AdminPanel() {
   const cache = useQueryClient();
   const [d, setD] = useState<Draft>(empty); const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false);
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));
-  const num = (k: keyof Draft) => (e: React.ChangeEvent<HTMLInputElement>) => set(k, Math.trunc(Number(e.target.value) || 0) as never);
   const nudge = (k: "layer_x" | "layer_y" | "layer_scale", by: number) => setD((x) => ({ ...x, [k]: x[k] + by }));
   async function pickImage(k: "icon_url" | "layer_url", f?: File) { if (!f) return; try { set(k, await readImage(f)); } catch (e) { setMsg((e as Error).message); } }
   async function save() {
@@ -73,9 +89,9 @@ function AdminPanel() {
         <div>X: {d.layer_x} | Y: {d.layer_y} | Ölçü: {d.layer_scale}% | Qat: {slotInfo(d.slot).z}</div>
       </> : <p>{slotInfo(d.slot).label} döyüşçünün üzərində görünmür — yalnız ikon.</p>}
       <label>Adı <input value={d.name} maxLength={60} onChange={(e) => set("name", e.target.value)} /></label>
-      <label>Lvl <input type="number" min={1} max={30} value={d.level} onChange={num("level")} /></label>
-      <label>Qiymət (qızıl) <input type="number" min={0} value={d.price_gold} onChange={num("price_gold")} /></label>
-      {statKeys.map((k) => <label key={k}>{statLabels[k]} <input type="number" value={d[k]} onChange={num(k)} /></label>)}
+      <label>Lvl <NumInput value={d.level} onChange={(n) => set("level", n)} /></label>
+      <label>Qiymət (qızıl) <NumInput value={d.price_gold} onChange={(n) => set("price_gold", n)} /></label>
+      {statKeys.map((k) => <label key={k}>{statLabels[k]} <NumInput value={d[k]} onChange={(n) => set(k, n as never)} /></label>)}
       <label><input type="checkbox" checked={d.in_shop} onChange={(e) => set("in_shop", e.target.checked)} /> Dükanda satılsın</label>
       <div><Button onClick={save} disabled={busy}>{d.id ? "Yadda saxla" : "Əlavə et"}</Button> {d.id && <Button variant="ghost" onClick={() => setD(empty)}>Ləğv et</Button>}</div>
       {msg && <p role="status" className="game-flash">{msg}</p>}
