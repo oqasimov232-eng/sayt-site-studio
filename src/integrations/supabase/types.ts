@@ -230,6 +230,54 @@ export type Database = {
         }
         Relationships: []
       }
+      game_mobs: {
+        Row: {
+          anti_crit: number
+          anti_dodge: number
+          created_at: string
+          crit: number
+          damage_max: number
+          damage_min: number
+          defense: number
+          dodge: number
+          hp: number
+          id: string
+          image_url: string
+          level: number
+          name: string
+        }
+        Insert: {
+          anti_crit?: number
+          anti_dodge?: number
+          created_at?: string
+          crit?: number
+          damage_max?: number
+          damage_min?: number
+          defense?: number
+          dodge?: number
+          hp?: number
+          id?: string
+          image_url?: string
+          level?: number
+          name: string
+        }
+        Update: {
+          anti_crit?: number
+          anti_dodge?: number
+          created_at?: string
+          crit?: number
+          damage_max?: number
+          damage_min?: number
+          defense?: number
+          dodge?: number
+          hp?: number
+          id?: string
+          image_url?: string
+          level?: number
+          name?: string
+        }
+        Relationships: []
+      }
       player_equipment: {
         Row: {
           equipped: boolean
