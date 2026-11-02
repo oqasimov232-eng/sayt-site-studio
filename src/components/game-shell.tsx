@@ -25,7 +25,7 @@ export function GameShell({ userId, children }: { userId: string; children: Reac
     void beat(); const timer = setInterval(beat, 30000);
     return () => clearInterval(timer);
   }, [cache]);
-  return <div className="wap-shell game-shell">
+  return <div className="wap-shell game-shell" onTouchStart={() => {}}>
     <Link to="/game" aria-label="KLAN.AZ — Menu" className="game-logo-link"><WapLogo /></Link>
     <div className="wap-divider" />
      <div className="game-currency"><span><img src={gameAssets.coin} alt="Qızıl" /> {p.gold}</span> <span><img src={gameAssets.diamond} alt="Brilliant" /> {p.brilliant}</span> <span><img src={gameAssets.energy} alt="Enerji" /> {p.energy}</span>{unread > 0 && <Link to="/messages" className="game-mail-link" aria-label={`Sistem mesajı (${unread})`}><img src={mailIcon.url} alt="" width={17} height={17} /><span className="game-mail-count">+{unread}</span></Link>}</div>
