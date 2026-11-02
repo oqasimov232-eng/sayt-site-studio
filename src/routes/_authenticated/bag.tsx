@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_authenticated/bag")({ loader: async ({ c
 function Bag() {
   const { user } = Route.useRouteContext(); const { data } = useSuspenseQuery(ownedItemsQuery(user.id)); const cache = useQueryClient();
   const [view, setView] = useState<"menu" | "items">("menu");
-  const [msg, setMsg] = useState(""); const [busy, setBusy] = useState("");
+  const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(""); const [sell, setSell] = useState<(typeof data)[number] | null>(null);
   const bag = data.filter((o) => !o.equipped);
   async function act(fn: "equip_item" | "sell_item", id: string, ok: string) {
     setBusy(id);
@@ -31,6 +31,12 @@ function Bag() {
   if (msg) return <GameShell userId={user.id}>
     <div role="status" className="game-flash-ok">✔ {msg}</div>
     <Button className="wap-btn" onClick={() => setMsg("")}>Geri</Button>
+    {footer}
+  </GameShell>;
+  if (sell) return <GameShell userId={user.id}>
+    <div className="game-inset">"{sell.item.name}" eşyasını <b>{sellPrice(sell.price_paid)} qızıla</b> satmaq istəyirsiz?</div>
+    <div className="game-confirm"><Button className="wap-btn" disabled={busy === sell.id} onClick={async () => { const s = sell; await act("sell_item", s.id, `Eşya ${sellPrice(s.price_paid)} qızıla satıldı.`); setSell(null); }}>Bəli, sat</Button>
+    <Button className="wap-btn" onClick={() => setSell(null)}>Xeyr</Button></div>
     {footer}
   </GameShell>;
   if (view === "menu") return <GameShell userId={user.id}>
@@ -51,7 +57,7 @@ function Bag() {
         <Link to="/item/$id" params={{ id: o.item.id }} search={{ own: o.id }} className="game-item-name">{o.item.name}</Link>
         <div>
           <Button variant="ghost" className="game-text-link" disabled={busy === o.id} onClick={() => act("equip_item", o.id, `Bu ${slotInfo(o.item.slot).label.toLowerCase()} geyindiniz.`)}>Geyin</Button>{" | "}
-          <Button variant="ghost" className="game-text-link" disabled={busy === o.id} onClick={() => { if (confirm(`${sellPrice(o.price_paid)} qızıla satılsın?`)) void act("sell_item", o.id, `Eşya ${sellPrice(o.price_paid)} qızıla satıldı.`); }}>Sat</Button>
+          <Button variant="ghost" className="game-text-link" disabled={busy === o.id} onClick={() => setSell(o)}>Sat</Button>
         </div>
         <Button variant="ghost" className="game-text-link" onClick={() => toast("Auksion hələ hazır deyil")}>Auksiona çixart</Button>
       </div>
