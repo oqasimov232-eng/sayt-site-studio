@@ -278,9 +278,12 @@
 .game-shop-links button.game-text-link, .game-shop-sim button.game-text-link { padding:0; height:auto; font-size:13px; font-weight:bold; color:var(--primary); text-decoration:none; }
 .game-shop-brilliant { margin-top:30px; }
 .game-shop-sim { padding:16px 6px 14px; }
-.game-mail-link { position:absolute; top:6px; right:8px; font-size:18px; line-height:1; text-decoration:none; }
+.game-mail-link { display:inline-flex; align-items:center; margin-left:6px; color:var(--game-mail); }
 .game-sysmsg { margin:4px 0; }
 .game-sysmsg button.game-text-link { padding:0; height:auto; text-decoration:underline; }
 .game-menu-group + .game-menu-group > .wap-divider { margin-top:8px; }
 .game-bag-footer .game-row { border-bottom:0; margin-top:10px; }
 .game-bag-footer .wap-divider { margin-bottom:6px; }
+:root { --game-mail: #5aa9ff; }
+.game-bag-menu > div { padding:5px 0; }
+.game-bag-menu button.game-text-link { text-decoration:none; }

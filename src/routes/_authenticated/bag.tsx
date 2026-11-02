@@ -41,7 +41,7 @@ function Bag() {
   </GameShell>;
   if (view === "menu") return <GameShell userId={user.id}>
     <div className="wap-title">Eşya çantası</div>
-    <div className="game-inset">
+    <div className="game-inset game-bag-menu">
       <div><Button variant="ghost" className="game-text-link" onClick={() => setView("items")}><strong>Eşyalar</strong></Button> ({bag.length}/{bagCapacity})</div>
       <div><Button variant="ghost" className="game-text-link" onClick={() => toast("Mecunlar hələ yoxdur")}><strong>Mecunlar</strong></Button> (0)</div>
       <div><Button variant="ghost" className="game-text-link" onClick={() => toast("Digər əşyalar hələ yoxdur")}><strong>Diger</strong></Button> (0/10)</div>
