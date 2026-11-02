@@ -50,7 +50,7 @@ function Shop() {
       <GameRow icon={avatarIc.url}><Button variant="ghost" className="game-text-link" onClick={soon}>Avatar Al</Button></GameRow>
       <GameRow icon={shieldIc.url}><Button variant="ghost" className="game-text-link" onClick={soon}>Qalxan Statusu</Button></GameRow></div>
       <div className="wap-title game-shop-brilliant">Brilliant hesabını artır</div>
-      <div className="game-shop-sim"><Button variant="ghost" className="game-text-link" onClick={soon}>Sim kontur \ Portmanat kod</Button></div>
+      <div className="game-shop-sim"><Link className="game-text-link" to="/brilliant">Sim kontur \ Portmanat kod</Link></div>
     </> : <ShopLevel level={level} userId={user.id} onBought={setMsg} onBack={() => setLevel(null)} />}
   </GameShell>;
 }

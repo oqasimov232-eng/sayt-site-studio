@@ -1,4 +1,5 @@
 # Tasks
+- [ ] Match Brilliant payment reference and connect menu/shop links; verify signed-in navigation.
 - [x] Add reference help menu, general information and admin contact pages; verify menu and forum navigation.
 - [ ] Connect admin contact to the correct registered player — awaiting the administrator nickname from the user.
 - [x] Wire footer and logo navigation with pressed-link feedback.

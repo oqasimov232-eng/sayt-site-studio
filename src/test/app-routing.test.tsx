@@ -14,7 +14,7 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
-  it.each(["/game", "/warrior", "/chat", "/online", "/bag", "/search", "/forum", "/settings", "/help", "/information", "/contact"])("keeps %s under the sign-in gate", (path) => {
+  it.each(["/game", "/warrior", "/chat", "/online", "/bag", "/search", "/forum", "/settings", "/help", "/information", "/contact", "/brilliant"])("keeps %s under the sign-in gate", (path) => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     const matches = router.matchRoutes(path);
     expect(matches.some(match => match.routeId === "/_authenticated")).toBe(true);
