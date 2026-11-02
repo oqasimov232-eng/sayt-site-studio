@@ -5,8 +5,9 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { GameShell, GameRow } from "@/components/game-shell";
 import { gameHead, onlineQuery, profileQuery } from "@/lib/game-data";
-import { gameAssets as a } from "@/lib/game-assets";
+import { gameAssets } from "@/lib/game-assets";
 import transparentDiamond from "@/assets/game-diamond-transparent.png";
+const a = { ...gameAssets, transparentDiamond };
 
 export const Route = createFileRoute("/_authenticated/game")({
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(onlineQuery)]); },
