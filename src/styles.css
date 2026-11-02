@@ -140,6 +140,7 @@
   --game-anket: #c4810d;
   --game-input-background: #ffffff;
   --game-input-border: #888888;
+  --game-link-pressed: #275cc6;
   --game-texture: url('/__l5e/assets-v1/9e88ca9c-aec2-4185-9f1c-7a0cf47aa709/game-texture.png');
   --game-header-image: url('/__l5e/assets-v1/3522a783-2bef-4f55-9ff8-f45a88849f67/game-header.png');
   --game-footer-image: url('/__l5e/assets-v1/240558cb-5e5b-4fb3-8d04-a1cd41b98a37/game-footer.png');
@@ -202,3 +203,33 @@
 .game-profile-bottom { margin-top:40px; }
 .game-bag-item { display:flex; align-items:center; flex-wrap:wrap; gap:5px; padding:5px; border-bottom:1px dotted var(--wap-menu-border); }
 .game-bag-item img { width:40px; height:40px; }
+.game-logo-link { display:block; }
+.game-shell a:active, .wap-menu-link:active, .game-text-link:active, .game-menu-button:active { color:var(--game-link-pressed); }
+.game-shell a:focus-visible { outline:1px dotted var(--game-link-pressed); outline-offset:2px; }
+.game-row a { display:block; flex:1; }
+.game-search-form { display:flex; flex-direction:column; align-items:center; padding:16px 0; font-weight:bold; }
+.game-search-form input, .community-form input:not([type=checkbox]), .community-form textarea { background:var(--game-input-background); border:1px solid var(--game-input-border); border-radius:2px; color:var(--foreground); font:13px Arial,Verdana,sans-serif; padding:1px 2px; height:19px; width:48%; max-width:100%; }
+.game-search-form input { width:40%; }
+.game-search-form .wap-btn, .community-form .wap-btn { width:98px; height:25px; }
+.community-form { display:flex; flex-direction:column; align-items:flex-start; padding:16px 0 2px; line-height:16px; }
+.community-form textarea { height:80px; width:71%; resize:vertical; }
+.community-form select { max-width:100%; }
+.community-form input[type=checkbox] { accent-color:var(--primary); }
+.community-form label { max-width:100%; }
+.community-form p { margin:5px 0; }
+.community-form .birth-fields { display:flex; gap:3px; width:45%; }
+.community-form .birth-fields input { width:30%; }
+.community-form .birth-fields input:last-child { width:40%; }
+.settings-summary { padding-bottom:32px; line-height:16px; }
+.settings-summary > strong { display:block; margin-bottom:16px; }
+.settings-summary p { margin:0; }
+.forum-band { height:17px; background:var(--wap-dark) var(--game-footer-image); }
+.forum-title { color:var(--game-player); }
+.forum-topic-row { padding:9px 0; border-bottom:1px solid var(--wap-rule); overflow-wrap:anywhere; }
+.forum-topic-row a { color:var(--primary); text-decoration:underline; }
+.forum-post { padding:6px; border-bottom:1px solid var(--wap-rule); overflow-wrap:anywhere; }
+.forum-post p { white-space:pre-wrap; margin:4px 0; }
+.forum-count { margin-top:24px; }
+.settings-side { padding:16px 0; line-height:16px; }
+.settings-side p { margin:16px 0 0; }
+.smile-list { padding:16px 6px; font-size:20px; line-height:32px; }
