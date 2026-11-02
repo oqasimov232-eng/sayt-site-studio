@@ -7,6 +7,7 @@ import { GameShell, GameRow } from "@/components/game-shell";
 import { gameHead, profileQuery } from "@/lib/game-data";
 import { supabase } from "@/integrations/supabase/client";
 import { gameAssets } from "@/lib/game-assets";
+import moneybag from "@/assets/game-bank-moneybag.png.asset.json";
 
 const plans = [
   { id: "ani", name: "Ani Qazanc", pct: "1%", days: 1 },
@@ -110,7 +111,7 @@ function Bank() {
   </GameShell>;
 
   return <GameShell userId={user.id}>
-    <div className="game-bank-head"><img src={gameAssets.bank} alt="" />Bank Sistemi</div>
+    <div className="game-bank-head"><img src={moneybag.url} alt="" />Bank Sistemi</div>
     <GameRow><Button variant="ghost" className="game-text-link" onClick={() => setView("account")}>Sizin Bank Hesabınız</Button></GameRow>
     <GameRow><Button variant="ghost" className="game-text-link" onClick={() => setView("users")}>Bankdan istifade edenler({active.length})</Button></GameRow>
     <div style={{ marginTop: 14 }}>Banka qızıl qoy ve daha çox qızıl götür</div>
