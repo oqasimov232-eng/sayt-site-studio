@@ -7,7 +7,7 @@ import { gameAssets as a } from "@/lib/game-assets";
 import { slotInfo } from "@/lib/items-data";
 import { supabase } from "@/integrations/supabase/client";
 
-type Search = { own?: string };
+type Search = { own?: string | undefined };
 
 const itemQuery = (id: string) => queryOptions({
   queryKey: ["item", id],
@@ -30,7 +30,7 @@ const ownedQuery = (own?: string) => queryOptions({
 });
 
 export const Route = createFileRoute("/_authenticated/item/$id")({
-  validateSearch: (s: Record<string, unknown>): Search => ({ own: typeof s.own === "string" ? s.own : undefined }),
+  validateSearch: (s: Record<string, unknown>): Search => ({ own: typeof s["own"] === "string" ? s["own"] : undefined }),
   loaderDeps: ({ search }) => ({ own: search.own }),
   loader: async ({ context, params, deps }) => { await Promise.all([context.queryClient.ensureQueryData(itemQuery(params.id)), context.queryClient.ensureQueryData(ownedQuery(deps.own))]); },
   head: () => gameHead("Eşya", "Eşyanın göstəriciləri."), component: ItemPage,
