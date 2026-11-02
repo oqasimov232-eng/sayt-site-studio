@@ -1,0 +1,28 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { GameShell, GameRow } from "@/components/game-shell";
+import { gameHead, profileQuery, systemMessagesQuery } from "@/lib/game-data";
+import { supabase } from "@/integrations/supabase/client";
+
+export const Route = createFileRoute("/_authenticated/messages")({
+  loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(systemMessagesQuery(context.user.id))]); },
+  head: () => gameHead("Sistem mesajları", "Alış və satış haqqında sistem mesajları."), component: Messages,
+});
+function Messages() {
+  const { user } = Route.useRouteContext(); const cache = useQueryClient();
+  const { data } = useSuspenseQuery(systemMessagesQuery(user.id));
+  useEffect(() => { if (data.some(m => !m.is_read)) void supabase.rpc("mark_system_read").then(() => cache.invalidateQueries({ queryKey: ["sysmsg", user.id] })); }, [data, cache, user.id]);
+  const del = async (id: string) => { await supabase.from("system_messages").delete().eq("id", id); await cache.invalidateQueries({ queryKey: ["sysmsg", user.id] }); };
+  return <GameShell userId={user.id}>
+    <div className="wap-title">Sistem mesajları</div>
+    {data.length === 0 && <p className="game-inset">Mesaj yoxdur.</p>}
+    {data.map(m => <div key={m.id} className="game-inset game-sysmsg">
+      <div><b>Sistem mesajı</b> <small>{new Date(m.created_at).toLocaleString("az-AZ", { timeZone: "Asia/Baku", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</small></div>
+      <div>{m.body}</div>
+      <Button variant="ghost" className="game-text-link" onClick={() => del(m.id)}>[Sil]</Button>
+    </div>)}
+    <div className="wap-divider" /><GameRow><Link to="/game">Menu</Link></GameRow>
+  </GameShell>;
+}
