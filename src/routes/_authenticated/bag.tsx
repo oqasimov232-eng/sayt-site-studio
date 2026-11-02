@@ -5,37 +5,57 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { GameShell, GameRow } from "@/components/game-shell";
 import { gameHead, profileQuery } from "@/lib/game-data";
-import { gameAssets } from "@/lib/game-assets";
 import { bagCapacity, ownedItemsQuery, sellPrice, slotInfo } from "@/lib/items-data";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/bag")({ loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(ownedItemsQuery(context.user.id))]); }, head: () => gameHead("Eşya Çantası", "Döyüşçünün əşyaları və təchizatı."), component: Bag });
+
 function Bag() {
   const { user } = Route.useRouteContext(); const { data } = useSuspenseQuery(ownedItemsQuery(user.id)); const cache = useQueryClient();
+  const [view, setView] = useState<"menu" | "items">("menu");
   const [msg, setMsg] = useState(""); const [busy, setBusy] = useState("");
   const bag = data.filter((o) => !o.equipped);
   async function act(fn: "equip_item" | "sell_item", id: string, ok: string) {
-    setBusy(id); setMsg("");
+    setBusy(id);
     const { error } = await supabase.rpc(fn, { _id: id });
     setBusy("");
-    if (error) { setMsg(error.message); return; }
-    setMsg(ok);
+    if (error) { toast(error.message); return; }
     await Promise.all([cache.invalidateQueries({ queryKey: ["owned", user.id] }), cache.invalidateQueries({ queryKey: ["profile", user.id] })]);
+    setMsg(ok);
   }
+  const footer = <>
+    <div className="wap-divider" />
+    {view === "items" || msg ? <GameRow><Button variant="ghost" className="game-text-link" onClick={() => { setMsg(""); setView("menu"); }}>Eşya çantası</Button></GameRow> : null}
+    <GameRow><Link to="/warrior" search={{}}>Menim döyüşçüm</Link></GameRow>
+  </>;
+  if (msg) return <GameShell userId={user.id}>
+    <div role="status" className="game-flash-ok">✔ {msg}</div>
+    <Button className="wap-btn" onClick={() => setMsg("")}>Geri</Button>
+    {footer}
+  </GameShell>;
+  if (view === "menu") return <GameShell userId={user.id}>
+    <div className="wap-title">Eşya çantası</div>
+    <div className="game-inset">
+      <div><Button variant="ghost" className="game-text-link" onClick={() => setView("items")}><strong>Eşyalar</strong></Button> ({bag.length})</div>
+      <div><Button variant="ghost" className="game-text-link" onClick={() => toast("Mecunlar hələ yoxdur")}><strong>Mecunlar</strong></Button> (0)</div>
+      <div><Button variant="ghost" className="game-text-link" onClick={() => toast("Digər əşyalar hələ yoxdur")}><strong>Diger</strong></Button> (0/10)</div>
+    </div>
+    {footer}
+  </GameShell>;
   return <GameShell userId={user.id}>
-    <GameRow icon={gameAssets.bag}><strong>Eşya çantası</strong></GameRow><div className="wap-divider" />
-    {msg && <div role="status" className="game-flash">{msg} <Link to="/warrior" search={{}}>[Geri]</Link></div>}
-    <div className="game-inset">Eşyalar ({bag.length}) / Mecunlar (0) / Diger (0/10)<br />Eşyaların sayı: ({bag.length}) | Qutunun tutumu: ({bagCapacity})</div>
-    {bag.length === 0 && <p className="game-inset">Çanta boşdur. <Link to="/shop">Mərkəz dükan</Link></p>}
-    {bag.map((o) => <div className="game-bag-item" key={o.id}>
-      {o.item.icon_url && <img src={o.item.icon_url} alt="" />}
-      <span className="game-item-name">{o.item.name} [{o.item.level}]</span>
-      <span>
-        <Button variant="ghost" className="game-text-link" disabled={busy === o.id} onClick={() => act("equip_item", o.id, `Bu ${slotInfo(o.item.slot).label.toLowerCase()} geyindiniz.`)}>[Geyin</Button>
-        <Button variant="ghost" className="game-text-link" disabled={busy === o.id} onClick={() => { if (confirm(`${sellPrice(o.price_paid)} qızıla satılsın?`)) void act("sell_item", o.id, `Eşya ${sellPrice(o.price_paid)} qızıla satıldı.`); }}>| Sat</Button>
-        <Button variant="ghost" className="game-text-link" onClick={() => toast("Auksion hələ hazır deyil")}>| Auksiona çıxart]</Button>
-      </span>
+    <div>Eşyaların sayı: ({bag.length}) | Qutunun tutumu: ({bagCapacity})</div>
+    {bag.length === 0 && <p className="game-inset">Çanta boşdur. <Link to="/shop">Merkez dükan</Link></p>}
+    {bag.map((o) => <div className="game-bag-box" key={o.id}>
+      {o.item.icon_url ? <img src={o.item.icon_url} alt="" /> : null}
+      <div>
+        <div className="game-item-name">{o.item.name}</div>
+        <div>
+          <Button variant="ghost" className="game-text-link" disabled={busy === o.id} onClick={() => act("equip_item", o.id, `Bu ${slotInfo(o.item.slot).label.toLowerCase()} geyindiniz.`)}>Geyin</Button>{" | "}
+          <Button variant="ghost" className="game-text-link" disabled={busy === o.id} onClick={() => { if (confirm(`${sellPrice(o.price_paid)} qızıla satılsın?`)) void act("sell_item", o.id, `Eşya ${sellPrice(o.price_paid)} qızıla satıldı.`); }}>Sat</Button>
+        </div>
+        <Button variant="ghost" className="game-text-link" onClick={() => toast("Auksion hələ hazır deyil")}>Auksiona çixart</Button>
+      </div>
     </div>)}
-    <div className="wap-divider" /><GameRow icon={gameAssets.shop}><Link to="/shop">Merkez dükan</Link></GameRow>
+    {footer}
   </GameShell>;
 }
