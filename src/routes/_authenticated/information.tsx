@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { GameShell } from "@/components/game-shell";
 import { gameHead, profileQuery } from "@/lib/game-data";
+import { levelTotalExp } from "@/lib/level";
 
 export const Route = createFileRoute("/_authenticated/information")({
   loader: ({ context }) => context.queryClient.ensureQueryData(profileQuery(context.user.id)),
@@ -14,7 +15,7 @@ function Information() {
   const { data: p } = useSuspenseQuery(profileQuery(user.id));
   return <GameShell userId={user.id}><div className="game-information">
     <p>Siz Online döyüş oyunundasız . Oyuna Daxil olduqda size sade eşyalar verilir . Vəhşi moblar, duel döyüşləri və döyüş mükafatları hələ istifadəyə verilməyib.<br />
-    Her bir nikin qabaqında gördüyünüz []reqem onun merhelesini gösterir. Sizin merheleniz [{p.level}], tecrübeniz {p.exp}, tecrübe göstəricinizin hədəfi isə {512 * p.level}-dir.</p>
+    Her bir nikin qabaqında gördüyünüz []reqem onun merhelesini gösterir. Sizin merheleniz [{p.level}], tecrübeniz {p.exp}, tecrübe göstəricinizin hədəfi isə {levelTotalExp(p.level + 1)}-dir.</p>
     <p><b>Eşyalar:</b><br />Sizin eşyalarınızı «Eşya Çantası» bölməsində görə, geyinə və çıxara bilərsiniz. Əşya alma və güc artırma sistemi hələ istifadəyə verilməyib.</p>
     <p>İstifadeciler 2 hisseye bölünüb:<br /><b>İnsan ve Vampir</b><br />Sizin mövqeyiniz: <b>{p.side === "vampir" ? "Vampir" : "İnsan"}</b>.<br />Qızılınız: {p.gold}, Brilliant: {p.brilliant}, Enerjiniz: {p.energy}.<br />Qələbələriniz: {p.wins}, məğlubiyyətləriniz: {p.losses}, heç-heçələriniz: {p.draws}.<br />Duel və rəqibə görə ranq mükafatları hələ aktiv deyil.</p>
     <p><u>Elave melumat ucun</u><br />» <Link className="game-text-link" to="/forum" search={{}}>Forum Müzakire</Link></p>

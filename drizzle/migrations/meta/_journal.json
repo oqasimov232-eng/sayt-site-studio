@@ -113,6 +113,20 @@
       "when": 1793643019296,
       "tag": "0015_level_up_formula",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1793671907187,
+      "tag": "0016_cumulative_doubling_levels",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1793671928821,
+      "tag": "0017_confirmed_cumulative_level_targets",
+      "breakpoints": true
     }
   ]
 }

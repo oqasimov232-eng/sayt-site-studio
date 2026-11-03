@@ -740,6 +740,7 @@ export type Database = {
       buy_item: { Args: { _item: string }; Returns: undefined }
       can_receive_mail: { Args: { _recipient: string }; Returns: boolean }
       equip_item: { Args: { _id: string }; Returns: undefined }
+      experience_level: { Args: { _exp: number }; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
