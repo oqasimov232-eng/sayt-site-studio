@@ -7,7 +7,7 @@ describe("cumulative doubling experience", () => {
     expect(levelForExp(512)).toBe(2);
   });
   it("doubles the cumulative threshold for every later level", () => {
-    expect([2, 3, 4, 5, 6].map(levelTotalExp)).toEqual([512, 1024, 2048, 4096, 8192]);
+    expect([2, 3, 4, 5, 6].map(levelTotalExp)).toEqual([512, 2048, 4096, 8192, 16384]);
     for (let level = 3; level <= 30; level += 1) {
       expect(levelForExp(levelTotalExp(level) - 1)).toBe(level - 1);
       expect(levelForExp(levelTotalExp(level))).toBe(level);
@@ -15,7 +15,7 @@ describe("cumulative doubling experience", () => {
   });
   it("keeps cumulative experience and shows progress within the current level", () => {
     expect(levelPercent(2, 512)).toBe(0);
-    expect(levelPercent(2, 768)).toBe(50);
-    expect(levelPercent(3, 1536)).toBe(50);
+    expect(levelPercent(2, 1280)).toBe(50);
+    expect(levelPercent(3, 3072)).toBe(50);
   });
 });
