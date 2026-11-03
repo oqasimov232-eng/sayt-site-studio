@@ -4,6 +4,7 @@ import { useState } from "react";
 import { GameShell } from "@/components/game-shell";
 import { gameHead, profileQuery } from "@/lib/game-data";
 import { supabase } from "@/integrations/supabase/client";
+import { levelTotalExp } from "@/lib/level";
 
 const battleQuery = (id: string) => queryOptions({
   queryKey: ["battle", id],
@@ -64,7 +65,7 @@ function Battle() {
         <select className="game-battle-select" value={def} onChange={(e) => setDef(Number(e.target.value))}>{defends.map((t, i) => <option key={t} value={i}>{t}</option>)}</select>
         <button type="button" className="game-mob-attack" disabled={busy} onClick={hit}>Vur</button>
       </> : <div className="game-battle-result">
-        {b.status === "won" ? <><div className="game-battle-win">Təbriklər! Siz qalib gəldiniz!</div>{finalHitText && <div>{finalHitText}</div>}<div className="game-battle-win">Qazandınız: +16 təcrübə, +10 qızıl</div></>
+        {b.status === "won" ? <><div className="game-battle-win">Təbriklər! Siz qalib gəldiniz!</div>{finalHitText && <div>{finalHitText}</div>}<div className="game-battle-win">Qazandınız: +16 təcrübə, +10 qızıl</div>{p.exp >= levelTotalExp(p.level) && p.exp - 16 < levelTotalExp(p.level) && p.level > 1 && <div className="game-battle-win">Təbriklər! Siz {p.level} səviyyəyə keçdiniz!</div>}</>
           : b.status === "lost" ? <div className="game-battle-lose">Siz məğlub oldunuz!</div> : <b>Heç-heçə!</b>}
         {b.status !== "won" && finalHitText && <div>{finalHitText}</div>}
         <div><Link to="/game">Ana səhifə</Link> | <Link to="/mobs">Vehşi Moblar</Link></div>
