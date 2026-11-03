@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { profileQuery, systemMessagesQuery } from "@/lib/game-data";
 import { useQuery } from "@tanstack/react-query";
 import { gameAssets } from "@/lib/game-assets";
+import { levelPercent } from "@/lib/level";
 
 export function GameShell({ userId, children }: { userId: string; children: ReactNode }) {
   const { data: p } = useSuspenseQuery(profileQuery(userId));
@@ -29,7 +30,7 @@ export function GameShell({ userId, children }: { userId: string; children: Reac
     <Link to="/game" aria-label="KLAN.AZ — Menu" className="game-logo-link"><WapLogo /></Link>
     <div className="wap-divider" />
      <div className="game-currency"><span><img src={gameAssets.coin} alt="Qızıl" /> {p.gold}</span> <span><img src={gameAssets.diamond} alt="Brilliant" /> {p.brilliant}</span> <span><img src={gameAssets.energy} alt="Enerji" /> {p.energy}</span>{unread > 0 && <Link to="/messages" className="game-mail-link" aria-label={`Sistem mesajı (${unread})`}><img src={mailIcon.url} alt="" width={17} height={17} /><span className="game-mail-count">+{unread}</span></Link>}</div>
-    <div className="game-exp"><span>{Math.floor(p.exp / (512 * p.level) * 100)}%</span><progress aria-label="Təcrübə" value={p.exp} max={512 * p.level} /></div>
+    <div className="game-exp"><span>{levelPercent(p.level, p.exp)}%</span><progress aria-label="Təcrübə" value={levelPercent(p.level, p.exp)} max={100} /></div>
     {children}
     <footer className="game-footer">
       <nav aria-label="Oyun keçidləri" className="game-footer-nav"><Link to="/game">[Menu]</Link><Link to="/search" search={{}}>[Axtarış]</Link><Link to="/forum" search={{}}>[Forum]</Link><Link to="/settings" search={{}}>[Qurğular]</Link></nav>

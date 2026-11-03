@@ -20,3 +20,4 @@
 - Items: catalog in game_items (admin-only writes via has_role), ownership in player_items; buy/sell/equip/unequip only through caller-scoped SECURITY DEFINER RPCs; item images stored as data URLs because public buckets are blocked; CharacterFigure renders base + calibrated layers identically in admin and warrior pages.
 - Bank link feedback uses pointer-down/up/cancel handling scoped to BankShell; navigation remains immediate so touch feedback does not delay opening views.
 - Brilliant payment information has one protected page shared by menu and shop links; payment instructions do not credit currency or imply an integrated payment processor.
+- EXP remains cumulative; level changes are calculated in protected SQL and display targets share src/lib/level.ts so player state and progress indicators stay consistent.

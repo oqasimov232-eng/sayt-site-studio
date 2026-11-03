@@ -1,5 +1,10 @@
-export const levelTotalExp = (level: number) => 512 * (2 ** Math.max(level - 1, 0) - 1);
-export const levelStepExp = (level: number) => 512 * 2 ** Math.max(level - 1, 0);
+export const levelTotalExp = (level: number) => level <= 1 ? 0 : 512 * 2 ** (level - 2);
+export const levelStepExp = (level: number) => levelTotalExp(level + 1) - levelTotalExp(level);
+export const levelForExp = (exp: number) => {
+  let level = 1;
+  while (exp >= levelTotalExp(level + 1)) level += 1;
+  return level;
+};
 export const levelPercent = (level: number, exp: number) => {
   const start = levelTotalExp(level);
   const step = levelStepExp(level);

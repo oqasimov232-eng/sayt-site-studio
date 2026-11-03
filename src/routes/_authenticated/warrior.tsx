@@ -8,6 +8,7 @@ import { itemSlots, ownedItemsQuery, totalStats, type ItemSlot } from "@/lib/ite
 import { CharacterFigure } from "@/components/character-figure";
 import { gameAssets as a } from "@/lib/game-assets";
 import { supabase } from "@/integrations/supabase/client";
+import { levelTotalExp } from "@/lib/level";
 
 export const Route = createFileRoute("/_authenticated/warrior")({
   validateSearch: (s: Record<string, unknown>): { id?: string } => typeof s["id"] === "string" && /^[0-9a-f-]{36}$/i.test(s["id"]) ? { id: s["id"] } : {},
@@ -28,7 +29,7 @@ function Warrior() {
     <div className="game-character"><div>{icons(["helmet", "armor", "sword", "ring"])}</div><CharacterFigure layers={worn.map(o => ({ key: o.id, ...o.item }))} /><div>{icons(["amulet", "belt", "gloves", "boots"])}</div></div>
     <div className="game-warrior-name"><span className={p.side === "vampir" ? "game-vampire-name" : "game-player-name"}>{p.login} [{p.level}]</span></div>
     <div className="game-section-title">⭐ Esas Melumatlar</div>
-    <div className="game-inset game-profile-lines"><div>⚔️Oyunda mövqeyi:<span className="game-player-name">{p.side === "vampir" ? "Vampir" : "İnsan"}</span></div><div>🟣 Heç bir klana üzv deyil</div><div>🛡️ Status: <span className="game-stat">Qalxan 00:00</span></div><div>⬆️ Merhele: <span className="game-stat">{p.level}</span></div><div>📜 Tecrübe: <span className="game-stat">{p.exp}({512 * p.level})</span></div><div>🔰Rütbe: <span className="game-stat">{p.rank}</span></div></div>
+    <div className="game-inset game-profile-lines"><div>⚔️Oyunda mövqeyi:<span className="game-player-name">{p.side === "vampir" ? "Vampir" : "İnsan"}</span></div><div>🟣 Heç bir klana üzv deyil</div><div>🛡️ Status: <span className="game-stat">Qalxan 00:00</span></div><div>⬆️ Merhele: <span className="game-stat">{p.level}</span></div><div>📜 Tecrübe: <span className="game-stat">{p.exp}({levelTotalExp(p.level + 1)})</span></div><div>🔰Rütbe: <span className="game-stat">{p.rank}</span></div></div>
     <div className="game-section-title">⭐ Parametrleri</div>
     <div className="game-inset game-profile-lines game-parameters">{stats.map(([icon, label, value, cls]) => <div key={label}><span>{icon} </span><span className={cls === "game-stat" && label !== "Mudafie" ? undefined : String(cls)}>{label}: </span><span className={String(cls)}>{value} | (0%)</span></div>)}</div>
     <div className="game-section-title">⭐ Anketi</div>
