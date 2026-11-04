@@ -281,6 +281,9 @@ export type Database = {
       mob_battles: {
         Row: {
           created_at: string
+          drop_item: string | null
+          drop_note: string | null
+          drop_rarity: string | null
           id: string
           log: Json
           mob_hp: number
@@ -294,6 +297,9 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          drop_item?: string | null
+          drop_note?: string | null
+          drop_rarity?: string | null
           id?: string
           log?: Json
           mob_hp: number
@@ -307,6 +313,9 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          drop_item?: string | null
+          drop_note?: string | null
+          drop_rarity?: string | null
           id?: string
           log?: Json
           mob_hp?: number
@@ -369,6 +378,8 @@ export type Database = {
           id: string
           item_id: string
           price_paid: number
+          rarity: string
+          stats: Json | null
           user_id: string
         }
         Insert: {
@@ -378,6 +389,8 @@ export type Database = {
           id?: string
           item_id: string
           price_paid?: number
+          rarity?: string
+          stats?: Json | null
           user_id: string
         }
         Update: {
@@ -387,6 +400,8 @@ export type Database = {
           id?: string
           item_id?: string
           price_paid?: number
+          rarity?: string
+          stats?: Json | null
           user_id?: string
         }
         Relationships: [
@@ -763,6 +778,13 @@ export type Database = {
       regen_energy: { Args: { _uid: string }; Returns: undefined }
       rename_player: { Args: { _login: string }; Returns: undefined }
       resolve_login: { Args: { _login: string }; Returns: string }
+      roll_item_stats: {
+        Args: {
+          _it: Database["public"]["Tables"]["game_items"]["Row"]
+          _rarity: string
+        }
+        Returns: Json
+      }
       sell_item: { Args: { _id: string }; Returns: undefined }
       set_player_equipment: {
         Args: { _equipped: boolean; _slot: string }
