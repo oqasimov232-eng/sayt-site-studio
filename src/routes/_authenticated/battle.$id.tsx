@@ -11,7 +11,8 @@ const battleQuery = (id: string) => queryOptions({
   queryFn: async () => {
     const { data, error } = await supabase.from("mob_battles").select("*, game_mobs(name,level)").eq("id", id).maybeSingle();
     if (error) throw error;
-    return data;
+    if (data?.drop_item) { const { data: it } = await supabase.from("game_items").select("name,icon_url").eq("id", data.drop_item).maybeSingle(); return { ...data, drop: it }; }
+    return data ? { ...data, drop: null } : data;
   },
 });
 
@@ -65,7 +66,7 @@ function Battle() {
         <select className="game-battle-select" value={def} onChange={(e) => setDef(Number(e.target.value))}>{defends.map((t, i) => <option key={t} value={i}>{t}</option>)}</select>
         <button type="button" className="game-mob-attack" disabled={busy} onClick={hit}>Vur</button>
       </> : <div className="game-battle-result">
-        {b.status === "won" ? <><div className="game-battle-win">Təbriklər! Siz qalib gəldiniz!</div>{finalHitText && <div>{finalHitText}</div>}<div className="game-battle-win">Qazandınız: +16 təcrübə, +10 qızıl</div>{p.exp >= levelTotalExp(p.level) && p.exp - 16 < levelTotalExp(p.level) && p.level > 1 && <div className="game-battle-win">Təbriklər! Siz {p.level} səviyyəyə keçdiniz!</div>}</>
+        {b.status === "won" ? <><div className="game-battle-win">Təbriklər! Siz qalib gəldiniz!</div>{finalHitText && <div>{finalHitText}</div>}<div className="game-battle-win">Qazandınız: +16 təcrübə, +10 qızıl</div>{b.drop && <div className="game-battle-drop">{b.drop.icon_url && <img className={b.drop_rarity === "green" ? "rarity-green" : "rarity-blue"} src={b.drop.icon_url} alt="" />} <b>{b.drop.name}</b> ({b.drop_rarity === "green" ? "Yaşıl" : "Göy"}) eşya çantasına göndərildi.</div>}{b.drop_note && <div>{b.drop_note}</div>}{p.exp >= levelTotalExp(p.level) && p.exp - 16 < levelTotalExp(p.level) && p.level > 1 && <div className="game-battle-win">Təbriklər! Siz {p.level} səviyyəyə keçdiniz!</div>}</>
           : b.status === "lost" ? <div className="game-battle-lose">Siz məğlub oldunuz!</div> : <b>Heç-heçə!</b>}
         {b.status !== "won" && finalHitText && <div>{finalHitText}</div>}
         <div><Link to="/game">Ana səhifə</Link> | <Link to="/mobs">Vehşi Moblar</Link></div>

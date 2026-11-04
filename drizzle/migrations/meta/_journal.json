@@ -134,6 +134,13 @@
       "when": 1793672142740,
       "tag": "0018_level_up_message",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1793756287190,
+      "tag": "0019_mob_drop_system",
+      "breakpoints": true
     }
   ]
 }

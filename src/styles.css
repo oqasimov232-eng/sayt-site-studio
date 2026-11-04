@@ -333,3 +333,9 @@
 .game-battle-result a { text-decoration:none; color:var(--primary); font-weight:bold; }
 .game-battle-win { color:var(--wap-win); font-size:18px; font-weight:bold; }
 .game-battle-lose { color:var(--wap-lose); font-size:18px; font-weight:bold; }
+
+.rarity-blue { background-color:#5cb0cc !important; }
+.rarity-green { background-color:#6fae6f !important; }
+.game-equipment-square.rarity-blue img, .game-equipment-square.rarity-green img { background:transparent; }
+.game-battle-drop { display:flex; align-items:center; justify-content:center; gap:4px; margin:4px 0; }
+.game-battle-drop img { width:32px; height:32px; border:1px solid var(--wap-title-border); }
