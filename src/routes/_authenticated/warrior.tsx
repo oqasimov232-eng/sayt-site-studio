@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { GameShell, GameRow } from "@/components/game-shell";
 import { profileQuery, gameHead, presenceQuery } from "@/lib/game-data";
-import { itemSlots, ownedItemsQuery, totalStats, type ItemSlot } from "@/lib/items-data";
+import { itemSlots, rarityClass, ownedItemsQuery, totalStats, type ItemSlot } from "@/lib/items-data";
 import { CharacterFigure } from "@/components/character-figure";
 import { gameAssets as a } from "@/lib/game-assets";
 import { supabase } from "@/integrations/supabase/client";
