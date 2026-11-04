@@ -12,7 +12,7 @@ export const Route = createFileRoute("/_authenticated/admin-players")({
   head: () => gameHead("Oyunçu redaktə", "Oyunçunun qızıl, brilyant, təcrübə və levelini dəyiş."), component: AdminPlayers,
 });
 
-type F = { gold: number; brilliant: number; exp: number; level: number };
+type F = { gold: string; brilliant: string; exp: string; level: string };
 
 function AdminPlayers() {
   const { user } = Route.useRouteContext();
@@ -26,11 +26,11 @@ function AdminPlayers() {
     setMsg(""); setF(null);
     const { data } = await supabase.from("profiles").select("login,gold,brilliant,exp,level").ilike("login", login.trim()).maybeSingle();
     if (!data) return setMsg("Oyunçu tapılmadı");
-    setLogin(data.login); setF({ gold: data.gold, brilliant: data.brilliant, exp: data.exp, level: data.level });
+    setLogin(data.login); setF({ gold: String(data.gold), brilliant: String(data.brilliant), exp: String(data.exp), level: String(data.level) });
   }
   async function save() {
     if (!f) return;
-    const { error } = await supabase.rpc("admin_set_player", { _login: login, _gold: f.gold, _brilliant: f.brilliant, _exp: f.exp, _level: f.level });
+    const { error } = await supabase.rpc("admin_set_player", { _login: login, _gold: Number(f.gold) || 0, _brilliant: Number(f.brilliant) || 0, _exp: Number(f.exp) || 0, _level: Math.max(1, Number(f.level) || 1) });
     setMsg(error ? error.message : "Yadda saxlandı");
     if (!error) qc.invalidateQueries();
   }
@@ -39,10 +39,10 @@ function AdminPlayers() {
   return <GameShell userId={user.id}>
     <GameRow icon={a.admin}><strong>Oyunçu redaktə et</strong></GameRow><div className="wap-divider" />
     {isAdmin ? <div className="game-inset">
-      <p>Ləqəb: <input value={login} onChange={(e) => setLogin(e.target.value)} /> <button onClick={find}>Tap</button></p>
+      <p>Ləqəb:<br /><input className="wap-input" value={login} onChange={(e) => setLogin(e.target.value)} /><br /><button className="wap-btn" onClick={find}>Tap</button></p>
       {f && <>
-        {fields.map(([k, l]) => <p key={k}>{l}: <input type="number" min={k === "level" ? 1 : 0} value={f[k]} onChange={(e) => setF({ ...f, [k]: Number(e.target.value) })} /></p>)}
-        <button onClick={save}>Yadda saxla</button>
+        {fields.map(([k, l]) => <p key={k}>{l}:<br /><input className="wap-input" inputMode="numeric" value={f[k]} onFocus={(e) => e.target.select()} onChange={(e) => setF({ ...f, [k]: e.target.value.replace(/\D/g, "") })} /></p>)}
+        <button className="wap-btn" onClick={save}>Yadda saxla</button>
       </>}
       {msg && <p>{msg}</p>}
     </div> : <p className="game-inset">Bu bölmə yalnız administrator üçündür.</p>}
