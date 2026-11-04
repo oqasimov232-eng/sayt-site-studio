@@ -3,7 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 
 export type GameItem = Database["public"]["Tables"]["game_items"]["Row"];
-export type OwnedItem = { id: string; equipped: boolean; price_paid: number; item: GameItem };
+export type OwnedItem = { id: string; equipped: boolean; price_paid: number; rarity: string; stats: Record<string, number> | null; item: GameItem };
+export const rarityClass = (r?: string) => (r === "green" ? "rarity-green" : r === "blue" ? "rarity-blue" : "");
 
 export const itemSlots = [
   { slot: "helmet", label: "Dəbilqə", z: 5 },
@@ -29,7 +30,7 @@ export const bagCapacity = 24;
 export const statKeys = ["damage_min", "damage_max", "hp", "defense", "crit", "anti_crit", "dodge", "anti_dodge"] as const;
 export function totalStats<T extends Record<(typeof statKeys)[number], number>>(base: T, equipped: OwnedItem[]) {
   const out = { ...base };
-  for (const o of equipped) for (const k of statKeys) out[k] = (out[k] as number) + (o.item[k] ?? 0);
+  for (const o of equipped) for (const k of statKeys) out[k] = (out[k] as number) + (o.stats?.[k] ?? o.item[k] ?? 0);
   return out;
 }
 
@@ -52,7 +53,7 @@ export const allItemsQuery = queryOptions({
 export const ownedItemsQuery = (userId: string) => queryOptions({
   queryKey: ["owned", userId],
   queryFn: async () => {
-    const { data, error } = await supabase.from("player_items").select("id,equipped,price_paid,item:game_items(*)").eq("user_id", userId).order("created_at");
+    const { data, error } = await supabase.from("player_items").select("id,equipped,price_paid,rarity,stats,item:game_items(*)").eq("user_id", userId).order("created_at");
     if (error) throw error;
     return (data ?? []).filter((r) => r.item) as unknown as OwnedItem[];
   },

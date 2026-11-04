@@ -23,7 +23,7 @@ function Warrior() {
   const worn = owned.filter(o => o.equipped); const p = totalStats(base, worn);
   const cache = useQueryClient(); const [error, setError] = useState(""); const [busy, setBusy] = useState("");
   const inSlot = (slot: string) => worn.find(o => o.item.slot === slot);
-  const icons = (slots: ItemSlot[]) => slots.map(slot => { const o = inSlot(slot); if (!o?.item.icon_url) return null; return <div className="game-equipment-square" key={slot}>{o?.item.icon_url && <img src={o.item.icon_url} alt={o.item.name} />}</div>; });
+  const icons = (slots: ItemSlot[]) => slots.map(slot => { const o = inSlot(slot); if (!o?.item.icon_url) return null; return <div className={`game-equipment-square ${rarityClass(o.rarity)}`} key={slot}>{o?.item.icon_url && <img src={o.item.icon_url} alt={o.item.name} />}</div>; });
    const stats = [ ["👊", "Zerbe", `${p.damage_min} - ${p.damage_max}`, "game-damage"], ["❤️", "Can", p.hp, "game-health"], ["🛡️", "Mudafie", p.defense, "game-stat"], ["🟠", "Krit", p.crit, "game-stat"], ["🟢", "Anti Krit", p.anti_crit, "game-stat"], ["⚪", "Uvorot", p.dodge, "game-stat"], ["🔴", "Anti Uvorot", p.anti_dodge, "game-stat"] ];
   return <GameShell userId={user.id}>
     <div className="game-character"><div>{icons(["helmet", "armor", "sword", "ring"])}</div><CharacterFigure layers={worn.map(o => ({ key: o.id, ...o.item }))} /><div>{icons(["amulet", "belt", "gloves", "boots"])}</div></div>
