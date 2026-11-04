@@ -746,6 +746,16 @@ export type Database = {
         Args: { _amount: number; _login: string }
         Returns: number
       }
+      admin_set_player: {
+        Args: {
+          _brilliant: number
+          _exp: number
+          _gold: number
+          _level: number
+          _login: string
+        }
+        Returns: undefined
+      }
       apply_level_up: { Args: { _uid: string }; Returns: number }
       bank_deposit: {
         Args: { _amount: number; _plan: string }
