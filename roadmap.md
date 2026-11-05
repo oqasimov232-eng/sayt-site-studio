@@ -1,4 +1,5 @@
 # Tasks
+- [ ] Add two-stage battle outcome, proportional health bars, rewards and full-bag warning; verify without registering.
 - [x] Complete cumulative doubling EXP, automatic level-up and matching progress/profile targets; rule tests passed.
 - [x] Match Brilliant payment reference and connect menu/shop links; tariff and protected-route tests passed.
 - [ ] Verify Brilliant navigation in a signed-in browser — session mint unavailable; user must sign in to preview.
