@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { GameShell, GameRow } from "@/components/game-shell";
 import { gameHead, profileQuery } from "@/lib/game-data";
-import { rarityClass, bagCapacity, ownedItemsQuery, sellPrice, slotInfo } from "@/lib/items-data";
+import { rarityClass, rarityText, bagCapacity, ownedItemsQuery, sellPrice, slotInfo } from "@/lib/items-data";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/bag")({ loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(ownedItemsQuery(context.user.id))]); }, head: () => gameHead("Eşya Çantası", "Döyüşçünün əşyaları və təchizatı."), component: Bag });
@@ -52,9 +52,9 @@ function Bag() {
     <div>Eşyaların sayı: ({bag.length}) | Qutunun tutumu: ({bagCapacity})</div>
     {bag.length === 0 && <p className="game-inset">Çanta boşdur. <Link to="/shop">Merkez dükan</Link></p>}
     {bag.map((o) => <div className="game-bag-box" key={o.id}>
-      {o.item.icon_url ? <img className={rarityClass(o.rarity)} src={o.item.icon_url} alt="" /> : null}
+      {o.item.icon_url ? <span className={`rarity-frame ${rarityClass(o.rarity)}`}><img src={o.item.icon_url} alt="" /></span> : null}
       <div>
-        <Link to="/item/$id" params={{ id: o.item.id }} search={{ own: o.id }} className="game-item-name">{o.item.name}</Link>
+        <Link to="/item/$id" params={{ id: o.item.id }} search={{ own: o.id }} className={`game-item-name ${rarityText(o.rarity)}`}>{o.item.name}</Link>
         <div>
           <Button variant="ghost" className="game-text-link" disabled={busy === o.id} onClick={() => act("equip_item", o.id, `Bu ${slotInfo(o.item.slot).label.toLowerCase()} geyindiniz.`)}>Geyin</Button>{" | "}
           <Button variant="ghost" className="game-text-link" disabled={busy === o.id} onClick={() => setSell(o)}>Sat</Button>
