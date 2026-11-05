@@ -1,0 +1,55 @@
+import { Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { battleDropNotice, battleHealth, finalStrike } from "@/lib/battle-result";
+import { gameAssets } from "@/lib/game-assets";
+import { rarityClass, rarityText } from "@/lib/items-data";
+
+type Result = {
+  id: string; status: string; player_hp: number; player_max: number;
+  mob_hp: number; mob_max: number; drop_item: string | null;
+  drop_rarity: string | null; drop_note: string | null;
+  drop: { name: string; icon_url: string | null } | null;
+};
+
+function Health({ label, current, maximum }: { label: string; current: number; maximum: number }) {
+  const hp = battleHealth(current, maximum);
+  return <div className="game-result-health"><span>{label}:</span><span className="game-result-meter">
+    <progress aria-label={label} value={hp.remaining} max={hp.maximum || 1} />
+    <span>{hp.remaining}/{hp.maximum}</span>
+  </span></div>;
+}
+
+export function BattleResult({ battle: b, lines, levelUp }: { battle: Result; lines: string[]; levelUp?: number }) {
+  const [rewards, setRewards] = useState(false);
+  const won = b.status === "won";
+  const note = battleDropNotice(b.drop_note);
+  return <section className="game-result">
+    <h1 className={`wap-title game-result-title ${won ? "game-result-victory" : b.status === "lost" ? "game-result-defeat" : ""}`}>
+      {won ? "Siz Qalib Gəldiz!" : b.status === "lost" ? "Siz Məğlub Oldunuz!" : "Heç-heçə!"}
+    </h1>
+    {!rewards ? <>
+      <div className="game-result-strikes">
+        <div>{finalStrike(lines[0], true)}</div>
+        <Health label="Sizin canınız" current={b.player_hp} maximum={b.player_max} />
+        <div>{finalStrike(lines[1], false)}</div>
+        <Health label="Rəqibin canı" current={b.mob_hp} maximum={b.mob_max} />
+      </div>
+      {won && <Button variant="ghost" className="game-result-rewards-link" onClick={() => setRewards(true)}><span aria-hidden="true">✔</span> Əldə etdikləriniz</Button>}
+    </> : <>
+      <div className="game-result-rewards">
+        <div><img src={gameAssets.task} alt="" /> Təcrübə: +16</div>
+        <div><img src={gameAssets.coin} alt="" /> Qızıl: +10</div>
+      </div>
+      {levelUp && <div className="game-result-victory game-result-level">Təbriklər! Siz {levelUp} səviyyəyə keçdiniz!</div>}
+      <div className="game-result-loot" role="status">
+        {b.drop && b.drop_item ? <div className="game-result-item">
+          {b.drop.icon_url && <span className={`rarity-frame ${rarityClass(b.drop_rarity ?? undefined)}`}><img src={b.drop.icon_url} alt="" /></span>}
+          <span><Link to="/item/$id" params={{ id: b.drop_item }} className={rarityText(b.drop_rarity ?? undefined)}>{b.drop.name}</Link> çantanıza göndərildi.</span>
+        </div> : !note ? "Siz heç bir əşya əldə etmədiniz!" : null}
+        {note && <div>{note}</div>}
+      </div>
+    </>}
+    {(rewards || !won) && <nav className="game-result-nav" aria-label="Döyüşdən sonra"><Link to="/mobs">Vəhşi moblar</Link><Link to="/game">Ana səhifə</Link></nav>}
+  </section>;
+}
