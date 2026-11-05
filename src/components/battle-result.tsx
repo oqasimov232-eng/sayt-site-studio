@@ -20,7 +20,7 @@ function Health({ label, current, maximum }: { label: string; current: number; m
   </span></div>;
 }
 
-export function BattleResult({ battle: b, lines, levelUp }: { battle: Result; lines: string[]; levelUp?: number }) {
+export function BattleResult({ battle: b, lines, levelUp }: { battle: Result; lines: string[]; levelUp?: number | undefined }) {
   const [rewards, setRewards] = useState(false);
   const won = b.status === "won";
   const note = battleDropNotice(b.drop_note);
