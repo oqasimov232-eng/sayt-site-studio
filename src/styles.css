@@ -336,6 +336,12 @@
 
 .rarity-blue { background-color:#5cb0cc !important; }
 .rarity-green { background-color:#6fae6f !important; }
-.game-equipment-square.rarity-blue img, .game-equipment-square.rarity-green img { background:transparent; }
+.rarity-frame { display:inline-flex; line-height:0; flex:none; }
+.rarity-blue img, .rarity-green img { mix-blend-mode:multiply; background:transparent; }
+a.rarity-text-blue, .rarity-text-blue { color:#3b8ca4 !important; text-decoration:none; }
+a.rarity-text-green, .rarity-text-green { color:#429a42 !important; text-decoration:none; }
+.game-mob-attack { transition:transform .06s, filter .06s; -webkit-tap-highlight-color:transparent; }
+.game-mob-attack:active:not(:disabled) { transform:scale(.95); filter:brightness(.85); }
+.wap-btn { justify-content:center; align-items:center; text-align:center; line-height:1; }
 .game-battle-drop { display:flex; align-items:center; justify-content:center; gap:4px; margin:4px 0; }
 .game-battle-drop img { width:32px; height:32px; border:1px solid var(--wap-title-border); }

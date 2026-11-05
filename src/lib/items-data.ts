@@ -4,6 +4,8 @@ import type { Database } from "@/integrations/supabase/types";
 
 export type GameItem = Database["public"]["Tables"]["game_items"]["Row"];
 export type OwnedItem = { id: string; equipped: boolean; price_paid: number; rarity: string; stats: Record<string, number> | null; item: GameItem };
+export const rarityText = (r?: string) => (r === "green" ? "rarity-text-green" : r === "blue" ? "rarity-text-blue" : "");
+export const rarityLabel = (r?: string) => (r === "green" ? "Yaşıl" : r === "blue" ? "Göy" : "");
 export const rarityClass = (r?: string) => (r === "green" ? "rarity-green" : r === "blue" ? "rarity-blue" : "");
 
 export const itemSlots = [

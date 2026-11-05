@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { GameShell, GameRow } from "@/components/game-shell";
 import { profileQuery, gameHead, presenceQuery } from "@/lib/game-data";
-import { itemSlots, rarityClass, ownedItemsQuery, totalStats, type ItemSlot } from "@/lib/items-data";
+import { itemSlots, rarityClass, rarityText, ownedItemsQuery, totalStats, type ItemSlot } from "@/lib/items-data";
 import { CharacterFigure } from "@/components/character-figure";
 import { gameAssets as a } from "@/lib/game-assets";
 import { supabase } from "@/integrations/supabase/client";
@@ -35,7 +35,7 @@ function Warrior() {
     <div className="game-section-title">⭐ Anketi</div>
     <div className="game-inset game-profile-lines"><div>Adı: <span className="game-anket-value">{p.name}</span></div><div>Cinsi: <span className="game-anket-value">{p.gender === "xanim" ? "Xanım" : "Kishi"}</span></div><div>Doğum Tarixi: <span className="game-anket-value">{p.birth_date ? p.birth_date.split("-").reverse().join("-") : "00-00-0000"}</span></div><div>Haqqında: <span className="game-anket-value">{p.about}</span></div></div>
     <GameRow icon={a.city}>Şeheri: {p.login} krallığı</GameRow><GameRow icon={a.rules}>Qayda pozuntuları (0)</GameRow>
-    <div className="game-equipment-list game-inset">{itemSlots.map(e => { const o = inSlot(e.slot); if (!o) return null; return <div key={e.slot}><strong>•{e.label}: </strong><><Link to="/item/$id" params={{ id: o.item.id }} search={target === user.id ? { own: o.id } : { own: o.id, from: target }} className="game-item-name">{o.item.name} [{o.item.level}]</Link> {target === user.id && <Button disabled={busy === o.id} variant="ghost" className="game-text-link" onClick={async () => { setBusy(o.id); setError(""); const { error: err } = await supabase.rpc("unequip_item", { _id: o.id }); if (err) setError(err.message); else await cache.invalidateQueries({ queryKey: ["owned", target] }); setBusy(""); }}>[Çıxart]</Button>}</></div>; })}</div>
+    <div className="game-equipment-list game-inset">{itemSlots.map(e => { const o = inSlot(e.slot); if (!o) return null; return <div key={e.slot}><strong>•{e.label}: </strong><><Link to="/item/$id" params={{ id: o.item.id }} search={target === user.id ? { own: o.id } : { own: o.id, from: target }} className={`game-item-name ${rarityText(o.rarity)}`}>{o.item.name} [{o.item.level}]</Link> {target === user.id && <Button disabled={busy === o.id} variant="ghost" className="game-text-link" onClick={async () => { setBusy(o.id); setError(""); const { error: err } = await supabase.rpc("unequip_item", { _id: o.id }); if (err) setError(err.message); else await cache.invalidateQueries({ queryKey: ["owned", target] }); setBusy(""); }}>[Çıxart]</Button>}</></div>; })}</div>
     {error && <p role="alert" className="wap-error">{error}</p>}
     <div className="wap-divider" /><GameRow icon={a.bag}><Link to="/bag">Menim çantam</Link></GameRow><div className="wap-divider" />
     <div className="game-inset game-profile-lines"><div>🔰Rank: <span className="game-stat">0</span></div><div>⬆️ Qelebeler: <span className="game-stat">{p.wins}</span></div><div>⬇️ Meglubiyyetler: <span className="game-stat">{p.losses}</span></div><div>↪️ Heç-heçeler: <span className="game-stat">{p.draws}</span></div><div>❌ Cemi döyüşler: <span className="game-stat">{p.wins + p.losses + p.draws}</span></div></div>
