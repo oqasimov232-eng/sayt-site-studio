@@ -22,3 +22,4 @@
 - Brilliant payment information has one protected page shared by menu and shop links; payment instructions do not credit currency or imply an integrated payment processor.
 - EXP remains cumulative; level changes are calculated in protected SQL and display targets share src/lib/level.ts so player state and progress indicators stay consistent.
 - Finished mob battles use a shared BattleResult view and pure battle-result helpers; reward disclosure is presentation-only and never awards currency or rerolls drops.
+- Owned and dropped item icons share RarityIcon's browser-side, bounded PNG cache and edge-connected parchment recoloring; preserve original shop icons and body layers so rarity changes never alter catalog assets or character equipment graphics.

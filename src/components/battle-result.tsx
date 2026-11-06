@@ -2,8 +2,10 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { battleDropNotice, battleHealth, finalStrike } from "@/lib/battle-result";
-import { gameAssets } from "@/lib/game-assets";
 import { rarityClass, rarityText } from "@/lib/items-data";
+import { RarityIcon } from "@/components/rarity-icon";
+import experienceIcon from "@/assets/battle-experience.png.asset.json";
+import coinIcon from "@/assets/battle-coin.png.asset.json";
 
 type Result = {
   id: string; status: string; player_hp: number; player_max: number;
@@ -38,13 +40,13 @@ export function BattleResult({ battle: b, lines, levelUp }: { battle: Result; li
       {won && <Button variant="ghost" className="game-result-rewards-link" onClick={() => setRewards(true)}><span aria-hidden="true">✔</span> Əldə etdikləriniz</Button>}
     </> : <>
       <div className="game-result-rewards">
-        <div><img src={gameAssets.task} alt="" /> Təcrübə: +16</div>
-        <div><img src={gameAssets.coin} alt="" /> Qızıl: +10</div>
+        <div><img src={experienceIcon.url} alt="" /> Təcrübə: +16</div>
+        <div><img src={coinIcon.url} alt="" /> Qızıl: +10</div>
       </div>
       {levelUp && <div className="game-result-victory game-result-level">Təbriklər! Siz {levelUp} səviyyəyə keçdiniz!</div>}
       <div className="game-result-loot" role="status">
         {b.drop && b.drop_item ? <div className="game-result-item">
-          {b.drop.icon_url && <span className={`rarity-frame ${rarityClass(b.drop_rarity ?? undefined)}`}><img src={b.drop.icon_url} alt="" /></span>}
+          {b.drop.icon_url && <span className={`rarity-frame ${rarityClass(b.drop_rarity ?? undefined)}`}><RarityIcon src={b.drop.icon_url} rarity={b.drop_rarity} alt="" /></span>}
           <span><Link to="/item/$id" params={{ id: b.drop_item }} className={rarityText(b.drop_rarity ?? undefined)}>{b.drop.name}</Link> çantanıza göndərildi.</span>
         </div> : !note ? "Siz heç bir əşya əldə etmədiniz!" : null}
         {note && <div>{note}</div>}

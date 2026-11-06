@@ -101,6 +101,12 @@
   --battle-health-lost: #ff1735;
   --battle-health-border: #171717;
   --battle-health-label: #fff5cb;
+  --game-light-panel: #fcf6d4;
+  --game-light-panel-border: #bcb6a0;
+  --rarity-icon-blue: #32b0cc;
+  --rarity-icon-green: #3aa82e;
+  --rarity-link-blue: #3b8ca4;
+  --rarity-link-green: #429a42;
   --wap-header-image: url("/__l5e/assets-v1/a274345d-cd12-4782-ae9c-18152fa79143/header-exact.png");
   --wap-pill-image: url("/__l5e/assets-v1/0370a55d-5398-475c-945a-7fad0b7a59fe/pill-exact.png");
   --wap-button-image: url("/__l5e/assets-v1/2082efcd-452b-4722-a6d9-8ca44e0e11dd/button-empty.png");
@@ -316,7 +322,7 @@
 .game-brilliant-copy { margin:16px 0 22px; font-style:italic; line-height:15px; overflow-wrap:anywhere; }
 .game-brilliant-contact { border-top:1px solid var(--wap-rule); padding-top:7px; font-style:italic; }
 .game-mob-title { margin:16px 8px 18px; padding:5px; text-align:center; font-weight:bold; border:1px solid var(--wap-rule); border-radius:999px; background:var(--wap-pill) var(--wap-pill-image) repeat; }
-.game-mob-card { display:flex; align-items:center; gap:4px; margin:20px 3px; padding:10px 10px; min-height:62px; border:1px solid var(--wap-rule); background:var(--wap-pill) var(--wap-pill-image) repeat; color:var(--primary); font-weight:bold; text-decoration:none; }
+.game-mob-card { display:flex; align-items:center; gap:4px; margin:6px 3px; padding:10px 10px; min-height:62px; border:1px solid var(--game-light-panel-border); background:var(--game-light-panel); color:var(--primary); font-weight:bold; text-decoration:none; }
 .game-mob-card img { width:44px; height:44px; object-fit:contain; }
 .game-mob-detail { display:flex; flex-direction:column; align-items:flex-start; gap:0; padding:0 0 2px; line-height:16px; }
 .game-mob-name { font-weight:bold; }
@@ -338,12 +344,11 @@
 .game-battle-win { color:var(--wap-win); font-size:18px; font-weight:bold; }
 .game-battle-lose { color:var(--wap-lose); font-size:18px; font-weight:bold; }
 
-.rarity-blue { background-color:#5cb0cc !important; }
-.rarity-green { background-color:#6fae6f !important; }
+.rarity-blue { background-color:var(--rarity-icon-blue) !important; }
+.rarity-green { background-color:var(--rarity-icon-green) !important; }
 .rarity-frame { display:inline-flex; line-height:0; flex:none; }
-.rarity-blue img, .rarity-green img { mix-blend-mode:multiply; background:transparent; }
-a.rarity-text-blue, .rarity-text-blue { color:#3b8ca4 !important; text-decoration:none; }
-a.rarity-text-green, .rarity-text-green { color:#429a42 !important; text-decoration:none; }
+a.rarity-text-blue, .rarity-text-blue { color:var(--rarity-link-blue) !important; text-decoration:none; }
+a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !important; text-decoration:none; }
 .game-mob-attack { transition:transform .06s, filter .06s; -webkit-tap-highlight-color:transparent; }
 .game-mob-attack:active:not(:disabled) { transform:scale(.95); filter:brightness(.85); }
 .wap-btn { justify-content:center; align-items:center; text-align:center; line-height:1; }
@@ -354,7 +359,7 @@ a.rarity-text-green, .rarity-text-green { color:#429a42 !important; text-decorat
 .game-result-victory { color:var(--wap-win); font-weight:bold; }
 .game-result-defeat { color:var(--wap-lose); font-weight:bold; }
 .game-result-strikes { line-height:21px; padding-bottom:6px; }
-.game-result-health { display:flex; align-items:center; flex-wrap:wrap; gap:1px; margin:2px 3px; padding:2px 3px; border:1px solid var(--wap-title-border); background:var(--wap-pill-image) repeat; }
+.game-result-health { display:flex; align-items:center; flex-wrap:wrap; gap:1px; margin:2px 3px; padding:2px 3px; border:1px solid var(--game-light-panel-border); background:var(--game-light-panel); }
 .game-result-meter { position:relative; display:inline-flex; width:100px; height:13px; border:1px solid var(--battle-health-border); overflow:hidden; }
 .game-result-meter progress { appearance:none; width:100%; height:100%; border:0; background:var(--battle-health-lost); }
 .game-result-meter progress::-webkit-progress-bar { background:var(--battle-health-lost); }
@@ -366,7 +371,7 @@ a.rarity-text-green, .rarity-text-green { color:#429a42 !important; text-decorat
 .game-result-rewards { border-top:1px dotted var(--wap-rule); border-bottom:1px dotted var(--wap-rule); color:var(--wap-footer-text); line-height:17px; }
 .game-result-rewards > div { display:flex; align-items:center; gap:3px; }
 .game-result-rewards img { width:16px; height:16px; object-fit:contain; }
-.game-result-loot { margin:3px; padding:2px 3px; border:1px solid var(--wap-title-border); background:var(--wap-pill-image) repeat; line-height:19px; }
+.game-result-loot { margin:3px; padding:2px 3px; border:1px solid var(--game-light-panel-border); background:var(--game-light-panel); line-height:19px; }
 .game-result-item { display:flex; align-items:center; gap:5px; }
 .game-result-item img { width:40px; height:40px; object-fit:contain; }
 .game-result-item a { font-weight:bold; }
