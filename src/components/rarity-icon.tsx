@@ -1,7 +1,7 @@
 import { useEffect, useState, type ImgHTMLAttributes } from 'react';
 import { rarityIconPng } from '@/lib/rarity-icon';
 
-export function RarityIcon({ src, rarity, ...props }: ImgHTMLAttributes<HTMLImageElement> & { src: string; rarity?: string | null }) {
+export function RarityIcon({ src, rarity, ...props }: ImgHTMLAttributes<HTMLImageElement> & { src: string; rarity?: string | null | undefined }) {
   const [image, setImage] = useState<{ source: string; rarity: string; png: string } | null>(null);
   useEffect(() => {
     if (rarity !== 'blue' && rarity !== 'green') return;

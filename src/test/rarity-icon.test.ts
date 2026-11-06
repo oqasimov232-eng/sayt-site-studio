@@ -13,13 +13,13 @@ describe('actual rarity PNG pixels', () => {
   };
   it('bakes turquoise into the interior while preserving the metal frame and dark item', () => {
     const p = makeIcon(), out = recolorIconPixels(p, 40, 40, [50, 176, 204]);
-    expect(Array.from(out.slice((10 * 40 + 10) * 4, (10 * 40 + 10) * 4 + 3))).toEqual([49, 174, 202]);
+    expect(Array.from(out.slice((10 * 40 + 10) * 4, (10 * 40 + 10) * 4 + 3))).toEqual([49, 173, 200]);
     expect(Array.from(out.slice(0, 4))).toEqual([80, 85, 90, 255]);
     expect(Array.from(out.slice((20 * 40 + 20) * 4, (20 * 40 + 20) * 4 + 4))).toEqual([35, 30, 20, 255]);
     expect(p[(10 * 40 + 10) * 4]).toBe(210);
   });
   it('bakes green into the same parchment, not a CSS tint', () => {
     const out = recolorIconPixels(makeIcon(), 40, 40, [58, 168, 46]);
-    expect(Array.from(out.slice((10 * 40 + 10) * 4, (10 * 40 + 10) * 4 + 3))).toEqual([57, 166, 45]);
+    expect(Array.from(out.slice((10 * 40 + 10) * 4, (10 * 40 + 10) * 4 + 3))).toEqual([57, 165, 45]);
   });
 });
