@@ -7,6 +7,7 @@ import { gameAssets as a } from "@/lib/game-assets";
 import { slotInfo, rarityClass, rarityText, rarityLabel } from "@/lib/items-data";
 import { supabase } from "@/integrations/supabase/client";
 import { RarityIcon } from "@/components/rarity-icon";
+import { itemFinder } from "@/lib/item-finder";
 
 type Search = { own?: string | undefined; from?: string | undefined };
 
@@ -22,12 +23,18 @@ const ownedQuery = (own?: string) => queryOptions({
   queryKey: ["item-owned", own ?? ""],
   queryFn: async () => {
     if (!own) return null;
-    const { data, error } = await supabase.from("player_items").select("id,equipped,price_paid,user_id,bound_to,rarity,stats").eq("id", own).maybeSingle();
+    const { data, error } = await supabase.from("player_items").select("id,equipped,price_paid,user_id,bound_to,rarity,stats,finder_id").eq("id", own).maybeSingle();
     if (error) throw error;
     if (!data) return null;
     let login = "";
     if (data.bound_to) { const { data: p } = await supabase.from("profiles").select("login").eq("id", data.bound_to).maybeSingle(); login = p?.login ?? ""; }
-    return { ...data, login };
+    let finderLogin = "";
+    if (data.finder_id) {
+      const { data: finder, error: finderError } = await supabase.from("profiles").select("login").eq("id", data.finder_id).maybeSingle();
+      if (finderError) throw finderError;
+      finderLogin = finder?.login ?? "";
+    }
+    return { ...data, login, finderLogin };
   },
 });
 
@@ -58,6 +65,7 @@ function ItemPage() {
     </div>
     <div className="game-item-block">
       {!o && <div><b>Qiymet:</b> {it.price_gold} Qızıl</div>}
+      <div><b>Tapıb:</b> {itemFinder(o?.finder_id, o?.finderLogin)}</div>
       <div><b>Mexsusdur:</b> {owner}</div>
     </div>
     <div className="wap-divider" />
