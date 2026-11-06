@@ -1,4 +1,5 @@
 # Tasks
+- [ ] Lighten mob cards, result health frames and loot notices; use uploaded reward icons and generate real blue/green item PNGs without registering.
 - [ ] Add two-stage battle outcome, proportional health bars, rewards and full-bag warning; verify without registering.
 - [x] Complete cumulative doubling EXP, automatic level-up and matching progress/profile targets; rule tests passed.
 - [x] Match Brilliant payment reference and connect menu/shop links; tariff and protected-route tests passed.
