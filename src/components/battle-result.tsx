@@ -11,6 +11,7 @@ type Result = {
   id: string; status: string; player_hp: number; player_max: number;
   mob_hp: number; mob_max: number; drop_item: string | null;
   drop_rarity: string | null; drop_note: string | null;
+  drop_owned_item?: string | null;
   drop: { name: string; icon_url: string | null } | null;
 };
 
@@ -47,7 +48,7 @@ export function BattleResult({ battle: b, lines, levelUp }: { battle: Result; li
       <div className="game-result-loot" role="status">
         {b.drop && b.drop_item ? <div className="game-result-item">
           {b.drop.icon_url && <span className={`rarity-frame ${rarityClass(b.drop_rarity ?? undefined)}`}><RarityIcon src={b.drop.icon_url} rarity={b.drop_rarity} alt="" /></span>}
-          <span><Link to="/item/$id" params={{ id: b.drop_item }} className={rarityText(b.drop_rarity ?? undefined)}>{b.drop.name}</Link> çantanıza göndərildi.</span>
+          <span><Link to="/item/$id" params={{ id: b.drop_item }} search={{ own: b.drop_owned_item ?? undefined }} className={rarityText(b.drop_rarity ?? undefined)}>{b.drop.name}</Link> çantanıza göndərildi.</span>
         </div> : !note ? "Siz heç bir əşya əldə etmədiniz!" : null}
         {note && <div>{note}</div>}
       </div>

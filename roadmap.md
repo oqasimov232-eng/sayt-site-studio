@@ -1,4 +1,5 @@
 # Tasks
+- [ ] Lighten bag item boxes and show original finder nickname above ownership; central-shop items show Force.
 - [x] Lighten mob cards, result health frames and loot notices; use uploaded reward icons and generate real blue/green item PNGs; pixel tests and desktop/mobile browser checks passed without registering.
 - [x] Add two-stage battle outcome, proportional health bars, rewards and full-bag warning; rule tests passed.
 - [ ] Verify inventory and battle rewards through a signed-in account — no requester session available; user preview sign-in required, do not register.

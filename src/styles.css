@@ -268,9 +268,9 @@
 .game-shop-list .game-shop-row { padding:6px 0; border-bottom:1px solid var(--wap-rule); }
 .game-shop-row a, .game-shop-row button.game-text-link { text-decoration:none; }
 .game-shop-caption { text-align:center; padding:10px 0 6px; }
-.game-bag-box { display:flex; align-items:center; gap:4px; margin:3px; padding:12px 10px; border:1px solid var(--wap-rule); background:var(--wap-pill) var(--wap-pill-image) repeat; }
+.game-bag-box { display:flex; align-items:center; gap:4px; margin:3px; padding:12px 10px; border:1px solid var(--game-light-panel-border); background:var(--game-light-panel); }
 .game-bag-box img { width:40px; height:40px; border:1px solid var(--wap-title-border); }
-.game-bag-box .game-item-name { text-decoration:underline; }
+.game-bag-box .game-item-name { text-decoration:none; }
 .game-bag-box button.game-text-link { text-decoration:none; padding:0; height:auto; }
 .game-inline-icon { display:inline; width:14px; height:14px; vertical-align:middle; }
 .game-admin-form { display:flex; flex-direction:column; gap:6px; }
