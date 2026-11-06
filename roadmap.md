@@ -1,6 +1,7 @@
 # Tasks
-- [ ] Lighten mob cards, result health frames and loot notices; use uploaded reward icons and generate real blue/green item PNGs without registering.
-- [ ] Add two-stage battle outcome, proportional health bars, rewards and full-bag warning; verify without registering.
+- [x] Lighten mob cards, result health frames and loot notices; use uploaded reward icons and generate real blue/green item PNGs; pixel tests and desktop/mobile browser checks passed without registering.
+- [x] Add two-stage battle outcome, proportional health bars, rewards and full-bag warning; rule tests passed.
+- [ ] Verify inventory and battle rewards through a signed-in account — no requester session available; user preview sign-in required, do not register.
 - [x] Complete cumulative doubling EXP, automatic level-up and matching progress/profile targets; rule tests passed.
 - [x] Match Brilliant payment reference and connect menu/shop links; tariff and protected-route tests passed.
 - [ ] Verify Brilliant navigation in a signed-in browser — session mint unavailable; user must sign in to preview.
