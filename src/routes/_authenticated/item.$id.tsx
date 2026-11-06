@@ -6,6 +6,7 @@ import { gameHead } from "@/lib/game-data";
 import { gameAssets as a } from "@/lib/game-assets";
 import { slotInfo, rarityClass, rarityText, rarityLabel } from "@/lib/items-data";
 import { supabase } from "@/integrations/supabase/client";
+import { RarityIcon } from "@/components/rarity-icon";
 
 type Search = { own?: string | undefined; from?: string | undefined };
 
@@ -52,7 +53,7 @@ function ItemPage() {
   const lbl = rarityLabel(o?.rarity);
   return <GameShell userId={user.id}>
     <div className="game-item-head">
-      {it.icon_url ? <span className={`rarity-frame ${rarityClass(o?.rarity)}`}><img src={it.icon_url} alt="" /></span> : <span className="game-item-noicon" />}
+      {it.icon_url ? <span className={`rarity-frame ${rarityClass(o?.rarity)}`}><RarityIcon src={it.icon_url} rarity={o?.rarity} alt="" /></span> : <span className="game-item-noicon" />}
       <div><div><b>Ad:</b> <span className={rarityText(o?.rarity)}>{it.name}</span>{lbl && <span className={rarityText(o?.rarity)}> [{lbl}]</span>}</div>{o ? <div><b>İd nömresi:</b> [{o.id.slice(0, 6)}]</div> : null}<div><b>Merhele:</b> {it.level}</div>{!o && <div><b>Tip:</b> {slotInfo(it.slot).label}</div>}</div>
     </div>
     <div className="game-item-block">
