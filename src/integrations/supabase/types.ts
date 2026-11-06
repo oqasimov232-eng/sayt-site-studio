@@ -283,6 +283,7 @@ export type Database = {
           created_at: string
           drop_item: string | null
           drop_note: string | null
+          drop_owned_item: string | null
           drop_rarity: string | null
           id: string
           log: Json
@@ -299,6 +300,7 @@ export type Database = {
           created_at?: string
           drop_item?: string | null
           drop_note?: string | null
+          drop_owned_item?: string | null
           drop_rarity?: string | null
           id?: string
           log?: Json
@@ -315,6 +317,7 @@ export type Database = {
           created_at?: string
           drop_item?: string | null
           drop_note?: string | null
+          drop_owned_item?: string | null
           drop_rarity?: string | null
           id?: string
           log?: Json
@@ -375,6 +378,7 @@ export type Database = {
           bound_to: string | null
           created_at: string
           equipped: boolean
+          finder_id: string | null
           id: string
           item_id: string
           price_paid: number
@@ -386,6 +390,7 @@ export type Database = {
           bound_to?: string | null
           created_at?: string
           equipped?: boolean
+          finder_id?: string | null
           id?: string
           item_id: string
           price_paid?: number
@@ -397,6 +402,7 @@ export type Database = {
           bound_to?: string | null
           created_at?: string
           equipped?: boolean
+          finder_id?: string | null
           id?: string
           item_id?: string
           price_paid?: number
@@ -405,6 +411,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "player_items_finder_id_fkey"
+            columns: ["finder_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "player_items_item_id_fkey"
             columns: ["item_id"]
