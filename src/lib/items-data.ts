@@ -30,6 +30,20 @@ export const sellPrice = (paid: number) => Math.floor(paid / 2);
 export const bagCapacity = 24;
 
 export const statKeys = ["damage_min", "damage_max", "hp", "defense", "crit", "anti_crit", "dodge", "anti_dodge"] as const;
+export type TacticalKey = "crit" | "anti_crit" | "dodge" | "anti_dodge";
+export const tacticalKeys: TacticalKey[] = ["crit", "anti_crit", "dodge", "anti_dodge"];
+/** Rolled percent for one tactical param, stored by roll_item_stats under stats.pct. */
+export function statPctOf(stats: Record<string, unknown> | null, key: TacticalKey): number {
+  const pct = (stats as { pct?: Record<string, unknown> } | null)?.pct;
+  const v = pct?.[key];
+  return typeof v === "number" ? v : 0;
+}
+/** Sum of positive rolled percents across equipped items, shown on the warrior profile. */
+export function equippedPct(equipped: OwnedItem[]): Record<TacticalKey, number> {
+  const out: Record<TacticalKey, number> = { crit: 0, anti_crit: 0, dodge: 0, anti_dodge: 0 };
+  for (const o of equipped) for (const k of tacticalKeys) { const v = statPctOf(o.stats, k); if (v > 0) out[k] += v; }
+  return out;
+}
 export function totalStats<T extends Record<(typeof statKeys)[number], number>>(base: T, equipped: OwnedItem[]) {
   const out = { ...base };
   for (const o of equipped) for (const k of statKeys) out[k] = (out[k] as number) + (o.stats?.[k] ?? o.item[k] ?? 0);

@@ -242,6 +242,7 @@ export type Database = {
           dodge: number
           hp: number
           id: string
+          image_scale: number
           image_url: string
           level: number
           name: string
@@ -257,6 +258,7 @@ export type Database = {
           dodge?: number
           hp?: number
           id?: string
+          image_scale?: number
           image_url?: string
           level?: number
           name: string
@@ -272,6 +274,7 @@ export type Database = {
           dodge?: number
           hp?: number
           id?: string
+          image_scale?: number
           image_url?: string
           level?: number
           name?: string
@@ -381,6 +384,7 @@ export type Database = {
           finder_id: string | null
           id: string
           item_id: string
+          item_no: number | null
           price_paid: number
           rarity: string
           stats: Json | null
@@ -393,6 +397,7 @@ export type Database = {
           finder_id?: string | null
           id?: string
           item_id: string
+          item_no?: number | null
           price_paid?: number
           rarity?: string
           stats?: Json | null
@@ -405,6 +410,7 @@ export type Database = {
           finder_id?: string | null
           id?: string
           item_id?: string
+          item_no?: number | null
           price_paid?: number
           rarity?: string
           stats?: Json | null

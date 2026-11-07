@@ -24,3 +24,4 @@
 - Finished mob battles use a shared BattleResult view and pure battle-result helpers; reward disclosure is presentation-only and never awards currency or rerolls drops.
 - Owned and dropped item icons share RarityIcon's browser-side, bounded PNG cache and edge-connected parchment recoloring; preserve original shop icons and body layers so rarity changes never alter catalog assets or character equipment graphics.
 - Persist original drop finder on player_items at insertion and link battle rewards by owned-item ID, so finder and rolled stats remain specific to the actual item rather than its catalog template.
+- Owned items show numeric-only IDs from player_items.item_no; rolled tactical percents live in stats.pct (written by roll_item_stats) and are summed for display by equippedPct in src/lib/items-data.ts; mob display size comes from game_mobs.image_scale set by admin panel controls.

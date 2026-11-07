@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_authenticated/admin-mobs")({
 });
 
 type Draft = Omit<GameMob, "id" | "created_at"> & { id?: string };
-const empty: Draft = { name: "", level: 1, hp: 0, defense: 0, damage_min: 0, damage_max: 0, crit: 0, dodge: 0, anti_crit: 0, anti_dodge: 0, image_url: "" };
+const empty: Draft = { name: "", level: 1, hp: 0, defense: 0, damage_min: 0, damage_max: 0, crit: 0, dodge: 0, anti_crit: 0, anti_dodge: 0, image_url: "", image_scale: 100 };
 const fields = [["level", "Mərhələ (lvl)"], ["hp", "Canı"], ["defense", "Müdafiəsi"], ["damage_min", "Zərbəsi min"], ["damage_max", "Zərbəsi max"], ["crit", "Krit"], ["dodge", "Uvorot"], ["anti_crit", "Anti krit"], ["anti_dodge", "Anti uvorot"]] as const;
 
 function NumInput({ value, onChange }: { value: number; onChange: (n: number) => void }) {
@@ -61,7 +61,8 @@ function Panel() {
     <GameRow icon={a.mob}><strong>{d.id ? "Mobu redaktə et" : "Mob əlavə et"}</strong></GameRow><div className="wap-divider" />
     <div className="game-inset game-admin-form">
       <label>Şəkil <input type="file" accept="image/*" onChange={(e) => pick(e.target.files?.[0])} /></label>
-      {d.image_url && <img className="game-mob-photo" src={d.image_url} alt="Mob" />}
+      {d.image_url && <img className="game-mob-photo" src={d.image_url} alt="Mob" style={{ width: 48 * d.image_scale / 100, height: 48 * d.image_scale / 100 }} />}
+      {d.image_url && <div>Şəklin miqyası: {d.image_scale}% <Button variant="ghost" className="game-text-link" onClick={() => set("image_scale", Math.min(300, d.image_scale + 15))}>[Böyüt +]</Button> <Button variant="ghost" className="game-text-link" onClick={() => set("image_scale", Math.max(50, d.image_scale - 15))}>[Kiçilt -]</Button> {d.image_scale !== 100 && <Button variant="ghost" className="game-text-link" onClick={() => set("image_scale", 100)}>[Sıfırla]</Button>}</div>}
       <label>Adı <input value={d.name} maxLength={40} onChange={(e) => set("name", e.target.value)} /></label>
       {fields.map(([k, l]) => <label key={k}>{l} <NumInput value={d[k]} onChange={(n) => set(k, n)} /></label>)}
       <div><Button onClick={save} disabled={busy}>{d.id ? "Yadda saxla" : "Əlavə et"}</Button> {d.id && <Button variant="ghost" onClick={() => setD(empty)}>Ləğv et</Button>}</div>
