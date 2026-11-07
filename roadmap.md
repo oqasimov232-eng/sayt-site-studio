@@ -2,7 +2,7 @@
 - [ ] Item display: numeric-only ID, remove [Göy]/[Yaşıl] label, show all params with +0 when absent.
 - [ ] Drop % bonus on 4 tactical params (Krit/Anti Krit/Uvorot/Anti Uvorot): show (N%) on item page, aggregate on warrior profile.
 - [ ] Mob image scale: admin [Böyüt+]/[Kiçilt-] buttons and larger display for higher-level mobs.
-- [ ] Verify everything live by registering a fresh account on the site (user requested).
+- [ ] Verify changes live in the preview — user said NO new registration; use existing session if available.
 - [ ] Lighten bag item boxes and show original finder nickname above ownership; central-shop items show Force.
 - [x] Lighten mob cards, result health frames and loot notices; use uploaded reward icons and generate real blue/green item PNGs; pixel tests and desktop/mobile browser checks passed without registering.
 - [x] Add two-stage battle outcome, proportional health bars, rewards and full-bag warning; rule tests passed.
