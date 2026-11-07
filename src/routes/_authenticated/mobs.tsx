@@ -20,7 +20,7 @@ function Mobs() {
     <div className="game-mob-title">Vəhşi Moblar</div><div className="wap-divider" />
     {mobs.length === 0 ? <p className="game-inset">Hələ mob yoxdur.</p> : mobs.map((m) =>
       <Link key={m.id} to="/mob/$id" params={{ id: m.id }} className="game-mob-card">
-        {m.image_url && <img src={m.image_url} alt="" />}<span>{m.name} [{m.level}]</span>
+        {m.image_url && <img src={m.image_url} alt="" style={{ width: 44 * (m.image_scale ?? 100) / 100, height: 44 * (m.image_scale ?? 100) / 100 }} />}<span>{m.name} [{m.level}]</span>
       </Link>)}
   </GameShell>;
 }

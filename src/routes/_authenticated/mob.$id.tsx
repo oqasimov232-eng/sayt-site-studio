@@ -19,7 +19,7 @@ function MobPage() {
   return <GameShell userId={user.id}>
     {!m ? <p className="game-inset">Mob tapılmadı.</p> : <div className="game-mob-detail">
       <div className="game-mob-name">{m.name} [{m.level}]</div>
-      {m.image_url && <img className="game-mob-photo" src={m.image_url} alt={m.name} />}
+      {m.image_url && <img className="game-mob-photo" src={m.image_url} alt={m.name} style={{ width: 48 * (m.image_scale ?? 100) / 100, height: 48 * (m.image_scale ?? 100) / 100 }} />}
       <button type="button" className="game-mob-attack" onClick={async () => { const { data, error } = await supabase.rpc("start_mob_battle", { _mob: m.id }); if (error) { toast(error.message); return; } await navigate({ to: "/battle/$id", params: { id: data } }); }}>Hucum et</button>
       <div>» <b>Merhele:</b> {m.level}</div>
       <div>» <b>Canı:</b> {m.hp}</div>
