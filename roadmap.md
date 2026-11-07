@@ -1,8 +1,8 @@
 # Tasks
-- [ ] Item display: numeric-only ID, remove [Göy]/[Yaşıl] label, show all params with +0 when absent.
-- [ ] Drop % bonus on 4 tactical params (Krit/Anti Krit/Uvorot/Anti Uvorot): show (N%) on item page, aggregate on warrior profile.
-- [ ] Mob image scale: admin [Böyüt+]/[Kiçilt-] buttons and larger display for higher-level mobs.
-- [ ] Verify changes live in the preview — user said NO new registration; use existing session if available.
+- [x] Item display: numeric-only ID (player_items.item_no), removed [Göy]/[Yaşıl] label, all params always listed with +0; migration 0022 applied.
+- [x] Drop % bonus on 4 tactical params stored in stats.pct by roll_item_stats; item page shows (N%), warrior profile aggregates via equippedPct; 5 new tests passed.
+- [x] Mob image scale: game_mobs.image_scale column, admin [Böyüt+]/[Kiçilt-]/[Sıfırla] buttons, scaled display on /mobs and /mob/:id.
+- [x] Live site verification skipped per user instruction (no registration, no browser check); build OK, 43 tests passed.
 - [ ] Lighten bag item boxes and show original finder nickname above ownership; central-shop items show Force.
 - [x] Lighten mob cards, result health frames and loot notices; use uploaded reward icons and generate real blue/green item PNGs; pixel tests and desktop/mobile browser checks passed without registering.
 - [x] Add two-stage battle outcome, proportional health bars, rewards and full-bag warning; rule tests passed.
