@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { GameShell, GameRow } from "@/components/game-shell";
 import { gameHead } from "@/lib/game-data";
 import { gameAssets as a } from "@/lib/game-assets";
-import { slotInfo, rarityClass, rarityText, rarityLabel } from "@/lib/items-data";
+import { slotInfo, rarityClass, rarityText, statPctOf, tacticalKeys, type TacticalKey } from "@/lib/items-data";
 import { supabase } from "@/integrations/supabase/client";
 import { RarityIcon } from "@/components/rarity-icon";
 import { itemFinder } from "@/lib/item-finder";
@@ -23,7 +23,7 @@ const ownedQuery = (own?: string) => queryOptions({
   queryKey: ["item-owned", own ?? ""],
   queryFn: async () => {
     if (!own) return null;
-    const { data, error } = await supabase.from("player_items").select("id,equipped,price_paid,user_id,bound_to,rarity,stats,finder_id").eq("id", own).maybeSingle();
+    const { data, error } = await supabase.from("player_items").select("id,item_no,equipped,price_paid,user_id,bound_to,rarity,stats,finder_id").eq("id", own).maybeSingle();
     if (error) throw error;
     if (!data) return null;
     let login = "";
@@ -55,13 +55,14 @@ function ItemPage() {
   if (!it) return <GameShell userId={user.id}><p className="game-inset">Eşya tapılmadı.</p>{back}</GameShell>;
   const owner = o?.login || "—";
   const sign = (n: number) => `+${n}`;
-  const rs = (o?.stats ?? null) as Record<string, number> | null;
-  const st = (k: "crit" | "anti_crit" | "dodge" | "anti_dodge") => rs && typeof rs[k] === "number" ? rs[k] : it[k];
-  const lbl = rarityLabel(o?.rarity);
+  const rs = (o?.stats ?? null) as Record<string, unknown> | null;
+  const st = (k: TacticalKey) => rs && typeof rs[k] === "number" ? (rs[k] as number) : it[k];
+  const pct = (k: TacticalKey) => (rs ? statPctOf(rs, k) : 0);
+  const tacticalLabels: Record<TacticalKey, string> = { crit: "Krit", anti_crit: "Anti Krit", dodge: "Uvorot", anti_dodge: "Anti Uvorot" };
   return <GameShell userId={user.id}>
     <div className="game-item-head">
       {it.icon_url ? <span className={`rarity-frame ${rarityClass(o?.rarity)}`}><RarityIcon src={it.icon_url} rarity={o?.rarity} alt="" /></span> : <span className="game-item-noicon" />}
-      <div><div><b>Ad:</b> <span className={rarityText(o?.rarity)}>{it.name}</span>{lbl && <span className={rarityText(o?.rarity)}> [{lbl}]</span>}</div>{o ? <div><b>İd nömresi:</b> [{o.id.slice(0, 6)}]</div> : null}<div><b>Merhele:</b> {it.level}</div>{!o && <div><b>Tip:</b> {slotInfo(it.slot).label}</div>}</div>
+      <div><div><b>Ad:</b> <span className={rarityText(o?.rarity)}>{it.name}</span></div>{o ? <div><b>İd nömresi:</b> [{o.item_no}]</div> : null}<div><b>Merhele:</b> {it.level}</div>{!o && <div><b>Tip:</b> {slotInfo(it.slot).label}</div>}</div>
     </div>
     <div className="game-item-block">
       {!o && <div><b>Qiymet:</b> {it.price_gold} Qızıl</div>}
@@ -71,13 +72,10 @@ function ItemPage() {
     <div className="wap-divider" />
     <div className="wap-title">Eşyanın göstericileri</div>
     <div className="game-item-block">
-      {it.damage_max > 0 && <div><b>Zərbə:</b> {it.damage_min}-{it.damage_max}</div>}
-      {it.hp > 0 && <div><b>Can:</b> {sign(it.hp)}</div>}
-      {it.defense > 0 && <div><b>Müdafie:</b> {sign(it.defense)}</div>}
-      {st("crit") > 0 && <div><b>Krit:</b> {sign(st("crit"))}</div>}
-      {st("anti_crit") > 0 && <div><b>Anti Krit:</b> {sign(st("anti_crit"))}</div>}
-      {st("dodge") > 0 && <div><b>Uvorot:</b> {sign(st("dodge"))}</div>}
-      {st("anti_dodge") > 0 && <div><b>Anti Uvorot:</b> {sign(st("anti_dodge"))}</div>}
+      <div><b>Zərbə:</b> {it.damage_max > 0 ? `${it.damage_min}-${it.damage_max}` : "+0"}</div>
+      <div><b>Can:</b> {sign(it.hp)}</div>
+      <div><b>Müdafie:</b> {sign(it.defense)}</div>
+      {tacticalKeys.map((k) => <div key={k}><b>{tacticalLabels[k]}:</b> {sign(st(k))}{pct(k) > 0 && <span className="game-stat"> | ({pct(k)}%)</span>}</div>)}
     </div>
     {o && <><div className="wap-divider" /><div className="game-item-block"><div><b>Qiymet:</b> {o.price_paid} Qızıl</div></div></>}
     {back}
