@@ -1,5 +1,6 @@
 # Tasks
-- [ ] Build reference Top Reytinq with six real leaderboards, no clan markers; verify and publish.
+- [x] Build reference Top Reytinq with six real leaderboards and no clan markers; 18 tests, current build and signed-out navigation passed.
+- [ ] Verify all six ranking lists and exact screenshot appearance while signed in — requester session unavailable; preview sign-in needed, no account created.
 - [x] Correct cumulative power bonuses without resetting spent points; confirmed level 14 total 950 takes precedence over contradictory increments.
 - [x] Add admin diamond and potion catalogs, Brilliant purchases and separate potion inventory.
 - [x] Add three-hour potion effects and diamond-only forge with 120% cap.

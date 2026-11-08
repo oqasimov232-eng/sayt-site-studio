@@ -20,4 +20,11 @@ describe("App routing", () => {
     expect(matches.some(match => match.routeId === "/_authenticated")).toBe(true);
     expect(matches.at(-1)?.routeId).toBe(`/_authenticated${path}`);
   });
+  it.each(["wins", "rank", "gold", "mobs", "active", "brilliant"])("opens the protected %s leaderboard as a separate page", (kind) => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const matches = router.matchRoutes(`/ranking/${kind}`);
+    expect(matches.some(match => match.routeId === "/_authenticated")).toBe(true);
+    expect(matches.at(-1)?.routeId).toBe("/_authenticated/ranking_/$kind");
+    expect(matches.some(match => match.routeId === "/_authenticated/ranking")).toBe(false);
+  });
 });
