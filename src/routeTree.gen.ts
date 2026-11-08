@@ -47,6 +47,7 @@ import { Route as AuthenticatedAuctionIdRouteImport } from './routes/_authentica
 import { Route as AuthenticatedBattleIdRouteImport } from './routes/_authenticated/battle.$id'
 import { Route as AuthenticatedConsumableIdRouteImport } from './routes/_authenticated/consumable.$id'
 import { Route as AuthenticatedItemIdRouteImport } from './routes/_authenticated/item.$id'
+import { Route as AuthenticatedMailIdRouteImport } from './routes/_authenticated/mail_.$id'
 import { Route as AuthenticatedMobIdRouteImport } from './routes/_authenticated/mob.$id'
 import { Route as AuthenticatedRankingKindRouteImport } from './routes/_authenticated/ranking_.$kind'
 
@@ -246,6 +247,11 @@ const AuthenticatedItemIdRoute = AuthenticatedItemIdRouteImport.update({
   path: '/item/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMailIdRoute = AuthenticatedMailIdRouteImport.update({
+  id: '/mail_/$id',
+  path: '/mail/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedMobIdRoute = AuthenticatedMobIdRouteImport.update({
   id: '/mob/$id',
   path: '/mob/$id',
@@ -296,6 +302,7 @@ export interface FileRoutesByFullPath {
   '/battle/$id': typeof AuthenticatedBattleIdRoute
   '/consumable/$id': typeof AuthenticatedConsumableIdRoute
   '/item/$id': typeof AuthenticatedItemIdRoute
+  '/mail/$id': typeof AuthenticatedMailIdRoute
   '/mob/$id': typeof AuthenticatedMobIdRoute
   '/ranking/$kind': typeof AuthenticatedRankingKindRoute
 }
@@ -337,6 +344,7 @@ export interface FileRoutesByTo {
   '/battle/$id': typeof AuthenticatedBattleIdRoute
   '/consumable/$id': typeof AuthenticatedConsumableIdRoute
   '/item/$id': typeof AuthenticatedItemIdRoute
+  '/mail/$id': typeof AuthenticatedMailIdRoute
   '/mob/$id': typeof AuthenticatedMobIdRoute
   '/ranking/$kind': typeof AuthenticatedRankingKindRoute
 }
@@ -380,6 +388,7 @@ export interface FileRoutesById {
   '/_authenticated/battle/$id': typeof AuthenticatedBattleIdRoute
   '/_authenticated/consumable/$id': typeof AuthenticatedConsumableIdRoute
   '/_authenticated/item/$id': typeof AuthenticatedItemIdRoute
+  '/_authenticated/mail_/$id': typeof AuthenticatedMailIdRoute
   '/_authenticated/mob/$id': typeof AuthenticatedMobIdRoute
   '/_authenticated/ranking_/$kind': typeof AuthenticatedRankingKindRoute
 }
@@ -423,6 +432,7 @@ export interface FileRouteTypes {
     | '/battle/$id'
     | '/consumable/$id'
     | '/item/$id'
+    | '/mail/$id'
     | '/mob/$id'
     | '/ranking/$kind'
   fileRoutesByTo: FileRoutesByTo
@@ -464,6 +474,7 @@ export interface FileRouteTypes {
     | '/battle/$id'
     | '/consumable/$id'
     | '/item/$id'
+    | '/mail/$id'
     | '/mob/$id'
     | '/ranking/$kind'
   id:
@@ -506,6 +517,7 @@ export interface FileRouteTypes {
     | '/_authenticated/battle/$id'
     | '/_authenticated/consumable/$id'
     | '/_authenticated/item/$id'
+    | '/_authenticated/mail_/$id'
     | '/_authenticated/mob/$id'
     | '/_authenticated/ranking_/$kind'
   fileRoutesById: FileRoutesById
@@ -784,6 +796,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedItemIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/mail_/$id': {
+      id: '/_authenticated/mail_/$id'
+      path: '/mail/$id'
+      fullPath: '/mail/$id'
+      preLoaderRoute: typeof AuthenticatedMailIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/mob/$id': {
       id: '/_authenticated/mob/$id'
       path: '/mob/$id'
@@ -847,6 +866,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBattleIdRoute: typeof AuthenticatedBattleIdRoute
   AuthenticatedConsumableIdRoute: typeof AuthenticatedConsumableIdRoute
   AuthenticatedItemIdRoute: typeof AuthenticatedItemIdRoute
+  AuthenticatedMailIdRoute: typeof AuthenticatedMailIdRoute
   AuthenticatedMobIdRoute: typeof AuthenticatedMobIdRoute
   AuthenticatedRankingKindRoute: typeof AuthenticatedRankingKindRoute
 }
@@ -886,6 +906,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBattleIdRoute: AuthenticatedBattleIdRoute,
   AuthenticatedConsumableIdRoute: AuthenticatedConsumableIdRoute,
   AuthenticatedItemIdRoute: AuthenticatedItemIdRoute,
+  AuthenticatedMailIdRoute: AuthenticatedMailIdRoute,
   AuthenticatedMobIdRoute: AuthenticatedMobIdRoute,
   AuthenticatedRankingKindRoute: AuthenticatedRankingKindRoute,
 }
