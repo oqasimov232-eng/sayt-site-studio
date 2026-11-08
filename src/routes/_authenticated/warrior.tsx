@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { GameShell, GameRow } from "@/components/game-shell";
 import { profileQuery, gameHead, presenceQuery } from "@/lib/game-data";
@@ -9,24 +9,29 @@ import { CharacterFigure } from "@/components/character-figure";
 import { gameAssets as a } from "@/lib/game-assets";
 import { supabase } from "@/integrations/supabase/client";
 import { levelTotalExp } from "@/lib/level";
+import { potionEffectsQuery } from "@/lib/consumables-data";
+import { activeEffects, applyPotions } from "@/lib/consumable-rules";
 import { RarityIcon } from "@/components/rarity-icon";
 
 export const Route = createFileRoute("/_authenticated/warrior")({
   validateSearch: (s: Record<string, unknown>): { id?: string } => typeof s["id"] === "string" && /^[0-9a-f-]{36}$/i.test(s["id"]) ? { id: s["id"] } : {},
   loaderDeps: ({ search }) => ({ id: search.id }),
-  loader: async ({ context, deps }) => { const id = deps.id ?? context.user.id; await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(profileQuery(id)), context.queryClient.ensureQueryData(ownedItemsQuery(id)), context.queryClient.ensureQueryData(presenceQuery(id))]); },
+  loader: async ({ context, deps }) => { const id = deps.id ?? context.user.id; await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(profileQuery(id)), context.queryClient.ensureQueryData(ownedItemsQuery(id)), context.queryClient.ensureQueryData(presenceQuery(id)), context.queryClient.ensureQueryData(potionEffectsQuery(id))]); },
   head: () => gameHead("Menim Döyüşçüm", "Döyüşçünün parametrləri, anketi və təchizatı."), component: Warrior,
 });
 function Warrior() {
   const { user } = Route.useRouteContext(); const { id } = Route.useSearch(); const target = id ?? user.id;
   const { data: base } = useSuspenseQuery(profileQuery(target)); const { data: owned } = useSuspenseQuery(ownedItemsQuery(target));
   const { data: pres } = useSuspenseQuery(presenceQuery(target));
-  const worn = owned.filter(o => o.equipped); const p = totalStats(base, worn);
+  const { data: effects } = useSuspenseQuery(potionEffectsQuery(target)); const [now, setNow] = useState(Date.now());
+  useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer); }, []);
+  const active = activeEffects(effects, now); const boost = (stat: string) => active.find(e => e.stat === stat)?.boost_pct ?? 0;
+  const worn = owned.filter(o => o.equipped); const p = applyPotions(totalStats(base, worn), effects, now);
   const cache = useQueryClient(); const [error, setError] = useState(""); const [busy, setBusy] = useState("");
   const inSlot = (slot: string) => worn.find(o => o.item.slot === slot);
   const icons = (slots: ItemSlot[]) => slots.map(slot => { const o = inSlot(slot); if (!o?.item.icon_url) return null; return <div className={`game-equipment-square ${rarityClass(o.rarity)}`} key={slot}><RarityIcon src={o.item.icon_url} rarity={o.rarity} alt={o.item.name} /></div>; });
    const pct = equippedPct(worn);
-   const stats = [ ["👊", "Zerbe", `${p.damage_min} - ${p.damage_max}`, "game-damage", 0], ["❤️", "Can", p.hp, "game-health", 0], ["🛡️", "Mudafie", p.defense, "game-stat", 0], ["🟠", "Krit", p.crit, "game-stat", pct.crit], ["🟢", "Anti Krit", p.anti_crit, "game-stat", pct.anti_crit], ["⚪", "Uvorot", p.dodge, "game-stat", pct.dodge], ["🔴", "Anti Uvorot", p.anti_dodge, "game-stat", pct.anti_dodge] ];
+   const stats = [ ["👊", "Zerbe", `${p.damage_min} - ${p.damage_max}`, "game-damage", boost("damage")], ["❤️", "Can", p.hp, "game-health", boost("hp")], ["🛡️", "Mudafie", p.defense, "game-stat", boost("defense")], ["🟠", "Krit", p.crit, "game-stat", pct.crit], ["🟢", "Anti Krit", p.anti_crit, "game-stat", pct.anti_crit], ["⚪", "Uvorot", p.dodge, "game-stat", pct.dodge], ["🔴", "Anti Uvorot", p.anti_dodge, "game-stat", pct.anti_dodge] ];
   return <GameShell userId={user.id}>
     <div className="game-character"><div>{icons(["helmet", "armor", "sword", "ring"])}</div><CharacterFigure layers={worn.map(o => ({ key: o.id, ...o.item }))} /><div>{icons(["amulet", "belt", "gloves", "boots"])}</div></div>
     <div className="game-warrior-name"><span className={p.side === "vampir" ? "game-vampire-name" : "game-player-name"}>{p.login} [{p.level}]</span></div>
@@ -34,6 +39,7 @@ function Warrior() {
     <div className="game-inset game-profile-lines"><div>⚔️Oyunda mövqeyi:<span className="game-player-name">{p.side === "vampir" ? "Vampir" : "İnsan"}</span></div><div>🟣 Heç bir klana üzv deyil</div><div>🛡️ Status: <span className="game-stat">Qalxan 00:00</span></div><div>⬆️ Merhele: <span className="game-stat">{p.level}</span></div><div>📜 Tecrübe: <span className="game-stat">{p.exp}({levelTotalExp(p.level + 1)})</span></div><div>🔰Rütbe: <span className="game-stat">{p.rank}</span></div></div>
     <div className="game-section-title">⭐ Parametrleri</div>
     <div className="game-inset game-profile-lines game-parameters">{stats.map(([icon, label, value, cls, pc]) => <div key={label}><span>{icon} </span><span className={cls === "game-stat" && label !== "Mudafie" ? undefined : String(cls)}>{label}: </span><span className={String(cls)}>{value} | ({pc}%)</span></div>)}</div>
+    {active.map(e => <div className="game-damage game-item-block" key={e.stat}>{e.name} +{e.boost_pct}% ({new Date(Math.max(0, Date.parse(e.expires_at) - now)).toISOString().slice(11,19)})</div>)}
     <div className="game-section-title">⭐ Anketi</div>
     <div className="game-inset game-profile-lines"><div>Adı: <span className="game-anket-value">{p.name}</span></div><div>Cinsi: <span className="game-anket-value">{p.gender === "xanim" ? "Xanım" : "Kishi"}</span></div><div>Doğum Tarixi: <span className="game-anket-value">{p.birth_date ? p.birth_date.split("-").reverse().join("-") : "00-00-0000"}</span></div><div>Haqqında: <span className="game-anket-value">{p.about}</span></div></div>
     <GameRow icon={a.city}>Şeheri: {p.login} krallığı</GameRow><GameRow icon={a.rules}>Qayda pozuntuları (0)</GameRow>

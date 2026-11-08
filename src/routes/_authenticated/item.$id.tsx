@@ -7,6 +7,7 @@ import { gameAssets as a } from "@/lib/game-assets";
 import { slotInfo, rarityClass, rarityText, statPctOf, tacticalKeys, type TacticalKey } from "@/lib/items-data";
 import { supabase } from "@/integrations/supabase/client";
 import { RarityIcon } from "@/components/rarity-icon";
+import { enhancedStat } from "@/lib/consumable-rules";
 import { itemFinder } from "@/lib/item-finder";
 
 type Search = { own?: string | undefined; from?: string | undefined };
@@ -23,7 +24,7 @@ const ownedQuery = (own?: string) => queryOptions({
   queryKey: ["item-owned", own ?? ""],
   queryFn: async () => {
     if (!own) return null;
-    const { data, error } = await supabase.from("player_items").select("id,item_no,equipped,price_paid,user_id,bound_to,rarity,stats,finder_id").eq("id", own).maybeSingle();
+    const { data, error } = await supabase.from("player_items").select("id,item_no,equipped,price_paid,user_id,bound_to,rarity,stats,finder_id,enhancement_pct,enhancement_count").eq("id", own).maybeSingle();
     if (error) throw error;
     if (!data) return null;
     let login = "";
@@ -58,6 +59,7 @@ function ItemPage() {
   const rs = (o?.stats ?? null) as Record<string, unknown> | null;
   const st = (k: TacticalKey) => rs && typeof rs[k] === "number" ? (rs[k] as number) : it[k];
   const pct = (k: TacticalKey) => (rs ? statPctOf(rs, k) : 0);
+  const primary = (k: "damage_min" | "damage_max" | "hp" | "defense") => enhancedStat(rs && typeof rs[k] === "number" ? Number(rs[k]) : it[k], o?.enhancement_pct ?? 0);
   const tacticalLabels: Record<TacticalKey, string> = { crit: "Krit", anti_crit: "Anti Krit", dodge: "Uvorot", anti_dodge: "Anti Uvorot" };
   return <GameShell userId={user.id}>
     <div className="game-item-head">
@@ -72,9 +74,10 @@ function ItemPage() {
     <div className="wap-divider" />
     <div className="wap-title">Eşyanın göstericileri</div>
     <div className="game-item-block">
-      <div><b>Zərbə:</b> {it.damage_max > 0 ? `${it.damage_min}-${it.damage_max}` : "+0"}</div>
-      <div><b>Can:</b> {sign(it.hp)}</div>
-      <div><b>Müdafie:</b> {sign(it.defense)}</div>
+      {o && <div><b>Güclendirilib:</b> +{o.enhancement_count} ({o.enhancement_pct}%)</div>}
+      <div><b>Zərbə:</b> {primary("damage_max") > 0 ? `${primary("damage_min")}-${primary("damage_max")}` : "+0"}</div>
+      <div><b>Can:</b> {sign(primary("hp"))}</div>
+      <div><b>Müdafie:</b> {sign(primary("defense"))}</div>
       {tacticalKeys.map((k) => <div key={k}><b>{tacticalLabels[k]}:</b> {sign(st(k))}{pct(k) > 0 && <span className="game-stat"> | ({pct(k)}%)</span>}</div>)}
     </div>
     {o && <><div className="wap-divider" /><div className="game-item-block"><div><b>Qiymet:</b> {o.price_paid} Qızıl</div></div></>}
