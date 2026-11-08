@@ -23,7 +23,8 @@ function Dialog() {
   const { data: block } = useQuery({ queryKey: ["mail-block", id], queryFn: async () => (await supabase.rpc("mail_block_reason", { _recipient: id })).data ?? null });
   const [body, setBody] = useState(""); const [busy, setBusy] = useState(false); const [note, setNote] = useState(""); const [error, setError] = useState("");
   useEffect(() => { if (unread) void supabase.rpc("mark_mail_read", { _from: id }).then(() => cache.invalidateQueries({ queryKey: ["mail", user.id] })); }, [unread, id, user.id, cache]);
-  const refresh = () => { setNote(""); void cache.refetchQueries({ queryKey: ["mail", user.id] }); void cache.refetchQueries({ queryKey: ["presence", id] }); void cache.refetchQueries({ queryKey: ["mail-block"] }); };
+  const [reloading, setReloading] = useState(false);
+  const refresh = async (e: React.MouseEvent) => { e.preventDefault(); if (reloading) return; setReloading(true); setNote(""); setError(""); await Promise.all([cache.refetchQueries({ queryKey: ["mail", user.id] }), cache.refetchQueries({ queryKey: ["presence", id] }), cache.refetchQueries({ queryKey: ["mail-block"] }), cache.refetchQueries({ queryKey: ["profile"] })]); setReloading(false); };
   const send = async (e: React.FormEvent) => {
     e.preventDefault(); const text = body.trim(); if (!text || busy) return;
     if (id === user.id) { setError("Özünüzə məktub yaza bilməzsiniz"); return; }
@@ -40,7 +41,7 @@ function Dialog() {
         <textarea aria-label="Mektub" className="mail-text" value={body} maxLength={2000} onChange={e => setBody(e.target.value)} />
         <div className="mail-send"><span aria-hidden>🙂</span><Button variant="wap" type="submit" disabled={busy}>Gönder</Button></div>
       </form>}
-      <Button variant="ghost" type="button" className="mail-refresh" onClick={refresh}>🔄 Sehifeni Yenile</Button>
+      <a href="#" role="button" className="mail-refresh" aria-busy={reloading} style={{ opacity: reloading ? 0.5 : 1 }} onClick={refresh}>🔄 Sehifeni Yenile</a>
       {note && <div className="mail-note" role="status">✔{note}</div>}
       {error && <p className="wap-error" role="alert">{error}</p>}
     </div>

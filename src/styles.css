@@ -441,7 +441,9 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .mail-text { display:block; width:98%; height:72px; margin:0 1%; background:var(--wap-input); border:1px solid var(--wap-gold); border-radius:10px; color:var(--foreground); padding:4px; font:13px Arial,sans-serif; }
 .mail-send { display:flex; align-items:center; gap:6px; padding:6px 0; }
 .mail-send .wap-btn { width:98px; height:25px; margin:0; }
-.mail-refresh { height:auto; padding:10px 6px; color:var(--primary); font-weight:bold; background:transparent !important; -webkit-tap-highlight-color:transparent; }
+.mail-refresh { display:block; padding:10px 6px; color:var(--primary); font-weight:bold; text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.mail-refresh:active { opacity:.5; }
+.game-row-link { color:inherit; text-decoration:none; cursor:pointer; }
 .mail-note { margin:4px 6px; padding:4px 10px; border-radius:20px; background:var(--wap-dark); color:var(--wap-win); font-weight:bold; }
 .mail-list { display:flex; flex-direction:column; gap:12px; padding:8px 6px 30px; background:var(--wap-input); }
 .mail-list p { margin:0; }
