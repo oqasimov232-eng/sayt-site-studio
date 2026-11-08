@@ -36,9 +36,9 @@ function CatalogForm({ kind }: { kind: "stone" | "potion" }) {
       {draft.icon_url && <img className="game-admin-icon" src={draft.icon_url} alt={draft.name || "Şəkil"} />}
       <label>Adı<input required maxLength={60} value={draft.name} onChange={e => set("name", e.target.value)} /></label>
       {kind === "stone" ? <div><b>Tip:</b> Daş</div> : <label>Tip<select value={draft.potion_stat ?? "damage"} onChange={e => set("potion_stat", e.target.value)}>{Object.entries(potionLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>}
-      <label>Qiyməti (Brilliant)<input required type="number" min={0} max={100000000} value={draft.price_brilliant} onChange={e => set("price_brilliant", Number(e.target.value))} /></label>
-      <label>{kind === "stone" ? "Gücləndirmə faizi (%)" : "Artırma faizi (%)"}<input required type="number" min={1} max={120} value={draft.boost_pct} onChange={e => set("boost_pct", Number(e.target.value))} /></label>
-      {kind === "stone" ? <label>Uğur faizi (%)<input required type="number" min={0} max={100} value={draft.success_pct} onChange={e => set("success_pct", Number(e.target.value))} /></label> : <div><b>Müddət:</b> 3 saat</div>}
+      <label>Qiyməti (Brilliant)<NumField max={100000000} value={draft.price_brilliant} onChange={v => set("price_brilliant", v)} /></label>
+      <label>{kind === "stone" ? "Gücləndirmə faizi (%)" : "Artırma faizi (%)"}<NumField max={120} value={draft.boost_pct} onChange={v => set("boost_pct", v)} /></label>
+      {kind === "stone" ? <label>Uğur faizi (%)<NumField max={100} value={draft.success_pct} onChange={v => set("success_pct", v)} /></label> : <div><b>Müddət:</b> 3 saat</div>}
       <label>Haqqında<textarea maxLength={1000} value={draft.description} onChange={e => set("description", e.target.value)} /></label>
       <label>Məxsusdur<input maxLength={60} value={draft.affiliation} onChange={e => set("affiliation", e.target.value)} /></label>
       <label><input type="checkbox" checked={draft.in_shop} onChange={e => set("in_shop", e.target.checked)} /> Dükanda satılsın</label>
@@ -49,4 +49,7 @@ function CatalogForm({ kind }: { kind: "stone" | "potion" }) {
     {catalog.filter(c => c.kind === kind).map(c => <div className="game-bag-box" key={c.id}>{c.icon_url && <img src={c.icon_url} alt="" />}<div>{c.name} — {c.price_brilliant} Brilliant<div>{c.boost_pct}%{kind === "stone" ? ` | Uğur: ${c.success_pct}%` : " | 3 saat"}</div><Button variant="ghost" className="game-text-link" onClick={() => { setDraft(c); window.scrollTo(0, 0); }}>Redaktə et</Button>{!c.in_shop && <span> | Satışda deyil</span>}</div></div>)}
     <div className="game-row"><Link to="/admin">Admin panel</Link></div>
   </>;
+}
+function NumField({ value, max, onChange }: { value: number; max: number; onChange: (v: number) => void }) {
+  return <input required type="text" inputMode="numeric" placeholder="0" value={value ? String(value) : ""} onFocus={e => e.currentTarget.select()} onChange={e => { const d = e.target.value.replace(/\D/g, "").replace(/^0+/, ""); onChange(Math.min(max, Number(d || 0))); }} />;
 }
