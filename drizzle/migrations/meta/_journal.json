@@ -211,6 +211,13 @@
       "when": 1794155523598,
       "tag": "0029_auction_block_bound_items",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1794157706767,
+      "tag": "0030_real_player_leaderboards",
+      "breakpoints": true
     }
   ]
 }
