@@ -580,6 +580,7 @@ export type Database = {
           anti_dodge: number
           auth_alias: string | null
           birth_date: string | null
+          bonus_spent: number
           brilliant: number
           created_at: string
           crit: number
@@ -591,6 +592,7 @@ export type Database = {
           energy: number
           energy_at: string
           exp: number
+          format_count: number
           gender: string
           gold: number
           hp: number
@@ -611,6 +613,7 @@ export type Database = {
           anti_dodge?: number
           auth_alias?: string | null
           birth_date?: string | null
+          bonus_spent?: number
           brilliant?: number
           created_at?: string
           crit?: number
@@ -622,6 +625,7 @@ export type Database = {
           energy?: number
           energy_at?: string
           exp?: number
+          format_count?: number
           gender?: string
           gold?: number
           hp?: number
@@ -642,6 +646,7 @@ export type Database = {
           anti_dodge?: number
           auth_alias?: string | null
           birth_date?: string | null
+          bonus_spent?: number
           brilliant?: number
           created_at?: string
           crit?: number
@@ -653,6 +658,7 @@ export type Database = {
           energy?: number
           energy_at?: string
           exp?: number
+          format_count?: number
           gender?: string
           gold?: number
           hp?: number
@@ -775,6 +781,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      allocate_bonus: {
+        Args: { _n: number; _stat: string }
+        Returns: undefined
+      }
       apply_level_up: { Args: { _uid: string }; Returns: number }
       bank_deposit: {
         Args: { _amount: number; _plan: string }
@@ -785,6 +795,7 @@ export type Database = {
       can_receive_mail: { Args: { _recipient: string }; Returns: boolean }
       equip_item: { Args: { _id: string }; Returns: undefined }
       experience_level: { Args: { _exp: number }; Returns: number }
+      format_bonuses: { Args: never; Returns: undefined }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -792,6 +803,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      level_bonus_total: { Args: { _lvl: number }; Returns: number }
       login_available: { Args: { _login: string }; Returns: boolean }
       mark_system_read: { Args: never; Returns: undefined }
       mob_battle_hit: {
