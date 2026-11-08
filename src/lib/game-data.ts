@@ -44,7 +44,7 @@ export function gameHead(title: string, description: string) {
 }export const systemMessagesQuery = (id: string) => queryOptions({
   queryKey: ["sysmsg", id], refetchInterval: 30000,
   queryFn: async () => {
-    const { data, error } = await supabase.from("system_messages").select("id,body,is_read,created_at").eq("user_id", id).order("created_at", { ascending: false }).limit(100);
+    const { data, error } = await supabase.from("system_messages").select("id,body,is_read,created_at,friend_from").eq("user_id", id).order("created_at", { ascending: false }).limit(100);
     if (error) throw error;
     return data;
   },

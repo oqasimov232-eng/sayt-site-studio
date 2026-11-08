@@ -741,6 +741,7 @@ export type Database = {
           auto_reply: string
           contact_email: string
           mail_enabled: boolean
+          mail_from: string
           show_online: boolean
           user_id: string
         }
@@ -748,6 +749,7 @@ export type Database = {
           auto_reply?: string
           contact_email?: string
           mail_enabled?: boolean
+          mail_from?: string
           show_online?: boolean
           user_id: string
         }
@@ -755,6 +757,7 @@ export type Database = {
           auto_reply?: string
           contact_email?: string
           mail_enabled?: boolean
+          mail_from?: string
           show_online?: boolean
           user_id?: string
         }
@@ -942,6 +945,7 @@ export type Database = {
         Row: {
           body: string
           created_at: string
+          friend_from: string | null
           id: string
           is_read: boolean
           user_id: string
@@ -949,6 +953,7 @@ export type Database = {
         Insert: {
           body: string
           created_at?: string
+          friend_from?: string | null
           id?: string
           is_read?: boolean
           user_id: string
@@ -956,11 +961,19 @@ export type Database = {
         Update: {
           body?: string
           created_at?: string
+          friend_from?: string | null
           id?: string
           is_read?: boolean
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "system_messages_friend_from_fkey"
+            columns: ["friend_from"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "system_messages_user_id_fkey"
             columns: ["user_id"]
@@ -1012,7 +1025,12 @@ export type Database = {
         Args: { _n: number; _stat: string }
         Returns: undefined
       }
+      answer_friend_request: {
+        Args: { _accept: boolean; _msg: string }
+        Returns: undefined
+      }
       apply_level_up: { Args: { _uid: string }; Returns: number }
+      are_friends: { Args: { _a: string; _b: string }; Returns: boolean }
       auction_bid: {
         Args: { _amount: number; _lot: string }
         Returns: undefined
@@ -1053,8 +1071,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      ignore_player: { Args: { _target: string }; Returns: undefined }
       level_bonus_total: { Args: { _lvl: number }; Returns: number }
       login_available: { Args: { _login: string }; Returns: boolean }
+      mail_block_reason: { Args: { _recipient: string }; Returns: string }
       mark_mail_read: { Args: { _from: string }; Returns: undefined }
       mark_system_read: { Args: never; Returns: undefined }
       mob_battle_hit: {
@@ -1078,6 +1098,7 @@ export type Database = {
       }
       player_offline: { Args: never; Returns: undefined }
       regen_energy: { Args: { _uid: string }; Returns: undefined }
+      remove_friend: { Args: { _target: string }; Returns: undefined }
       rename_player: { Args: { _login: string }; Returns: undefined }
       resolve_login: { Args: { _login: string }; Returns: string }
       roll_item_stats: {
@@ -1089,6 +1110,7 @@ export type Database = {
       }
       sell_consumable: { Args: { _id: string }; Returns: undefined }
       sell_item: { Args: { _id: string }; Returns: undefined }
+      send_friend_request: { Args: { _target: string }; Returns: undefined }
       set_player_equipment: {
         Args: { _equipped: boolean; _slot: string }
         Returns: undefined
