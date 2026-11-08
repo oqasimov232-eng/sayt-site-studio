@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import letterIcon from "@/assets/mektub_1.png.asset.json";
+import systemIcon from "@/assets/mektub-blue.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { WapLogo } from "@/components/wap";
 import { supabase } from "@/integrations/supabase/client";
