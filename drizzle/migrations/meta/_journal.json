@@ -204,6 +204,13 @@
       "when": 1794154371884,
       "tag": "0028_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1794155523598,
+      "tag": "0029_auction_block_bound_items",
+      "breakpoints": true
     }
   ]
 }
