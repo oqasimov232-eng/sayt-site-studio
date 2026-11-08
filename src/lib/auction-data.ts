@@ -17,8 +17,8 @@ export const auctionCategories = [
   { key: "amulet", label: "Amuletlər" },
   { key: "belt", label: "Kəmərlər" },
   { key: "gloves", label: "Əlcəklər" },
-  { key: "boots", label: "Çəkmələr" },
-  { key: "shield", label: "Qalxanlar" },
+  { key: "ring", label: "Üzüklər" },
+  { key: "boots", label: "Ayaqqabılar" },
   { key: "stone", label: "Almazlar" },
   { key: "potion", label: "Məcunlar" },
 ] as const;
