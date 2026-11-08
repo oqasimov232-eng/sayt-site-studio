@@ -20,6 +20,7 @@ function Dialog() {
   const { data: online } = useQuery(presenceQuery(id));
   const rows = all.filter(m => (m.sender_id === id && m.recipient_id === user.id) || (m.sender_id === user.id && m.recipient_id === id));
   const unread = rows.some(m => m.recipient_id === user.id && !m.is_read);
+  const { data: block } = useQuery({ queryKey: ["mail-block", id], queryFn: async () => (await supabase.rpc("mail_block_reason", { _recipient: id })).data ?? null });
   const [body, setBody] = useState(""); const [busy, setBusy] = useState(false); const [note, setNote] = useState(""); const [error, setError] = useState("");
   useEffect(() => { if (unread) void supabase.rpc("mark_mail_read", { _from: id }).then(() => cache.invalidateQueries({ queryKey: ["mail", user.id] })); }, [unread, id, user.id, cache]);
   const refresh = () => { setNote(""); void cache.invalidateQueries({ queryKey: ["mail", user.id] }); void cache.invalidateQueries({ queryKey: ["presence", id] }); };
@@ -35,10 +36,10 @@ function Dialog() {
   return <GameShell userId={user.id}>
     <div className="mail-chat">
       <div className="mail-to"><img src={sendIcon.url} alt="" width={20} height={17} /> <Link to="/warrior" search={{ id }} className={other.side === "vampir" ? "game-vampire-name" : "game-player-name"}>{other.login} [{other.level}]</Link> ({online ? "Online" : "Offline"})</div>
-      <form onSubmit={send}>
+      {block === "friends" ? <p className="mail-friends-only">{other.login} . Dostlardan məktub qəbul edir.</p> : block === "ignore" ? <p className="wap-error">Bu döyüşçü sizi iqnor edib.</p> : <form onSubmit={send}>
         <textarea aria-label="Mektub" className="mail-text" value={body} maxLength={2000} onChange={e => setBody(e.target.value)} />
         <div className="mail-send"><span aria-hidden>🙂</span><Button variant="wap" type="submit" disabled={busy}>Gönder</Button></div>
-      </form>
+      </form>}
       <Button variant="ghost" type="button" className="mail-refresh" onClick={refresh}>🔄 Sehifeni Yenile</Button>
       {note && <div className="mail-note" role="status">✔{note}</div>}
       {error && <p className="wap-error" role="alert">{error}</p>}
