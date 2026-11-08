@@ -33,6 +33,7 @@ import { Route as AuthenticatedForumRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedGameRouteImport } from './routes/_authenticated/game'
 import { Route as AuthenticatedHelpRouteImport } from './routes/_authenticated/help'
 import { Route as AuthenticatedInformationRouteImport } from './routes/_authenticated/information'
+import { Route as AuthenticatedMailRouteImport } from './routes/_authenticated/mail'
 import { Route as AuthenticatedMessagesRouteImport } from './routes/_authenticated/messages'
 import { Route as AuthenticatedMobsRouteImport } from './routes/_authenticated/mobs'
 import { Route as AuthenticatedOnlineRouteImport } from './routes/_authenticated/online'
@@ -174,6 +175,11 @@ const AuthenticatedInformationRoute =
     path: '/information',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedMailRoute = AuthenticatedMailRouteImport.update({
+  id: '/mail',
+  path: '/mail',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedMessagesRoute = AuthenticatedMessagesRouteImport.update({
   id: '/messages',
   path: '/messages',
@@ -276,6 +282,7 @@ export interface FileRoutesByFullPath {
   '/game': typeof AuthenticatedGameRoute
   '/help': typeof AuthenticatedHelpRoute
   '/information': typeof AuthenticatedInformationRoute
+  '/mail': typeof AuthenticatedMailRoute
   '/messages': typeof AuthenticatedMessagesRoute
   '/mobs': typeof AuthenticatedMobsRoute
   '/online': typeof AuthenticatedOnlineRoute
@@ -316,6 +323,7 @@ export interface FileRoutesByTo {
   '/game': typeof AuthenticatedGameRoute
   '/help': typeof AuthenticatedHelpRoute
   '/information': typeof AuthenticatedInformationRoute
+  '/mail': typeof AuthenticatedMailRoute
   '/messages': typeof AuthenticatedMessagesRoute
   '/mobs': typeof AuthenticatedMobsRoute
   '/online': typeof AuthenticatedOnlineRoute
@@ -358,6 +366,7 @@ export interface FileRoutesById {
   '/_authenticated/game': typeof AuthenticatedGameRoute
   '/_authenticated/help': typeof AuthenticatedHelpRoute
   '/_authenticated/information': typeof AuthenticatedInformationRoute
+  '/_authenticated/mail': typeof AuthenticatedMailRoute
   '/_authenticated/messages': typeof AuthenticatedMessagesRoute
   '/_authenticated/mobs': typeof AuthenticatedMobsRoute
   '/_authenticated/online': typeof AuthenticatedOnlineRoute
@@ -400,6 +409,7 @@ export interface FileRouteTypes {
     | '/game'
     | '/help'
     | '/information'
+    | '/mail'
     | '/messages'
     | '/mobs'
     | '/online'
@@ -440,6 +450,7 @@ export interface FileRouteTypes {
     | '/game'
     | '/help'
     | '/information'
+    | '/mail'
     | '/messages'
     | '/mobs'
     | '/online'
@@ -481,6 +492,7 @@ export interface FileRouteTypes {
     | '/_authenticated/game'
     | '/_authenticated/help'
     | '/_authenticated/information'
+    | '/_authenticated/mail'
     | '/_authenticated/messages'
     | '/_authenticated/mobs'
     | '/_authenticated/online'
@@ -674,6 +686,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedInformationRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/mail': {
+      id: '/_authenticated/mail'
+      path: '/mail'
+      fullPath: '/mail'
+      preLoaderRoute: typeof AuthenticatedMailRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/messages': {
       id: '/_authenticated/messages'
       path: '/messages'
@@ -815,6 +834,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedGameRoute: typeof AuthenticatedGameRoute
   AuthenticatedHelpRoute: typeof AuthenticatedHelpRoute
   AuthenticatedInformationRoute: typeof AuthenticatedInformationRoute
+  AuthenticatedMailRoute: typeof AuthenticatedMailRoute
   AuthenticatedMessagesRoute: typeof AuthenticatedMessagesRoute
   AuthenticatedMobsRoute: typeof AuthenticatedMobsRoute
   AuthenticatedOnlineRoute: typeof AuthenticatedOnlineRoute
@@ -853,6 +873,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedGameRoute: AuthenticatedGameRoute,
   AuthenticatedHelpRoute: AuthenticatedHelpRoute,
   AuthenticatedInformationRoute: AuthenticatedInformationRoute,
+  AuthenticatedMailRoute: AuthenticatedMailRoute,
   AuthenticatedMessagesRoute: AuthenticatedMessagesRoute,
   AuthenticatedMobsRoute: AuthenticatedMobsRoute,
   AuthenticatedOnlineRoute: AuthenticatedOnlineRoute,

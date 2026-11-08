@@ -1,0 +1,53 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { GameShell } from "@/components/game-shell";
+import { Button } from "@/components/ui/button";
+import { gameHead, profileQuery } from "@/lib/game-data";
+import { mailQuery, mailTime, presenceQuery } from "@/lib/mail-data";
+import { supabase } from "@/integrations/supabase/client";
+import sendIcon from "@/assets/send.png.asset.json";
+
+export const Route = createFileRoute("/_authenticated/mail_/$id")({
+  loader: async ({ context, params }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(profileQuery(params.id)), context.queryClient.ensureQueryData(mailQuery(context.user.id))]); },
+  head: () => gameHead("Mektub", "Oyunçu ilə şəxsi yazışma."), component: Dialog,
+});
+
+function Dialog() {
+  const { user } = Route.useRouteContext(); const { id } = Route.useParams(); const cache = useQueryClient();
+  const { data: other } = useSuspenseQuery(profileQuery(id));
+  const { data: all } = useSuspenseQuery(mailQuery(user.id));
+  const { data: online } = useQuery(presenceQuery(id));
+  const rows = all.filter(m => (m.sender_id === id && m.recipient_id === user.id) || (m.sender_id === user.id && m.recipient_id === id));
+  const unread = rows.some(m => m.recipient_id === user.id && !m.is_read);
+  const [body, setBody] = useState(""); const [busy, setBusy] = useState(false); const [note, setNote] = useState(""); const [error, setError] = useState("");
+  useEffect(() => { if (unread) void supabase.rpc("mark_mail_read", { _from: id }).then(() => cache.invalidateQueries({ queryKey: ["mail", user.id] })); }, [unread, id, user.id, cache]);
+  const refresh = () => { setNote(""); void cache.invalidateQueries({ queryKey: ["mail", user.id] }); void cache.invalidateQueries({ queryKey: ["presence", id] }); };
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault(); const text = body.trim(); if (!text || busy) return;
+    if (id === user.id) { setError("Özünüzə məktub yaza bilməzsiniz"); return; }
+    setBusy(true); setError(""); setNote("");
+    const { error: err } = await supabase.from("player_mail").insert({ sender_id: user.id, recipient_id: id, body: text.slice(0, 2000) });
+    setBusy(false);
+    if (err) { setError("Məktub göndərilmədi: bu oyunçu məktub qəbul etmir"); return; }
+    setBody(""); setNote(`Sizin mektub ${other.login}, üçün gonderildi...`); await cache.invalidateQueries({ queryKey: ["mail", user.id] });
+  };
+  return <GameShell userId={user.id}>
+    <div className="mail-chat">
+      <div className="mail-to"><img src={sendIcon.url} alt="" width={20} height={17} /> <Link to="/warrior" search={{ id }} className={other.side === "vampir" ? "game-vampire-name" : "game-player-name"}>{other.login} [{other.level}]</Link> ({online ? "Online" : "Offline"})</div>
+      <form onSubmit={send}>
+        <textarea aria-label="Mektub" className="mail-text" value={body} maxLength={2000} onChange={e => setBody(e.target.value)} />
+        <div className="mail-send"><span aria-hidden>🙂</span><Button variant="wap" type="submit" disabled={busy}>Gönder</Button></div>
+      </form>
+      <Button variant="ghost" type="button" className="mail-refresh" onClick={refresh}>🔄 Sehifeni Yenile</Button>
+      {note && <div className="mail-note" role="status">✔{note}</div>}
+      {error && <p className="wap-error" role="alert">{error}</p>}
+    </div>
+    <div className="mail-list">
+      {rows.length === 0 && <p>Mesaj yoxdur.</p>}
+      {rows.map(m => <div key={m.id} className={m.sender_id === user.id ? "mail-bubble mail-bubble-mine" : "mail-bubble"}>
+        <div>{m.body}</div><small>{mailTime(m.created_at)}{m.sender_id === user.id && <span className="mail-check"> ✔</span>}</small>
+      </div>)}
+    </div>
+  </GameShell>;
+}
