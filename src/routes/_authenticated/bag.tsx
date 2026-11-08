@@ -76,7 +76,7 @@ function Bag() {
           <Button variant="ghost" className="game-text-link" disabled={busy === o.id} onClick={() => act("equip_item", o.id, `Bu ${slotInfo(o.item.slot).label.toLowerCase()} geyindiniz.`)}>Geyin</Button>{" | "}
           <Button variant="ghost" className="game-text-link" disabled={busy === o.id} onClick={() => setSell(o)}>Sat</Button>
         </div>
-        <Link className="game-text-link" to="/auction-sell" search={{ kind: "item", id: o.id }}>Auksiona çixart</Link>
+        {!o.bound_to && <Link className="game-text-link" to="/auction-sell" search={{ kind: "item", id: o.id }}>Auksiona çixart</Link>}
       </div>
     </div>)}
     {stones.map(c => <div className="game-bag-box" key={c.id}>{c.item?.icon_url && <img src={c.item.icon_url} alt="" />}<div><Link className="game-item-name" to="/consumable/$id" params={{ id: c.consumable_id }} search={{ own: c.id }}>{c.item?.name}</Link><div><Button variant="ghost" className="game-text-link" onClick={() => setSellStone(c)}>Sat</Button>{" | "}<Link className="game-text-link" to="/auction-sell" search={{ kind: "consumable", id: c.id }}>Auksiona çıxart</Link></div></div></div>)}

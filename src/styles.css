@@ -394,3 +394,19 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .game-admin-form textarea { border:1px solid var(--wap-rule); padding:3px; background:var(--background); min-height:70px; }
 .auction-form label { display:block; margin:3px 0; }
 .auction-form input, .auction-form select { width:9rem; border:1px solid var(--wap-title-border); background:var(--background); color:var(--foreground); padding:1px 3px; }
+.auction-q { color:var(--destructive); text-decoration:underline; }
+.auction-filter { text-align:center; margin:8px 0; }
+.auction-filter select { width:12rem; max-width:90%; border:1px solid var(--wap-title-border); background:var(--wap-input, var(--accent)); color:var(--foreground); padding:3px 4px; }
+.auction-empty { color:var(--destructive); margin-top:10px; }
+.auction-links { margin-top:24px; }
+.auction-links .game-row { border-bottom:1px dotted var(--wap-title-border); justify-content:center; }
+.auction-sell-head { display:flex; align-items:center; gap:4px; }
+.auction-sell-head .auction-green { color:var(--success, green); }
+.auction-sell { margin-top:10px; }
+.auction-sell b { display:block; }
+.auction-sell label { display:block; }
+.auction-sell input { width:8rem; border:1px solid var(--wap-title-border); background:var(--background); color:var(--foreground); padding:0 3px; }
+.auction-sell .auction-dur { margin-top:8px; }
+.auction-sell select { width:12rem; border:1px solid var(--wap-title-border); background:var(--accent); color:var(--foreground); padding:3px; }
+.auction-submit { margin:8px 0 4px; }
+.auction-sep { border-top:1px solid var(--wap-title-border); margin:4px 0; }

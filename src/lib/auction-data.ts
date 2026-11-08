@@ -10,7 +10,7 @@ export const auctionDurations = [
 ] as const;
 
 export const auctionCategories = [
-  { key: "", label: "Bütün eşyalar" },
+  { key: "", label: "Hamsı" },
   { key: "helmet", label: "Dəbilqələr" },
   { key: "armor", label: "Zirehlər" },
   { key: "sword", label: "Silahlar" },
@@ -33,15 +33,20 @@ export function timeLeft(expires: string, now = Date.now()) {
 
 async function settle() { await supabase.rpc("auction_settle_expired"); }
 
-export const auctionLotsQuery = (category: string) => queryOptions({
-  queryKey: ["auction", category],
+export const auctionLotsQuery = (category: string, level = 0, sellerId = "") => queryOptions({
+  queryKey: ["auction", category, level, sellerId],
   queryFn: async () => {
     await settle();
     let q = supabase.from("auction_lots").select("*").eq("status", "active").gt("expires_at", new Date().toISOString()).order("created_at", { ascending: false });
     if (category) q = q.eq("category", category);
+    if (sellerId) q = q.eq("seller_id", sellerId);
     const { data, error } = await q;
     if (error) throw error;
-    return data ?? [];
+    const lots = data ?? [];
+    if (!level) return lots;
+    const ids = lots.filter((l) => l.kind === "item").map((l) => l.ref_id);
+    const { data: its } = ids.length ? await supabase.from("game_items").select("id,level").in("id", ids) : { data: [] };
+    return lots.filter((l) => l.kind === "item" && its?.find((i) => i.id === l.ref_id)?.level === level);
   },
 });
 
