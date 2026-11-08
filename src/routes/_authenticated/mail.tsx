@@ -1,0 +1,25 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { GameShell } from "@/components/game-shell";
+import { gameHead, profileQuery } from "@/lib/game-data";
+import { dialogs, mailQuery, mailStamp } from "@/lib/mail-data";
+import { gameAssets } from "@/lib/game-assets";
+
+export const Route = createFileRoute("/_authenticated/mail")({
+  loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(mailQuery(context.user.id))]); },
+  head: () => gameHead("Size gelen mektublar", "Oyunçular arası şəxsi məktublar."), component: Inbox,
+});
+
+function Inbox() {
+  const { user } = Route.useRouteContext();
+  const { data } = useSuspenseQuery(mailQuery(user.id));
+  const list = dialogs(data, user.id);
+  return <GameShell userId={user.id}>
+    <div className="mail-head"><div className="wap-title">Size gelen mektublar</div></div>
+    {list.length === 0 && <p className="mail-empty">Mesaj yoxdur.</p>}
+    {list.map(d => <Link key={d.other.id} to="/mail/$id" params={{ id: d.other.id }} className="mail-dialog">
+      <span className={d.other.side === "vampir" ? "game-vampire-name" : "game-player-name"}>{d.other.login} [{d.other.level}]</span> <span className="mail-stamp">{mailStamp(d.last.created_at)}</span><br />
+      {d.last.sender_id === user.id && <img src={gameAssets.mailReply} alt="Men yazdim" className="mail-mine" />}<b>{d.last.body.length > 40 ? `${d.last.body.slice(0, 40)} ...` : d.last.body}</b>{d.unread > 0 && <span className="mail-unread"> (+{d.unread})</span>}
+    </Link>)}
+  </GameShell>;
+}
