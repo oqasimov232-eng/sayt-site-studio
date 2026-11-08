@@ -425,3 +425,30 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .ranking-active-heading { padding:26px 0 16px; }
 .ranking-active-list { padding:0 6px 22px; }
 .ranking-empty { margin:0; }
+.auction-sell select, .auction-form select { background:var(--wap-input); color:var(--foreground); border:1px solid var(--wap-gold); }
+.ranking-back .wap-btn, .ranking-back a { -webkit-tap-highlight-color:transparent; outline:none; transition:filter .12s ease, transform .12s ease; }
+.ranking-back .wap-btn:active { filter:brightness(.9); transform:scale(.98); }
+.ranking-back .wap-btn:focus, .ranking-back .wap-btn:focus-visible { outline:none; box-shadow:none; }
+.mail-head { padding:14px 0; }
+.mail-empty { padding:6px; margin:0; }
+.mail-dialog { display:block; margin:14px 4px; padding:10px; border:1px solid var(--wap-title-border); background:var(--background) var(--game-texture) repeat; color:var(--foreground); font-weight:bold; line-height:18px; text-decoration:none; -webkit-tap-highlight-color:transparent; }
+.mail-stamp { color:var(--primary); }
+.mail-unread { color:var(--foreground); }
+.mail-mine { margin-right:4px; }
+.mail-chat { padding:10px 0 6px; }
+.mail-to { padding:4px 2px 6px; display:flex; align-items:center; gap:3px; }
+.mail-to a { text-decoration:none; }
+.mail-text { display:block; width:98%; height:72px; margin:0 1%; background:var(--wap-input); border:1px solid var(--wap-gold); border-radius:10px; color:var(--foreground); padding:4px; font:13px Arial,sans-serif; }
+.mail-send { display:flex; align-items:center; gap:6px; padding:6px 0; }
+.mail-send .wap-btn { width:98px; height:25px; margin:0; }
+.mail-refresh { height:auto; padding:10px 6px; color:var(--primary); font-weight:bold; background:transparent !important; -webkit-tap-highlight-color:transparent; }
+.mail-note { margin:4px 6px; padding:4px 10px; border-radius:20px; background:var(--wap-dark); color:var(--wap-win); font-weight:bold; }
+.mail-list { display:flex; flex-direction:column; gap:12px; padding:8px 6px 30px; background:var(--wap-input); }
+.mail-list p { margin:0; }
+.mail-bubble { align-self:flex-start; max-width:80%; padding:4px 12px; border-radius:6px; background:var(--background); overflow-wrap:anywhere; }
+.mail-bubble small { display:block; font-size:12px; }
+.mail-bubble-mine { align-self:flex-end; text-align:right; }
+.mail-check { color:var(--wap-win); }
+.mail-icon-link { display:inline-flex; align-items:center; gap:2px; margin-left:4px; vertical-align:middle; color:var(--primary); text-decoration:none; }
+.game-online-player { display:flex; align-items:center; }
+.game-online-player a.mail-icon-link { display:inline-flex; padding:0; }

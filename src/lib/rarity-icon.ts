@@ -29,6 +29,11 @@ export function recolorIconPixels(pixels: Uint8ClampedArray, width: number, heig
 
 // Bounded browser cache shares both in-flight work and finished PNGs across views.
 const cache = new Map<string, Promise<string>>();
+const done = new Map<string, string>();
+/** Finished PNG for instant reuse, or undefined when not yet converted. */
+export function rarityIconReady(src: string, rarity: string, color: readonly number[]) {
+  return done.get(`${rarity}:${color.join(',')}:${src}`);
+}
 export function rarityIconPng(src: string, rarity: string, color: readonly number[]) {
   const key = `${rarity}:${color.join(',')}:${src}`;
   const existing = cache.get(key); if (existing) return existing;
@@ -50,6 +55,6 @@ export function rarityIconPng(src: string, rarity: string, color: readonly numbe
   });
   if (cache.size >= 256) cache.delete(cache.keys().next().value ?? '');
   cache.set(key, result);
-  void result.catch(() => cache.delete(key));
+  void result.then(url => { if (done.size >= 256) done.delete(done.keys().next().value ?? ''); done.set(key, url); }, () => cache.delete(key));
   return result;
 }
