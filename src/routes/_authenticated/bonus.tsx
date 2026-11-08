@@ -25,13 +25,13 @@ function Bonus() {
   const add = async (stat: string) => {
     const v = parseInt(n[stat] || "1", 10);
     const { error } = await supabase.rpc("allocate_bonus" as never, { _stat: stat, _n: v } as never);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Bonus əlavə olundu"); setN({ ...n, [stat]: "" }); refresh();
   };
   const doFormat = async () => {
     const { error } = await supabase.rpc("format_bonuses" as never);
     setConfirm(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Parametrlər formatlandı"); refresh();
   };
   const rows: [string, string, string][] = [
