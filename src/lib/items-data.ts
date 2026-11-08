@@ -72,6 +72,7 @@ export const allItemsQuery = queryOptions({
 export const ownedItemsQuery = (userId: string) => queryOptions({
   queryKey: ["owned", userId],
   queryFn: async () => {
+    await supabase.rpc("auction_settle_expired");
     const { data, error } = await supabase.from("player_items").select("id,equipped,price_paid,rarity,stats,enhancement_pct,enhancement_count,item:game_items(*)").eq("user_id", userId).eq("on_auction", false).order("created_at");
     if (error) throw error;
     return (data ?? []).filter((r) => r.item) as unknown as OwnedItem[];
