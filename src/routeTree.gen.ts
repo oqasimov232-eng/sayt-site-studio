@@ -47,7 +47,7 @@ import { Route as AuthenticatedBattleIdRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedConsumableIdRouteImport } from './routes/_authenticated/consumable.$id'
 import { Route as AuthenticatedItemIdRouteImport } from './routes/_authenticated/item.$id'
 import { Route as AuthenticatedMobIdRouteImport } from './routes/_authenticated/mob.$id'
-import { Route as AuthenticatedRankingKindRouteImport } from './routes/_authenticated/ranking.$kind'
+import { Route as AuthenticatedRankingKindRouteImport } from './routes/_authenticated/ranking_.$kind'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -247,9 +247,9 @@ const AuthenticatedMobIdRoute = AuthenticatedMobIdRouteImport.update({
 } as any)
 const AuthenticatedRankingKindRoute =
   AuthenticatedRankingKindRouteImport.update({
-    id: '/$kind',
-    path: '/$kind',
-    getParentRoute: () => AuthenticatedRankingRoute,
+    id: '/ranking_/$kind',
+    path: '/ranking/$kind',
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -279,7 +279,7 @@ export interface FileRoutesByFullPath {
   '/messages': typeof AuthenticatedMessagesRoute
   '/mobs': typeof AuthenticatedMobsRoute
   '/online': typeof AuthenticatedOnlineRoute
-  '/ranking': typeof AuthenticatedRankingRouteWithChildren
+  '/ranking': typeof AuthenticatedRankingRoute
   '/search': typeof AuthenticatedSearchRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/shop': typeof AuthenticatedShopRoute
@@ -319,7 +319,7 @@ export interface FileRoutesByTo {
   '/messages': typeof AuthenticatedMessagesRoute
   '/mobs': typeof AuthenticatedMobsRoute
   '/online': typeof AuthenticatedOnlineRoute
-  '/ranking': typeof AuthenticatedRankingRouteWithChildren
+  '/ranking': typeof AuthenticatedRankingRoute
   '/search': typeof AuthenticatedSearchRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/shop': typeof AuthenticatedShopRoute
@@ -361,7 +361,7 @@ export interface FileRoutesById {
   '/_authenticated/messages': typeof AuthenticatedMessagesRoute
   '/_authenticated/mobs': typeof AuthenticatedMobsRoute
   '/_authenticated/online': typeof AuthenticatedOnlineRoute
-  '/_authenticated/ranking': typeof AuthenticatedRankingRouteWithChildren
+  '/_authenticated/ranking': typeof AuthenticatedRankingRoute
   '/_authenticated/search': typeof AuthenticatedSearchRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/shop': typeof AuthenticatedShopRoute
@@ -372,7 +372,7 @@ export interface FileRoutesById {
   '/_authenticated/consumable/$id': typeof AuthenticatedConsumableIdRoute
   '/_authenticated/item/$id': typeof AuthenticatedItemIdRoute
   '/_authenticated/mob/$id': typeof AuthenticatedMobIdRoute
-  '/_authenticated/ranking/$kind': typeof AuthenticatedRankingKindRoute
+  '/_authenticated/ranking_/$kind': typeof AuthenticatedRankingKindRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -495,7 +495,7 @@ export interface FileRouteTypes {
     | '/_authenticated/consumable/$id'
     | '/_authenticated/item/$id'
     | '/_authenticated/mob/$id'
-    | '/_authenticated/ranking/$kind'
+    | '/_authenticated/ranking_/$kind'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -772,12 +772,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMobIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/ranking/$kind': {
-      id: '/_authenticated/ranking/$kind'
-      path: '/$kind'
+    '/_authenticated/ranking_/$kind': {
+      id: '/_authenticated/ranking_/$kind'
+      path: '/ranking/$kind'
       fullPath: '/ranking/$kind'
       preLoaderRoute: typeof AuthenticatedRankingKindRouteImport
-      parentRoute: typeof AuthenticatedRankingRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
   }
 }
@@ -792,17 +792,6 @@ const AuthenticatedAuctionRouteChildren: AuthenticatedAuctionRouteChildren = {
 
 const AuthenticatedAuctionRouteWithChildren =
   AuthenticatedAuctionRoute._addFileChildren(AuthenticatedAuctionRouteChildren)
-
-interface AuthenticatedRankingRouteChildren {
-  AuthenticatedRankingKindRoute: typeof AuthenticatedRankingKindRoute
-}
-
-const AuthenticatedRankingRouteChildren: AuthenticatedRankingRouteChildren = {
-  AuthenticatedRankingKindRoute: AuthenticatedRankingKindRoute,
-}
-
-const AuthenticatedRankingRouteWithChildren =
-  AuthenticatedRankingRoute._addFileChildren(AuthenticatedRankingRouteChildren)
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
@@ -829,7 +818,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMessagesRoute: typeof AuthenticatedMessagesRoute
   AuthenticatedMobsRoute: typeof AuthenticatedMobsRoute
   AuthenticatedOnlineRoute: typeof AuthenticatedOnlineRoute
-  AuthenticatedRankingRoute: typeof AuthenticatedRankingRouteWithChildren
+  AuthenticatedRankingRoute: typeof AuthenticatedRankingRoute
   AuthenticatedSearchRoute: typeof AuthenticatedSearchRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedShopRoute: typeof AuthenticatedShopRoute
@@ -839,6 +828,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedConsumableIdRoute: typeof AuthenticatedConsumableIdRoute
   AuthenticatedItemIdRoute: typeof AuthenticatedItemIdRoute
   AuthenticatedMobIdRoute: typeof AuthenticatedMobIdRoute
+  AuthenticatedRankingKindRoute: typeof AuthenticatedRankingKindRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -866,7 +856,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMessagesRoute: AuthenticatedMessagesRoute,
   AuthenticatedMobsRoute: AuthenticatedMobsRoute,
   AuthenticatedOnlineRoute: AuthenticatedOnlineRoute,
-  AuthenticatedRankingRoute: AuthenticatedRankingRouteWithChildren,
+  AuthenticatedRankingRoute: AuthenticatedRankingRoute,
   AuthenticatedSearchRoute: AuthenticatedSearchRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedShopRoute: AuthenticatedShopRoute,
@@ -876,6 +866,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedConsumableIdRoute: AuthenticatedConsumableIdRoute,
   AuthenticatedItemIdRoute: AuthenticatedItemIdRoute,
   AuthenticatedMobIdRoute: AuthenticatedMobIdRoute,
+  AuthenticatedRankingKindRoute: AuthenticatedRankingKindRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
