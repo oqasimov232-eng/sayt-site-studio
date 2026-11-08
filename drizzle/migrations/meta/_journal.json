@@ -232,6 +232,13 @@
       "when": 1794160885041,
       "tag": "0032_friends_ignore_mail_from",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1794161456320,
+      "tag": "0033_private_bag_visible_equipment",
+      "breakpoints": true
     }
   ]
 }

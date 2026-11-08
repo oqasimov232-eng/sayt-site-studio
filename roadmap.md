@@ -1,4 +1,6 @@
 # Tasks
+- [ ] Hide other players' private bag rows while preserving equipped and auction item reads; verify actual database access.
+- [ ] Fix missing friendship/ignore and unread-mail icons, verify signed-in screens, and publish.
 - [x] Build reference Top Reytinq with six real leaderboards and no clan markers; 18 tests, current build and signed-out navigation passed.
 - [ ] Verify all six ranking lists and exact screenshot appearance while signed in — requester session unavailable; preview sign-in needed, no account created.
 - [x] Correct cumulative power bonuses without resetting spent points; confirmed level 14 total 950 takes precedence over contradictory increments.
