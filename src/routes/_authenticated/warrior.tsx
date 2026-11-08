@@ -12,6 +12,7 @@ import { levelTotalExp } from "@/lib/level";
 import { potionEffectsQuery } from "@/lib/consumables-data";
 import { activeEffects, applyPotions } from "@/lib/consumable-rules";
 import { RarityIcon } from "@/components/rarity-icon";
+import { statIcons as si } from "@/lib/stat-icons";
 
 export const Route = createFileRoute("/_authenticated/warrior")({
   validateSearch: (s: Record<string, unknown>): { id?: string } => typeof s["id"] === "string" && /^[0-9a-f-]{36}$/i.test(s["id"]) ? { id: s["id"] } : {},
@@ -31,15 +32,16 @@ function Warrior() {
   const inSlot = (slot: string) => worn.find(o => o.item.slot === slot);
   const icons = (slots: ItemSlot[]) => slots.map(slot => { const o = inSlot(slot); if (!o?.item.icon_url) return null; return <div className={`game-equipment-square ${rarityClass(o.rarity)}`} key={slot}><RarityIcon src={o.item.icon_url} rarity={o.rarity} alt={o.item.name} /></div>; });
    const pct = equippedPct(worn);
-   const stats = [ ["👊", "Zerbe", `${p.damage_min} - ${p.damage_max}`, "game-damage", boost("damage")], ["❤️", "Can", p.hp, "game-health", boost("hp")], ["🛡️", "Mudafie", p.defense, "game-stat", boost("defense")], ["🟠", "Krit", p.crit, "game-stat", pct.crit], ["🟢", "Anti Krit", p.anti_crit, "game-stat", pct.anti_crit], ["⚪", "Uvorot", p.dodge, "game-stat", pct.dodge], ["🔴", "Anti Uvorot", p.anti_dodge, "game-stat", pct.anti_dodge] ];
+   const stats = [ [si.udar, "Zerbe", `${p.damage_min} - ${p.damage_max}`, "game-damage", boost("damage")], [si.can, "Can", p.hp, "game-health", boost("hp")], [si.zashita, "Mudafie", p.defense, "game-stat", boost("defense")], [si.krit, "Krit", p.crit, "game-stat", pct.crit], [si.antikrit, "Anti Krit", p.anti_crit, "game-stat", pct.anti_crit], [si.uvorot, "Uvorot", p.dodge, "game-stat", pct.dodge], [si.antiuvorot, "Anti Uvorot", p.anti_dodge, "game-stat", pct.anti_dodge] ];
+   const potionName: Record<string, [string, string]> = { hp: ["Can Mecunu", "potion-hp"], defense: ["Mudafie Mecunu", "potion-defense"], damage: ["Zerbe Mecunu", "potion-damage"] };
   return <GameShell userId={user.id}>
     <div className="game-character"><div>{icons(["helmet", "armor", "sword", "ring"])}</div><CharacterFigure layers={worn.map(o => ({ key: o.id, ...o.item }))} /><div>{icons(["amulet", "belt", "gloves", "boots"])}</div></div>
     <div className="game-warrior-name"><span className={p.side === "vampir" ? "game-vampire-name" : "game-player-name"}>{p.login} [{p.level}]</span></div>
     <div className="game-section-title">⭐ Esas Melumatlar</div>
-    <div className="game-inset game-profile-lines"><div>⚔️Oyunda mövqeyi:<span className="game-player-name">{p.side === "vampir" ? "Vampir" : "İnsan"}</span></div><div>🟣 Heç bir klana üzv deyil</div><div>🛡️ Status: <span className="game-stat">Qalxan 00:00</span></div><div>⬆️ Merhele: <span className="game-stat">{p.level}</span></div><div>📜 Tecrübe: <span className="game-stat">{p.exp}({levelTotalExp(p.level + 1)})</span></div><div>🔰Rütbe: <span className="game-stat">{p.rank}</span></div></div>
+    <div className="game-inset game-profile-lines"><div><img className="stat-icon" src={si.elave} alt="" />Oyunda mövqeyi:<span className="game-player-name">{p.side === "vampir" ? "Vampir" : "İnsan"}</span></div><div><img className="stat-icon" src={si.clan} alt="" /> Heç bir klana üzv deyil</div><div><img className="stat-icon" src={si.elave} alt="" /> Status: <span className="game-stat">Qalxan 00:00</span></div><div><img className="stat-icon" src={si.level} alt="" /> Merhele: <span className="game-stat">{p.level}</span></div><div><img className="stat-icon" src={si.tec} alt="" /> Tecrübe: <span className="game-stat">{p.exp}({levelTotalExp(p.level + 1)})</span></div><div><img className="stat-icon" src={si.rank} alt="" />Rütbe: <span className="game-stat">{p.rank}</span></div></div>
     <div className="game-section-title">⭐ Parametrleri</div>
-    <div className="game-inset game-profile-lines game-parameters">{stats.map(([icon, label, value, cls, pc]) => <div key={label}><span>{icon} </span><span className={cls === "game-stat" && label !== "Mudafie" ? undefined : String(cls)}>{label}: </span><span className={String(cls)}>{value} | ({pc}%)</span></div>)}</div>
-    {active.map(e => <div className="game-damage game-item-block" key={e.stat}>{e.name} +{e.boost_pct}% ({new Date(Math.max(0, Date.parse(e.expires_at) - now)).toISOString().slice(11,19)})</div>)}
+    <div className="game-inset game-profile-lines game-parameters">{stats.map(([icon, label, value, cls, pc]) => <div key={label}><img className="stat-icon" src={String(icon)} alt="" /> <span className={cls === "game-stat" && label !== "Mudafie" ? undefined : String(cls)}>{label}: </span><span className={String(cls)}>{value} | ({pc}%)</span></div>)}
+    {active.map(e => { const [n, c] = potionName[e.stat] ?? [e.name, "potion-damage"]; return <div key={e.stat}><b className={c}>{n} +</b><b>{e.boost_pct}</b><span className={c}>%</span> ({new Date(Math.max(0, Date.parse(e.expires_at) - now)).toISOString().slice(11,19)})</div>; })}</div>
     <div className="game-section-title">⭐ Anketi</div>
     <div className="game-inset game-profile-lines"><div>Adı: <span className="game-anket-value">{p.name}</span></div><div>Cinsi: <span className="game-anket-value">{p.gender === "xanim" ? "Xanım" : "Kishi"}</span></div><div>Doğum Tarixi: <span className="game-anket-value">{p.birth_date ? p.birth_date.split("-").reverse().join("-") : "00-00-0000"}</span></div><div>Haqqında: <span className="game-anket-value">{p.about}</span></div></div>
     <GameRow icon={a.city}>Şeheri: {p.login} krallığı</GameRow><GameRow icon={a.rules}>Qayda pozuntuları (0)</GameRow>

@@ -400,6 +400,7 @@ export type Database = {
           consumable_id: string
           created_at: string
           id: string
+          item_no: number
           kind: string
           price_paid: number
           user_id: string
@@ -408,6 +409,7 @@ export type Database = {
           consumable_id: string
           created_at?: string
           id?: string
+          item_no?: number
           kind: string
           price_paid?: number
           user_id: string
@@ -416,6 +418,7 @@ export type Database = {
           consumable_id?: string
           created_at?: string
           id?: string
+          item_no?: number
           kind?: string
           price_paid?: number
           user_id?: string
@@ -959,6 +962,7 @@ export type Database = {
         }
         Returns: Json
       }
+      sell_consumable: { Args: { _id: string }; Returns: undefined }
       sell_item: { Args: { _id: string }; Returns: undefined }
       set_player_equipment: {
         Args: { _equipped: boolean; _slot: string }

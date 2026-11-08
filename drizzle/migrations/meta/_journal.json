@@ -190,6 +190,13 @@
       "when": 1794142934618,
       "tag": "0026_consumable_explicit_write_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1794149555697,
+      "tag": "0027_consumable_ids_sell",
+      "breakpoints": true
     }
   ]
 }
