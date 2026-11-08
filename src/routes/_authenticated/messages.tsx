@@ -15,12 +15,14 @@ function Messages() {
   const { data } = useSuspenseQuery(systemMessagesQuery(user.id));
   useEffect(() => { if (data.some(m => !m.is_read)) void supabase.rpc("mark_system_read").then(() => cache.invalidateQueries({ queryKey: ["sysmsg", user.id] })); }, [data, cache, user.id]);
   const del = async (id: string) => { await supabase.from("system_messages").delete().eq("id", id); await cache.invalidateQueries({ queryKey: ["sysmsg", user.id] }); };
+  const answer = async (id: string, accept: boolean) => { await supabase.rpc("answer_friend_request", { _msg: id, _accept: accept }); await cache.invalidateQueries({ queryKey: ["sysmsg", user.id] }); await cache.invalidateQueries({ queryKey: ["community"] }); };
   return <GameShell userId={user.id}>
     <div className="wap-title">Sistem mesajları</div>
     {data.length === 0 && <p className="game-inset">Mesaj yoxdur.</p>}
     {data.map(m => <div key={m.id} className="game-inset game-sysmsg">
       <div><b>Sistem mesajı</b> <small>{new Date(m.created_at).toLocaleString("az-AZ", { timeZone: "Asia/Baku", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}</small></div>
       <div>{m.body}</div>
+      {m.friend_from && <div><Button variant="ghost" className="game-text-link" onClick={() => answer(m.id, true)}>[Hə]</Button> <Button variant="ghost" className="game-text-link" onClick={() => answer(m.id, false)}>[Yox]</Button></div>}
       <Button variant="ghost" className="game-text-link" onClick={() => del(m.id)}>[Sil]</Button>
     </div>)}
     <div className="wap-divider" /><GameRow><Link to="/game">Menu</Link></GameRow>

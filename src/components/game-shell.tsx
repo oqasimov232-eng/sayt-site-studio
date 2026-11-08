@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import mailIcon from "@/assets/mektub-blue.png.asset.json";
+import letterIcon from "@/assets/mektub_1.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { WapLogo } from "@/components/wap";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,7 +33,7 @@ export function GameShell({ userId, children }: { userId: string; children: Reac
   return <div className="wap-shell game-shell" onTouchStart={() => {}}>
     <Link to="/game" aria-label="KLAN.AZ — Menu" className="game-logo-link"><WapLogo /></Link>
     <div className="wap-divider" />
-     <div className="game-currency"><span><img src={gameAssets.coin} alt="Qızıl" /> {p.gold}</span> <span><img src={gameAssets.diamond} alt="Brilliant" /> {p.brilliant}</span> <span><img src={gameAssets.energy} alt="Enerji" /> {p.energy}</span><Link to="/mail" className="game-mail-link" aria-label={`Mektublar (${mailUnread})`}><img src={mailIcon.url} alt="" width={17} height={17} /><span className="game-mail-count">({mailUnread})</span></Link>{unread > 0 && <Link to="/messages" className="game-mail-link" aria-label={`Sistem mesajı (${unread})`}><img src={mailIcon.url} alt="" width={17} height={17} /><span className="game-mail-count">+{unread}</span></Link>}</div>
+     <div className="game-currency"><span><img src={gameAssets.coin} alt="Qızıl" /> {p.gold}</span>{mailUnread > 0 && <Link to="/mail" className="game-mail-link" aria-label={`Yeni məktub (${mailUnread})`}><img src={letterIcon.url} alt="" width={16} height={16} /><span className="game-mail-count">+{mailUnread}</span></Link>} <span><img src={gameAssets.diamond} alt="Brilliant" /> {p.brilliant}</span> <span><img src={gameAssets.energy} alt="Enerji" /> {p.energy}</span><Link to="/mail" className="game-mail-link" aria-label={`Mektublar (${mailUnread})`}><img src={mailIcon.url} alt="" width={17} height={17} /><span className="game-mail-count">({mailUnread})</span></Link>{unread > 0 && <Link to="/messages" className="game-mail-link" aria-label={`Sistem mesajı (${unread})`}><img src={mailIcon.url} alt="" width={17} height={17} /><span className="game-mail-count">+{unread}</span></Link>}</div>
     <div className="game-exp"><span>{levelPercent(p.level, p.exp)}%</span><progress aria-label="Təcrübə" value={levelPercent(p.level, p.exp)} max={100} /></div>
     {children}
     <footer className="game-footer">

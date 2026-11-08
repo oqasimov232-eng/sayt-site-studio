@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import dostIcon from "@/assets/dost.png.asset.json";
+import iqnorIcon from "@/assets/iqnor.png.asset.json";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import sendIcon from "@/assets/send.png.asset.json";
@@ -51,6 +53,7 @@ function Warrior() {
     <div className="wap-divider" /><GameRow icon={a.bag}><Link to="/bag">Menim çantam</Link></GameRow><div className="wap-divider" />
     <div className="game-inset game-profile-lines"><div>🔰Rank: <span className="game-stat">{base.rank_points}</span></div><div>⬆️ Qelebeler: <span className="game-stat">{p.wins}</span></div><div>⬇️ Meglubiyyetler: <span className="game-stat">{p.losses}</span></div><div>↪️ Heç-heçeler: <span className="game-stat">{p.draws}</span></div><div>❌ Cemi döyüşler: <span className="game-stat">{p.wins + p.losses + p.draws}</span></div></div>
     <div className="wap-divider" /><div className="game-inset game-profile-lines"><ActivityLines pres={pres} createdAt={base.created_at} /></div>
+    {target !== user.id && <div className="game-inset game-profile-lines"><div><img className="stat-icon" src={dostIcon.url} alt="" /> <Button variant="ghost" className="game-text-link" disabled={busy === "friend"} onClick={async () => { setBusy("friend"); setError(""); const { error: err } = await supabase.rpc("send_friend_request", { _target: target }); setError(err ? err.message : "Dostluq təklifi göndərildi"); setBusy(""); }}>Dostluq təklif et</Button></div><div><img className="stat-icon" src={iqnorIcon.url} alt="" /> <Button variant="ghost" className="game-text-link" disabled={busy === "ignore"} onClick={async () => { if (!window.confirm("İqnor edilsin?")) return; setBusy("ignore"); setError(""); const { error: err } = await supabase.rpc("ignore_player", { _target: target }); setError(err ? err.message : "Döyüşçü iqnor olundu"); setBusy(""); }}>İqnor et</Button></div></div>}
     <div className="game-profile-bottom"><GameRow icon={a.online}><Link to="/online">Online döyüşçüler</Link></GameRow></div>
   </GameShell>;
 }
