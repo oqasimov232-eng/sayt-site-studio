@@ -70,11 +70,11 @@ function ItemPage() {
       {!o && <div><b>Qiymet:</b> {it.price_gold} Qızıl</div>}
       <div><b>Tapıb:</b> {itemFinder(o?.finder_id, o?.finderLogin)}</div>
       <div><b>Mexsusdur:</b> {owner}</div>
+      {o && o.enhancement_pct > 0 && <div><b>Güclendirilibdir:</b> +{o.enhancement_count} ({o.enhancement_pct}%)</div>}
     </div>
     <div className="wap-divider" />
     <div className="wap-title">Eşyanın göstericileri</div>
     <div className="game-item-block">
-      {o && <div><b>Güclendirilib:</b> +{o.enhancement_count} ({o.enhancement_pct}%)</div>}
       <div><b>Zərbə:</b> {primary("damage_max") > 0 ? `${primary("damage_min")}-${primary("damage_max")}` : "+0"}</div>
       <div><b>Can:</b> {sign(primary("hp"))}</div>
       <div><b>Müdafie:</b> {sign(primary("defense"))}</div>

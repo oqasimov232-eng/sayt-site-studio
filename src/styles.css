@@ -392,3 +392,5 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .forge-success { margin:6px 8px; padding:5px 10px; border:1px solid var(--game-light-panel-border); border-radius:32px; background:var(--game-light-panel); color:var(--game-player); font-weight:bold; text-align:center; }
 .game-bag-box > div, .game-item-head > div { min-width:0; overflow-wrap:anywhere; }
 .game-admin-form textarea { border:1px solid var(--wap-rule); padding:3px; background:var(--background); min-height:70px; }
+.auction-form label { display:block; margin:3px 0; }
+.auction-form input, .auction-form select { width:9rem; border:1px solid var(--wap-title-border); background:var(--background); color:var(--foreground); padding:1px 3px; }

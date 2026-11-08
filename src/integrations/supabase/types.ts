@@ -14,6 +14,87 @@ export type Database = {
   }
   public: {
     Tables: {
+      auction_lots: {
+        Row: {
+          bid: number
+          bidder_id: string | null
+          category: string
+          created_at: string
+          enhancement_count: number
+          enhancement_pct: number
+          expires_at: string
+          icon_url: string
+          id: string
+          kind: string
+          lot_no: number
+          max_price: number
+          min_price: number
+          name: string
+          owned_id: string
+          rarity: string
+          ref_id: string
+          seller_id: string
+          status: string
+        }
+        Insert: {
+          bid?: number
+          bidder_id?: string | null
+          category: string
+          created_at?: string
+          enhancement_count?: number
+          enhancement_pct?: number
+          expires_at: string
+          icon_url?: string
+          id?: string
+          kind: string
+          lot_no?: number
+          max_price: number
+          min_price: number
+          name: string
+          owned_id: string
+          rarity?: string
+          ref_id: string
+          seller_id: string
+          status?: string
+        }
+        Update: {
+          bid?: number
+          bidder_id?: string | null
+          category?: string
+          created_at?: string
+          enhancement_count?: number
+          enhancement_pct?: number
+          expires_at?: string
+          icon_url?: string
+          id?: string
+          kind?: string
+          lot_no?: number
+          max_price?: number
+          min_price?: number
+          name?: string
+          owned_id?: string
+          rarity?: string
+          ref_id?: string
+          seller_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "auction_lots_bidder_id_fkey"
+            columns: ["bidder_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "auction_lots_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bank_deposits: {
         Row: {
           amount: number
@@ -402,6 +483,7 @@ export type Database = {
           id: string
           item_no: number
           kind: string
+          on_auction: boolean
           price_paid: number
           user_id: string
         }
@@ -411,6 +493,7 @@ export type Database = {
           id?: string
           item_no?: number
           kind: string
+          on_auction?: boolean
           price_paid?: number
           user_id: string
         }
@@ -420,6 +503,7 @@ export type Database = {
           id?: string
           item_no?: number
           kind?: string
+          on_auction?: boolean
           price_paid?: number
           user_id?: string
         }
@@ -477,6 +561,7 @@ export type Database = {
           id: string
           item_id: string
           item_no: number | null
+          on_auction: boolean
           price_paid: number
           rarity: string
           stats: Json | null
@@ -492,6 +577,7 @@ export type Database = {
           id?: string
           item_id: string
           item_no?: number | null
+          on_auction?: boolean
           price_paid?: number
           rarity?: string
           stats?: Json | null
@@ -507,6 +593,7 @@ export type Database = {
           id?: string
           item_id?: string
           item_no?: number | null
+          on_auction?: boolean
           price_paid?: number
           rarity?: string
           stats?: Json | null
@@ -917,6 +1004,23 @@ export type Database = {
         Returns: undefined
       }
       apply_level_up: { Args: { _uid: string }; Returns: number }
+      auction_bid: {
+        Args: { _amount: number; _lot: string }
+        Returns: undefined
+      }
+      auction_buyout: { Args: { _lot: string }; Returns: undefined }
+      auction_list: {
+        Args: {
+          _hours: number
+          _kind: string
+          _max: number
+          _min: number
+          _owned: string
+        }
+        Returns: string
+      }
+      auction_settle_expired: { Args: never; Returns: undefined }
+      auction_settle_lot: { Args: { _lot: string }; Returns: undefined }
       bag_item_count: { Args: { _uid: string }; Returns: number }
       bank_deposit: {
         Args: { _amount: number; _plan: string }
