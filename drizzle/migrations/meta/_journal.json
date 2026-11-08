@@ -239,6 +239,13 @@
       "when": 1794161456320,
       "tag": "0033_private_bag_visible_equipment",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1794162388233,
+      "tag": "0034_mail_read_at",
+      "breakpoints": true
     }
   ]
 }
