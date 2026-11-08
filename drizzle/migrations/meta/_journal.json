@@ -225,6 +225,13 @@
       "when": 1794159486801,
       "tag": "0031_player_mail_read_state",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1794160885041,
+      "tag": "0032_friends_ignore_mail_from",
+      "breakpoints": true
     }
   ]
 }
