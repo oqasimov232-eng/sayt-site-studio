@@ -17,6 +17,7 @@ import { Route as AuthenticatedAdminItemsRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminMobsRouteImport } from './routes/_authenticated/admin-mobs'
 import { Route as AuthenticatedAdminPlayersRouteImport } from './routes/_authenticated/admin-players'
 import { Route as AuthenticatedAdminPotionsRouteImport } from './routes/_authenticated/admin-potions'
+import { Route as AuthenticatedAdminSmileysRouteImport } from './routes/_authenticated/admin-smileys'
 import { Route as AuthenticatedAdminStonesRouteImport } from './routes/_authenticated/admin-stones'
 import { Route as AuthenticatedArenaRouteImport } from './routes/_authenticated/arena'
 import { Route as AuthenticatedAuctionRouteImport } from './routes/_authenticated/auction'
@@ -41,6 +42,7 @@ import { Route as AuthenticatedRankingRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedSearchRouteImport } from './routes/_authenticated/search'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedShopRouteImport } from './routes/_authenticated/shop'
+import { Route as AuthenticatedSmileysRouteImport } from './routes/_authenticated/smileys'
 import { Route as AuthenticatedStaffRouteImport } from './routes/_authenticated/staff'
 import { Route as AuthenticatedWarriorRouteImport } from './routes/_authenticated/warrior'
 import { Route as AuthenticatedAuctionIdRouteImport } from './routes/_authenticated/auction.$id'
@@ -90,6 +92,12 @@ const AuthenticatedAdminPotionsRoute =
   AuthenticatedAdminPotionsRouteImport.update({
     id: '/admin-potions',
     path: '/admin-potions',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminSmileysRoute =
+  AuthenticatedAdminSmileysRouteImport.update({
+    id: '/admin-smileys',
+    path: '/admin-smileys',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAdminStonesRoute =
@@ -216,6 +224,11 @@ const AuthenticatedShopRoute = AuthenticatedShopRouteImport.update({
   path: '/shop',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSmileysRoute = AuthenticatedSmileysRouteImport.update({
+  id: '/smileys',
+  path: '/smileys',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedStaffRoute = AuthenticatedStaffRouteImport.update({
   id: '/staff',
   path: '/staff',
@@ -272,6 +285,7 @@ export interface FileRoutesByFullPath {
   '/admin-mobs': typeof AuthenticatedAdminMobsRoute
   '/admin-players': typeof AuthenticatedAdminPlayersRoute
   '/admin-potions': typeof AuthenticatedAdminPotionsRoute
+  '/admin-smileys': typeof AuthenticatedAdminSmileysRoute
   '/admin-stones': typeof AuthenticatedAdminStonesRoute
   '/arena': typeof AuthenticatedArenaRoute
   '/auction': typeof AuthenticatedAuctionRouteWithChildren
@@ -296,6 +310,7 @@ export interface FileRoutesByFullPath {
   '/search': typeof AuthenticatedSearchRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/shop': typeof AuthenticatedShopRoute
+  '/smileys': typeof AuthenticatedSmileysRoute
   '/staff': typeof AuthenticatedStaffRoute
   '/warrior': typeof AuthenticatedWarriorRoute
   '/auction/$id': typeof AuthenticatedAuctionIdRoute
@@ -314,6 +329,7 @@ export interface FileRoutesByTo {
   '/admin-mobs': typeof AuthenticatedAdminMobsRoute
   '/admin-players': typeof AuthenticatedAdminPlayersRoute
   '/admin-potions': typeof AuthenticatedAdminPotionsRoute
+  '/admin-smileys': typeof AuthenticatedAdminSmileysRoute
   '/admin-stones': typeof AuthenticatedAdminStonesRoute
   '/arena': typeof AuthenticatedArenaRoute
   '/auction': typeof AuthenticatedAuctionRouteWithChildren
@@ -338,6 +354,7 @@ export interface FileRoutesByTo {
   '/search': typeof AuthenticatedSearchRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/shop': typeof AuthenticatedShopRoute
+  '/smileys': typeof AuthenticatedSmileysRoute
   '/staff': typeof AuthenticatedStaffRoute
   '/warrior': typeof AuthenticatedWarriorRoute
   '/auction/$id': typeof AuthenticatedAuctionIdRoute
@@ -358,6 +375,7 @@ export interface FileRoutesById {
   '/_authenticated/admin-mobs': typeof AuthenticatedAdminMobsRoute
   '/_authenticated/admin-players': typeof AuthenticatedAdminPlayersRoute
   '/_authenticated/admin-potions': typeof AuthenticatedAdminPotionsRoute
+  '/_authenticated/admin-smileys': typeof AuthenticatedAdminSmileysRoute
   '/_authenticated/admin-stones': typeof AuthenticatedAdminStonesRoute
   '/_authenticated/arena': typeof AuthenticatedArenaRoute
   '/_authenticated/auction': typeof AuthenticatedAuctionRouteWithChildren
@@ -382,6 +400,7 @@ export interface FileRoutesById {
   '/_authenticated/search': typeof AuthenticatedSearchRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/shop': typeof AuthenticatedShopRoute
+  '/_authenticated/smileys': typeof AuthenticatedSmileysRoute
   '/_authenticated/staff': typeof AuthenticatedStaffRoute
   '/_authenticated/warrior': typeof AuthenticatedWarriorRoute
   '/_authenticated/auction/$id': typeof AuthenticatedAuctionIdRoute
@@ -402,6 +421,7 @@ export interface FileRouteTypes {
     | '/admin-mobs'
     | '/admin-players'
     | '/admin-potions'
+    | '/admin-smileys'
     | '/admin-stones'
     | '/arena'
     | '/auction'
@@ -426,6 +446,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/settings'
     | '/shop'
+    | '/smileys'
     | '/staff'
     | '/warrior'
     | '/auction/$id'
@@ -444,6 +465,7 @@ export interface FileRouteTypes {
     | '/admin-mobs'
     | '/admin-players'
     | '/admin-potions'
+    | '/admin-smileys'
     | '/admin-stones'
     | '/arena'
     | '/auction'
@@ -468,6 +490,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/settings'
     | '/shop'
+    | '/smileys'
     | '/staff'
     | '/warrior'
     | '/auction/$id'
@@ -487,6 +510,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin-mobs'
     | '/_authenticated/admin-players'
     | '/_authenticated/admin-potions'
+    | '/_authenticated/admin-smileys'
     | '/_authenticated/admin-stones'
     | '/_authenticated/arena'
     | '/_authenticated/auction'
@@ -511,6 +535,7 @@ export interface FileRouteTypes {
     | '/_authenticated/search'
     | '/_authenticated/settings'
     | '/_authenticated/shop'
+    | '/_authenticated/smileys'
     | '/_authenticated/staff'
     | '/_authenticated/warrior'
     | '/_authenticated/auction/$id'
@@ -584,6 +609,13 @@ declare module '@tanstack/react-router' {
       path: '/admin-potions'
       fullPath: '/admin-potions'
       preLoaderRoute: typeof AuthenticatedAdminPotionsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin-smileys': {
+      id: '/_authenticated/admin-smileys'
+      path: '/admin-smileys'
+      fullPath: '/admin-smileys'
+      preLoaderRoute: typeof AuthenticatedAdminSmileysRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin-stones': {
@@ -754,6 +786,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedShopRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/smileys': {
+      id: '/_authenticated/smileys'
+      path: '/smileys'
+      fullPath: '/smileys'
+      preLoaderRoute: typeof AuthenticatedSmileysRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/staff': {
       id: '/_authenticated/staff'
       path: '/staff'
@@ -837,6 +876,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminMobsRoute: typeof AuthenticatedAdminMobsRoute
   AuthenticatedAdminPlayersRoute: typeof AuthenticatedAdminPlayersRoute
   AuthenticatedAdminPotionsRoute: typeof AuthenticatedAdminPotionsRoute
+  AuthenticatedAdminSmileysRoute: typeof AuthenticatedAdminSmileysRoute
   AuthenticatedAdminStonesRoute: typeof AuthenticatedAdminStonesRoute
   AuthenticatedArenaRoute: typeof AuthenticatedArenaRoute
   AuthenticatedAuctionRoute: typeof AuthenticatedAuctionRouteWithChildren
@@ -861,6 +901,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSearchRoute: typeof AuthenticatedSearchRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedShopRoute: typeof AuthenticatedShopRoute
+  AuthenticatedSmileysRoute: typeof AuthenticatedSmileysRoute
   AuthenticatedStaffRoute: typeof AuthenticatedStaffRoute
   AuthenticatedWarriorRoute: typeof AuthenticatedWarriorRoute
   AuthenticatedBattleIdRoute: typeof AuthenticatedBattleIdRoute
@@ -877,6 +918,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminMobsRoute: AuthenticatedAdminMobsRoute,
   AuthenticatedAdminPlayersRoute: AuthenticatedAdminPlayersRoute,
   AuthenticatedAdminPotionsRoute: AuthenticatedAdminPotionsRoute,
+  AuthenticatedAdminSmileysRoute: AuthenticatedAdminSmileysRoute,
   AuthenticatedAdminStonesRoute: AuthenticatedAdminStonesRoute,
   AuthenticatedArenaRoute: AuthenticatedArenaRoute,
   AuthenticatedAuctionRoute: AuthenticatedAuctionRouteWithChildren,
@@ -901,6 +943,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSearchRoute: AuthenticatedSearchRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedShopRoute: AuthenticatedShopRoute,
+  AuthenticatedSmileysRoute: AuthenticatedSmileysRoute,
   AuthenticatedStaffRoute: AuthenticatedStaffRoute,
   AuthenticatedWarriorRoute: AuthenticatedWarriorRoute,
   AuthenticatedBattleIdRoute: AuthenticatedBattleIdRoute,

@@ -7,9 +7,11 @@ import { gameHead, profileQuery } from "@/lib/game-data";
 import { mailQuery, presenceQuery } from "@/lib/mail-data";
 import { supabase } from "@/integrations/supabase/client";
 import sendIcon from "@/assets/send.png.asset.json";
+import { SmileyText } from "@/components/smiley-text";
+import { smileysQuery } from "@/lib/smileys-data";
 
 export const Route = createFileRoute("/_authenticated/mail_/$id")({
-  loader: async ({ context, params }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(profileQuery(params.id)), context.queryClient.ensureQueryData(mailQuery(context.user.id))]); },
+  loader: async ({ context, params }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(profileQuery(params.id)), context.queryClient.ensureQueryData(mailQuery(context.user.id)), context.queryClient.ensureQueryData(smileysQuery)]); },
   head: () => gameHead("Mektub", "Oyunçu ilə şəxsi yazışma."), component: Dialog,
 });
 
@@ -22,6 +24,7 @@ function Dialog() {
   const unread = rows.some(m => m.recipient_id === user.id && !m.is_read);
   const { data: block } = useQuery({ queryKey: ["mail-block", id], queryFn: async () => (await supabase.rpc("mail_block_reason", { _recipient: id })).data ?? null });
   const [body, setBody] = useState(""); const [busy, setBusy] = useState(false); const [note, setNote] = useState(""); const [error, setError] = useState("");
+  useEffect(() => { setBody(sessionStorage.getItem(`mail-draft:${user.id}:${id}`) ?? ""); }, [user.id, id]);
   useEffect(() => { if (unread) void supabase.rpc("mark_mail_read", { _from: id }).then(() => cache.invalidateQueries({ queryKey: ["mail", user.id] })); }, [unread, id, user.id, cache]);
   const [reloading, setReloading] = useState(false);
   const refresh = async (e: React.MouseEvent) => { e.preventDefault(); if (reloading) return; setReloading(true); setNote(""); setError(""); await Promise.all([cache.refetchQueries({ queryKey: ["mail", user.id] }), cache.refetchQueries({ queryKey: ["presence", id] }), cache.refetchQueries({ queryKey: ["mail-block"] }), cache.refetchQueries({ queryKey: ["profile"] })]); setReloading(false); };
@@ -32,14 +35,14 @@ function Dialog() {
     const { error: err } = await supabase.from("player_mail").insert({ sender_id: user.id, recipient_id: id, body: text.slice(0, 2000) });
     setBusy(false);
     if (err) { setError("Məktub göndərilmədi: bu oyunçu məktub qəbul etmir"); return; }
-    setBody(""); setNote(`Sizin mektub ${other.login}, üçün gonderildi...`); await cache.invalidateQueries({ queryKey: ["mail", user.id] });
+    setBody(""); sessionStorage.removeItem(`mail-draft:${user.id}:${id}`); setNote(`Sizin mektub ${other.login}, üçün gonderildi...`); await cache.invalidateQueries({ queryKey: ["mail", user.id] });
   };
   return <GameShell userId={user.id}>
     <div className="mail-chat">
       <div className="mail-to"><img src={sendIcon.url} alt="" width={20} height={17} /> <Link to="/warrior" search={{ id }} className={other.side === "vampir" ? "game-vampire-name" : "game-player-name"}>{other.login} [{other.level}]</Link> ({online ? "Online" : "Offline"})</div>
       {block === "friends" ? <p className="mail-friends-only">{other.login} . Dostlardan məktub qəbul edir.</p> : block === "ignore" ? <p className="wap-error">Bu döyüşçü sizi iqnor edib.</p> : <form onSubmit={send}>
         <textarea aria-label="Mektub" className="mail-text" value={body} maxLength={2000} onChange={e => setBody(e.target.value)} />
-        <div className="mail-send"><span aria-hidden>🙂</span><Button variant="wap" type="submit" disabled={busy}>Gönder</Button></div>
+        <div className="mail-send"><Link to="/smileys" search={{ mail: id }} className="mail-smiley-link" aria-label="Smaylikler" onClick={() => sessionStorage.setItem(`mail-draft:${user.id}:${id}`, body)}>🙂</Link><Button variant="wap" type="submit" disabled={busy}>Gönder</Button></div>
       </form>}
       <a href="#" role="button" className="mail-refresh" aria-busy={reloading} style={{ opacity: reloading ? 0.5 : 1 }} onClick={refresh}>🔄 Sehifeni Yenile</a>
       {note && <div className="mail-note" role="status">✔{note}</div>}
@@ -48,7 +51,7 @@ function Dialog() {
     <div className="mail-list">
       {rows.length === 0 && <p>Mesaj yoxdur.</p>}
       {rows.map(m => <div key={m.id} className={m.sender_id === user.id ? "mail-bubble mail-bubble-mine" : "mail-bubble"}>
-        <div>{m.body}</div>
+        <div><SmileyText text={m.body} /></div>
         {m.sender_id === user.id && <small className="mail-check">{m.is_read ? "✔✔" : "✔"}</small>}
       </div>)}
     </div>
