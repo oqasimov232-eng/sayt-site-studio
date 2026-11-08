@@ -161,6 +161,51 @@ export type Database = {
           },
         ]
       }
+      game_consumables: {
+        Row: {
+          affiliation: string
+          boost_pct: number
+          created_at: string
+          description: string
+          icon_url: string
+          id: string
+          in_shop: boolean
+          kind: string
+          name: string
+          potion_stat: string | null
+          price_brilliant: number
+          success_pct: number
+        }
+        Insert: {
+          affiliation?: string
+          boost_pct: number
+          created_at?: string
+          description?: string
+          icon_url?: string
+          id?: string
+          in_shop?: boolean
+          kind: string
+          name: string
+          potion_stat?: string | null
+          price_brilliant?: number
+          success_pct?: number
+        }
+        Update: {
+          affiliation?: string
+          boost_pct?: number
+          created_at?: string
+          description?: string
+          icon_url?: string
+          id?: string
+          in_shop?: boolean
+          kind?: string
+          name?: string
+          potion_stat?: string | null
+          price_brilliant?: number
+          success_pct?: number
+        }
+        Relationships: []
+      }
       game_items: {
         Row: {
           anti_crit: number
@@ -350,6 +395,48 @@ export type Database = {
           },
         ]
       }
+      player_consumables: {
+        Row: {
+          consumable_id: string
+          created_at: string
+          id: string
+          kind: string
+          price_paid: number
+          user_id: string
+        }
+        Insert: {
+          consumable_id: string
+          created_at?: string
+          id?: string
+          kind: string
+          price_paid?: number
+          user_id: string
+        }
+        Update: {
+          consumable_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          price_paid?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_consumables_consumable_id_fkey"
+            columns: ["consumable_id"]
+            isOneToOne: false
+            referencedRelation: "game_consumables"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_consumables_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       player_equipment: {
         Row: {
           equipped: boolean
@@ -380,6 +467,8 @@ export type Database = {
         Row: {
           bound_to: string | null
           created_at: string
+          enhancement_count: number
+          enhancement_pct: number
           equipped: boolean
           finder_id: string | null
           id: string
@@ -393,6 +482,8 @@ export type Database = {
         Insert: {
           bound_to?: string | null
           created_at?: string
+          enhancement_count?: number
+          enhancement_pct?: number
           equipped?: boolean
           finder_id?: string | null
           id?: string
@@ -406,6 +497,8 @@ export type Database = {
         Update: {
           bound_to?: string | null
           created_at?: string
+          enhancement_count?: number
+          enhancement_pct?: number
           equipped?: boolean
           finder_id?: string | null
           id?: string
@@ -506,6 +599,41 @@ export type Database = {
           {
             foreignKeyName: "player_mail_sender_id_fkey"
             columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_potion_effects: {
+        Row: {
+          boost_pct: number
+          expires_at: string
+          name: string
+          started_at: string
+          stat: string
+          user_id: string
+        }
+        Insert: {
+          boost_pct: number
+          expires_at: string
+          name: string
+          started_at?: string
+          stat: string
+          user_id: string
+        }
+        Update: {
+          boost_pct?: number
+          expires_at?: string
+          name?: string
+          started_at?: string
+          stat?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_potion_effects_user_id_fkey"
+            columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -786,15 +914,20 @@ export type Database = {
         Returns: undefined
       }
       apply_level_up: { Args: { _uid: string }; Returns: number }
+      bag_item_count: { Args: { _uid: string }; Returns: number }
       bank_deposit: {
         Args: { _amount: number; _plan: string }
         Returns: undefined
       }
       bank_withdraw: { Args: { _id: string }; Returns: undefined }
+      buy_consumable: { Args: { _id: string }; Returns: string }
       buy_item: { Args: { _item: string }; Returns: undefined }
       can_receive_mail: { Args: { _recipient: string }; Returns: boolean }
+      drink_potion: { Args: { _id: string }; Returns: undefined }
+      enhanced_stat: { Args: { _base: number; _pct: number }; Returns: number }
       equip_item: { Args: { _id: string }; Returns: undefined }
       experience_level: { Args: { _exp: number }; Returns: number }
+      forge_item: { Args: { _item: string; _stone: string }; Returns: Json }
       format_bonuses: { Args: never; Returns: undefined }
       has_role: {
         Args: {
