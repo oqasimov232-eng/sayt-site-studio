@@ -10,7 +10,7 @@ import { gameAssets } from "@/lib/game-assets";
 export const Route = createFileRoute("/_authenticated/forum")({
   validateSearch: (s: Record<string, unknown>): { view?: string; category?: number; topic?: string; q?: string } => ({ view: typeof s["view"] === "string" ? s["view"] : "", category: typeof s["category"] === "number" ? s["category"] : -1, topic: typeof s["topic"] === "string" ? s["topic"] : "", q: typeof s["q"] === "string" ? s["q"] : "" }),
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(communityQuery(context.user.id))]); },
-  head: () => gameHead("Forum Müzakire", "KLAN.AZ mövzuları, oyun sualları və döyüşçülərin fikirləri."), errorComponent: CommunityError, notFoundComponent: CommunityMissing, component: Forum,
+  head: () => gameHead("Forum Müzakire", "CLAN.AZ mövzuları, oyun sualları və döyüşçülərin fikirləri."), errorComponent: CommunityError, notFoundComponent: CommunityMissing, component: Forum,
 });
 function Forum() {
   const { user } = Route.useRouteContext(); const s = Route.useSearch(); const navigate = Route.useNavigate(); const { data } = useSuspenseQuery(communityQuery(user.id)); const { run, busy, message } = useCommunityAction(user.id);

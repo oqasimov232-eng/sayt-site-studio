@@ -101,7 +101,7 @@ function AuthPage() {
         {message && <p role="alert" className="wap-error">{message}</p>}
         <Button type="submit" variant="wap" className="wap-register-submit" disabled={busy}>{busy ? "Gözləyin..." : "Qeyd OL"}</Button>
       </form>
-      <div className="wap-back"><Link to="/">KLAN.AZ</Link></div>
+      <div className="wap-back"><Link to="/">CLAN.AZ</Link></div>
     </WapShell>
   );
 }

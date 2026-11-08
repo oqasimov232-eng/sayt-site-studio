@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { GameShell } from "@/components/game-shell";
 import { Button } from "@/components/ui/button";
 import { gameHead, profileQuery } from "@/lib/game-data";
-import { mailQuery, mailTime, presenceQuery } from "@/lib/mail-data";
+import { mailQuery, presenceQuery } from "@/lib/mail-data";
 import { supabase } from "@/integrations/supabase/client";
 import sendIcon from "@/assets/send.png.asset.json";
 
@@ -23,7 +23,7 @@ function Dialog() {
   const { data: block } = useQuery({ queryKey: ["mail-block", id], queryFn: async () => (await supabase.rpc("mail_block_reason", { _recipient: id })).data ?? null });
   const [body, setBody] = useState(""); const [busy, setBusy] = useState(false); const [note, setNote] = useState(""); const [error, setError] = useState("");
   useEffect(() => { if (unread) void supabase.rpc("mark_mail_read", { _from: id }).then(() => cache.invalidateQueries({ queryKey: ["mail", user.id] })); }, [unread, id, user.id, cache]);
-  const refresh = () => { setNote(""); void cache.invalidateQueries({ queryKey: ["mail", user.id] }); void cache.invalidateQueries({ queryKey: ["presence", id] }); };
+  const refresh = () => { setNote(""); void cache.refetchQueries({ queryKey: ["mail", user.id] }); void cache.refetchQueries({ queryKey: ["presence", id] }); void cache.refetchQueries({ queryKey: ["mail-block"] }); };
   const send = async (e: React.FormEvent) => {
     e.preventDefault(); const text = body.trim(); if (!text || busy) return;
     if (id === user.id) { setError("Özünüzə məktub yaza bilməzsiniz"); return; }
@@ -48,10 +48,7 @@ function Dialog() {
       {rows.length === 0 && <p>Mesaj yoxdur.</p>}
       {rows.map(m => <div key={m.id} className={m.sender_id === user.id ? "mail-bubble mail-bubble-mine" : "mail-bubble"}>
         <div>{m.body}</div>
-        {m.sender_id === user.id && m.is_read ? <>
-          <small>Göndərildi: {mailTime(m.created_at)}</small>
-          <small>Oxundu: {m.read_at ? mailTime(m.read_at) : mailTime(m.created_at)}</small>
-        </> : <small>{mailTime(m.created_at)}{m.sender_id === user.id && <span className="mail-check"> ✔</span>}</small>}
+        {m.sender_id === user.id && <small className="mail-check">{m.is_read ? "✔✔" : "✔"}</small>}
       </div>)}
     </div>
   </GameShell>;

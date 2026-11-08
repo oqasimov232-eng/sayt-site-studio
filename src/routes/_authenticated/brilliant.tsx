@@ -5,7 +5,7 @@ import { brilliantTariff } from "@/lib/brilliant-rules";
 
 export const Route = createFileRoute("/_authenticated/brilliant")({
   loader: ({ context }) => context.queryClient.ensureQueryData(profileQuery(context.user.id)),
-  head: () => gameHead("Brilliant hesabını artır", "KLAN.AZ Brilliant hesabı üçün ödəniş üsulu və Portmanat tarifi."),
+  head: () => gameHead("Brilliant hesabını artır", "CLAN.AZ Brilliant hesabı üçün ödəniş üsulu və Portmanat tarifi."),
   component: Brilliant,
 });
 

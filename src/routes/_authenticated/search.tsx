@@ -9,7 +9,7 @@ import { CommunityError, CommunityMissing } from "@/components/community-ui";
 export const Route = createFileRoute("/_authenticated/search")({
   validateSearch: (s: Record<string, unknown>): { q?: string } => ({ q: typeof s["q"] === "string" ? s["q"] : "" }),
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(communityQuery(context.user.id))]); },
-  head: () => gameHead("Axtarış Sistemi", "KLAN.AZ döyüşçülərini ləqəb və ya ID ilə axtarın."), errorComponent: CommunityError, notFoundComponent: CommunityMissing, component: Search,
+  head: () => gameHead("Axtarış Sistemi", "CLAN.AZ döyüşçülərini ləqəb və ya ID ilə axtarın."), errorComponent: CommunityError, notFoundComponent: CommunityMissing, component: Search,
 });
 function Search() {
   const { user } = Route.useRouteContext(); const { q = "" } = Route.useSearch(); const navigate = Route.useNavigate();

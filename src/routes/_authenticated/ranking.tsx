@@ -7,7 +7,7 @@ import { rankingKinds, rankings } from "@/lib/ranking-rules";
 
 export const Route = createFileRoute("/_authenticated/ranking")({
   loader: ({ context }) => context.queryClient.ensureQueryData(profileQuery(context.user.id)),
-  head: () => gameHead("Oyunda Liderler", "KLAN.AZ real qələbə, rang, qızıl, Brilliant, mob və aktiv vaxt reytinqləri."),
+  head: () => gameHead("Oyunda Liderler", "CLAN.AZ real qələbə, rang, qızıl, Brilliant, mob və aktiv vaxt reytinqləri."),
   component: Ranking,
 });
 

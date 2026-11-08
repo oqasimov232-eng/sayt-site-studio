@@ -6,7 +6,7 @@ import { levelTotalExp } from "@/lib/level";
 
 export const Route = createFileRoute("/_authenticated/information")({
   loader: ({ context }) => context.queryClient.ensureQueryData(profileQuery(context.user.id)),
-  head: () => gameHead("Ümumi məlumat", "KLAN.AZ oyunçu məlumatları, oyun vəziyyəti və forum müzakirəsi."),
+  head: () => gameHead("Ümumi məlumat", "CLAN.AZ oyunçu məlumatları, oyun vəziyyəti və forum müzakirəsi."),
   component: Information,
 });
 

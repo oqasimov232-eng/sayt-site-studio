@@ -4,7 +4,7 @@ import { gameHead, profileQuery } from "@/lib/game-data";
 
 export const Route = createFileRoute("/_authenticated/contact")({
   loader: ({ context }) => context.queryClient.ensureQueryData(profileQuery(context.user.id)),
-  head: () => gameHead("Adminlə əlaqə", "KLAN.AZ rəhbərliklə əlaqə məlumatları."),
+  head: () => gameHead("Adminlə əlaqə", "CLAN.AZ rəhbərliklə əlaqə məlumatları."),
   component: Contact,
 });
 

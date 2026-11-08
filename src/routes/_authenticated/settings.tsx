@@ -21,7 +21,7 @@ import smilesIcon from "@/assets/settings-smiles.png.asset.json";
 export const Route = createFileRoute("/_authenticated/settings")({
   validateSearch: (s: Record<string, unknown>): { view?: string } => ({ view: typeof s["view"] === "string" ? s["view"] : "" }),
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(communityQuery(context.user.id))]); },
-  head: () => gameHead("Şexsi Ayarlar", "KLAN.AZ şəxsi profil, məktublar, dostlar və hesab qurğuları."), errorComponent: CommunityError, notFoundComponent: CommunityMissing, component: Settings,
+  head: () => gameHead("Şexsi Ayarlar", "CLAN.AZ şəxsi profil, məktublar, dostlar və hesab qurğuları."), errorComponent: CommunityError, notFoundComponent: CommunityMissing, component: Settings,
 });
 function Settings() {
   const { user } = Route.useRouteContext(); const { view } = Route.useSearch(); const { data: p } = useSuspenseQuery(profileQuery(user.id)); const { data } = useSuspenseQuery(communityQuery(user.id)); const { run, busy, message } = useCommunityAction(user.id);

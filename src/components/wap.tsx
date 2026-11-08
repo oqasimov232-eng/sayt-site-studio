@@ -23,15 +23,15 @@ export function useLinkPress() {
 export function WapLogo({ registration = false }: { registration?: boolean }) {
   return (
     <div className="wap-header">
-      <img className={registration ? "wap-register-logo" : "wap-logo"} src={logo.url} alt="KLAN.AZ" />
+      <img className={registration ? "wap-register-logo" : "wap-logo"} src={logo.url} alt="CLAN.AZ" />
     </div>
   );
 }
 
-export function WapShell({ children, registration = false }: { children: ReactNode; registration?: boolean }) {
+export function WapShell({ children, registration = false, logo: showLogo = true }: { children: ReactNode; registration?: boolean; logo?: boolean }) {
   return (
     <div className="wap-shell">
-      <WapLogo registration={registration} />
+      {showLogo && <WapLogo registration={registration} />}
       {children}
       {!registration && <WapFooter />}
     </div>
@@ -45,7 +45,7 @@ export function WapTitle({ children }: { children: ReactNode }) {
 export function WapFooter() {
   return (
     <footer className="wap-footer">
-      <span className="underline">Qanlı Efsanə-2012-2020<br />©klanaz.com</span>
+      <span>CLAN.AZ — Qanlı Əfsanə<br />Mobil WAP və WEB üçün mətn əsaslı onlayn RPG oyunu: döyüş, klan, auksion və dostluq bir arada.<br />© CLAN.AZ {new Date().getFullYear()}</span>
       <hr />
     </footer>
   );
