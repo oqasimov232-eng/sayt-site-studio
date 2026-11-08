@@ -51,5 +51,5 @@ function CatalogForm({ kind }: { kind: "stone" | "potion" }) {
   </>;
 }
 function NumField({ value, max, onChange }: { value: number; max: number; onChange: (v: number) => void }) {
-  return <input required type="text" inputMode="numeric" placeholder="0" value={value ? String(value) : ""} onFocus={e => e.currentTarget.select()} onChange={e => { const d = e.target.value.replace(/\D/g, "").replace(/^0+/, ""); onChange(Math.min(max, Number(d || 0))); }} />;
+  return <input type="text" inputMode="numeric" placeholder="0" value={value ? String(value) : ""} onFocus={e => e.currentTarget.select()} onChange={e => { const d = e.target.value.replace(/\D/g, "").replace(/^0+/, ""); onChange(Math.min(max, Number(d || 0))); }} />;
 }
