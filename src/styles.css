@@ -379,3 +379,5 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .game-result-nav { margin-top:12px; }
 .game-result-nav a { display:block; padding:12px 6px; color:var(--primary); font-weight:bold; }
 .game-result-nav a + a { border-top:1px dashed var(--wap-menu-border); }
+:root { --bonus-link: #a3271f; }
+.bonus-link, .bonus-link:visited { color:var(--bonus-link); text-decoration:none; font-weight:normal; }

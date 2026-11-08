@@ -63,7 +63,7 @@ function Bonus() {
     <div style={row}>Siz hal hazırda olan parametrlernizden narazısızsa bu xidmetden istifade ederek bonusları geri qaytara bilersiz ve yeniden istediyiniz parametrleri artıra bilersiz<br /><br />
       <strong>Xidmetden 1 defe istifade etmek pulsuzdu<br />Növbeti defe xidmetin haqqi 200 Brilliant deyerindedir</strong></div>
     <div>Siz bu xidmetden istifade etmek isteyirsiz?<br />
-      <a href="#" onClick={e => { e.preventDefault(); doFormat(); }}>He</a> / <a href="#" onClick={e => { e.preventDefault(); setView("main"); }}>Yox</a></div></>;
+      <a className="bonus-link" href="#" onClick={e => { e.preventDefault(); doFormat(); }}>He</a> / <a className="bonus-link" href="#" onClick={e => { e.preventDefault(); setView("main"); }}>Yox</a></div></>;
   else body = <>
     <div><strong>Size {free} Parametr artırmaq şansı verilib.</strong><br /><br />
       Siz <strong>zerbe</strong>nizi artırdıqda hemçinin <strong>müdafie</strong>nizde hemin sayda artır.<br />
@@ -75,7 +75,7 @@ function Bonus() {
     <div style={row}><strong>Krit:</strong> {p.crit} + | <strong>Anti krit:</strong> {p.anti_crit} + {field("krit")}</div>
     <div style={row}><strong>Uvorot:</strong> {p.dodge} + | <strong>Anti uvorot:</strong> {p.anti_dodge} + {field("uvorot")}</div>
     <Button className="wap-btn" disabled={busy} onClick={ok}>Ok</Button>
-    <div><a href="#" onClick={e => { e.preventDefault(); openFormat(); }}>Bonusları geri qaytar</a>(Format)</div></>;
+    <div><a className="bonus-link" href="#" onClick={e => { e.preventDefault(); openFormat(); }}>Bonusları geri qaytar</a>(Format)</div></>;
 
   return <GameShell userId={user.id}><section className="game-brilliant-content">{body}</section></GameShell>;
 }
