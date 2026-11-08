@@ -45,7 +45,7 @@ export function WapTitle({ children }: { children: ReactNode }) {
 export function WapFooter() {
   return (
     <footer className="wap-footer">
-      <span className="underline">Qanlı Efsanə-2012-2020<br />©klanaz.com</span>
+      <span>CLAN.AZ — Qanlı Əfsanə<br />Mobil WAP və WEB üçün mətn əsaslı onlayn RPG oyunu: döyüş, klan, auksion və dostluq bir arada.<br />© CLAN.AZ {new Date().getFullYear()}</span>
       <hr />
     </footer>
   );
