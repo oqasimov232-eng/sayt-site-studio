@@ -4,7 +4,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { enhancedStat } from "./consumable-rules";
 
 export type GameItem = Database["public"]["Tables"]["game_items"]["Row"];
-export type OwnedItem = { id: string; equipped: boolean; price_paid: number; rarity: string; stats: Record<string, number> | null; enhancement_pct?: number; enhancement_count?: number; item: GameItem };
+export type OwnedItem = { id: string; equipped: boolean; bound_to?: string | null; price_paid: number; rarity: string; stats: Record<string, number> | null; enhancement_pct?: number; enhancement_count?: number; item: GameItem };
 export function ownedStat(o: OwnedItem, key: (typeof statKeys)[number]) { const base = o.stats?.[key] ?? o.item[key] ?? 0; return ["damage_min", "damage_max", "hp", "defense"].includes(key) ? enhancedStat(base, o.enhancement_pct ?? 0) : base; }
 export const enhancementLabel = (pct?: number) => pct ? ` (+${pct}%)` : "";
 export const rarityText = (r?: string) => (r === "green" ? "rarity-text-green" : r === "blue" ? "rarity-text-blue" : "");
