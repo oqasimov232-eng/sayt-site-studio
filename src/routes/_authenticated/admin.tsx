@@ -17,6 +17,8 @@ function AdminHome() {
     <GameRow icon={a.admin}><strong>Admin panel</strong></GameRow><div className="wap-divider" />
     {isAdmin ? <>
       <GameRow icon={a.shop}><Link to="/admin-items">Əşya əlavə et</Link></GameRow>
+      <GameRow icon={a.shop}><Link to="/admin-stones">Almaz əlavə et</Link></GameRow>
+      <GameRow icon={a.shop}><Link to="/admin-potions">Məcun əlavə et</Link></GameRow>
       <GameRow icon={a.mob}><Link to="/admin-mobs">Mob əlavə et</Link></GameRow>
       <GameRow icon={a.warrior}><Link to="/admin-players">Oyunçu redaktə et</Link></GameRow>
     </> : <p className="game-inset">Bu bölmə yalnız administrator üçündür.</p>}
