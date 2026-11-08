@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
+import sendIcon from "@/assets/send.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { GameShell, GameRow } from "@/components/game-shell";
 import { profileQuery, gameHead, presenceQuery } from "@/lib/game-data";
