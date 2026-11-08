@@ -1,8 +1,9 @@
 # Tasks
-- [ ] Correct cumulative power bonuses without resetting spent points.
-- [ ] Add admin diamond and potion catalogs, Brilliant purchases and separate potion inventory.
-- [ ] Add three-hour potion effects and diamond-only forge with 120% cap.
-- [ ] Test new rules and existing-account flows without registering accounts.
+- [x] Correct cumulative power bonuses without resetting spent points; confirmed level 14 total 950 takes precedence over contradictory increments.
+- [x] Add admin diamond and potion catalogs, Brilliant purchases and separate potion inventory.
+- [x] Add three-hour potion effects and diamond-only forge with 120% cap.
+- [x] Test new rules without registering accounts: 35 rule tests passed, live SQL checks and signed-out gates passed.
+- [ ] Verify admin add → Brilliant purchase → drink/forge through an existing-account session — no requester account/session available; preview sign-in required. No registration performed.
 - [x] Item display: numeric-only ID (player_items.item_no), removed [Göy]/[Yaşıl] label, all params always listed with +0; migration 0022 applied.
 - [x] Drop % bonus on 4 tactical params stored in stats.pct by roll_item_stats; item page shows (N%), warrior profile aggregates via equippedPct; 5 new tests passed.
 - [x] Mob image scale: game_mobs.image_scale column, admin [Böyüt+]/[Kiçilt-]/[Sıfırla] buttons, scaled display on /mobs and /mob/:id.

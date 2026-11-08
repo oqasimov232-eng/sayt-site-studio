@@ -176,6 +176,20 @@
       "when": 1794139975160,
       "tag": "0024_cumulative_bonuses_consumables_forge",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1794142878106,
+      "tag": "0025_confirmed_bonus_total_and_inventory_locking",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1794142934618,
+      "tag": "0026_consumable_explicit_write_grants",
+      "breakpoints": true
     }
   ]
 }
