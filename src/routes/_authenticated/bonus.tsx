@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_authenticated/bonus")({
     context.queryClient.ensureQueryData(profileQuery(context.user.id)),
     context.queryClient.ensureQueryData(ownedItemsQuery(context.user.id)),
   ]),
-  head: () => gameHead("Güc bonusları", "KLAN.AZ döyüşçü güc bonuslarının paylanması və format."),
+  head: () => gameHead("Güc bonusları", "CLAN.AZ döyüşçü güc bonuslarının paylanması və format."),
   component: Bonus,
 });
 

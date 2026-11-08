@@ -7,7 +7,7 @@ import { GameShell } from "@/components/game-shell";
 import { chatQuery, profileQuery, gameHead } from "@/lib/game-data";
 import { sendMessage, deleteMessage } from "@/lib/game.functions";
 
-export const Route = createFileRoute("/_authenticated/chat")({ loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(chatQuery)]); }, head: () => gameHead("Çat Söhbət", "KLAN.AZ döyüşçülərinin ümumi söhbəti."), component: Chat });
+export const Route = createFileRoute("/_authenticated/chat")({ loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(chatQuery)]); }, head: () => gameHead("Çat Söhbət", "CLAN.AZ döyüşçülərinin ümumi söhbəti."), component: Chat });
 function Chat() {
   const { user } = Route.useRouteContext();
   const { data: messages } = useSuspenseQuery(chatQuery);

@@ -40,7 +40,7 @@ export const equipmentSlots = [
   { slot: "boots", label: "Ayaqqabı", item: "Demir Ayaqqabı" },
 ] as const;
 export function gameHead(title: string, description: string) {
-  return { meta: [{ title: `${title} — KLAN.AZ` }, { name: "description", content: description }, { property: "og:title", content: `${title} — KLAN.AZ` }, { property: "og:description", content: description }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] };
+  return { meta: [{ title: `${title} — CLAN.AZ` }, { name: "description", content: description }, { property: "og:title", content: `${title} — CLAN.AZ` }, { property: "og:description", content: description }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] };
 }export const systemMessagesQuery = (id: string) => queryOptions({
   queryKey: ["sysmsg", id], refetchInterval: 30000,
   queryFn: async () => {

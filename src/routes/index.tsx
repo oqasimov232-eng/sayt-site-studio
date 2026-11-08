@@ -51,7 +51,7 @@ function Index() {
   return (
     <WapShell>
       <div className="wap-language"><span className="underline">Türkce: </span><span className="underline">▧türkce</span></div>
-      <div className="wap-home-logo"><img className="wap-logo" src={logo.url} alt="KLAN.AZ" /></div>
+      <div className="wap-home-logo"><img className="wap-logo" src={logo.url} alt="CLAN.AZ" /></div>
       <WapTitle>[QANLI EFSANE]</WapTitle>
       <form onSubmit={submit} className="wap-login-form">
         <label htmlFor="login">Login:</label>

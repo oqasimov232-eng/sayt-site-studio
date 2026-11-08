@@ -14,7 +14,7 @@ const a = { ...gameAssets, transparentDiamond };
 
 export const Route = createFileRoute("/_authenticated/game")({
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(onlineQuery)]); },
-  head: () => gameHead("Oyun menyusu", "KLAN.AZ döyüşçü menyusu, çat və onlayn oyunçular."), component: Game,
+  head: () => gameHead("Oyun menyusu", "CLAN.AZ döyüşçü menyusu, çat və onlayn oyunçular."), component: Game,
 });
 function Game() {
   const { user } = Route.useRouteContext();

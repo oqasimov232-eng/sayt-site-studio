@@ -23,7 +23,7 @@ export function useLinkPress() {
 export function WapLogo({ registration = false }: { registration?: boolean }) {
   return (
     <div className="wap-header">
-      <img className={registration ? "wap-register-logo" : "wap-logo"} src={logo.url} alt="KLAN.AZ" />
+      <img className={registration ? "wap-register-logo" : "wap-logo"} src={logo.url} alt="CLAN.AZ" />
     </div>
   );
 }

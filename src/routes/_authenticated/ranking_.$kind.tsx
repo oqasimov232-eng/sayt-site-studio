@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_authenticated/ranking_/$kind")({
     await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(leaderboardQuery(context.user.id, kind))]);
     return { kind };
   },
-  head: ({ loaderData }) => gameHead(loaderData ? rankings[loaderData.kind].title : "Reytinq", "KLAN.AZ oyunçularının real göstəricilərə görə liderlik siyahısı."),
+  head: ({ loaderData }) => gameHead(loaderData ? rankings[loaderData.kind].title : "Reytinq", "CLAN.AZ oyunçularının real göstəricilərə görə liderlik siyahısı."),
   component: Leaderboard,
 });
 

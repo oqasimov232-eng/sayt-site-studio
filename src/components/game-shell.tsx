@@ -31,7 +31,7 @@ export function GameShell({ userId, children }: { userId: string; children: Reac
     return () => clearInterval(timer);
   }, [cache]);
   return <div className="wap-shell game-shell" onTouchStart={() => {}}>
-    <Link to="/game" aria-label="KLAN.AZ — Menu" className="game-logo-link"><WapLogo /></Link>
+    <Link to="/game" aria-label="CLAN.AZ — Menu" className="game-logo-link"><WapLogo /></Link>
     <div className="wap-divider" />
      <div className="game-currency"><span><img src={gameAssets.coin} alt="Qızıl" /> {p.gold}</span>{unread > 0 && <Link to="/messages" className="game-mail-link" aria-label={`Sistem mesajı (${unread})`}><img src={systemIcon.url} alt="" width={16} height={16} /><span className="game-mail-count">+{unread}</span></Link>}{mailUnread > 0 && <Link to="/mail" className="game-mail-link" aria-label={`Yeni məktub (${mailUnread})`}><img src={letterIcon.url} alt="" width={16} height={16} /><span className="game-mail-count">+{mailUnread}</span></Link>} <span><img src={gameAssets.diamond} alt="Brilliant" /> {p.brilliant}</span> <span><img src={gameAssets.energy} alt="Enerji" /> {p.energy}</span></div>
     <div className="game-exp"><span>{levelPercent(p.level, p.exp)}%</span><progress aria-label="Təcrübə" value={levelPercent(p.level, p.exp)} max={100} /></div>
@@ -42,7 +42,7 @@ export function GameShell({ userId, children }: { userId: string; children: Reac
       <Button variant="ghost" className="game-exit" onClick={async () => { await supabase.rpc("player_offline"); await supabase.auth.signOut(); await navigate({ to: "/" }); }}>Çıxış ({p.login})</Button>
       <div className="game-footer-language">Türkce: <span className="underline">türkce</span></div>
       <div>Sciript name: Qanlı efsane(modern version)</div>
-      <strong>© Klan.az {new Date().getFullYear()}</strong>
+      <strong>© CLAN.AZ {new Date().getFullYear()}</strong>
     </footer>
   </div>;
 }
