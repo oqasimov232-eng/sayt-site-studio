@@ -218,6 +218,13 @@
       "when": 1794157706767,
       "tag": "0030_real_player_leaderboards",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1794159486801,
+      "tag": "0031_player_mail_read_state",
+      "breakpoints": true
     }
   ]
 }

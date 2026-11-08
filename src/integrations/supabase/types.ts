@@ -664,6 +664,7 @@ export type Database = {
           body: string
           created_at: string
           id: string
+          is_read: boolean
           recipient_id: string
           sender_id: string
         }
@@ -671,6 +672,7 @@ export type Database = {
           body: string
           created_at?: string
           id?: string
+          is_read?: boolean
           recipient_id: string
           sender_id: string
         }
@@ -678,6 +680,7 @@ export type Database = {
           body?: string
           created_at?: string
           id?: string
+          is_read?: boolean
           recipient_id?: string
           sender_id?: string
         }
@@ -1036,6 +1039,7 @@ export type Database = {
       buy_consumable: { Args: { _id: string }; Returns: string }
       buy_item: { Args: { _item: string }; Returns: undefined }
       can_receive_mail: { Args: { _recipient: string }; Returns: boolean }
+      clear_my_mail: { Args: never; Returns: undefined }
       drink_potion: { Args: { _id: string }; Returns: undefined }
       enhanced_stat: { Args: { _base: number; _pct: number }; Returns: number }
       equip_item: { Args: { _id: string }; Returns: undefined }
@@ -1051,6 +1055,7 @@ export type Database = {
       }
       level_bonus_total: { Args: { _lvl: number }; Returns: number }
       login_available: { Args: { _login: string }; Returns: boolean }
+      mark_mail_read: { Args: { _from: string }; Returns: undefined }
       mark_system_read: { Args: never; Returns: undefined }
       mob_battle_hit: {
         Args: { _attack: number; _defend: number; _id: string }
