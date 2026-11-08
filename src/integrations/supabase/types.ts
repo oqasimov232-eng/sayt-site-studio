@@ -409,6 +409,7 @@ export type Database = {
       }
       mob_battles: {
         Row: {
+          completed_at: string | null
           created_at: string
           drop_item: string | null
           drop_note: string | null
@@ -426,6 +427,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          completed_at?: string | null
           created_at?: string
           drop_item?: string | null
           drop_note?: string | null
@@ -443,6 +445,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          completed_at?: string | null
           created_at?: string
           drop_item?: string | null
           drop_note?: string | null
@@ -821,6 +824,7 @@ export type Database = {
           name: string
           player_number: number
           rank: string
+          rank_points: number
           referrer: string | null
           side: string
           wins: number
@@ -854,6 +858,7 @@ export type Database = {
           name?: string
           player_number?: number
           rank?: string
+          rank_points?: number
           referrer?: string | null
           side?: string
           wins?: number
@@ -887,6 +892,7 @@ export type Database = {
           name?: string
           player_number?: number
           rank?: string
+          rank_points?: number
           referrer?: string | null
           side?: string
           wins?: number
@@ -1055,6 +1061,16 @@ export type Database = {
         Returns: Record<string, unknown>
       }
       player_heartbeat: { Args: never; Returns: undefined }
+      player_leaderboard: {
+        Args: { _kind: string }
+        Returns: {
+          id: string
+          level: number
+          login: string
+          side: string
+          value: number
+        }[]
+      }
       player_offline: { Args: never; Returns: undefined }
       regen_energy: { Args: { _uid: string }; Returns: undefined }
       rename_player: { Args: { _login: string }; Returns: undefined }

@@ -410,3 +410,18 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .auction-sell select { width:12rem; border:1px solid var(--wap-title-border); background:var(--accent); color:var(--foreground); padding:3px; }
 .auction-submit { margin:8px 0 4px; }
 .auction-sep { border-top:1px solid var(--wap-title-border); margin:4px 0; }
+.ranking-content { font-size:13px; }
+.ranking-heading { padding:16px 0; }
+.ranking-heading .wap-title { color:var(--game-player); margin:2px 8px; padding:4px 3px; line-height:16px; }
+.ranking-menu { padding-bottom:18px; }
+.ranking-menu .game-row { min-height:28px; padding:6px; }
+.ranking-menu .game-row:last-child { border-bottom:0; }
+.ranking-list { padding:6px 6px 22px; line-height:16px; }
+.ranking-player { overflow-wrap:anywhere; }
+.ranking-player a { font-weight:normal; }
+.ranking-back { padding:18px 3px 0; }
+.ranking-back .wap-btn { width:98px; height:25px; margin:0; }
+.ranking-content > .game-row { border-bottom:0; }
+.ranking-active-heading { padding:26px 0 16px; }
+.ranking-active-list { padding:0 6px 22px; }
+.ranking-empty { margin:0; }
