@@ -64,7 +64,7 @@ function Bag() {
     </div>
     {footer}
   </GameShell>;
-  if (view === "potions") return <GameShell userId={user.id}><div className="wap-title">Məcunlar</div>{potions.length === 0 && <p className="game-item-block">Məcun yoxdur.</p>}{potions.map(c => <div className="game-bag-box" key={c.id}>{c.item?.icon_url && <img src={c.item.icon_url} alt="" />}<div><Link className="bonus-link" to="/consumable/$id" params={{ id: c.consumable_id }} search={{ own: c.id }}>{c.item?.name}</Link><div><Button variant="ghost" className="game-text-link bonus-link" disabled={!!busy || !canDrink(c.item?.potion_stat ?? "", effects, Date.now())} onClick={async () => { if (busy) return; setBusy(c.id); try { await drink({ data: { id: c.id } }); await Promise.all([cache.invalidateQueries({ queryKey: ["consumables-owned", user.id] }), cache.invalidateQueries({ queryKey: ["potion-effects", user.id] })]); setMsg("Məcun içildi. Təsir müddəti: 3 saat."); } catch (e) { toast(e instanceof Error ? e.message : "Məcun içilmədi"); } finally { setBusy(""); } }}>İç</Button>{" | "}<Button variant="ghost" className="game-text-link" onClick={() => toast("Auksion hələ hazır deyil")}>Auksiona çıxart</Button></div></div></div>)}{footer}</GameShell>;
+  if (view === "potions") return <GameShell userId={user.id}><div className="wap-title">Məcunlar</div>{potions.length === 0 && <p className="game-item-block">Məcun yoxdur.</p>}{potions.map(c => <div className="game-bag-box" key={c.id}>{c.item?.icon_url && <img src={c.item.icon_url} alt="" />}<div><Link className="bonus-link" to="/consumable/$id" params={{ id: c.consumable_id }} search={{ own: c.id }}>{c.item?.name}</Link><div><Button variant="ghost" className="game-text-link bonus-link" disabled={!!busy || !canDrink(c.item?.potion_stat ?? "", effects, Date.now())} onClick={async () => { if (busy) return; setBusy(c.id); try { await drink({ data: { id: c.id } }); await Promise.all([cache.invalidateQueries({ queryKey: ["consumables-owned", user.id] }), cache.invalidateQueries({ queryKey: ["potion-effects", user.id] })]); setMsg("Məcun içildi. Təsir müddəti: 3 saat."); } catch (e) { toast(e instanceof Error ? e.message : "Məcun içilmədi"); } finally { setBusy(""); } }}>İç</Button>{" | "}<Link className="game-text-link" to="/auction-sell" search={{ kind: "consumable", id: c.id }}>Auksiona çıxart</Link></div></div></div>)}{footer}</GameShell>;
   return <GameShell userId={user.id}>
     <div>Eşyaların sayı: ({bag.length + stones.length}) | Qutunun tutumu: ({bagCapacity})</div>
     {bag.length + stones.length === 0 && <p className="game-inset">Çanta boşdur. <Link to="/shop">Merkez dükan</Link></p>}
@@ -76,10 +76,10 @@ function Bag() {
           <Button variant="ghost" className="game-text-link" disabled={busy === o.id} onClick={() => act("equip_item", o.id, `Bu ${slotInfo(o.item.slot).label.toLowerCase()} geyindiniz.`)}>Geyin</Button>{" | "}
           <Button variant="ghost" className="game-text-link" disabled={busy === o.id} onClick={() => setSell(o)}>Sat</Button>
         </div>
-        <Button variant="ghost" className="game-text-link" onClick={() => toast("Auksion hələ hazır deyil")}>Auksiona çixart</Button>
+        <Link className="game-text-link" to="/auction-sell" search={{ kind: "item", id: o.id }}>Auksiona çixart</Link>
       </div>
     </div>)}
-    {stones.map(c => <div className="game-bag-box" key={c.id}>{c.item?.icon_url && <img src={c.item.icon_url} alt="" />}<div><Link className="game-item-name" to="/consumable/$id" params={{ id: c.consumable_id }} search={{ own: c.id }}>{c.item?.name}</Link><div><Button variant="ghost" className="game-text-link" onClick={() => setSellStone(c)}>Sat</Button>{" | "}<Button variant="ghost" className="game-text-link" onClick={() => toast("Auksion hələ hazır deyil")}>Auksiona çıxart</Button></div></div></div>)}
+    {stones.map(c => <div className="game-bag-box" key={c.id}>{c.item?.icon_url && <img src={c.item.icon_url} alt="" />}<div><Link className="game-item-name" to="/consumable/$id" params={{ id: c.consumable_id }} search={{ own: c.id }}>{c.item?.name}</Link><div><Button variant="ghost" className="game-text-link" onClick={() => setSellStone(c)}>Sat</Button>{" | "}<Link className="game-text-link" to="/auction-sell" search={{ kind: "consumable", id: c.id }}>Auksiona çıxart</Link></div></div></div>)}
     {footer}
   </GameShell>;
 }
