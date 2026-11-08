@@ -47,7 +47,11 @@ function Dialog() {
     <div className="mail-list">
       {rows.length === 0 && <p>Mesaj yoxdur.</p>}
       {rows.map(m => <div key={m.id} className={m.sender_id === user.id ? "mail-bubble mail-bubble-mine" : "mail-bubble"}>
-        <div>{m.body}</div><small>{mailTime(m.created_at)}{m.sender_id === user.id && <span className="mail-check"> ✔</span>}</small>
+        <div>{m.body}</div>
+        {m.sender_id === user.id && m.is_read ? <>
+          <small>Göndərildi: {mailTime(m.created_at)}</small>
+          <small>Oxundu: {m.read_at ? mailTime(m.read_at) : mailTime(m.created_at)}</small>
+        </> : <small>{mailTime(m.created_at)}{m.sender_id === user.id && <span className="mail-check"> ✔</span>}</small>}
       </div>)}
     </div>
   </GameShell>;
