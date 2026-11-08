@@ -250,6 +250,16 @@
 .settings-side { padding:16px 0; line-height:16px; }
 .settings-side p { margin:16px 0 0; }
 .smile-list { padding:16px 6px; font-size:20px; line-height:32px; }
+.smiley-heading { padding:10px 6px; font-weight:bold; }
+.smiley-categories { padding:6px; line-height:24px; }
+.smiley-categories a, .smiley-pages a { color:var(--primary); text-decoration:none; }
+.smiley-row { display:flex; align-items:center; gap:8px; min-height:34px; padding:5px 6px; border-bottom:1px solid var(--wap-gold); overflow-wrap:anywhere; }
+.smiley-row > img { max-width:80px; max-height:64px; object-fit:contain; flex-shrink:0; }
+.smiley-inline { display:inline-block; max-width:64px; max-height:48px; width:auto; height:auto; vertical-align:middle; object-fit:contain; }
+.smiley-pages { padding:8px 6px; }
+.smiley-back { padding:12px 3px; }
+.smiley-back .wap-btn { width:98px; height:25px; margin:0; }
+.mail-smiley-link { display:inline-flex; align-items:center; justify-content:center; min-width:26px; height:25px; text-decoration:none; }
 .game-help-menu { padding-top:16px; }
 .game-help-menu .game-row:last-child { border-bottom:0; }
 .game-information { line-height:15px; overflow-wrap:anywhere; }
