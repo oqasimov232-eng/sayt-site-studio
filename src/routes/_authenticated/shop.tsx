@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -18,11 +18,13 @@ export const Route = createFileRoute("/_authenticated/shop")({
   head: () => gameHead("Mərkəz Dükan", "Mərhələnizə uyğun əşyaları alın."), component: Shop,
 });
 
+import { potionLabels, type PotionStat } from "@/lib/consumable-rules";
 const mecun = ["Zerbe mecunu", "Müdafie mecunu", "Can mecunu", "Tecrübe mecunu"];
 const soon = () => toast("Bu bölmə hələ hazır deyil");
 
 function Shop() {
   const { user } = Route.useRouteContext();
+  const nav = useNavigate(); const [potion, setPotion] = useState<PotionStat>("damage"); const [other, setOther] = useState("Almaz daşlar");
   const { data: p } = useSuspenseQuery(profileQuery(user.id));
   const levels = shopLevels(p.level);
   const [pick, setPick] = useState(p.level);
@@ -43,8 +45,8 @@ function Shop() {
         <Button className="wap-btn" onClick={() => setLevel(pick)}>Ok</Button>
       </div>
       <div className="game-shop-filter">Döyüşde istifade olunan mecunlar:<select aria-label="Döyüş mecunları">{mecun.map(m => <option key={m}>{m}</option>)}</select><Button className="wap-btn" onClick={soon}>Ok</Button></div>
-      <div className="game-shop-filter">Vaxt ile istifade olunan mecunlar:<select aria-label="Vaxt mecunları">{mecun.map(m => <option key={m}>{m}</option>)}</select><Button className="wap-btn" onClick={soon}>Ok</Button></div>
-      <div className="game-shop-filter">Diger Eşyalar:<select aria-label="Digər əşyalar">{["Temir çekicleri", "Eşya çantası", "Almaz daşlar"].map(m => <option key={m}>{m}</option>)}</select><Button className="wap-btn" onClick={soon}>Ok</Button></div>
+      <div className="game-shop-filter">Vaxt ile istifade olunan mecunlar:<select aria-label="Vaxt mecunları" value={potion} onChange={e => setPotion(e.target.value as PotionStat)}>{Object.entries(potionLabels).map(([v, label]) => <option key={v} value={v}>{label} məcunları</option>)}</select><Button className="wap-btn" onClick={() => nav({ to: "/consumables", search: { kind: "potion", stat: potion } })}>Ok</Button></div>
+      <div className="game-shop-filter">Diger Eşyalar:<select aria-label="Digər əşyalar" value={other} onChange={e => setOther(e.target.value)}>{["Temir çekicleri", "Eşya çantası", "Almaz daşlar"].map(m => <option key={m}>{m}</option>)}</select><Button className="wap-btn" onClick={() => other === "Almaz daşlar" ? nav({ to: "/consumables", search: { kind: "stone" } }) : soon()}>Ok</Button></div>
       <div className="game-shop-links"><GameRow icon={energyIc.url}><Button variant="ghost" className="game-text-link" onClick={soon}>Enerji al</Button></GameRow>
       <GameRow icon={giftIc.url}><Button variant="ghost" className="game-text-link" onClick={soon}>Hediyye ver</Button></GameRow>
       <GameRow icon={avatarIc.url}><Button variant="ghost" className="game-text-link" onClick={soon}>Avatar Al</Button></GameRow>

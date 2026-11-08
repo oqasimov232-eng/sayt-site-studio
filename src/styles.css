@@ -381,3 +381,11 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .game-result-nav a + a { border-top:1px dashed var(--wap-menu-border); }
 :root { --bonus-link: #a3271f; }
 .bonus-link, .bonus-link:visited { color:var(--bonus-link); text-decoration:none; font-weight:normal; }
+.consumable-list { padding:10px 3px; line-height:20px; }
+.consumable-list-row { padding:4px 0; overflow-wrap:anywhere; }
+.forge-greeting { display:flex; align-items:flex-start; gap:5px; margin:8px 3px; line-height:16px; }
+.forge-greeting img { width:58px; height:76px; object-fit:contain; flex:none; }
+.forge-greeting p { margin:0; min-width:0; overflow-wrap:anywhere; }
+.forge-success { margin:6px 8px; padding:5px 10px; border:1px solid var(--game-light-panel-border); border-radius:32px; background:var(--game-light-panel); color:var(--game-player); font-weight:bold; text-align:center; }
+.game-bag-box > div, .game-item-head > div { min-width:0; overflow-wrap:anywhere; }
+.game-admin-form textarea { border:1px solid var(--wap-rule); padding:3px; background:var(--background); min-height:70px; }

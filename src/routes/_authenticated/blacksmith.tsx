@@ -1,0 +1,40 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { GameShell, GameRow } from "@/components/game-shell";
+import { RarityIcon } from "@/components/rarity-icon";
+import { gameHead, profileQuery } from "@/lib/game-data";
+import { ownedItemsQuery, ownedStat, enhancementLabel, rarityText, rarityClass } from "@/lib/items-data";
+import { ownedConsumablesQuery } from "@/lib/consumables-data";
+import { strengthenItem } from "@/lib/consumables.functions";
+import { enhancedStat, canEnhance } from "@/lib/consumable-rules";
+import smith from "@/assets/forge-smith.png.asset.json";
+export const Route = createFileRoute("/_authenticated/blacksmith")({ loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(ownedItemsQuery(context.user.id)), context.queryClient.ensureQueryData(ownedConsumablesQuery(context.user.id))]); }, head: () => gameHead("Dəmirçixana", "KLAN.AZ əşyalarının almaz daşları ilə gücləndirilməsi."), component: Forge });
+function Forge() {
+  const { user } = Route.useRouteContext(); const { data: p } = useSuspenseQuery(profileQuery(user.id)); const { data: items } = useSuspenseQuery(ownedItemsQuery(user.id)); const { data: consumables } = useSuspenseQuery(ownedConsumablesQuery(user.id));
+  const [itemId, setItem] = useState(""); const [stoneId, setStone] = useState(""); const [stage, setStage] = useState<"items" | "item-ok" | "stones" | "stone-ok" | "preview" | "result">("items"); const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const [result, setResult] = useState<{ success: boolean; added_pct: number; total_pct: number } | null>(null);
+  const item = items.find(i => i.id === itemId && !i.equipped); const stone = consumables.find(s => s.id === stoneId && s.kind === "stone")?.item;
+  const stones = consumables.filter(s => s.kind === "stone" && s.item?.kind === "stone"); const cache = useQueryClient(); const forge = useServerFn(strengthenItem);
+  function reset() { setStage("items"); setItem(""); setStone(""); setResult(null); setError(""); }
+  async function strengthen() { if (!item || !stone || busy) return; setBusy(true); setError(""); try { const r = await forge({ data: { item: itemId, stone: stoneId } }); setResult(r); setStage("result"); await Promise.all([cache.invalidateQueries({ queryKey: ["profile", user.id] }), cache.invalidateQueries({ queryKey: ["owned", user.id] }), cache.invalidateQueries({ queryKey: ["item-owned", itemId] }), cache.invalidateQueries({ queryKey: ["consumables-owned", user.id] })]); } catch (e) { setError(e instanceof Error ? e.message : "Əməliyyat alınmadı"); } finally { setBusy(false); } }
+  const greeting = <div className="forge-greeting"><img src={smith.url} alt="Dəmirçi" /><p>Salam {p.login} men sizin istenilen eşyanızı güclendire bilerem bunun üçün mene lazim olan almaz daşları ve qızıl vermelisiz, ilk önce eşya seçin</p></div>;
+  return <GameShell userId={user.id}>
+    {stage === "items" && <>{greeting}{items.filter(i => !i.equipped).map(i => <div className="game-bag-box" key={i.id}><span className={`rarity-frame ${rarityClass(i.rarity)}`}><RarityIcon src={i.item.icon_url} rarity={i.rarity} alt="" /></span><div><span className={rarityText(i.rarity)}>{i.item.name}{enhancementLabel(i.enhancement_pct)}</span><div><Button variant="ghost" className="game-text-link bonus-link" onClick={() => { setItem(i.id); setStage("item-ok"); }}>Güclendir</Button></div></div></div>)}{!items.some(i => !i.equipped) && <p className="game-item-block">Çantanızda eşya yoxdur.</p>}</>}
+    {stage === "item-ok" && <><div className="forge-success" role="status">Güclendirilecek eşya seçildi</div><Button variant="ghost" className="game-text-link bonus-link" onClick={() => setStage("stones")}>✔ OK</Button></>}
+    {stage === "stones" && <>{greeting}{stones.length ? stones.map(s => <div className="game-bag-box" key={s.id}>{s.item?.icon_url && <img src={s.item.icon_url} alt="" />}<div>{s.item?.name}<div><Button variant="ghost" className="game-text-link bonus-link" onClick={() => { setStone(s.id); setStage("stone-ok"); }}>Seç</Button></div></div></div>) : <p className="game-item-block">Sizin çantanızda qiymetli daş yoxdur!</p>}</>}
+    {stage === "stone-ok" && <><div className="forge-success" role="status">İstifade olunacaq daş seçildi</div><Button variant="ghost" className="game-text-link bonus-link" onClick={() => setStage("preview")}>✔ OK</Button></>}
+    {stage === "preview" && item && stone && <><div className="forge-greeting"><img src={smith.url} alt="Dəmirçi" /><p>Siz {item.item.name} adlı eşyanın güclendirilmesi üçün mene {stone.name} verdiniz. Bu halda men sizin eşyanızı {stone.boost_pct}% faiz güclendire bilerem. Bunun üçün mene {item.item.price_gold} qızıl lazımdır.</p></div>
+      <div className="game-bag-box">{stone.icon_url && <img src={stone.icon_url} alt="" />}<div>{stone.name}<div>{stone.description}</div><div>Uğurlu olma şansı: {stone.success_pct}%</div></div></div>
+      <div className="game-bag-box"><span className={`rarity-frame ${rarityClass(item.rarity)}`}><RarityIcon src={item.item.icon_url} rarity={item.rarity} alt="" /></span><div><b>{item.item.name}</b>{([['damage_min', 'Mini.zerbe'], ['damage_max', 'Maks.zerbe'], ['hp', 'Can'], ['defense', 'Mudafie']] as const).map(([key, label]) => { const before = ownedStat(item, key); const after = enhancedStat(item.stats?.[key] ?? item.item[key], (item.enhancement_pct ?? 0) + stone.boost_pct); return <div key={key}>{label}: {before} <span className="game-player-name">+ {after - before}</span></div>; })}<div>Status: {item.enhancement_pct ? `+${item.enhancement_pct}%` : 'Güclendirilmeyib!'}</div></div></div>
+      <div className="game-item-block"><div>Teleb olunan Brilliant: 0</div><div>Teleb olunan qızıl: {item.item.price_gold}</div></div>
+      {!canEnhance(item.enhancement_pct ?? 0, stone.boost_pct) && <p className="wap-error">Əşya maksimum 120% gücləndirilə bilər.</p>}
+      <Button className="wap-btn" disabled={busy || !canEnhance(item.enhancement_pct ?? 0, stone.boost_pct)} onClick={strengthen}>Eşyanı güclendir</Button>
+    </>}
+    {stage === "result" && result && <><div role="status" className={result.success ? "forge-success" : "game-flash"}>{result.success ? `Qeyd edilen eşya ${result.added_pct} faiz güclendirildi. Tebrikler!` : "Gücləndirmə uğursuz oldu. Əşya ilkin vəziyyətinə qayıtdı."}</div><Button variant="ghost" className="game-text-link bonus-link" onClick={reset}>✔ Demirçi</Button></>}
+    {error && <p className="wap-error" role="alert">{error}</p>}
+    {stage !== "items" && stage !== "result" && <div className="game-item-back"><Button className="wap-btn" disabled={busy} onClick={reset}>Geri</Button></div>}
+    <div className="wap-divider" /><GameRow><Link to="/bag">Eşya çantası</Link></GameRow><GameRow><Link to="/shop">Merkez dükan</Link></GameRow>
+  </GameShell>;
+}

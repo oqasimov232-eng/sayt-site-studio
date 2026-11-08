@@ -169,6 +169,13 @@
       "when": 1794108630886,
       "tag": "0023_power_bonuses",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1794139975160,
+      "tag": "0024_cumulative_bonuses_consumables_forge",
+      "breakpoints": true
     }
   ]
 }
