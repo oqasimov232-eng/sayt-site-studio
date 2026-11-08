@@ -43,7 +43,7 @@ function Bonus() {
     setBusy(false); setN({}); await qc.invalidateQueries();
   };
   const openFormat = () => {
-    if (p.level < formatMinLevel) return done(`Format yalnız ${formatMinLevel} səviyyədən sonra mümkündür`);
+    if (p.level < formatMinLevel) { void done(`Format yalnız ${formatMinLevel} səviyyədən sonra mümkündür`); return; }
     setView(owned.some(o => o.equipped) ? "items" : "confirm");
   };
   const doFormat = async () => {
