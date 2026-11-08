@@ -1,0 +1,13 @@
+import elave from "@/assets/stat/elave.png.asset.json";
+import clan from "@/assets/stat/clan.png.asset.json";
+import level from "@/assets/stat/level.png.asset.json";
+import tec from "@/assets/stat/tec_1.png.asset.json";
+import rank from "@/assets/stat/rank.png.asset.json";
+import udar from "@/assets/stat/udar.png.asset.json";
+import can from "@/assets/stat/can.png.asset.json";
+import zashita from "@/assets/stat/zashita.png.asset.json";
+import krit from "@/assets/stat/krit.png.asset.json";
+import antikrit from "@/assets/stat/antikrit.png.asset.json";
+import uvorot from "@/assets/stat/uvorot.png.asset.json";
+import antiuvorot from "@/assets/stat/antiuvorot.png.asset.json";
+export const statIcons = { elave: elave.url, clan: clan.url, level: level.url, tec: tec.url, rank: rank.url, udar: udar.url, can: can.url, zashita: zashita.url, krit: krit.url, antikrit: antikrit.url, uvorot: uvorot.url, antiuvorot: antiuvorot.url };
