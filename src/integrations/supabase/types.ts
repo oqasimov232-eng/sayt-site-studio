@@ -407,6 +407,30 @@ export type Database = {
         }
         Relationships: []
       }
+      game_smileys: {
+        Row: {
+          category: string
+          code: string
+          created_at: string
+          id: string
+          image_url: string
+        }
+        Insert: {
+          category: string
+          code: string
+          created_at?: string
+          id?: string
+          image_url: string
+        }
+        Update: {
+          category?: string
+          code?: string
+          created_at?: string
+          id?: string
+          image_url?: string
+        }
+        Relationships: []
+      }
       mob_battles: {
         Row: {
           completed_at: string | null
