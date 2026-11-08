@@ -19,6 +19,7 @@ import { Route as AuthenticatedAdminPlayersRouteImport } from './routes/_authent
 import { Route as AuthenticatedArenaRouteImport } from './routes/_authenticated/arena'
 import { Route as AuthenticatedBagRouteImport } from './routes/_authenticated/bag'
 import { Route as AuthenticatedBankRouteImport } from './routes/_authenticated/bank'
+import { Route as AuthenticatedBonusRouteImport } from './routes/_authenticated/bonus'
 import { Route as AuthenticatedBrilliantRouteImport } from './routes/_authenticated/brilliant'
 import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
 import { Route as AuthenticatedContactRouteImport } from './routes/_authenticated/contact'
@@ -86,6 +87,11 @@ const AuthenticatedBagRoute = AuthenticatedBagRouteImport.update({
 const AuthenticatedBankRoute = AuthenticatedBankRouteImport.update({
   id: '/bank',
   path: '/bank',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedBonusRoute = AuthenticatedBonusRouteImport.update({
+  id: '/bonus',
+  path: '/bonus',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedBrilliantRoute = AuthenticatedBrilliantRouteImport.update({
@@ -190,6 +196,7 @@ export interface FileRoutesByFullPath {
   '/arena': typeof AuthenticatedArenaRoute
   '/bag': typeof AuthenticatedBagRoute
   '/bank': typeof AuthenticatedBankRoute
+  '/bonus': typeof AuthenticatedBonusRoute
   '/brilliant': typeof AuthenticatedBrilliantRoute
   '/chat': typeof AuthenticatedChatRoute
   '/contact': typeof AuthenticatedContactRoute
@@ -219,6 +226,7 @@ export interface FileRoutesByTo {
   '/arena': typeof AuthenticatedArenaRoute
   '/bag': typeof AuthenticatedBagRoute
   '/bank': typeof AuthenticatedBankRoute
+  '/bonus': typeof AuthenticatedBonusRoute
   '/brilliant': typeof AuthenticatedBrilliantRoute
   '/chat': typeof AuthenticatedChatRoute
   '/contact': typeof AuthenticatedContactRoute
@@ -250,6 +258,7 @@ export interface FileRoutesById {
   '/_authenticated/arena': typeof AuthenticatedArenaRoute
   '/_authenticated/bag': typeof AuthenticatedBagRoute
   '/_authenticated/bank': typeof AuthenticatedBankRoute
+  '/_authenticated/bonus': typeof AuthenticatedBonusRoute
   '/_authenticated/brilliant': typeof AuthenticatedBrilliantRoute
   '/_authenticated/chat': typeof AuthenticatedChatRoute
   '/_authenticated/contact': typeof AuthenticatedContactRoute
@@ -281,6 +290,7 @@ export interface FileRouteTypes {
     | '/arena'
     | '/bag'
     | '/bank'
+    | '/bonus'
     | '/brilliant'
     | '/chat'
     | '/contact'
@@ -310,6 +320,7 @@ export interface FileRouteTypes {
     | '/arena'
     | '/bag'
     | '/bank'
+    | '/bonus'
     | '/brilliant'
     | '/chat'
     | '/contact'
@@ -340,6 +351,7 @@ export interface FileRouteTypes {
     | '/_authenticated/arena'
     | '/_authenticated/bag'
     | '/_authenticated/bank'
+    | '/_authenticated/bonus'
     | '/_authenticated/brilliant'
     | '/_authenticated/chat'
     | '/_authenticated/contact'
@@ -436,6 +448,13 @@ declare module '@tanstack/react-router' {
       path: '/bank'
       fullPath: '/bank'
       preLoaderRoute: typeof AuthenticatedBankRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/bonus': {
+      id: '/_authenticated/bonus'
+      path: '/bonus'
+      fullPath: '/bonus'
+      preLoaderRoute: typeof AuthenticatedBonusRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/brilliant': {
@@ -575,6 +594,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedArenaRoute: typeof AuthenticatedArenaRoute
   AuthenticatedBagRoute: typeof AuthenticatedBagRoute
   AuthenticatedBankRoute: typeof AuthenticatedBankRoute
+  AuthenticatedBonusRoute: typeof AuthenticatedBonusRoute
   AuthenticatedBrilliantRoute: typeof AuthenticatedBrilliantRoute
   AuthenticatedChatRoute: typeof AuthenticatedChatRoute
   AuthenticatedContactRoute: typeof AuthenticatedContactRoute
@@ -603,6 +623,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedArenaRoute: AuthenticatedArenaRoute,
   AuthenticatedBagRoute: AuthenticatedBagRoute,
   AuthenticatedBankRoute: AuthenticatedBankRoute,
+  AuthenticatedBonusRoute: AuthenticatedBonusRoute,
   AuthenticatedBrilliantRoute: AuthenticatedBrilliantRoute,
   AuthenticatedChatRoute: AuthenticatedChatRoute,
   AuthenticatedContactRoute: AuthenticatedContactRoute,
