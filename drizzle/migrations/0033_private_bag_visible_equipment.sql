@@ -1,0 +1,2 @@
+ALTER POLICY player_items_read ON public.player_items TO authenticated USING (user_id = (SELECT auth.uid()) OR equipped = true OR on_auction = true);
+COMMENT ON POLICY player_items_read ON public.player_items IS 'Owners can read their complete inventory; other authenticated players can only read equipped or auction-listed items. Knowing a private item ID does not grant access.';
