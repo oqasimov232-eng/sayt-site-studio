@@ -7,6 +7,7 @@ export const readConsumables = createServerFn({ method: "POST" }).middleware([re
   if (error) throw new Error(error.message); return data ?? [];
 });
 export const readOwnedConsumables = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  await context.supabase.rpc("auction_settle_expired");
   const { data, error } = await context.supabase.from("player_consumables").select("*,item:game_consumables(*)").eq("user_id", context.userId).eq("on_auction", false).order("created_at");
   if (error) throw new Error(error.message); return data ?? [];
 });
