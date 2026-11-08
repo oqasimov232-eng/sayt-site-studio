@@ -1,4 +1,6 @@
 # Tasks
+- [x] Add admin-uploaded smileys, reference category pages, mail picker link and shared literal code rendering; 81 tests passed, build OK, catalog admin RLS confirmed.
+- [ ] Verify smiley upload → category list → chat/mail display visually through the game — blocked by user's prohibition on agent sign-in; no account or session used.
 - [ ] Hide other players' private bag rows while preserving equipped and auction item reads; verify actual database access.
 - [ ] Fix missing friendship/ignore and unread-mail icons, verify signed-in screens, and publish.
 - [x] Build reference Top Reytinq with six real leaderboards and no clan markers; 18 tests, current build and signed-out navigation passed.
