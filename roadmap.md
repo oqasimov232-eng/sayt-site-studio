@@ -1,4 +1,5 @@
 # Tasks
+- [ ] Add admin-uploaded smileys, reference category pages, mail picker link and shared code rendering; test without signing into the game and publish.
 - [ ] Hide other players' private bag rows while preserving equipped and auction item reads; verify actual database access.
 - [ ] Fix missing friendship/ignore and unread-mail icons, verify signed-in screens, and publish.
 - [x] Build reference Top Reytinq with six real leaderboards and no clan markers; 18 tests, current build and signed-out navigation passed.
