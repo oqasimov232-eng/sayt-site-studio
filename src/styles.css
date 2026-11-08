@@ -453,3 +453,5 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .game-online-player { display:flex; align-items:center; }
 .game-online-player a.mail-icon-link { display:inline-flex; padding:0; }
 .mail-friends-only { color: oklch(0.55 0.17 145); font-weight: 700; margin: 6px 0; }
+
+.wap-site-name { margin: 0.5rem 0; text-align: center; font-size: 1.6rem; font-weight: 800; letter-spacing: 0.08em; color: var(--primary); }

@@ -28,10 +28,10 @@ export function WapLogo({ registration = false }: { registration?: boolean }) {
   );
 }
 
-export function WapShell({ children, registration = false }: { children: ReactNode; registration?: boolean }) {
+export function WapShell({ children, registration = false, logo: showLogo = true }: { children: ReactNode; registration?: boolean; logo?: boolean }) {
   return (
     <div className="wap-shell">
-      <WapLogo registration={registration} />
+      {showLogo && <WapLogo registration={registration} />}
       {children}
       {!registration && <WapFooter />}
     </div>
