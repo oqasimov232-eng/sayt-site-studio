@@ -16,17 +16,20 @@ import { potionEffectsQuery } from "@/lib/consumables-data";
 import { activeEffects, applyPotions } from "@/lib/consumable-rules";
 import { RarityIcon } from "@/components/rarity-icon";
 import { statIcons as si } from "@/lib/stat-icons";
+import { avatarsQuery, giftsQuery } from "@/lib/visual-products-data";
 
 export const Route = createFileRoute("/_authenticated/warrior")({
   validateSearch: (s: Record<string, unknown>): { id?: string } => typeof s["id"] === "string" && /^[0-9a-f-]{36}$/i.test(s["id"]) ? { id: s["id"] } : {},
   loaderDeps: ({ search }) => ({ id: search.id }),
-  loader: async ({ context, deps }) => { const id = deps.id ?? context.user.id; await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(profileQuery(id)), context.queryClient.ensureQueryData(ownedItemsQuery(id)), context.queryClient.ensureQueryData(presenceQuery(id)), context.queryClient.ensureQueryData(potionEffectsQuery(id))]); },
+  loader: async ({ context, deps }) => { const id = deps.id ?? context.user.id; await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(profileQuery(id)), context.queryClient.ensureQueryData(ownedItemsQuery(id)), context.queryClient.ensureQueryData(presenceQuery(id)), context.queryClient.ensureQueryData(potionEffectsQuery(id)), context.queryClient.ensureQueryData(avatarsQuery), context.queryClient.ensureQueryData(giftsQuery(id))]); },
   head: () => gameHead("Menim Döyüşçüm", "Döyüşçünün parametrləri, anketi və təchizatı."), component: Warrior,
 });
 function Warrior() {
   const { user } = Route.useRouteContext(); const { id } = Route.useSearch(); const target = id ?? user.id;
   const { data: base } = useSuspenseQuery(profileQuery(target)); const { data: owned } = useSuspenseQuery(ownedItemsQuery(target));
   const { data: pres } = useSuspenseQuery(presenceQuery(target));
+  const { data: avatars } = useSuspenseQuery(avatarsQuery); const avatar = avatars.find(a => a.user_id === target);
+  const { data: gifts } = useSuspenseQuery(giftsQuery(target));
   const { data: effects } = useSuspenseQuery(potionEffectsQuery(target)); const [now, setNow] = useState(Date.now());
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer); }, []);
   const active = activeEffects(effects, now); const boost = (stat: string) => active.find(e => e.stat === stat)?.boost_pct ?? 0;
@@ -38,7 +41,7 @@ function Warrior() {
    const stats = [ [si.udar, "Zerbe", `${p.damage_min} - ${p.damage_max}`, "game-damage", boost("damage")], [si.can, "Can", p.hp, "game-health", boost("hp")], [si.zashita, "Mudafie", p.defense, "game-stat", boost("defense")], [si.krit, "Krit", p.crit, "game-stat", pct.crit], [si.antikrit, "Anti Krit", p.anti_crit, "game-stat", pct.anti_crit], [si.uvorot, "Uvorot", p.dodge, "game-stat", pct.dodge], [si.antiuvorot, "Anti Uvorot", p.anti_dodge, "game-stat", pct.anti_dodge] ];
    const potionName: Record<string, [string, string]> = { hp: ["Can Mecunu", "potion-hp"], defense: ["Mudafie Mecunu", "potion-defense"], damage: ["Zerbe Mecunu", "potion-damage"] };
   return <GameShell userId={user.id}>
-    <div className="game-character"><div>{icons(["helmet", "armor", "sword", "ring"])}</div><CharacterFigure layers={worn.map(o => ({ key: o.id, ...o.item }))} /><div>{icons(["amulet", "belt", "gloves", "boots"])}</div></div>
+    <div className="game-character"><div>{icons(["helmet", "armor", "sword", "ring"])}</div><CharacterFigure avatar={avatar?.image_url} layers={worn.map(o => ({ key: o.id, ...o.item }))} /><div>{icons(["amulet", "belt", "gloves", "boots"])}</div></div>
     <div className="game-warrior-name"><span className={p.side === "vampir" ? "game-vampire-name" : "game-player-name"}>{p.login} [{p.level}]</span>{target !== user.id && <Link to="/mail/$id" params={{ id: target }} className="mail-icon-link"><img src={sendIcon.url} alt="" width={20} height={17} />Mesaj</Link>}</div>
     <div className="game-section-title">⭐ Esas Melumatlar</div>
     <div className="game-inset game-profile-lines"><div><img className="stat-icon" src={si.elave} alt="" />Oyunda mövqeyi:<span className="game-player-name">{p.side === "vampir" ? "Vampir" : "İnsan"}</span></div><div><img className="stat-icon" src={si.clan} alt="" /> Heç bir klana üzv deyil</div><div><img className="stat-icon" src={si.elave} alt="" /> Status: <span className="game-stat">Qalxan 00:00</span></div><div><img className="stat-icon" src={si.level} alt="" /> Merhele: <span className="game-stat">{p.level}</span></div><div><img className="stat-icon" src={si.tec} alt="" /> Tecrübe: <span className="game-stat">{p.exp}({levelTotalExp(p.level + 1)})</span></div><div><img className="stat-icon" src={si.rank} alt="" />Rütbe: <span className="game-stat">{p.rank}</span></div></div>
@@ -49,6 +52,8 @@ function Warrior() {
     <div className="game-inset game-profile-lines"><div>Adı: <span className="game-anket-value">{p.name}</span></div><div>Cinsi: <span className="game-anket-value">{p.gender === "xanim" ? "Xanım" : "Kishi"}</span></div><div>Doğum Tarixi: <span className="game-anket-value">{p.birth_date ? p.birth_date.split("-").reverse().join("-") : "00-00-0000"}</span></div><div>Haqqında: <span className="game-anket-value">{p.about}</span></div></div>
     <GameRow icon={a.city}>Şeheri: {p.login} krallığı</GameRow><GameRow icon={a.rules}>Qayda pozuntuları (0)</GameRow>
     {target !== user.id && <><GameRow icon={dostIcon.url}><a href="#" className="game-row-link" aria-disabled={busy === "friend"} onClick={async e => { e.preventDefault(); if (busy) return; setBusy("friend"); setError(""); const { error: err } = await supabase.rpc("send_friend_request", { _target: target }); setError(err ? err.message : "Dostluq təklifi göndərildi"); setBusy(""); }}>Dostluq gönder</a></GameRow><GameRow icon={iqnorIcon.url}><a href="#" className="game-row-link" aria-disabled={busy === "ignore"} onClick={async e => { e.preventDefault(); if (busy || !window.confirm("İqnor edilsin?")) return; setBusy("ignore"); setError(""); const { error: err } = await supabase.rpc("ignore_player", { _target: target }); setError(err ? err.message : "Döyüşçü iqnor olundu"); setBusy(""); }}>İqnor et</a></GameRow></>}
+    {gifts.length > 0 && <div className="profile-gift-images">{gifts.map(g => <Link key={g.id} to="/player-gifts/$id" params={{ id: target }} aria-label="Hədiyyələr"><img src={g.image_url} alt="Hədiyyə" width={40} height={40} /></Link>)}</div>}
+    <GameRow><Link to="/player-gifts/$id" params={{ id: target }}>Hediyyeler ({gifts.length})</Link></GameRow>
     <div className="game-equipment-list game-inset">{itemSlots.map(e => { const o = inSlot(e.slot); if (!o) return null; return <div key={e.slot}><strong>•{e.label}: </strong><><Link to="/item/$id" params={{ id: o.item.id }} search={target === user.id ? { own: o.id } : { own: o.id, from: target }} className={`game-item-name ${rarityText(o.rarity)}`}>{o.item.name} [{o.item.level}]</Link> {target === user.id && <Button disabled={busy === o.id} variant="ghost" className="game-text-link" onClick={async () => { setBusy(o.id); setError(""); const { error: err } = await supabase.rpc("unequip_item", { _id: o.id }); if (err) setError(err.message); else await cache.invalidateQueries({ queryKey: ["owned", target] }); setBusy(""); }}>[Çıxart]</Button>}</></div>; })}</div>
     {error && <p role="alert" className="wap-error">{error}</p>}
     <div className="wap-divider" /><GameRow icon={a.bag}><Link to="/bag">Menim çantam</Link></GameRow><div className="wap-divider" />

@@ -47,9 +47,9 @@ function Shop() {
       <div className="game-shop-filter">Döyüşde istifade olunan mecunlar:<select aria-label="Döyüş mecunları">{mecun.map(m => <option key={m}>{m}</option>)}</select><Button className="wap-btn" onClick={soon}>Ok</Button></div>
       <div className="game-shop-filter">Vaxt ile istifade olunan mecunlar:<select aria-label="Vaxt mecunları" value={potion} onChange={e => setPotion(e.target.value as PotionStat)}>{Object.entries(potionLabels).map(([v, label]) => <option key={v} value={v}>{label} məcunları</option>)}</select><Button className="wap-btn" onClick={() => nav({ to: "/consumables", search: { kind: "potion", stat: potion } })}>Ok</Button></div>
       <div className="game-shop-filter">Diger Eşyalar:<select aria-label="Digər əşyalar" value={other} onChange={e => setOther(e.target.value)}>{["Temir çekicleri", "Eşya çantası", "Almaz daşlar"].map(m => <option key={m}>{m}</option>)}</select><Button className="wap-btn" onClick={() => other === "Almaz daşlar" ? nav({ to: "/consumables", search: { kind: "stone" } }) : soon()}>Ok</Button></div>
-      <div className="game-shop-links"><GameRow icon={energyIc.url}><Button variant="ghost" className="game-text-link" onClick={soon}>Enerji al</Button></GameRow>
-      <GameRow icon={giftIc.url}><Button variant="ghost" className="game-text-link" onClick={soon}>Hediyye ver</Button></GameRow>
-      <GameRow icon={avatarIc.url}><Button variant="ghost" className="game-text-link" onClick={soon}>Avatar Al</Button></GameRow>
+       <div className="game-shop-links"><GameRow icon={energyIc.url}><Link to="/energy">Enerji al</Link></GameRow>
+       <GameRow icon={giftIc.url}><Link to="/gifts">Hediyye ver</Link></GameRow>
+       <GameRow icon={avatarIc.url}><Link to="/avatars">Avatar Al</Link></GameRow>
       <GameRow icon={shieldIc.url}><Button variant="ghost" className="game-text-link" onClick={soon}>Qalxan Statusu</Button></GameRow></div>
       <div className="wap-title game-shop-brilliant">Brilliant hesabını artır</div>
       <div className="game-shop-sim"><Link className="game-text-link" to="/brilliant">Sim kontur \ Portmanat kod</Link></div>
