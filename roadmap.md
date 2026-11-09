@@ -1,4 +1,6 @@
 # Tasks
+- [ ] Implement paid energy (≤10), admin gift/avatar catalogs, gift sending/history and avatar replacement/cancellation.
+- [ ] Run rule tests and database permission checks; publish three shop services. Signed-in visual checks prohibited by user.
 - [x] Add admin-uploaded smileys, reference category pages, mail picker link and shared literal code rendering; 81 tests passed, build OK, catalog admin RLS confirmed.
 - [ ] Verify smiley upload → category list → chat/mail display visually through the game — blocked by user's prohibition on agent sign-in; no account or session used.
 - [ ] Hide other players' private bag rows while preserving equipped and auction item reads; verify actual database access.
