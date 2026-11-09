@@ -20,6 +20,8 @@ function AdminHome() {
       <GameRow icon={a.shop}><Link to="/admin-stones">Almaz əlavə et</Link></GameRow>
       <GameRow icon={a.shop}><Link to="/admin-potions">Məcun əlavə et</Link></GameRow>
       <GameRow icon={a.chat}><Link to="/admin-smileys">Smaylik əlavə et</Link></GameRow>
+       <GameRow icon={a.shop}><Link to="/admin-gifts">Hədiyyə əlavə et</Link></GameRow>
+       <GameRow icon={a.warrior}><Link to="/admin-avatars">Avatar əlavə et</Link></GameRow>
       <GameRow icon={a.mob}><Link to="/admin-mobs">Mob əlavə et</Link></GameRow>
       <GameRow icon={a.warrior}><Link to="/admin-players">Oyunçu redaktə et</Link></GameRow>
     </> : <p className="game-inset">Bu bölmə yalnız administrator üçündür.</p>}

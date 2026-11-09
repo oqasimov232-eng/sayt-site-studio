@@ -1,0 +1,18 @@
+import { queryOptions } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+
+export const visualProductsQuery = queryOptions({ queryKey: ["visual-products"], queryFn: async () => {
+  const { data, error } = await supabase.from("game_visual_products").select("*").order("created_at");
+  if (error) throw error;
+  return data;
+} });
+export const avatarsQuery = queryOptions({ queryKey: ["player-avatars"], queryFn: async () => {
+  const { data, error } = await supabase.from("player_avatars").select("*");
+  if (error) throw error;
+  return data;
+} });
+export const giftsQuery = (userId: string) => queryOptions({ queryKey: ["gifts", userId], queryFn: async () => {
+  const { data, error } = await supabase.from("player_gifts").select("id,image_url,note,created_at,sender_id,profiles!player_gifts_sender_id_fkey(id,login,level)").eq("recipient_id", userId).order("created_at", { ascending: false });
+  if (error) throw error;
+  return data;
+} });

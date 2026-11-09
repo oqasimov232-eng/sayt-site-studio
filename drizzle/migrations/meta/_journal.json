@@ -253,6 +253,20 @@
       "when": 1794164955563,
       "tag": "0035_game_smileys_catalog",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1794191562058,
+      "tag": "0036_energy_gifts_avatars",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1794191799637,
+      "tag": "0037_visual_products_explicit_grants",
+      "breakpoints": true
     }
   ]
 }

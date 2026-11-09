@@ -431,6 +431,33 @@ export type Database = {
         }
         Relationships: []
       }
+      game_visual_products: {
+        Row: {
+          created_at: string
+          id: string
+          image_url: string
+          in_shop: boolean
+          kind: string
+          price_brilliant: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          image_url: string
+          in_shop?: boolean
+          kind: string
+          price_brilliant: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_url?: string
+          in_shop?: boolean
+          kind?: string
+          price_brilliant?: number
+        }
+        Relationships: []
+      }
       mob_battles: {
         Row: {
           completed_at: string | null
@@ -498,6 +525,45 @@ export type Database = {
             foreignKeyName: "mob_battles_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_avatars: {
+        Row: {
+          created_at: string
+          image_url: string
+          price_paid: number
+          product_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          image_url: string
+          price_paid: number
+          product_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          image_url?: string
+          price_paid?: number
+          product_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_avatars_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "game_visual_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_avatars_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -571,6 +637,61 @@ export type Database = {
           {
             foreignKeyName: "player_equipment_user_id_fkey"
             columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_gifts: {
+        Row: {
+          created_at: string
+          id: string
+          image_url: string
+          note: string
+          price_paid: number
+          product_id: string
+          recipient_id: string
+          sender_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          image_url: string
+          note?: string
+          price_paid: number
+          product_id: string
+          recipient_id: string
+          sender_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_url?: string
+          note?: string
+          price_paid?: number
+          product_id?: string
+          recipient_id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_gifts_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "game_visual_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_gifts_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_gifts_sender_id_fkey"
+            columns: ["sender_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -1081,7 +1202,9 @@ export type Database = {
         Returns: undefined
       }
       bank_withdraw: { Args: { _id: string }; Returns: undefined }
+      buy_avatar: { Args: { _avatar_id: string }; Returns: undefined }
       buy_consumable: { Args: { _id: string }; Returns: string }
+      buy_energy: { Args: { _amount: number }; Returns: undefined }
       buy_item: { Args: { _item: string }; Returns: undefined }
       can_receive_mail: { Args: { _recipient: string }; Returns: boolean }
       clear_my_mail: { Args: never; Returns: undefined }
@@ -1125,6 +1248,7 @@ export type Database = {
       }
       player_offline: { Args: never; Returns: undefined }
       regen_energy: { Args: { _uid: string }; Returns: undefined }
+      remove_avatar: { Args: never; Returns: undefined }
       remove_friend: { Args: { _target: string }; Returns: undefined }
       rename_player: { Args: { _login: string }; Returns: undefined }
       resolve_login: { Args: { _login: string }; Returns: string }
@@ -1138,6 +1262,10 @@ export type Database = {
       sell_consumable: { Args: { _id: string }; Returns: undefined }
       sell_item: { Args: { _id: string }; Returns: undefined }
       send_friend_request: { Args: { _target: string }; Returns: undefined }
+      send_gift: {
+        Args: { _gift_id: string; _note: string; _target_login: string }
+        Returns: string
+      }
       set_player_equipment: {
         Args: { _equipped: boolean; _slot: string }
         Returns: undefined

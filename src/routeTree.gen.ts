@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedAdminAvatarsRouteImport } from './routes/_authenticated/admin-avatars'
+import { Route as AuthenticatedAdminGiftsRouteImport } from './routes/_authenticated/admin-gifts'
 import { Route as AuthenticatedAdminItemsRouteImport } from './routes/_authenticated/admin-items'
 import { Route as AuthenticatedAdminMobsRouteImport } from './routes/_authenticated/admin-mobs'
 import { Route as AuthenticatedAdminPlayersRouteImport } from './routes/_authenticated/admin-players'
@@ -22,6 +24,7 @@ import { Route as AuthenticatedAdminStonesRouteImport } from './routes/_authenti
 import { Route as AuthenticatedArenaRouteImport } from './routes/_authenticated/arena'
 import { Route as AuthenticatedAuctionRouteImport } from './routes/_authenticated/auction'
 import { Route as AuthenticatedAuctionSellRouteImport } from './routes/_authenticated/auction-sell'
+import { Route as AuthenticatedAvatarsRouteImport } from './routes/_authenticated/avatars'
 import { Route as AuthenticatedBagRouteImport } from './routes/_authenticated/bag'
 import { Route as AuthenticatedBankRouteImport } from './routes/_authenticated/bank'
 import { Route as AuthenticatedBlacksmithRouteImport } from './routes/_authenticated/blacksmith'
@@ -30,8 +33,10 @@ import { Route as AuthenticatedBrilliantRouteImport } from './routes/_authentica
 import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
 import { Route as AuthenticatedConsumablesRouteImport } from './routes/_authenticated/consumables'
 import { Route as AuthenticatedContactRouteImport } from './routes/_authenticated/contact'
+import { Route as AuthenticatedEnergyRouteImport } from './routes/_authenticated/energy'
 import { Route as AuthenticatedForumRouteImport } from './routes/_authenticated/forum'
 import { Route as AuthenticatedGameRouteImport } from './routes/_authenticated/game'
+import { Route as AuthenticatedGiftsRouteImport } from './routes/_authenticated/gifts'
 import { Route as AuthenticatedHelpRouteImport } from './routes/_authenticated/help'
 import { Route as AuthenticatedInformationRouteImport } from './routes/_authenticated/information'
 import { Route as AuthenticatedMailRouteImport } from './routes/_authenticated/mail'
@@ -48,9 +53,11 @@ import { Route as AuthenticatedWarriorRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedAuctionIdRouteImport } from './routes/_authenticated/auction.$id'
 import { Route as AuthenticatedBattleIdRouteImport } from './routes/_authenticated/battle.$id'
 import { Route as AuthenticatedConsumableIdRouteImport } from './routes/_authenticated/consumable.$id'
+import { Route as AuthenticatedGiftIdRouteImport } from './routes/_authenticated/gift.$id'
 import { Route as AuthenticatedItemIdRouteImport } from './routes/_authenticated/item.$id'
 import { Route as AuthenticatedMailIdRouteImport } from './routes/_authenticated/mail_.$id'
 import { Route as AuthenticatedMobIdRouteImport } from './routes/_authenticated/mob.$id'
+import { Route as AuthenticatedPlayerGiftsIdRouteImport } from './routes/_authenticated/player-gifts.$id'
 import { Route as AuthenticatedRankingKindRouteImport } from './routes/_authenticated/ranking_.$kind'
 
 const IndexRoute = IndexRouteImport.update({
@@ -70,6 +77,17 @@ const AuthRoute = AuthRouteImport.update({
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminAvatarsRoute =
+  AuthenticatedAdminAvatarsRouteImport.update({
+    id: '/admin-avatars',
+    path: '/admin-avatars',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminGiftsRoute = AuthenticatedAdminGiftsRouteImport.update({
+  id: '/admin-gifts',
+  path: '/admin-gifts',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedAdminItemsRoute = AuthenticatedAdminItemsRouteImport.update({
@@ -122,6 +140,11 @@ const AuthenticatedAuctionSellRoute =
     path: '/auction-sell',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAvatarsRoute = AuthenticatedAvatarsRouteImport.update({
+  id: '/avatars',
+  path: '/avatars',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedBagRoute = AuthenticatedBagRouteImport.update({
   id: '/bag',
   path: '/bag',
@@ -163,6 +186,11 @@ const AuthenticatedContactRoute = AuthenticatedContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedEnergyRoute = AuthenticatedEnergyRouteImport.update({
+  id: '/energy',
+  path: '/energy',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedForumRoute = AuthenticatedForumRouteImport.update({
   id: '/forum',
   path: '/forum',
@@ -171,6 +199,11 @@ const AuthenticatedForumRoute = AuthenticatedForumRouteImport.update({
 const AuthenticatedGameRoute = AuthenticatedGameRouteImport.update({
   id: '/game',
   path: '/game',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedGiftsRoute = AuthenticatedGiftsRouteImport.update({
+  id: '/gifts',
+  path: '/gifts',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedHelpRoute = AuthenticatedHelpRouteImport.update({
@@ -255,6 +288,11 @@ const AuthenticatedConsumableIdRoute =
     path: '/consumable/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedGiftIdRoute = AuthenticatedGiftIdRouteImport.update({
+  id: '/gift/$id',
+  path: '/gift/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedItemIdRoute = AuthenticatedItemIdRouteImport.update({
   id: '/item/$id',
   path: '/item/$id',
@@ -270,6 +308,12 @@ const AuthenticatedMobIdRoute = AuthenticatedMobIdRouteImport.update({
   path: '/mob/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPlayerGiftsIdRoute =
+  AuthenticatedPlayerGiftsIdRouteImport.update({
+    id: '/player-gifts/$id',
+    path: '/player-gifts/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedRankingKindRoute =
   AuthenticatedRankingKindRouteImport.update({
     id: '/ranking_/$kind',
@@ -281,6 +325,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/admin-avatars': typeof AuthenticatedAdminAvatarsRoute
+  '/admin-gifts': typeof AuthenticatedAdminGiftsRoute
   '/admin-items': typeof AuthenticatedAdminItemsRoute
   '/admin-mobs': typeof AuthenticatedAdminMobsRoute
   '/admin-players': typeof AuthenticatedAdminPlayersRoute
@@ -290,6 +336,7 @@ export interface FileRoutesByFullPath {
   '/arena': typeof AuthenticatedArenaRoute
   '/auction': typeof AuthenticatedAuctionRouteWithChildren
   '/auction-sell': typeof AuthenticatedAuctionSellRoute
+  '/avatars': typeof AuthenticatedAvatarsRoute
   '/bag': typeof AuthenticatedBagRoute
   '/bank': typeof AuthenticatedBankRoute
   '/blacksmith': typeof AuthenticatedBlacksmithRoute
@@ -298,8 +345,10 @@ export interface FileRoutesByFullPath {
   '/chat': typeof AuthenticatedChatRoute
   '/consumables': typeof AuthenticatedConsumablesRoute
   '/contact': typeof AuthenticatedContactRoute
+  '/energy': typeof AuthenticatedEnergyRoute
   '/forum': typeof AuthenticatedForumRoute
   '/game': typeof AuthenticatedGameRoute
+  '/gifts': typeof AuthenticatedGiftsRoute
   '/help': typeof AuthenticatedHelpRoute
   '/information': typeof AuthenticatedInformationRoute
   '/mail': typeof AuthenticatedMailRoute
@@ -316,15 +365,19 @@ export interface FileRoutesByFullPath {
   '/auction/$id': typeof AuthenticatedAuctionIdRoute
   '/battle/$id': typeof AuthenticatedBattleIdRoute
   '/consumable/$id': typeof AuthenticatedConsumableIdRoute
+  '/gift/$id': typeof AuthenticatedGiftIdRoute
   '/item/$id': typeof AuthenticatedItemIdRoute
   '/mail/$id': typeof AuthenticatedMailIdRoute
   '/mob/$id': typeof AuthenticatedMobIdRoute
+  '/player-gifts/$id': typeof AuthenticatedPlayerGiftsIdRoute
   '/ranking/$kind': typeof AuthenticatedRankingKindRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/admin-avatars': typeof AuthenticatedAdminAvatarsRoute
+  '/admin-gifts': typeof AuthenticatedAdminGiftsRoute
   '/admin-items': typeof AuthenticatedAdminItemsRoute
   '/admin-mobs': typeof AuthenticatedAdminMobsRoute
   '/admin-players': typeof AuthenticatedAdminPlayersRoute
@@ -334,6 +387,7 @@ export interface FileRoutesByTo {
   '/arena': typeof AuthenticatedArenaRoute
   '/auction': typeof AuthenticatedAuctionRouteWithChildren
   '/auction-sell': typeof AuthenticatedAuctionSellRoute
+  '/avatars': typeof AuthenticatedAvatarsRoute
   '/bag': typeof AuthenticatedBagRoute
   '/bank': typeof AuthenticatedBankRoute
   '/blacksmith': typeof AuthenticatedBlacksmithRoute
@@ -342,8 +396,10 @@ export interface FileRoutesByTo {
   '/chat': typeof AuthenticatedChatRoute
   '/consumables': typeof AuthenticatedConsumablesRoute
   '/contact': typeof AuthenticatedContactRoute
+  '/energy': typeof AuthenticatedEnergyRoute
   '/forum': typeof AuthenticatedForumRoute
   '/game': typeof AuthenticatedGameRoute
+  '/gifts': typeof AuthenticatedGiftsRoute
   '/help': typeof AuthenticatedHelpRoute
   '/information': typeof AuthenticatedInformationRoute
   '/mail': typeof AuthenticatedMailRoute
@@ -360,9 +416,11 @@ export interface FileRoutesByTo {
   '/auction/$id': typeof AuthenticatedAuctionIdRoute
   '/battle/$id': typeof AuthenticatedBattleIdRoute
   '/consumable/$id': typeof AuthenticatedConsumableIdRoute
+  '/gift/$id': typeof AuthenticatedGiftIdRoute
   '/item/$id': typeof AuthenticatedItemIdRoute
   '/mail/$id': typeof AuthenticatedMailIdRoute
   '/mob/$id': typeof AuthenticatedMobIdRoute
+  '/player-gifts/$id': typeof AuthenticatedPlayerGiftsIdRoute
   '/ranking/$kind': typeof AuthenticatedRankingKindRoute
 }
 export interface FileRoutesById {
@@ -371,6 +429,8 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/admin-avatars': typeof AuthenticatedAdminAvatarsRoute
+  '/_authenticated/admin-gifts': typeof AuthenticatedAdminGiftsRoute
   '/_authenticated/admin-items': typeof AuthenticatedAdminItemsRoute
   '/_authenticated/admin-mobs': typeof AuthenticatedAdminMobsRoute
   '/_authenticated/admin-players': typeof AuthenticatedAdminPlayersRoute
@@ -380,6 +440,7 @@ export interface FileRoutesById {
   '/_authenticated/arena': typeof AuthenticatedArenaRoute
   '/_authenticated/auction': typeof AuthenticatedAuctionRouteWithChildren
   '/_authenticated/auction-sell': typeof AuthenticatedAuctionSellRoute
+  '/_authenticated/avatars': typeof AuthenticatedAvatarsRoute
   '/_authenticated/bag': typeof AuthenticatedBagRoute
   '/_authenticated/bank': typeof AuthenticatedBankRoute
   '/_authenticated/blacksmith': typeof AuthenticatedBlacksmithRoute
@@ -388,8 +449,10 @@ export interface FileRoutesById {
   '/_authenticated/chat': typeof AuthenticatedChatRoute
   '/_authenticated/consumables': typeof AuthenticatedConsumablesRoute
   '/_authenticated/contact': typeof AuthenticatedContactRoute
+  '/_authenticated/energy': typeof AuthenticatedEnergyRoute
   '/_authenticated/forum': typeof AuthenticatedForumRoute
   '/_authenticated/game': typeof AuthenticatedGameRoute
+  '/_authenticated/gifts': typeof AuthenticatedGiftsRoute
   '/_authenticated/help': typeof AuthenticatedHelpRoute
   '/_authenticated/information': typeof AuthenticatedInformationRoute
   '/_authenticated/mail': typeof AuthenticatedMailRoute
@@ -406,9 +469,11 @@ export interface FileRoutesById {
   '/_authenticated/auction/$id': typeof AuthenticatedAuctionIdRoute
   '/_authenticated/battle/$id': typeof AuthenticatedBattleIdRoute
   '/_authenticated/consumable/$id': typeof AuthenticatedConsumableIdRoute
+  '/_authenticated/gift/$id': typeof AuthenticatedGiftIdRoute
   '/_authenticated/item/$id': typeof AuthenticatedItemIdRoute
   '/_authenticated/mail_/$id': typeof AuthenticatedMailIdRoute
   '/_authenticated/mob/$id': typeof AuthenticatedMobIdRoute
+  '/_authenticated/player-gifts/$id': typeof AuthenticatedPlayerGiftsIdRoute
   '/_authenticated/ranking_/$kind': typeof AuthenticatedRankingKindRoute
 }
 export interface FileRouteTypes {
@@ -417,6 +482,8 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/admin'
+    | '/admin-avatars'
+    | '/admin-gifts'
     | '/admin-items'
     | '/admin-mobs'
     | '/admin-players'
@@ -426,6 +493,7 @@ export interface FileRouteTypes {
     | '/arena'
     | '/auction'
     | '/auction-sell'
+    | '/avatars'
     | '/bag'
     | '/bank'
     | '/blacksmith'
@@ -434,8 +502,10 @@ export interface FileRouteTypes {
     | '/chat'
     | '/consumables'
     | '/contact'
+    | '/energy'
     | '/forum'
     | '/game'
+    | '/gifts'
     | '/help'
     | '/information'
     | '/mail'
@@ -452,15 +522,19 @@ export interface FileRouteTypes {
     | '/auction/$id'
     | '/battle/$id'
     | '/consumable/$id'
+    | '/gift/$id'
     | '/item/$id'
     | '/mail/$id'
     | '/mob/$id'
+    | '/player-gifts/$id'
     | '/ranking/$kind'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
     | '/admin'
+    | '/admin-avatars'
+    | '/admin-gifts'
     | '/admin-items'
     | '/admin-mobs'
     | '/admin-players'
@@ -470,6 +544,7 @@ export interface FileRouteTypes {
     | '/arena'
     | '/auction'
     | '/auction-sell'
+    | '/avatars'
     | '/bag'
     | '/bank'
     | '/blacksmith'
@@ -478,8 +553,10 @@ export interface FileRouteTypes {
     | '/chat'
     | '/consumables'
     | '/contact'
+    | '/energy'
     | '/forum'
     | '/game'
+    | '/gifts'
     | '/help'
     | '/information'
     | '/mail'
@@ -496,9 +573,11 @@ export interface FileRouteTypes {
     | '/auction/$id'
     | '/battle/$id'
     | '/consumable/$id'
+    | '/gift/$id'
     | '/item/$id'
     | '/mail/$id'
     | '/mob/$id'
+    | '/player-gifts/$id'
     | '/ranking/$kind'
   id:
     | '__root__'
@@ -506,6 +585,8 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/admin'
+    | '/_authenticated/admin-avatars'
+    | '/_authenticated/admin-gifts'
     | '/_authenticated/admin-items'
     | '/_authenticated/admin-mobs'
     | '/_authenticated/admin-players'
@@ -515,6 +596,7 @@ export interface FileRouteTypes {
     | '/_authenticated/arena'
     | '/_authenticated/auction'
     | '/_authenticated/auction-sell'
+    | '/_authenticated/avatars'
     | '/_authenticated/bag'
     | '/_authenticated/bank'
     | '/_authenticated/blacksmith'
@@ -523,8 +605,10 @@ export interface FileRouteTypes {
     | '/_authenticated/chat'
     | '/_authenticated/consumables'
     | '/_authenticated/contact'
+    | '/_authenticated/energy'
     | '/_authenticated/forum'
     | '/_authenticated/game'
+    | '/_authenticated/gifts'
     | '/_authenticated/help'
     | '/_authenticated/information'
     | '/_authenticated/mail'
@@ -541,9 +625,11 @@ export interface FileRouteTypes {
     | '/_authenticated/auction/$id'
     | '/_authenticated/battle/$id'
     | '/_authenticated/consumable/$id'
+    | '/_authenticated/gift/$id'
     | '/_authenticated/item/$id'
     | '/_authenticated/mail_/$id'
     | '/_authenticated/mob/$id'
+    | '/_authenticated/player-gifts/$id'
     | '/_authenticated/ranking_/$kind'
   fileRoutesById: FileRoutesById
 }
@@ -581,6 +667,20 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin-avatars': {
+      id: '/_authenticated/admin-avatars'
+      path: '/admin-avatars'
+      fullPath: '/admin-avatars'
+      preLoaderRoute: typeof AuthenticatedAdminAvatarsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin-gifts': {
+      id: '/_authenticated/admin-gifts'
+      path: '/admin-gifts'
+      fullPath: '/admin-gifts'
+      preLoaderRoute: typeof AuthenticatedAdminGiftsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin-items': {
@@ -646,6 +746,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAuctionSellRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/avatars': {
+      id: '/_authenticated/avatars'
+      path: '/avatars'
+      fullPath: '/avatars'
+      preLoaderRoute: typeof AuthenticatedAvatarsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/bag': {
       id: '/_authenticated/bag'
       path: '/bag'
@@ -702,6 +809,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedContactRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/energy': {
+      id: '/_authenticated/energy'
+      path: '/energy'
+      fullPath: '/energy'
+      preLoaderRoute: typeof AuthenticatedEnergyRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/forum': {
       id: '/_authenticated/forum'
       path: '/forum'
@@ -714,6 +828,13 @@ declare module '@tanstack/react-router' {
       path: '/game'
       fullPath: '/game'
       preLoaderRoute: typeof AuthenticatedGameRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/gifts': {
+      id: '/_authenticated/gifts'
+      path: '/gifts'
+      fullPath: '/gifts'
+      preLoaderRoute: typeof AuthenticatedGiftsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/help': {
@@ -828,6 +949,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedConsumableIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/gift/$id': {
+      id: '/_authenticated/gift/$id'
+      path: '/gift/$id'
+      fullPath: '/gift/$id'
+      preLoaderRoute: typeof AuthenticatedGiftIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/item/$id': {
       id: '/_authenticated/item/$id'
       path: '/item/$id'
@@ -847,6 +975,13 @@ declare module '@tanstack/react-router' {
       path: '/mob/$id'
       fullPath: '/mob/$id'
       preLoaderRoute: typeof AuthenticatedMobIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/player-gifts/$id': {
+      id: '/_authenticated/player-gifts/$id'
+      path: '/player-gifts/$id'
+      fullPath: '/player-gifts/$id'
+      preLoaderRoute: typeof AuthenticatedPlayerGiftsIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/ranking_/$kind': {
@@ -872,6 +1007,8 @@ const AuthenticatedAuctionRouteWithChildren =
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedAdminAvatarsRoute: typeof AuthenticatedAdminAvatarsRoute
+  AuthenticatedAdminGiftsRoute: typeof AuthenticatedAdminGiftsRoute
   AuthenticatedAdminItemsRoute: typeof AuthenticatedAdminItemsRoute
   AuthenticatedAdminMobsRoute: typeof AuthenticatedAdminMobsRoute
   AuthenticatedAdminPlayersRoute: typeof AuthenticatedAdminPlayersRoute
@@ -881,6 +1018,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedArenaRoute: typeof AuthenticatedArenaRoute
   AuthenticatedAuctionRoute: typeof AuthenticatedAuctionRouteWithChildren
   AuthenticatedAuctionSellRoute: typeof AuthenticatedAuctionSellRoute
+  AuthenticatedAvatarsRoute: typeof AuthenticatedAvatarsRoute
   AuthenticatedBagRoute: typeof AuthenticatedBagRoute
   AuthenticatedBankRoute: typeof AuthenticatedBankRoute
   AuthenticatedBlacksmithRoute: typeof AuthenticatedBlacksmithRoute
@@ -889,8 +1027,10 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedChatRoute: typeof AuthenticatedChatRoute
   AuthenticatedConsumablesRoute: typeof AuthenticatedConsumablesRoute
   AuthenticatedContactRoute: typeof AuthenticatedContactRoute
+  AuthenticatedEnergyRoute: typeof AuthenticatedEnergyRoute
   AuthenticatedForumRoute: typeof AuthenticatedForumRoute
   AuthenticatedGameRoute: typeof AuthenticatedGameRoute
+  AuthenticatedGiftsRoute: typeof AuthenticatedGiftsRoute
   AuthenticatedHelpRoute: typeof AuthenticatedHelpRoute
   AuthenticatedInformationRoute: typeof AuthenticatedInformationRoute
   AuthenticatedMailRoute: typeof AuthenticatedMailRoute
@@ -906,14 +1046,18 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedWarriorRoute: typeof AuthenticatedWarriorRoute
   AuthenticatedBattleIdRoute: typeof AuthenticatedBattleIdRoute
   AuthenticatedConsumableIdRoute: typeof AuthenticatedConsumableIdRoute
+  AuthenticatedGiftIdRoute: typeof AuthenticatedGiftIdRoute
   AuthenticatedItemIdRoute: typeof AuthenticatedItemIdRoute
   AuthenticatedMailIdRoute: typeof AuthenticatedMailIdRoute
   AuthenticatedMobIdRoute: typeof AuthenticatedMobIdRoute
+  AuthenticatedPlayerGiftsIdRoute: typeof AuthenticatedPlayerGiftsIdRoute
   AuthenticatedRankingKindRoute: typeof AuthenticatedRankingKindRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedAdminAvatarsRoute: AuthenticatedAdminAvatarsRoute,
+  AuthenticatedAdminGiftsRoute: AuthenticatedAdminGiftsRoute,
   AuthenticatedAdminItemsRoute: AuthenticatedAdminItemsRoute,
   AuthenticatedAdminMobsRoute: AuthenticatedAdminMobsRoute,
   AuthenticatedAdminPlayersRoute: AuthenticatedAdminPlayersRoute,
@@ -923,6 +1067,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedArenaRoute: AuthenticatedArenaRoute,
   AuthenticatedAuctionRoute: AuthenticatedAuctionRouteWithChildren,
   AuthenticatedAuctionSellRoute: AuthenticatedAuctionSellRoute,
+  AuthenticatedAvatarsRoute: AuthenticatedAvatarsRoute,
   AuthenticatedBagRoute: AuthenticatedBagRoute,
   AuthenticatedBankRoute: AuthenticatedBankRoute,
   AuthenticatedBlacksmithRoute: AuthenticatedBlacksmithRoute,
@@ -931,8 +1076,10 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedChatRoute: AuthenticatedChatRoute,
   AuthenticatedConsumablesRoute: AuthenticatedConsumablesRoute,
   AuthenticatedContactRoute: AuthenticatedContactRoute,
+  AuthenticatedEnergyRoute: AuthenticatedEnergyRoute,
   AuthenticatedForumRoute: AuthenticatedForumRoute,
   AuthenticatedGameRoute: AuthenticatedGameRoute,
+  AuthenticatedGiftsRoute: AuthenticatedGiftsRoute,
   AuthenticatedHelpRoute: AuthenticatedHelpRoute,
   AuthenticatedInformationRoute: AuthenticatedInformationRoute,
   AuthenticatedMailRoute: AuthenticatedMailRoute,
@@ -948,9 +1095,11 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedWarriorRoute: AuthenticatedWarriorRoute,
   AuthenticatedBattleIdRoute: AuthenticatedBattleIdRoute,
   AuthenticatedConsumableIdRoute: AuthenticatedConsumableIdRoute,
+  AuthenticatedGiftIdRoute: AuthenticatedGiftIdRoute,
   AuthenticatedItemIdRoute: AuthenticatedItemIdRoute,
   AuthenticatedMailIdRoute: AuthenticatedMailIdRoute,
   AuthenticatedMobIdRoute: AuthenticatedMobIdRoute,
+  AuthenticatedPlayerGiftsIdRoute: AuthenticatedPlayerGiftsIdRoute,
   AuthenticatedRankingKindRoute: AuthenticatedRankingKindRoute,
 }
 
