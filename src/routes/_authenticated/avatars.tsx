@@ -12,7 +12,8 @@ function Avatars() {
   async function action(id?: string) { if (busy) return; setBusy(true); try { const { error } = id ? await supabase.rpc("buy_avatar", { _avatar_id: id }) : await supabase.rpc("remove_avatar"); if (error) throw new Error(error.message); setMessage(id ? "Avatar alındı." : "Avatar ləğv olundu."); } catch (err) { setMessage(err instanceof Error ? err.message : "Əməliyyat baş tutmadı"); } finally { await Promise.all([cache.invalidateQueries({ queryKey: ["player-avatars"] }), cache.invalidateQueries({ queryKey: ["profile", user.id] })]); setBusy(false); } }
   return <GameShell userId={user.id}><div className="shop-service-content">
     {active && <div className="visual-product-row"><img className="visual-product-image avatar-catalog-image" src={active.image_url} alt="Aktiv avatar" /><div>Sizin hal hazır ki avatarınız<div><Button variant="ghost" className="game-text-link" disabled={busy} onClick={() => action()}>Legv et</Button></div></div></div>}
-    <div className="wap-title">Avatarlar [{avatars.length}]</div>
+    {active && <div className="wap-divider" />}
+    <div className="wap-title avatar-service-title">Avatarlar [{avatars.length}]</div>
     {avatars.map(a => { const count = owned.filter(o => o.product_id === a.id).length; return <div className="visual-product-row" key={a.id}><img className="visual-product-image avatar-catalog-image" src={a.image_url} alt="Avatar" /><div><div>{count ? `${count} nefer istifade edir` : "İstifade eden yoxdur"}</div><div>Qiymet {a.price_brilliant} brilliant</div><Button variant="ghost" className="game-text-link" disabled={busy || active?.product_id === a.id || p.brilliant < a.price_brilliant} onClick={() => action(a.id)}>Satın al</Button></div></div>; })}
     {message && <p role="status" className="game-flash">{message}</p>}
     <div className="game-row"><Link to="/shop">Merkez dükan</Link></div>
