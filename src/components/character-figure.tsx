@@ -4,7 +4,7 @@ import { hasBodyLayer, slotInfo } from "@/lib/items-data";
 export type Layer = { key: string; slot: string; layer_url: string; layer_x: number; layer_y: number; layer_scale: number };
 
 /** Bare base mannequin (140x280, native pixels) with calibrated item overlays. Same box in admin and warrior so pixels match. */
-export function CharacterFigure({ layers, avatar }: { layers: Layer[]; avatar?: string }) {
+export function CharacterFigure({ layers, avatar }: { layers: Layer[]; avatar?: string | undefined }) {
   if (avatar) return <div className="game-figure-frame"><img className="game-active-avatar" src={avatar} alt="Döyüşçünün avatarı" width={100} height={160} /></div>;
   return <div className="game-figure-frame"><div className="game-figure">
     <img className="game-figure-base" src={baseBody.url} alt="Döyüşçü" width={140} height={280} />
