@@ -1208,6 +1208,7 @@ export type Database = {
       buy_item: { Args: { _item: string }; Returns: undefined }
       can_receive_mail: { Args: { _recipient: string }; Returns: boolean }
       clear_my_mail: { Args: never; Returns: undefined }
+      delete_my_gift: { Args: { _id: string }; Returns: undefined }
       drink_potion: { Args: { _id: string }; Returns: undefined }
       enhanced_stat: { Args: { _base: number; _pct: number }; Returns: number }
       equip_item: { Args: { _id: string }; Returns: undefined }

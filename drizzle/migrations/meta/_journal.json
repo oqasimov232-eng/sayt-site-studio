@@ -267,6 +267,13 @@
       "when": 1794191799637,
       "tag": "0037_visual_products_explicit_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1794193363554,
+      "tag": "0038_gift_self_block_delete",
+      "breakpoints": true
     }
   ]
 }
