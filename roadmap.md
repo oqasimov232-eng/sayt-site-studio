@@ -1,6 +1,7 @@
 # Tasks
 - [x] Activate existing castle menu link, copy original castle image crops and implement persistent Castle of Light (1–900), same-level encounters and standard battle return; 11 focused tests passed.
-- [ ] Publish castles; signed-in visual verification blocked by user's no-sign-in instruction.
+- [x] Request castle publication to clan.az; build OK and owner-only read/RPC permissions confirmed.
+- [ ] Verify castle play and exact appearance while signed in — blocked by user's no-sign-in instruction; no account/session used.
 - [x] Implement paid energy (≤10), admin gift/avatar catalogs, gift sending/history and avatar replacement/cancellation.
 - [x] Run rule tests and database permission checks: 92 tests passed, build OK, caller-locked purchases and admin catalog policies confirmed.
 - [ ] Verify three shop services end-to-end and pixel-match in signed-in screens — blocked by user's explicit no-sign-in instruction.
