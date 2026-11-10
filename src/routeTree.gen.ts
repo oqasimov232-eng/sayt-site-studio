@@ -30,6 +30,7 @@ import { Route as AuthenticatedBankRouteImport } from './routes/_authenticated/b
 import { Route as AuthenticatedBlacksmithRouteImport } from './routes/_authenticated/blacksmith'
 import { Route as AuthenticatedBonusRouteImport } from './routes/_authenticated/bonus'
 import { Route as AuthenticatedBrilliantRouteImport } from './routes/_authenticated/brilliant'
+import { Route as AuthenticatedCastlesRouteImport } from './routes/_authenticated/castles'
 import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
 import { Route as AuthenticatedConsumablesRouteImport } from './routes/_authenticated/consumables'
 import { Route as AuthenticatedContactRouteImport } from './routes/_authenticated/contact'
@@ -52,6 +53,7 @@ import { Route as AuthenticatedStaffRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedWarriorRouteImport } from './routes/_authenticated/warrior'
 import { Route as AuthenticatedAuctionIdRouteImport } from './routes/_authenticated/auction.$id'
 import { Route as AuthenticatedBattleIdRouteImport } from './routes/_authenticated/battle.$id'
+import { Route as AuthenticatedCastlesLightRouteImport } from './routes/_authenticated/castles_.light'
 import { Route as AuthenticatedConsumableIdRouteImport } from './routes/_authenticated/consumable.$id'
 import { Route as AuthenticatedGiftIdRouteImport } from './routes/_authenticated/gift.$id'
 import { Route as AuthenticatedItemIdRouteImport } from './routes/_authenticated/item.$id'
@@ -59,6 +61,7 @@ import { Route as AuthenticatedMailIdRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedMobIdRouteImport } from './routes/_authenticated/mob.$id'
 import { Route as AuthenticatedPlayerGiftsIdRouteImport } from './routes/_authenticated/player-gifts.$id'
 import { Route as AuthenticatedRankingKindRouteImport } from './routes/_authenticated/ranking_.$kind'
+import { Route as AuthenticatedCastlesLightExploreRouteImport } from './routes/_authenticated/castles_.light_.explore'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -168,6 +171,11 @@ const AuthenticatedBonusRoute = AuthenticatedBonusRouteImport.update({
 const AuthenticatedBrilliantRoute = AuthenticatedBrilliantRouteImport.update({
   id: '/brilliant',
   path: '/brilliant',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCastlesRoute = AuthenticatedCastlesRouteImport.update({
+  id: '/castles',
+  path: '/castles',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedChatRoute = AuthenticatedChatRouteImport.update({
@@ -282,6 +290,12 @@ const AuthenticatedBattleIdRoute = AuthenticatedBattleIdRouteImport.update({
   path: '/battle/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCastlesLightRoute =
+  AuthenticatedCastlesLightRouteImport.update({
+    id: '/castles_/light',
+    path: '/castles/light',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedConsumableIdRoute =
   AuthenticatedConsumableIdRouteImport.update({
     id: '/consumable/$id',
@@ -320,6 +334,12 @@ const AuthenticatedRankingKindRoute =
     path: '/ranking/$kind',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedCastlesLightExploreRoute =
+  AuthenticatedCastlesLightExploreRouteImport.update({
+    id: '/castles_/light_/explore',
+    path: '/castles/light/explore',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -342,6 +362,7 @@ export interface FileRoutesByFullPath {
   '/blacksmith': typeof AuthenticatedBlacksmithRoute
   '/bonus': typeof AuthenticatedBonusRoute
   '/brilliant': typeof AuthenticatedBrilliantRoute
+  '/castles': typeof AuthenticatedCastlesRoute
   '/chat': typeof AuthenticatedChatRoute
   '/consumables': typeof AuthenticatedConsumablesRoute
   '/contact': typeof AuthenticatedContactRoute
@@ -364,6 +385,7 @@ export interface FileRoutesByFullPath {
   '/warrior': typeof AuthenticatedWarriorRoute
   '/auction/$id': typeof AuthenticatedAuctionIdRoute
   '/battle/$id': typeof AuthenticatedBattleIdRoute
+  '/castles/light': typeof AuthenticatedCastlesLightRoute
   '/consumable/$id': typeof AuthenticatedConsumableIdRoute
   '/gift/$id': typeof AuthenticatedGiftIdRoute
   '/item/$id': typeof AuthenticatedItemIdRoute
@@ -371,6 +393,7 @@ export interface FileRoutesByFullPath {
   '/mob/$id': typeof AuthenticatedMobIdRoute
   '/player-gifts/$id': typeof AuthenticatedPlayerGiftsIdRoute
   '/ranking/$kind': typeof AuthenticatedRankingKindRoute
+  '/castles/light/explore': typeof AuthenticatedCastlesLightExploreRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -393,6 +416,7 @@ export interface FileRoutesByTo {
   '/blacksmith': typeof AuthenticatedBlacksmithRoute
   '/bonus': typeof AuthenticatedBonusRoute
   '/brilliant': typeof AuthenticatedBrilliantRoute
+  '/castles': typeof AuthenticatedCastlesRoute
   '/chat': typeof AuthenticatedChatRoute
   '/consumables': typeof AuthenticatedConsumablesRoute
   '/contact': typeof AuthenticatedContactRoute
@@ -415,6 +439,7 @@ export interface FileRoutesByTo {
   '/warrior': typeof AuthenticatedWarriorRoute
   '/auction/$id': typeof AuthenticatedAuctionIdRoute
   '/battle/$id': typeof AuthenticatedBattleIdRoute
+  '/castles/light': typeof AuthenticatedCastlesLightRoute
   '/consumable/$id': typeof AuthenticatedConsumableIdRoute
   '/gift/$id': typeof AuthenticatedGiftIdRoute
   '/item/$id': typeof AuthenticatedItemIdRoute
@@ -422,6 +447,7 @@ export interface FileRoutesByTo {
   '/mob/$id': typeof AuthenticatedMobIdRoute
   '/player-gifts/$id': typeof AuthenticatedPlayerGiftsIdRoute
   '/ranking/$kind': typeof AuthenticatedRankingKindRoute
+  '/castles/light/explore': typeof AuthenticatedCastlesLightExploreRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -446,6 +472,7 @@ export interface FileRoutesById {
   '/_authenticated/blacksmith': typeof AuthenticatedBlacksmithRoute
   '/_authenticated/bonus': typeof AuthenticatedBonusRoute
   '/_authenticated/brilliant': typeof AuthenticatedBrilliantRoute
+  '/_authenticated/castles': typeof AuthenticatedCastlesRoute
   '/_authenticated/chat': typeof AuthenticatedChatRoute
   '/_authenticated/consumables': typeof AuthenticatedConsumablesRoute
   '/_authenticated/contact': typeof AuthenticatedContactRoute
@@ -468,6 +495,7 @@ export interface FileRoutesById {
   '/_authenticated/warrior': typeof AuthenticatedWarriorRoute
   '/_authenticated/auction/$id': typeof AuthenticatedAuctionIdRoute
   '/_authenticated/battle/$id': typeof AuthenticatedBattleIdRoute
+  '/_authenticated/castles_/light': typeof AuthenticatedCastlesLightRoute
   '/_authenticated/consumable/$id': typeof AuthenticatedConsumableIdRoute
   '/_authenticated/gift/$id': typeof AuthenticatedGiftIdRoute
   '/_authenticated/item/$id': typeof AuthenticatedItemIdRoute
@@ -475,6 +503,7 @@ export interface FileRoutesById {
   '/_authenticated/mob/$id': typeof AuthenticatedMobIdRoute
   '/_authenticated/player-gifts/$id': typeof AuthenticatedPlayerGiftsIdRoute
   '/_authenticated/ranking_/$kind': typeof AuthenticatedRankingKindRoute
+  '/_authenticated/castles_/light_/explore': typeof AuthenticatedCastlesLightExploreRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -499,6 +528,7 @@ export interface FileRouteTypes {
     | '/blacksmith'
     | '/bonus'
     | '/brilliant'
+    | '/castles'
     | '/chat'
     | '/consumables'
     | '/contact'
@@ -521,6 +551,7 @@ export interface FileRouteTypes {
     | '/warrior'
     | '/auction/$id'
     | '/battle/$id'
+    | '/castles/light'
     | '/consumable/$id'
     | '/gift/$id'
     | '/item/$id'
@@ -528,6 +559,7 @@ export interface FileRouteTypes {
     | '/mob/$id'
     | '/player-gifts/$id'
     | '/ranking/$kind'
+    | '/castles/light/explore'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -550,6 +582,7 @@ export interface FileRouteTypes {
     | '/blacksmith'
     | '/bonus'
     | '/brilliant'
+    | '/castles'
     | '/chat'
     | '/consumables'
     | '/contact'
@@ -572,6 +605,7 @@ export interface FileRouteTypes {
     | '/warrior'
     | '/auction/$id'
     | '/battle/$id'
+    | '/castles/light'
     | '/consumable/$id'
     | '/gift/$id'
     | '/item/$id'
@@ -579,6 +613,7 @@ export interface FileRouteTypes {
     | '/mob/$id'
     | '/player-gifts/$id'
     | '/ranking/$kind'
+    | '/castles/light/explore'
   id:
     | '__root__'
     | '/'
@@ -602,6 +637,7 @@ export interface FileRouteTypes {
     | '/_authenticated/blacksmith'
     | '/_authenticated/bonus'
     | '/_authenticated/brilliant'
+    | '/_authenticated/castles'
     | '/_authenticated/chat'
     | '/_authenticated/consumables'
     | '/_authenticated/contact'
@@ -624,6 +660,7 @@ export interface FileRouteTypes {
     | '/_authenticated/warrior'
     | '/_authenticated/auction/$id'
     | '/_authenticated/battle/$id'
+    | '/_authenticated/castles_/light'
     | '/_authenticated/consumable/$id'
     | '/_authenticated/gift/$id'
     | '/_authenticated/item/$id'
@@ -631,6 +668,7 @@ export interface FileRouteTypes {
     | '/_authenticated/mob/$id'
     | '/_authenticated/player-gifts/$id'
     | '/_authenticated/ranking_/$kind'
+    | '/_authenticated/castles_/light_/explore'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -788,6 +826,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBrilliantRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/castles': {
+      id: '/_authenticated/castles'
+      path: '/castles'
+      fullPath: '/castles'
+      preLoaderRoute: typeof AuthenticatedCastlesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/chat': {
       id: '/_authenticated/chat'
       path: '/chat'
@@ -942,6 +987,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBattleIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/castles_/light': {
+      id: '/_authenticated/castles_/light'
+      path: '/castles/light'
+      fullPath: '/castles/light'
+      preLoaderRoute: typeof AuthenticatedCastlesLightRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/consumable/$id': {
       id: '/_authenticated/consumable/$id'
       path: '/consumable/$id'
@@ -991,6 +1043,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRankingKindRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/castles_/light_/explore': {
+      id: '/_authenticated/castles_/light_/explore'
+      path: '/castles/light/explore'
+      fullPath: '/castles/light/explore'
+      preLoaderRoute: typeof AuthenticatedCastlesLightExploreRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -1024,6 +1083,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBlacksmithRoute: typeof AuthenticatedBlacksmithRoute
   AuthenticatedBonusRoute: typeof AuthenticatedBonusRoute
   AuthenticatedBrilliantRoute: typeof AuthenticatedBrilliantRoute
+  AuthenticatedCastlesRoute: typeof AuthenticatedCastlesRoute
   AuthenticatedChatRoute: typeof AuthenticatedChatRoute
   AuthenticatedConsumablesRoute: typeof AuthenticatedConsumablesRoute
   AuthenticatedContactRoute: typeof AuthenticatedContactRoute
@@ -1045,6 +1105,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedStaffRoute: typeof AuthenticatedStaffRoute
   AuthenticatedWarriorRoute: typeof AuthenticatedWarriorRoute
   AuthenticatedBattleIdRoute: typeof AuthenticatedBattleIdRoute
+  AuthenticatedCastlesLightRoute: typeof AuthenticatedCastlesLightRoute
   AuthenticatedConsumableIdRoute: typeof AuthenticatedConsumableIdRoute
   AuthenticatedGiftIdRoute: typeof AuthenticatedGiftIdRoute
   AuthenticatedItemIdRoute: typeof AuthenticatedItemIdRoute
@@ -1052,6 +1113,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMobIdRoute: typeof AuthenticatedMobIdRoute
   AuthenticatedPlayerGiftsIdRoute: typeof AuthenticatedPlayerGiftsIdRoute
   AuthenticatedRankingKindRoute: typeof AuthenticatedRankingKindRoute
+  AuthenticatedCastlesLightExploreRoute: typeof AuthenticatedCastlesLightExploreRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -1073,6 +1135,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBlacksmithRoute: AuthenticatedBlacksmithRoute,
   AuthenticatedBonusRoute: AuthenticatedBonusRoute,
   AuthenticatedBrilliantRoute: AuthenticatedBrilliantRoute,
+  AuthenticatedCastlesRoute: AuthenticatedCastlesRoute,
   AuthenticatedChatRoute: AuthenticatedChatRoute,
   AuthenticatedConsumablesRoute: AuthenticatedConsumablesRoute,
   AuthenticatedContactRoute: AuthenticatedContactRoute,
@@ -1094,6 +1157,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedStaffRoute: AuthenticatedStaffRoute,
   AuthenticatedWarriorRoute: AuthenticatedWarriorRoute,
   AuthenticatedBattleIdRoute: AuthenticatedBattleIdRoute,
+  AuthenticatedCastlesLightRoute: AuthenticatedCastlesLightRoute,
   AuthenticatedConsumableIdRoute: AuthenticatedConsumableIdRoute,
   AuthenticatedGiftIdRoute: AuthenticatedGiftIdRoute,
   AuthenticatedItemIdRoute: AuthenticatedItemIdRoute,
@@ -1101,6 +1165,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMobIdRoute: AuthenticatedMobIdRoute,
   AuthenticatedPlayerGiftsIdRoute: AuthenticatedPlayerGiftsIdRoute,
   AuthenticatedRankingKindRoute: AuthenticatedRankingKindRoute,
+  AuthenticatedCastlesLightExploreRoute: AuthenticatedCastlesLightExploreRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

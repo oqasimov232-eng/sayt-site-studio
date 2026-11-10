@@ -495,3 +495,21 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .mail-friends-only { color: oklch(0.55 0.17 145); font-weight: 700; margin: 6px 0; }
 
 .wap-site-name { margin: 0.5rem 0; text-align: center; font-size: 1.6rem; font-weight: 800; letter-spacing: 0.08em; color: var(--primary); }
+.castle-list { padding:18px 0 7px; }
+.castle-list .wap-title { margin:0 8px 19px; padding:4px 3px; }
+.castle-list-band { padding:0 3px 6px; margin-bottom:7px; border-bottom:1px solid var(--wap-rule); }
+.castle-list-band:last-child { margin-bottom:0; }
+.castle-list-row { display:flex; align-items:center; min-height:38px; border:1px solid var(--game-light-panel-border); background:var(--game-light-panel); }
+.castle-list-row img { display:block; width:70px; height:37px; object-fit:fill; flex:none; }
+.castle-list-row > div { flex:1; min-width:0; text-align:center; line-height:16px; overflow-wrap:anywhere; }
+.castle-list-row a, .castle-list-row .game-text-link { color:var(--primary); font-weight:normal; font-size:13px; }
+.castle-intro, .castle-explore { text-align:center; line-height:16px; }
+.castle-intro { padding:0 3px 22px; }
+.castle-entry { display:block; padding-top:37px; color:var(--primary); font-weight:bold; }
+.castle-explore { padding:0 3px; }
+.castle-directions { display:flex; flex-direction:column; align-items:center; padding:15px 0 16px; }
+.castle-directions .game-text-link { font-style:italic; }
+.castle-encounter { padding-top:31px; }
+.castle-encounter a { color:var(--primary); font-weight:bold; }
+.castle-encounter .game-mob-attack { margin:2px 0 0; width:98px; min-width:98px; }
+.castle-change { display:block; margin:14px auto 0; line-height:16px; }

@@ -23,11 +23,12 @@ function Health({ label, current, maximum }: { label: string; current: number; m
   </span></div>;
 }
 
-export function BattleResult({ battle: b, lines, levelUp }: { battle: Result; lines: string[]; levelUp?: number | undefined }) {
+export function BattleResult({ battle: b, lines, levelUp, castleReturn = false }: { battle: Result; lines: string[]; levelUp?: number | undefined; castleReturn?: boolean }) {
   const [rewards, setRewards] = useState(false);
   const won = b.status === "won";
   const note = battleDropNotice(b.drop_note);
   return <section className="game-result">
+    {castleReturn && <nav className="game-result-nav"><Link to="/castles/light/explore">The Castle of Light qayıt</Link></nav>}
     <h1 className={`wap-title game-result-title ${won ? "game-result-victory" : b.status === "lost" ? "game-result-defeat" : ""}`}>
       {won ? "Siz Qalib Gəldiz!" : b.status === "lost" ? "Siz Məğlub Oldunuz!" : "Heç-heçə!"}
     </h1>
@@ -53,6 +54,6 @@ export function BattleResult({ battle: b, lines, levelUp }: { battle: Result; li
         {note && <div>{note}</div>}
       </div>
     </>}
-    {(rewards || !won) && <nav className="game-result-nav" aria-label="Döyüşdən sonra"><Link to="/mobs">Vəhşi moblar</Link><Link to="/game">Ana səhifə</Link></nav>}
+    {(rewards || !won) && <nav className="game-result-nav" aria-label="Döyüşdən sonra">{!castleReturn && <Link to="/mobs">Vəhşi moblar</Link>}<Link to="/game">Ana səhifə</Link></nav>}
   </section>;
 }

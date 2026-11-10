@@ -1,0 +1,50 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { GameShell } from "@/components/game-shell";
+import { Button } from "@/components/ui/button";
+import { gameHead, profileQuery } from "@/lib/game-data";
+import { lightCastleQuery } from "@/lib/castles-data";
+import { lightCastleAction } from "@/lib/castles.functions";
+import { castleDirections, LIGHT_CASTLE } from "@/lib/castle-rules";
+import { mobQuery } from "@/lib/mobs-data";
+
+export const Route = createFileRoute("/_authenticated/castles_/light_/explore")({
+  loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(lightCastleQuery(context.user.id))]); },
+  head: () => gameHead("The Castle of Light — Kordinat", "CLAN.AZ qalada hərəkət, səviyyənizə uyğun moblar və qaldığınız kordinatdan davam."),
+  component: Explore,
+});
+function Explore() {
+  const { user } = Route.useRouteContext();
+  const { data: c } = useSuspenseQuery(lightCastleQuery(user.id));
+  const { data: mob } = useQuery({ ...mobQuery(c.mob ?? ""), enabled: Boolean(c.mob) });
+  const action = useServerFn(lightCastleAction);
+  const cache = useQueryClient(); const navigate = useNavigate();
+  const [busy, setBusy] = useState(false); const [error, setError] = useState("");
+  const directions = castleDirections(c.coordinate);
+  async function run(kind: "forward" | "back" | "change" | "attack") {
+    if (busy) return;
+    setBusy(true); setError("");
+    try {
+      const result = await action({ data: { action: kind } });
+      cache.setQueryData(lightCastleQuery(user.id).queryKey, result);
+      if (result.battle) await navigate({ to: "/battle/$id", params: { id: result.battle } });
+    } catch (e) { setError(e instanceof Error ? e.message : "Yenidən cəhd edin."); }
+    finally { setBusy(false); }
+  }
+  return <GameShell userId={user.id}><div className="castle-explore">
+    <div><b>Qalanın adı-</b>{LIGHT_CASTLE}</div>
+    <div><b>Dayandığınız Kordinat-</b>{c.mob && c.previous !== null ? c.previous : c.coordinate}</div>
+    {c.mob && <div><b>Yolunuz {c.previous !== null && c.coordinate < c.previous ? "geriyə" : "ireliye"} Kordinat-</b>{c.coordinate}</div>}
+    {c.mob ? <div className="castle-encounter">
+      {mob && <div><Link to="/mob/$id" params={{ id: mob.id }}>{mob.name}</Link><b>[{mob.level}]</b> sizin qarşınızı kəsdi.</div>}
+      <Button className="game-mob-attack" disabled={busy || !mob} onClick={() => run("attack")}>Hucum et</Button>
+      <Button variant="ghost" className="game-text-link castle-change" disabled={busy} onClick={() => run("change")}>Semtini Dəyiş</Button>
+    </div> : <div className="castle-directions">
+      {directions.forward && <Button variant="ghost" className="game-text-link" disabled={busy} onClick={() => run("forward")}>İreli »</Button>}
+      {directions.back && <Button variant="ghost" className="game-text-link" disabled={busy} onClick={() => run("back")}>« Geri</Button>}
+    </div>}
+    {error && <p role="status" className="game-flash">{error}</p>}
+  </div></GameShell>;
+}

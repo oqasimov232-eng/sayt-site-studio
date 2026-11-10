@@ -32,3 +32,4 @@
 - Leaderboards use authenticated narrow player_leaderboard RPC reads; numeric profiles.rank_points is shared with warrior Rank and kept separate from textual rank, while mob daily counts use battle completion timestamps in Asia/Baku to avoid cross-midnight creation-time errors.
 - Smileys use an authenticated catalog with admin-only RLS writes, validated raster data URLs, and a shared literal-code renderer for chat and private mail; never interpret message HTML or expose privileged clients.
 - Energy, gifts and avatars use caller-scoped currency RPCs that lock the buyer profile; visual catalogs allow only admin writes, retired entries retain received gifts and active avatars, and avatars replace only the central figure so equipment stats stay unchanged.
+- Castle position and encounters use read-only player_castles with caller-locked RPC actions; reuse start_mob_battle and persist battle origin so rewards stay standard and castle return survives refreshes.

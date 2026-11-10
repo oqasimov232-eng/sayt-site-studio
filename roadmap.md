@@ -1,4 +1,6 @@
 # Tasks
+- [x] Activate existing castle menu link, copy original castle image crops and implement persistent Castle of Light (1–900), same-level encounters and standard battle return; 11 focused tests passed.
+- [ ] Publish castles; signed-in visual verification blocked by user's no-sign-in instruction.
 - [x] Implement paid energy (≤10), admin gift/avatar catalogs, gift sending/history and avatar replacement/cancellation.
 - [x] Run rule tests and database permission checks: 92 tests passed, build OK, caller-locked purchases and admin catalog policies confirmed.
 - [ ] Verify three shop services end-to-end and pixel-match in signed-in screens — blocked by user's explicit no-sign-in instruction.

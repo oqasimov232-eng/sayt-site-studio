@@ -1,0 +1,15 @@
+import { queryOptions } from "@tanstack/react-query";
+import { readLightCastle } from "@/lib/castles.functions";
+import light from "@/assets/castle-light.png.asset.json";
+import big from "@/assets/castle-big.png.asset.json";
+import zombie from "@/assets/castle-zombie.png.asset.json";
+import vip from "@/assets/castle-vip.png.asset.json";
+import dragon from "@/assets/castle-dragon.png.asset.json";
+export const castles = [
+  { name: "The Castle of Light", image: light.url },
+  { name: "Big Castle", image: big.url },
+  { name: "Zombie Castle", image: zombie.url },
+  { name: "Vip Castle", image: vip.url },
+  { name: "Dragon Castle", image: dragon.url },
+];
+export const lightCastleQuery = (userId: string) => queryOptions({ queryKey: ["castle-light", userId], queryFn: () => readLightCastle() });

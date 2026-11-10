@@ -460,6 +460,8 @@ export type Database = {
       }
       mob_battles: {
         Row: {
+          castle_coordinate: number | null
+          castle_origin: string | null
           completed_at: string | null
           created_at: string
           drop_item: string | null
@@ -478,6 +480,8 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          castle_coordinate?: number | null
+          castle_origin?: string | null
           completed_at?: string | null
           created_at?: string
           drop_item?: string | null
@@ -496,6 +500,8 @@ export type Database = {
           user_id: string
         }
         Update: {
+          castle_coordinate?: number | null
+          castle_origin?: string | null
           completed_at?: string | null
           created_at?: string
           drop_item?: string | null
@@ -562,6 +568,42 @@ export type Database = {
           },
           {
             foreignKeyName: "player_avatars_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_castles: {
+        Row: {
+          coordinate: number
+          encounter_mob: string | null
+          previous_coordinate: number | null
+          user_id: string
+        }
+        Insert: {
+          coordinate?: number
+          encounter_mob?: string | null
+          previous_coordinate?: number | null
+          user_id: string
+        }
+        Update: {
+          coordinate?: number
+          encounter_mob?: string | null
+          previous_coordinate?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_castles_encounter_mob_fkey"
+            columns: ["encounter_mob"]
+            isOneToOne: false
+            referencedRelation: "game_mobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_castles_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: true
             referencedRelation: "profiles"
@@ -1207,6 +1249,7 @@ export type Database = {
       buy_energy: { Args: { _amount: number }; Returns: undefined }
       buy_item: { Args: { _item: string }; Returns: undefined }
       can_receive_mail: { Args: { _recipient: string }; Returns: boolean }
+      castle_light_action: { Args: { _action: string }; Returns: Json }
       clear_my_mail: { Args: never; Returns: undefined }
       delete_my_gift: { Args: { _id: string }; Returns: undefined }
       drink_potion: { Args: { _id: string }; Returns: undefined }
