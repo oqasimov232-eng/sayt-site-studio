@@ -1,5 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { readGameTime } from "./game-time.functions";
+import { playerIsOnline } from "./game-time";
 
 type Person = { id: string; login: string; level: number; side: string } | null;
 export type MailRow = { id: string; sender_id: string; recipient_id: string; body: string; message_color?: string; created_at: string; is_read: boolean; read_at: string | null; sender: Person; recipient: Person };
@@ -30,15 +32,17 @@ export function dialogs(rows: MailRow[], me: string): Dialog[] {
 }
 
 export const presenceQuery = (id: string) => queryOptions({
-  queryKey: ["presence", id], refetchInterval: 30000,
+  queryKey: ["mail-online", id], refetchInterval: 30000,
   queryFn: async () => {
-    const { data } = await supabase.from("player_presence").select("last_seen").eq("user_id", id).maybeSingle();
-    return !!data && Date.parse(data.last_seen) > Date.now() - 600000;
+    const now = await readGameTime();
+    const { data, error } = await supabase.from("player_presence").select("last_seen").eq("user_id", id).maybeSingle();
+    if (error) throw error;
+    return playerIsOnline(data?.last_seen ?? null, now);
   },
 });
 
 const bakuDay = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Asia/Baku" });
-export const mailTime = (iso: string) => new Date(iso).toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Baku" });
+export const mailTime = (iso: string) => new Date(iso).toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Baku", hourCycle: "h23" });
 export function mailStamp(iso: string) {
   const d = new Date(iso);
   if (bakuDay(d) === bakuDay(new Date())) return `(Bugün |${mailTime(iso)})`;

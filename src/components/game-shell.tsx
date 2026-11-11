@@ -12,6 +12,10 @@ import { gameAssets } from "@/lib/game-assets";
 import { levelPercent } from "@/lib/level";
 import { mailQuery } from "@/lib/mail-data";
 import { VipPlayersProvider } from "./player-name";
+import { useZombieDeparture } from "./zombie-access-guard";
+import { gameHeartbeat } from "@/lib/game-time.functions";
+import { bakuClock } from "@/lib/game-time";
+import { useServerFn } from "@tanstack/react-start";
 
 export function GameShell({ userId, children }: { userId: string; children: ReactNode }) {
   const { data: p } = useSuspenseQuery(profileQuery(userId));
@@ -22,15 +26,23 @@ export function GameShell({ userId, children }: { userId: string; children: Reac
   const [time, setTime] = useState("");
   const navigate = useNavigate();
   const cache = useQueryClient();
+  const departure = useZombieDeparture();
+  const heartbeat = useServerFn(gameHeartbeat);
   useEffect(() => {
     const beat = async () => {
-      await supabase.rpc("player_heartbeat");
-      cache.invalidateQueries({ queryKey: ["online"] });
-      setTime(new Date().toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Baku" }));
+      try {
+        const now = await heartbeat();
+        setTime(bakuClock(now));
+        void cache.invalidateQueries({ queryKey: ["online"] });
+        void cache.invalidateQueries({ queryKey: ["presence", userId] });
+        void cache.invalidateQueries({ queryKey: ["mail-online", userId] });
+      } catch { setTime("—"); }
     };
+    const resume = () => { if (document.visibilityState === "visible") void beat(); };
+    document.addEventListener("visibilitychange", resume);
     void beat(); const timer = setInterval(beat, 30000);
-    return () => clearInterval(timer);
-  }, [cache]);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", resume); };
+  }, [cache, heartbeat, userId]);
   return <VipPlayersProvider><div className="wap-shell game-shell" onTouchStart={() => {}}>
     <Link to="/game" aria-label="CLAN.AZ — Menu" className="game-logo-link"><WapLogo /></Link>
     <div className="wap-divider" />
@@ -40,7 +52,7 @@ export function GameShell({ userId, children }: { userId: string; children: Reac
     <footer className="game-footer">
       <nav aria-label="Oyun keçidləri" className="game-footer-nav"><Link to="/game">[Menu]</Link><Link to="/search" search={{}}>[Axtarış]</Link><Link to="/forum" search={{}}>[Forum]</Link><Link to="/settings" search={{}}>[Qurğular]</Link></nav>
       <div className="game-footer-clock">◷ {time}</div>
-      <Button variant="ghost" className="game-exit" onClick={async () => { const { data: zm } = await supabase.from("zombie_members").select("room_id").eq("user_id", p.id).eq("active", true).limit(1); if (zm?.length) { if (!window.confirm("Siz diger sehifelere kecmek ucun qrupu terk etmelisiz! Qrupu terk etmek isteyirsiz ?")) return; const { error } = await supabase.rpc("zombie_action", { _action: "leave", _room: zm[0]!.room_id }); if (error) return; } await supabase.rpc("player_offline"); await supabase.auth.signOut(); await navigate({ to: "/" }); }}>Çıxış ({p.login})</Button>
+      <Button variant="ghost" className="game-exit" onClick={async () => { if (!await departure()) return; await supabase.rpc("player_offline"); await supabase.auth.signOut(); await navigate({ to: "/" }); }}>Çıxış ({p.login})</Button>
       <div className="game-footer-language">Türkce: <span className="underline">türkce</span></div>
       <div>Sciript name: Qanlı efsane(modern version)</div>
       <strong>© CLAN.AZ {new Date().getFullYear()}</strong>

@@ -1,4 +1,4 @@
-import { Link, useNavigate, useBlocker } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -48,12 +48,6 @@ export function ZombieCastle({ userId, mode, roomId }: { userId: string; mode: M
   const { data: chat = [] } = useQuery({ ...zombieChatQuery(room?.id ?? ""), enabled: !!room && !!own && (mode === "room") });
   const { data: online = [] } = useQuery({ ...onlineQuery, enabled: mode === "invite" });
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer); }, []);
-  useBlocker({ enableBeforeUnload: !!ownActive, shouldBlockFn: async ({ next }) => {
-    if (!ownActive || next.pathname.startsWith("/castles/zombie") || next.pathname.startsWith("/battle/")) return false;
-    if (!window.confirm("Siz diger sehifelere kecmek ucun qrupu terk etmelisiz! Qrupu terk etmek isteyirsiz ?")) return true;
-    try { await action({ data: { action: "leave", room: ownActive.room_id } }); await cache.invalidateQueries({ queryKey: ["zombie", userId] }); return false; }
-    catch (e) { setMessage(e instanceof Error ? e.message : "Qrupu tərk etmək mümkün deyil."); return true; }
-  } });
   async function run(input: Parameters<typeof action>[0]["data"]) {
     if (busy) return;
     setBusy(true); setMessage("");

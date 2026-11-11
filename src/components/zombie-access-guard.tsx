@@ -1,0 +1,89 @@
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useBlocker, useLocation, useNavigate } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { supabase } from "@/integrations/supabase/client";
+import { readZombieAccess, zombieAction } from "@/lib/zombie.functions";
+import { zombieAllowsPath, type ZombieAccess } from "@/lib/zombie-access";
+import { AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription } from "./ui/alert-dialog";
+import { Button } from "./ui/button";
+
+const Departure = createContext<() => Promise<boolean>>(async () => false);
+export const useZombieDeparture = () => useContext(Departure);
+
+export function ZombieAccessGuard({ children }: { children: ReactNode }) {
+  const cache = useQueryClient();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const read = useServerFn(readZombieAccess);
+  const action = useServerFn(zombieAction);
+  const { data: user, isPending: sessionPending, error: sessionError } = useQuery({
+    queryKey: ["zombie-guard-session"], queryFn: async () => {
+      const { data, error } = await supabase.auth.getUser();
+      if (error && error.name !== "AuthSessionMissingError") throw error;
+      return data.user;
+    }, retry: false,
+  });
+  const options = { queryKey: ["zombie-access", user?.id], queryFn: () => read(), staleTime: 0 };
+  const { data: access, isPending, error } = useQuery({ ...options, enabled: !!user, refetchInterval: 5000 });
+  const [prompt, setPrompt] = useState<ZombieAccess>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const resolve = useRef<((allowed: boolean) => void) | null>(null);
+  const showing = useRef(false);
+  const ready = !sessionPending && !sessionError && (!user || (!isPending && !error));
+  const allowed = ready && zombieAllowsPath(access ?? null, location.pathname);
+
+  function ask(current: NonNullable<ZombieAccess>) {
+    if (showing.current) return Promise.resolve(false);
+    showing.current = true;
+    setMessage(""); setPrompt(current);
+    return new Promise<boolean>(done => { resolve.current = done; });
+  }
+  async function requestDeparture() {
+    if (!user) return true;
+    const current = await cache.fetchQuery(options);
+    return current ? ask(current) : true;
+  }
+  useBlocker({ enableBeforeUnload: !!access, shouldBlockFn: async ({ next }) => {
+    if (!user) return false;
+    try {
+      const current = await cache.fetchQuery(options);
+      if (!current || zombieAllowsPath(current, next.pathname)) return false;
+      return !(await ask(current));
+    } catch { return true; }
+  } });
+
+  useEffect(() => {
+    if (!ready || allowed || !access || showing.current) return;
+    void ask(access).then(leave => {
+      if (!leave) void navigate({ to: "/castles/zombie/room/$id", params: { id: access.room }, replace: true });
+    });
+  }, [ready, allowed, access, location.pathname]);
+
+  async function answer(leave: boolean) {
+    if (busy || !prompt) return;
+    if (leave) {
+      setBusy(true);
+      try {
+        await action({ data: { action: "leave", room: prompt.room } });
+        cache.setQueryData(options.queryKey, null);
+        void cache.invalidateQueries({ queryKey: ["zombie"] });
+      } catch (e) { setMessage(e instanceof Error ? e.message : "Qrupu tərk etmək mümkün deyil."); setBusy(false); return; }
+      setBusy(false);
+    }
+    setPrompt(null); showing.current = false;
+    resolve.current?.(leave); resolve.current = null;
+  }
+  return <Departure.Provider value={requestDeparture}>
+    {allowed ? children : <div className="wap-shell"><p role="status">{error || sessionError ? "Məlumatlar yoxlanılmadı. Yenidən cəhd edin." : "Qrup məlumatları yoxlanılır…"}</p>{(error || sessionError) && <Button variant="wap" onClick={() => cache.invalidateQueries()}>Yenidən cəhd et</Button>}</div>}
+    <AlertDialog open={!!prompt}>
+      <AlertDialogContent>
+        <AlertDialogTitle>Qrupu tərk etmək istəyirsiniz?</AlertDialogTitle>
+        <AlertDialogDescription>Siz digər səhifələrə keçmək üçün qrupu tərk etməlisiniz!</AlertDialogDescription>
+        {message && <p role="alert">{message}</p>}
+        <div className="flex justify-center gap-3"><Button variant="wap" disabled={busy} onClick={() => answer(true)}>[Hə]</Button><Button variant="wap" disabled={busy} onClick={() => answer(false)}>[Yox]</Button></div>
+      </AlertDialogContent>
+    </AlertDialog>
+  </Departure.Provider>;
+}

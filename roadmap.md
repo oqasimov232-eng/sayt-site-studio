@@ -1,4 +1,6 @@
 # Tasks
+- [x] Apply global Zombie Castle exit confirmation, including typed addresses and battle results; use server time for clock/presence, separate conflicting mail/profile cache keys and restore plain item-detail nicknames (consumables already plain); 20 focused tests and signed-out page check passed.
+- [ ] Verify new Zombie Castle departure confirmation and tablet activity inside an account — blocked by the user's prohibition on agent sign-in.
 - [x] Implement Zombie Castle from the supplied videos: entry, groups, invitations, room chat, arena, standard battles, points and reward boxes; original assets and extracted fence checked at phone/desktop sizes, 17 focused tests passed.
 - [ ] Verify Zombie Castle signed-in flow and exact appearance — blocked by the user's prohibition on agent sign-in.
 - [x] Replace Big Castle red-dot map with video-style green terrain, equipped central warrior, directional touch squares and direct obstacle clicks; update entrance copy without Brilliant or opening-hour restrictions.

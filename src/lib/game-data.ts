@@ -1,5 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { readGameTime } from "./game-time.functions";
+import { bakuDate, playerIsOnline, ONLINE_WINDOW_MS } from "./game-time";
 
 export const profileQuery = (id: string) => queryOptions({
   queryKey: ["profile", id],
@@ -12,7 +14,8 @@ export const profileQuery = (id: string) => queryOptions({
 export const onlineQuery = queryOptions({
   queryKey: ["online"], refetchInterval: 15000,
   queryFn: async () => {
-    const { data, error } = await supabase.from("player_presence").select("user_id,last_seen,profiles(id,login,level,side)").gte("last_seen", new Date(Date.now() - 600000).toISOString()).order("last_seen", { ascending: false });
+    const now = await readGameTime();
+    const { data, error } = await supabase.from("player_presence").select("user_id,last_seen,profiles(id,login,level,side)").gte("last_seen", new Date(now - ONLINE_WINDOW_MS).toISOString()).order("last_seen", { ascending: false });
     if (error) throw error;
     return data;
   },
@@ -52,9 +55,10 @@ export function gameHead(title: string, description: string) {
 export const presenceQuery = (id: string) => queryOptions({
   queryKey: ["presence", id], refetchInterval: 30000,
   queryFn: async () => {
+    const now = await readGameTime();
     const { data, error } = await supabase.from("player_presence").select("last_seen,today_date,today_seconds").eq("user_id", id).maybeSingle();
     if (error) throw error;
-    return data;
+    return data ? { ...data, online: playerIsOnline(data.last_seen, now), server_day: bakuDate(now) } : null;
   },
 });
 export const arenaQuery = queryOptions({

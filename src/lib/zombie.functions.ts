@@ -1,6 +1,19 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { ZombieAccess } from "./zombie-access";
+
+export const readZombieAccess = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }): Promise<ZombieAccess> => {
+  const db = context.supabase;
+  const { error: expiryError } = await db.rpc("zombie_action", { _action: "refresh" });
+  if (expiryError) throw new Error(expiryError.message);
+  const { data: member, error } = await db.from("zombie_members").select("room_id").eq("user_id", context.userId).eq("active", true).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!member) return null;
+  const { data: battles, error: battleError } = await db.from("mob_battles").select("id").eq("user_id", context.userId).eq("zombie_room_id", member.room_id);
+  if (battleError) throw new Error(battleError.message);
+  return { room: member.room_id, battles: battles.map(b => b.id) };
+});
 
 export const zombieAction = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator(z.object({ action: z.enum(["create", "join", "accept", "decline", "invite", "start", "attack", "leave", "chat", "box"]), room: z.string().uuid().optional(), name: z.string().trim().min(1).max(40).optional(), capacity: z.union([z.literal(2), z.literal(3), z.literal(4)]).optional(), difficulty: z.enum(["weak", "simple", "strong"]).optional(), target: z.string().uuid().optional(), body: z.string().trim().min(1).max(500).optional(), box: z.number().int().min(1).max(5).optional() }))

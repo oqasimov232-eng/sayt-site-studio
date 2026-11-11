@@ -16,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/klan-logo.png.asset.json";
+import { ZombieAccessGuard } from "@/components/zombie-access-guard";
 
 function NotFoundComponent() {
   return (
@@ -105,7 +106,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Outlet />
+      <ZombieAccessGuard><Outlet /></ZombieAccessGuard>
       <Toaster />
     </QueryClientProvider>
   );

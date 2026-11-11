@@ -70,10 +70,10 @@ function Warrior() {
     <div className="game-profile-bottom"><GameRow icon={a.online}><Link to="/online">Online döyüşçüler</Link></GameRow></div>
   </GameShell>;
 }
-const fmt = (iso: string) => new Date(iso).toLocaleString("az-AZ", { timeZone: "Asia/Baku", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
-function ActivityLines({ pres, createdAt }: { pres: { last_seen: string; today_date: string; today_seconds: number } | null; createdAt: string }) {
-  const online = !!pres && Date.now() - new Date(pres.last_seen).getTime() < 600000;
-  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Baku" });
+const fmt = (iso: string) => new Date(iso).toLocaleString("az-AZ", { timeZone: "Asia/Baku", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+function ActivityLines({ pres, createdAt }: { pres: { last_seen: string; today_date: string; today_seconds: number; online: boolean; server_day: string } | null; createdAt: string }) {
+  const online = pres?.online ?? false;
+  const today = pres?.server_day;
   const sec = pres && pres.today_date === today ? pres.today_seconds : 0;
   const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
   return <>
