@@ -55,6 +55,6 @@ export function BattleResult({ battle: b, lines, levelUp, castleReturn = null, z
         {note && <div>{note}</div>}
       </div>
     </>}
-    {(rewards || !won) && <nav className="game-result-nav" aria-label="Döyüşdən sonra">{castleReturn === "zombie" && zombieRoom ? <Link to="/castles/zombie/room/$id" params={{ id: zombieRoom }}>Zombie Castle davam et</Link> : castleReturn ? <Link to={castleReturn === "big" ? "/castles/big/explore" : "/castles/light/explore"}>Qalaya Qayıt</Link> : <Link to="/mobs">Vəhşi moblar</Link>}<Link to="/game">Ana səhifə</Link></nav>}
+    {(rewards || !won) && <nav className="game-result-nav" aria-label="Döyüşdən sonra">{castleReturn === "zombie" && zombieRoom ? <Link to="/castles/zombie/room/$id" params={{ id: zombieRoom }}>Zombie Castle davam et</Link> : castleReturn ? <Link to={castleReturn === "big" ? "/castles/big/explore" : "/castles/light/explore"}>Qalaya Qayıt</Link> : <Link to="/mobs">Vəhşi moblar</Link>}{castleReturn !== "zombie" && <Link to="/game">Ana səhifə</Link>}</nav>}
   </section>;
 }

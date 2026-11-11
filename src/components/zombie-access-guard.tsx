@@ -19,20 +19,20 @@ export function ZombieAccessGuard({ children }: { children: ReactNode }) {
   const action = useServerFn(zombieAction);
   const { data: user, isPending: sessionPending, error: sessionError } = useQuery({
     queryKey: ["zombie-guard-session"], queryFn: async () => {
-      const { data, error } = await supabase.auth.getUser();
-      if (error && error.name !== "AuthSessionMissingError") throw error;
-      return data.user;
-    }, retry: false,
+      const { data } = await supabase.auth.getSession();
+      return data.session?.user ?? null;
+    }, retry: false, staleTime: 60_000,
   });
   const options = { queryKey: ["zombie-access", user?.id], queryFn: () => read(), staleTime: 0 };
-  const { data: access, isPending, error } = useQuery({ ...options, enabled: !!user, refetchInterval: 5000 });
+  const { data: access, isPending, error } = useQuery({ ...options, enabled: !!user, refetchInterval: (q) => (q.state.data ? 5000 : 30000), retry: 2 });
   const [prompt, setPrompt] = useState<ZombieAccess>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const resolve = useRef<((allowed: boolean) => void) | null>(null);
   const showing = useRef(false);
-  const ready = !sessionPending && !sessionError && (!user || (!isPending && !error));
-  const allowed = ready && zombieAllowsPath(access ?? null, location.pathname);
+  void sessionPending; void sessionError; void isPending; void error;
+  const ready = !!access;
+  const allowed = !access || zombieAllowsPath(access, location.pathname);
 
   function ask(current: NonNullable<ZombieAccess>) {
     if (showing.current) return Promise.resolve(false);
@@ -51,7 +51,7 @@ export function ZombieAccessGuard({ children }: { children: ReactNode }) {
       const current = await cache.fetchQuery(options);
       if (!current || zombieAllowsPath(current, next.pathname)) return false;
       return !(await ask(current));
-    } catch { return true; }
+    } catch { return false; }
   } });
 
   useEffect(() => {
@@ -76,7 +76,7 @@ export function ZombieAccessGuard({ children }: { children: ReactNode }) {
     resolve.current?.(leave); resolve.current = null;
   }
   return <Departure.Provider value={requestDeparture}>
-    {allowed ? children : <div className="wap-shell"><p role="status">{error || sessionError ? "Məlumatlar yoxlanılmadı. Yenidən cəhd edin." : "Qrup məlumatları yoxlanılır…"}</p>{(error || sessionError) && <Button variant="wap" onClick={() => cache.invalidateQueries()}>Yenidən cəhd et</Button>}</div>}
+    {allowed ? children : <div className="wap-shell" />}
     <AlertDialog open={!!prompt}>
       <AlertDialogContent>
         <AlertDialogTitle>Qrupu tərk etmək istəyirsiniz?</AlertDialogTitle>
