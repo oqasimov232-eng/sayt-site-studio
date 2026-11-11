@@ -11,7 +11,7 @@ import { mobQuery } from "@/lib/mobs-data";
 import { BigCastleMap } from "@/components/big-castle-map";
 import { ownedItemsQuery } from "@/lib/items-data";
 import { avatarsQuery } from "@/lib/visual-products-data";
-type Act = "up" | "down" | "left" | "right" | "search" | "change" | "attack";
+type Act = "up" | "down" | "left" | "right" | "search_up" | "search_down" | "search_left" | "search_right" | "change" | "attack";
 
 export const Route = createFileRoute("/_authenticated/castles_/big_/explore")({
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(bigCastleQuery(context.user.id)), context.queryClient.ensureQueryData(ownedItemsQuery(context.user.id)), context.queryClient.ensureQueryData(avatarsQuery)]); },
@@ -28,16 +28,14 @@ function Explore() {
   const action = useServerFn(bigCastleAction);
   const cache = useQueryClient(); const navigate = useNavigate();
   const [busy, setBusy] = useState(false); const [error, setError] = useState("");
-  async function run(kind: Act, searchAfter = false) {
+  async function run(kind: Act) {
     if (busy) return;
     setBusy(true); setError("");
     try {
-      let r = await action({ data: { action: kind } });
-      if (!r.battle && searchAfter) r = await action({ data: { action: "search" } });
+      const r = await action({ data: { action: kind } });
       if (r.battle) { await navigate({ to: "/battle/$id", params: { id: r.battle } }); return; }
-      await cache.invalidateQueries({ queryKey: bigCastleQuery(user.id).queryKey });
     } catch (e) { setError(e instanceof Error ? e.message : "Yenidən cəhd edin."); }
-    finally { await cache.invalidateQueries({ queryKey: bigCastleQuery(user.id).queryKey }); setBusy(false); }
+    finally { await cache.refetchQueries({ queryKey: bigCastleQuery(user.id).queryKey }); setBusy(false); }
   }
   return <GameShell userId={user.id}><div className="castle-explore">
     <div><b>Qalanın adı-</b>Big Castle</div>

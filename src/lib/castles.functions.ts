@@ -27,7 +27,7 @@ export const readBigCastle = createServerFn({ method: "GET" }).middleware([requi
   return { x, y, chest: data?.chest ?? null, mob: data?.encounter_mob ?? null, message: data?.message ?? null, tiles } as BigCastleState;
 });
 export const bigCastleAction = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ action: z.enum(["enter", "up", "down", "left", "right", "search", "change", "attack"]) }))
+  .inputValidator(z.object({ action: z.enum(["enter", "up", "down", "left", "right", "search", "search_up", "search_down", "search_left", "search_right", "change", "attack"]) }))
   .handler(async ({ data, context }) => {
     const { data: result, error } = await context.supabase.rpc("castle_big_action", { _action: data.action });
     if (error) throw new Error(error.message);

@@ -10,11 +10,11 @@ const arrowIcons = { up: upIcon.url, down: downIcon.url, left: leftIcon.url, rig
 const icons = import.meta.glob("/src/assets/big/t*.asset.json", { eager: true, import: "default" }) as Record<string, { url: string }>;
 const tileUrl = (tile: string) => Object.entries(icons).find(([path]) => path.endsWith(`/t${tile}.png.asset.json`))?.[1].url;
 const names: Record<string, string> = { "1": "Qala", "3": "Məbəd", "6": "Sığınacaq", "7": "Arena", "8": "Abidə", "11": "Su hövzəsi", "12": "Meşə", "16": "Təpə", "17": "Şəlalə", "18": "Mədən", "20": "Dağ", "21": "Çadır" };
-export type MapAction = "up" | "down" | "left" | "right" | "search";
+export type MapAction = "up" | "down" | "left" | "right" | "search_up" | "search_down" | "search_left" | "search_right";
 
 export function BigCastleMap({ tiles, layers, avatar, busy, encounter, onAction }: {
   tiles: (string | null)[][]; layers: Layer[]; avatar?: string | undefined; busy: boolean; encounter: boolean;
-  onAction: (action: MapAction, searchAfter?: boolean) => void;
+  onAction: (action: MapAction) => void;
 }) {
   const directions = [
     { action: "up" as const, label: "Yuxarı", rx: 2, ry: 1 },
@@ -27,11 +27,11 @@ export function BigCastleMap({ tiles, layers, avatar, busy, encounter, onAction 
       {tiles.map((row, ry) => row.map((tile, rx) => {
         const direction = directions.find(d => d.rx === rx && d.ry === ry);
         const searchable = tile && tile !== "empty" && tile !== "12";
-        const reachable = (rx === 2 && ry === 2) || Boolean(direction);
-        const shown = tile ?? "16";
+        const inner = tiles[ry + Math.sign(2 - ry)]?.[rx + Math.sign(2 - rx)];
+        const shown = tile ?? (inner === null ? "empty" : "16");
         const image = shown !== "empty" ? <img className="big-tile" src={tileUrl(shown)} alt={names[shown] ?? "Maneə"} /> : null;
         return <div key={`${rx}-${ry}`} className="big-castle-tile">
-          {searchable && reachable ? <Button variant="ghost" className="big-castle-object" disabled={busy || encounter} aria-label={`${names[tile] ?? "Maneə"} axtar`} onClick={() => onAction(direction?.action ?? "search", Boolean(direction))}>{image}</Button> : image}
+          {searchable && direction ? <Button variant="ghost" className="big-castle-object" disabled={busy || encounter} aria-label={`${names[tile] ?? "Maneə"} axtar`} onClick={() => onAction(`search_${direction.action}` as MapAction)}>{image}</Button> : image}
         </div>;
       }))}
     </div>

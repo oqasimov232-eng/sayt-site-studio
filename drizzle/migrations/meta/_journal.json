@@ -330,6 +330,13 @@
       "when": 1794396370152,
       "tag": "0046_big_castle_sparser_direct_battle",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1794396811926,
+      "tag": "0047_big_castle_search_adjacent",
+      "breakpoints": true
     }
   ]
 }
