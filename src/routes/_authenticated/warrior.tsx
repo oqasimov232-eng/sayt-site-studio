@@ -25,11 +25,13 @@ import { statIcons as si } from "@/lib/stat-icons";
 import { avatarsQuery, giftsQuery } from "@/lib/visual-products-data";
 import { membershipQuery } from "@/lib/clans-data";
 import { useQuery } from "@tanstack/react-query";
+import { violationsQuery } from "@/lib/moderation-data";
+import { banScopeLabel, banDurationLabel } from "@/lib/moderation-rules";
 
 export const Route = createFileRoute("/_authenticated/warrior")({
   validateSearch: (s: Record<string, unknown>): { id?: string } => typeof s["id"] === "string" && /^[0-9a-f-]{36}$/i.test(s["id"]) ? { id: s["id"] } : {},
   loaderDeps: ({ search }) => ({ id: search.id }),
-  loader: async ({ context, deps }) => { const id = deps.id ?? context.user.id; await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(profileQuery(id)), context.queryClient.ensureQueryData(ownedItemsQuery(id)), context.queryClient.ensureQueryData(presenceQuery(id)), context.queryClient.ensureQueryData(potionEffectsQuery(id)), context.queryClient.ensureQueryData(avatarsQuery), context.queryClient.ensureQueryData(giftsQuery(id))]); },
+  loader: async ({ context, deps }) => { const id = deps.id ?? context.user.id; await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(profileQuery(id)), context.queryClient.ensureQueryData(ownedItemsQuery(id)), context.queryClient.ensureQueryData(presenceQuery(id)), context.queryClient.ensureQueryData(potionEffectsQuery(id)), context.queryClient.ensureQueryData(avatarsQuery), context.queryClient.ensureQueryData(giftsQuery(id)), context.queryClient.ensureQueryData(violationsQuery(id))]); },
   head: () => gameHead("Menim Döyüşçüm", "Döyüşçünün parametrləri, anketi və təchizatı."), component: Warrior,
 });
 function Warrior() {
@@ -37,6 +39,7 @@ function Warrior() {
   const { data: membership } = useQuery(membershipQuery(target));
   const { data: base } = useSuspenseQuery(profileQuery(target)); const { data: owned } = useSuspenseQuery(ownedItemsQuery(target));
   const { data: pres } = useSuspenseQuery(presenceQuery(target));
+  const { data: violations } = useSuspenseQuery(violationsQuery(target));
   const { data: avatars } = useSuspenseQuery(avatarsQuery); const avatar = avatars.find(a => a.user_id === target);
   const { data: gifts } = useSuspenseQuery(giftsQuery(target));
   const { data: effects } = useSuspenseQuery(potionEffectsQuery(target)); const [now, setNow] = useState(Date.now());
@@ -59,7 +62,8 @@ function Warrior() {
     {active.map(e => { const [n, c] = potionName[e.stat] ?? [e.name, "potion-damage"]; return <div key={e.stat}><b className={c}>{n} +</b><b>{e.boost_pct}</b><span className={c}>%</span> ({new Date(Math.max(0, Date.parse(e.expires_at) - now)).toISOString().slice(11,19)})</div>; })}</div>
     <div className="game-section-title">⭐ Anketi</div>
     <div className="game-inset game-profile-lines"><div>Adı: <span className="game-anket-value">{p.name}</span></div><div>Cinsi: <span className="game-anket-value">{p.gender === "xanim" ? "Xanım" : "Kishi"}</span></div><div>Doğum Tarixi: <span className="game-anket-value">{p.birth_date ? p.birth_date.split("-").reverse().join("-") : "00-00-0000"}</span></div><div>Haqqında: <span className="game-anket-value">{p.about}</span></div></div>
-    <GameRow icon={a.city}>Şeheri: {p.login} krallığı</GameRow><GameRow icon={a.rules}>Qayda pozuntuları (0)</GameRow>
+    <GameRow icon={a.city}>Şeheri: {p.login} krallığı</GameRow>
+    <details className="game-inset"><summary>Qayda pozuntuları ({violations.rows.length})</summary>{violations.rows.length === 0 ? <p>Qayda pozuntusu yoxdur.</p> : violations.rows.map(b => <div className="forum-post" key={b.id}><b>{banScopeLabel(b.scope)} — {banDurationLabel(b.duration_seconds)}</b><p>Səbəb: {b.reason}</p><div>{fmt(b.created_at)} — {fmt(b.until_at)}</div><div>{b.revoked_at ? "Administrator tərəfindən açılıb" : Date.parse(b.until_at) > violations.serverNow ? "Ban aktivdir" : "Müddəti bitib"}</div></div>)}</details>
     {target !== user.id && <><GameRow icon={dostIcon.url}><a href="#" className="game-row-link" aria-disabled={busy === "friend"} onClick={async e => { e.preventDefault(); if (busy) return; setBusy("friend"); setError(""); const { error: err } = await supabase.rpc("send_friend_request", { _target: target }); setError(err ? err.message : "Dostluq təklifi göndərildi"); setBusy(""); }}>Dostluq gönder</a></GameRow><GameRow icon={iqnorIcon.url}><a href="#" className="game-row-link" aria-disabled={busy === "ignore"} onClick={async e => { e.preventDefault(); if (busy || !window.confirm("İqnor edilsin?")) return; setBusy("ignore"); setError(""); const { error: err } = await supabase.rpc("ignore_player", { _target: target }); setError(err ? err.message : "Döyüşçü iqnor olundu"); setBusy(""); }}>İqnor et</a></GameRow></>}
     <GameRow icon={giftsIcon.url}><Link to="/player-gifts/$id" params={{ id: target }}>Hediyyeler ({gifts.length})</Link></GameRow>
     {gifts.length > 0 && <div className="profile-gift-images">{gifts.map(g => <Link key={g.id} to="/player-gifts/$id" params={{ id: target }} aria-label="Hədiyyələr"><img src={g.image_url} alt="Hədiyyə" width={40} height={40} /></Link>)}</div>}

@@ -1,6 +1,31 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { communicationBanSchema } from "./moderation-rules";
+
+export const giveCommunicationBan = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(communicationBanSchema).handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc("admin_communication_ban", { _player: data.player, _scope: data.scope, _seconds: data.seconds, _reason: data.reason });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+export const revokeCommunicationBan = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ id: z.string().uuid() })).handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc("admin_revoke_communication_ban", { _id: data.id });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+export const clearGeneralChat = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const { error } = await context.supabase.rpc("admin_clear_general_chat");
+  if (error) throw new Error(error.message);
+  return { ok: true };
+});
+export const readPlayerViolations = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ player: z.string().uuid() })).handler(async ({ data, context }) => {
+    const { data: rows, error } = await context.supabase.from("communication_bans").select("id,scope,duration_seconds,reason,created_at,until_at,revoked_at").eq("user_id", data.player).order("created_at", { ascending: false });
+    if (error) throw new Error("Qayda pozuntuları açılmadı");
+    return { rows: rows ?? [], serverNow: Date.now() };
+  });
 
 export const moderationAction = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator(z.object({ action: z.enum(["delete", "ban", "unban", "approve", "reject"]), id: z.string().uuid(), channel: z.enum(["chat_messages", "clan_chat_messages", "zombie_chat"]).default("chat_messages") }))
@@ -15,7 +40,7 @@ export const readModeration = createServerFn({ method: "POST" }).middleware([req
   if (error || !admin) throw new Error("Yalnız administrator");
   const [players, bans, events, topics, chat, clanChat, zombieChat] = await Promise.all([
     db.from("profiles").select("id,login,side,level").order("login"),
-    db.from("chat_bans").select("*"),
+    db.from("communication_bans").select("*"),
     db.from("moderation_events").select("*").order("created_at", { ascending: false }).limit(100),
     db.from("forum_topics").select("*").eq("approval_status", "pending").order("created_at"),
     db.from("chat_messages").select("id,user_id,body,created_at").order("created_at", { ascending: false }).limit(100),

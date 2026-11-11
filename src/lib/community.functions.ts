@@ -46,6 +46,6 @@ export const communityAction = createServerFn({ method: "POST" }).middleware([re
       case "acceptSwap": result = await db.rpc("accept_side_swap", { _id: d.id ?? "" }); break;
       case "cancelSwap": result = await db.from("side_swap_requests").delete().eq("id", d.id ?? ""); break;
     }
-    if (result?.error) throw new Error(["rename", "profile", "acceptSwap"].includes(d.action) ? result.error.message : "Əməliyyat alınmadı. Məlumatları və icazələri yoxlayın.");
+    if (result?.error) throw new Error(["rename", "profile", "acceptSwap", "mail"].includes(d.action) ? result.error.message : "Əməliyyat alınmadı. Məlumatları və icazələri yoxlayın.");
     return { ok: true, id: result && "data" in result && result.data && typeof result.data === "object" && "id" in result.data ? String(result.data.id) : undefined };
   });

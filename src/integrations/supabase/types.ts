@@ -444,6 +444,57 @@ export type Database = {
           },
         ]
       }
+      communication_bans: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          duration_seconds: number
+          id: string
+          reason: string
+          revoked_at: string | null
+          scope: string
+          until_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          duration_seconds: number
+          id?: string
+          reason: string
+          revoked_at?: string | null
+          scope: string
+          until_at: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          duration_seconds?: number
+          id?: string
+          reason?: string
+          revoked_at?: string | null
+          scope?: string
+          until_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "communication_bans_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "communication_bans_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       forum_replies: {
         Row: {
           body: string
@@ -1839,6 +1890,16 @@ export type Database = {
     }
     Functions: {
       accept_side_swap: { Args: { _id: string }; Returns: undefined }
+      admin_clear_general_chat: { Args: never; Returns: undefined }
+      admin_communication_ban: {
+        Args: {
+          _player: string
+          _reason: string
+          _scope: string
+          _seconds: number
+        }
+        Returns: string
+      }
       admin_grant_gold: {
         Args: { _amount: number; _login: string }
         Returns: number
@@ -1848,6 +1909,10 @@ export type Database = {
         Returns: undefined
       }
       admin_review_mail: { Args: { _player: string }; Returns: Json }
+      admin_revoke_communication_ban: {
+        Args: { _id: string }
+        Returns: undefined
+      }
       admin_set_player: {
         Args: {
           _brilliant: number
@@ -1914,6 +1979,10 @@ export type Database = {
         Returns: undefined
       }
       clear_my_mail: { Args: never; Returns: undefined }
+      communication_ban_message: {
+        Args: { _scope: string; _user: string }
+        Returns: string
+      }
       delete_my_gift: { Args: { _id: string }; Returns: undefined }
       drink_potion: { Args: { _id: string }; Returns: undefined }
       enhanced_stat: { Args: { _base: number; _pct: number }; Returns: number }

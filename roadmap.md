@@ -1,5 +1,6 @@
 # Tasks
-- [ ] Expand real game information; add administrator-only public-chat clearing, reasoned chat/mail bans (1h, 3h, 1d, 3d, 1w), profile violation history and blocked-send explanations.
+- [x] Expand real game information; add administrator-only public-chat clearing, reasoned chat/mail bans (1h, 3h, 1d, 3d, 1w), profile violation history and blocked-send explanations. Fifteen focused tests passed; database guards and permissions checked.
+- [ ] Verify new ban/clear/send/history flows in a signed-in account — blocked by user prohibition on agent sign-in.
 - [x] Correct faction colors; add administrator chat deletion/bans and audited mail review, pending forum approval, server-enforced profanity/advertising rejection with one-hour bans and admin notifications. Thirteen focused tests passed; six read-only PostgreSQL normalization cases passed.
 - [ ] Verify moderation actions and message rejection through signed-in UI — blocked by user's prohibition on agent sign-in; automatic detection is pattern-based and cannot guarantee all obfuscated abuse is recognized.
 - [x] Implement VIP Castle entry, ten-hour automatic expedition, 24-hour cooldown and protected one-time rewards; add Zombie Castle box reward descriptions. Nineteen focused tests passed; account-level appearance and reward collection remain unverified under the no-sign-in rule.
