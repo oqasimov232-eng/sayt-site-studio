@@ -65,7 +65,7 @@
   --wap-pill: #e3d9b0;
   --wap-gold: #E1B530;
   --wap-logo: #e01b1b;
-  --game-neutral: #008cff;
+  --game-neutral: #003b8e;
   --game-neutral-glow: #65c7ff;
   --gradient-blood: linear-gradient(180deg, oklch(0.2 0.05 22), oklch(0.12 0.015 20));
   --shadow-ember: 0 0 24px -6px color-mix(in oklab, var(--primary) 60%, transparent);
@@ -532,6 +532,7 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .vip-perks .dot { display:inline-block; width:12px; height:13px; border-radius:50%; background:radial-gradient(ellipse at 45% 35%, var(--vip-jewel-light) 12%, var(--vip-jewel-gold) 40%, var(--vip-jewel-dark) 70%); border:1px solid var(--game-light-panel-border); margin-right:5px; vertical-align:middle; }
 .vip-blue { color:var(--vip-blue); font-weight:normal; }
 .game-shell .vip-nick { color:var(--vip-green); font-weight:normal; text-decoration:underline !important; text-shadow:1px 1px 1px var(--vip-highlight), 0 0 2px var(--vip-green); }
+.game-shell .game-vampire-name.vip-nick { color:var(--game-vampire); text-shadow:1px 1px 1px var(--vip-highlight), 0 0 2px var(--game-vampire); }
 .vip-price { margin:0; }
 .vip-price .wap-select { display:block; width:172px; height:24px; }
 .vip-price .vip-buy { display:flex; width:98px; height:25px; margin:2px 0 0; }

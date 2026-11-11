@@ -1,0 +1,33 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+export const moderationAction = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ action: z.enum(["delete", "ban", "unban", "approve", "reject"]), id: z.string().uuid(), channel: z.enum(["chat_messages", "clan_chat_messages", "zombie_chat"]).default("chat_messages") }))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc("admin_moderation_action", { _action: data.action, _id: data.id, _channel: data.channel });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+export const readModeration = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const db = context.supabase;
+  const { data: admin, error } = await db.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+  if (error || !admin) throw new Error("Yalnız administrator");
+  const [players, bans, events, topics, chat, clanChat, zombieChat] = await Promise.all([
+    db.from("profiles").select("id,login,side,level").order("login"),
+    db.from("chat_bans").select("*"),
+    db.from("moderation_events").select("*").order("created_at", { ascending: false }).limit(100),
+    db.from("forum_topics").select("*").eq("approval_status", "pending").order("created_at"),
+    db.from("chat_messages").select("id,user_id,body,created_at").order("created_at", { ascending: false }).limit(100),
+    db.from("clan_chat_messages").select("id,user_id,body,created_at").order("created_at", { ascending: false }).limit(100),
+    db.from("zombie_chat").select("id,user_id,body,created_at").order("created_at", { ascending: false }).limit(100),
+  ]);
+  if ([players,bans,events,topics,chat,clanChat,zombieChat].some(r => r.error)) throw new Error("Nəzarət məlumatları açılmadı");
+  return { players: players.data ?? [], bans: bans.data ?? [], events: events.data ?? [], topics: topics.data ?? [], messages: [...(chat.data ?? []).map(m => ({ ...m, channel: "chat_messages" as const })), ...(clanChat.data ?? []).map(m => ({ ...m, channel: "clan_chat_messages" as const })), ...(zombieChat.data ?? []).map(m => ({ ...m, channel: "zombie_chat" as const }))].sort((a,b) => b.created_at.localeCompare(a.created_at)), serverNow: Date.now() };
+});
+export const reviewMail = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ player: z.string().uuid() })).handler(async ({ data, context }) => {
+    const { data: result, error } = await context.supabase.rpc("admin_review_mail", { _player: data.player });
+    if (error) throw new Error(error.message);
+    return result as unknown as { id: string; body: string; created_at: string; sender: string; recipient: string }[];
+  });

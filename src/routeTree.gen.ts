@@ -18,6 +18,7 @@ import { Route as AuthenticatedAdminClansRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminGiftsRouteImport } from './routes/_authenticated/admin-gifts'
 import { Route as AuthenticatedAdminItemsRouteImport } from './routes/_authenticated/admin-items'
 import { Route as AuthenticatedAdminMobsRouteImport } from './routes/_authenticated/admin-mobs'
+import { Route as AuthenticatedAdminModerationRouteImport } from './routes/_authenticated/admin-moderation'
 import { Route as AuthenticatedAdminPlayersRouteImport } from './routes/_authenticated/admin-players'
 import { Route as AuthenticatedAdminPotionsRouteImport } from './routes/_authenticated/admin-potions'
 import { Route as AuthenticatedAdminSmileysRouteImport } from './routes/_authenticated/admin-smileys'
@@ -128,6 +129,12 @@ const AuthenticatedAdminMobsRoute = AuthenticatedAdminMobsRouteImport.update({
   path: '/admin-mobs',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminModerationRoute =
+  AuthenticatedAdminModerationRouteImport.update({
+    id: '/admin-moderation',
+    path: '/admin-moderation',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminPlayersRoute =
   AuthenticatedAdminPlayersRouteImport.update({
     id: '/admin-players',
@@ -483,6 +490,7 @@ export interface FileRoutesByFullPath {
   '/admin-gifts': typeof AuthenticatedAdminGiftsRoute
   '/admin-items': typeof AuthenticatedAdminItemsRoute
   '/admin-mobs': typeof AuthenticatedAdminMobsRoute
+  '/admin-moderation': typeof AuthenticatedAdminModerationRoute
   '/admin-players': typeof AuthenticatedAdminPlayersRoute
   '/admin-potions': typeof AuthenticatedAdminPotionsRoute
   '/admin-smileys': typeof AuthenticatedAdminSmileysRoute
@@ -557,6 +565,7 @@ export interface FileRoutesByTo {
   '/admin-gifts': typeof AuthenticatedAdminGiftsRoute
   '/admin-items': typeof AuthenticatedAdminItemsRoute
   '/admin-mobs': typeof AuthenticatedAdminMobsRoute
+  '/admin-moderation': typeof AuthenticatedAdminModerationRoute
   '/admin-players': typeof AuthenticatedAdminPlayersRoute
   '/admin-potions': typeof AuthenticatedAdminPotionsRoute
   '/admin-smileys': typeof AuthenticatedAdminSmileysRoute
@@ -633,6 +642,7 @@ export interface FileRoutesById {
   '/_authenticated/admin-gifts': typeof AuthenticatedAdminGiftsRoute
   '/_authenticated/admin-items': typeof AuthenticatedAdminItemsRoute
   '/_authenticated/admin-mobs': typeof AuthenticatedAdminMobsRoute
+  '/_authenticated/admin-moderation': typeof AuthenticatedAdminModerationRoute
   '/_authenticated/admin-players': typeof AuthenticatedAdminPlayersRoute
   '/_authenticated/admin-potions': typeof AuthenticatedAdminPotionsRoute
   '/_authenticated/admin-smileys': typeof AuthenticatedAdminSmileysRoute
@@ -709,6 +719,7 @@ export interface FileRouteTypes {
     | '/admin-gifts'
     | '/admin-items'
     | '/admin-mobs'
+    | '/admin-moderation'
     | '/admin-players'
     | '/admin-potions'
     | '/admin-smileys'
@@ -783,6 +794,7 @@ export interface FileRouteTypes {
     | '/admin-gifts'
     | '/admin-items'
     | '/admin-mobs'
+    | '/admin-moderation'
     | '/admin-players'
     | '/admin-potions'
     | '/admin-smileys'
@@ -858,6 +870,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin-gifts'
     | '/_authenticated/admin-items'
     | '/_authenticated/admin-mobs'
+    | '/_authenticated/admin-moderation'
     | '/_authenticated/admin-players'
     | '/_authenticated/admin-potions'
     | '/_authenticated/admin-smileys'
@@ -993,6 +1006,13 @@ declare module '@tanstack/react-router' {
       path: '/admin-mobs'
       fullPath: '/admin-mobs'
       preLoaderRoute: typeof AuthenticatedAdminMobsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin-moderation': {
+      id: '/_authenticated/admin-moderation'
+      path: '/admin-moderation'
+      fullPath: '/admin-moderation'
+      preLoaderRoute: typeof AuthenticatedAdminModerationRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin-players': {
@@ -1464,6 +1484,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminGiftsRoute: typeof AuthenticatedAdminGiftsRoute
   AuthenticatedAdminItemsRoute: typeof AuthenticatedAdminItemsRoute
   AuthenticatedAdminMobsRoute: typeof AuthenticatedAdminMobsRoute
+  AuthenticatedAdminModerationRoute: typeof AuthenticatedAdminModerationRoute
   AuthenticatedAdminPlayersRoute: typeof AuthenticatedAdminPlayersRoute
   AuthenticatedAdminPotionsRoute: typeof AuthenticatedAdminPotionsRoute
   AuthenticatedAdminSmileysRoute: typeof AuthenticatedAdminSmileysRoute
@@ -1536,6 +1557,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminGiftsRoute: AuthenticatedAdminGiftsRoute,
   AuthenticatedAdminItemsRoute: AuthenticatedAdminItemsRoute,
   AuthenticatedAdminMobsRoute: AuthenticatedAdminMobsRoute,
+  AuthenticatedAdminModerationRoute: AuthenticatedAdminModerationRoute,
   AuthenticatedAdminPlayersRoute: AuthenticatedAdminPlayersRoute,
   AuthenticatedAdminPotionsRoute: AuthenticatedAdminPotionsRoute,
   AuthenticatedAdminSmileysRoute: AuthenticatedAdminSmileysRoute,

@@ -1,0 +1,2 @@
+GRANT EXECUTE ON FUNCTION public.chat_violation_reason(text) TO authenticated;
+COMMENT ON FUNCTION public.chat_violation_reason(text) IS 'Pure read-only moderation classifier; enforcement remains in insert triggers, never trusts caller classification.';

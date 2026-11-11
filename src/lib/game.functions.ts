@@ -8,11 +8,9 @@ export const sendMessage = createServerFn({ method: "POST" }).middleware([requir
   .handler(async ({ data, context }) => {
     const { data: profile, error: profileError } = await context.supabase.from("profiles").select("vip_until").eq("id", context.userId).single();
     if (profileError || !canUseMessageColor(data.color, profile?.vip_until)) throw new Error("Rəngli yazı yalnız aktiv VIP istifadəçilər üçündür");
-    const { error } = data.clan
-      ? await context.supabase.from("clan_chat_messages").insert({ clan_id: data.clan, user_id: context.userId, body: data.body, message_color: data.color })
-      : await context.supabase.from("chat_messages").insert({ user_id: context.userId, body: data.body, message_color: data.color });
+    const { data: result, error } = await context.supabase.rpc("send_moderated_chat", { _body: data.body, _color: data.color, ...(data.clan ? { _clan: data.clan } : {}) });
     if (error) throw new Error("Mesaj göndərilmədi. Yenidən cəhd edin.");
-    return { ok: true };
+    return result as { ok: boolean; message?: string; until?: string };
   });
 export const deleteMessage = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator(z.object({ id: z.string().uuid() }))

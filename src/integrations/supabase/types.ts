@@ -139,6 +139,45 @@ export type Database = {
           },
         ]
       }
+      chat_bans: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          reason: string
+          until_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          reason: string
+          until_at: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          reason?: string
+          until_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_bans_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_bans_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_messages: {
         Row: {
           body: string
@@ -446,6 +485,7 @@ export type Database = {
       }
       forum_topics: {
         Row: {
+          approval_status: string
           body: string
           category: number
           created_at: string
@@ -454,6 +494,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          approval_status?: string
           body: string
           category: number
           created_at?: string
@@ -462,6 +503,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          approval_status?: string
           body?: string
           category?: number
           created_at?: string
@@ -695,6 +737,42 @@ export type Database = {
         }
         Relationships: []
       }
+      mail_audit_log: {
+        Row: {
+          admin_id: string
+          created_at: string
+          id: string
+          target_id: string
+        }
+        Insert: {
+          admin_id: string
+          created_at?: string
+          id?: string
+          target_id: string
+        }
+        Update: {
+          admin_id?: string
+          created_at?: string
+          id?: string
+          target_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mail_audit_log_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mail_audit_log_target_id_fkey"
+            columns: ["target_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mob_battles: {
         Row: {
           castle_coordinate: number | null
@@ -782,6 +860,41 @@ export type Database = {
             columns: ["zombie_room_id"]
             isOneToOne: false
             referencedRelation: "zombie_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      moderation_events: {
+        Row: {
+          body: string
+          channel: string
+          created_at: string
+          id: string
+          reason: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          channel: string
+          created_at?: string
+          id?: string
+          reason: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          channel?: string
+          created_at?: string
+          id?: string
+          reason?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "moderation_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -1730,6 +1843,11 @@ export type Database = {
         Args: { _amount: number; _login: string }
         Returns: number
       }
+      admin_moderation_action: {
+        Args: { _action: string; _channel?: string; _id?: string }
+        Returns: undefined
+      }
+      admin_review_mail: { Args: { _player: string }; Returns: Json }
       admin_set_player: {
         Args: {
           _brilliant: number
@@ -1784,6 +1902,7 @@ export type Database = {
       can_receive_mail: { Args: { _recipient: string }; Returns: boolean }
       castle_big_action: { Args: { _action: string }; Returns: Json }
       castle_light_action: { Args: { _action: string }; Returns: Json }
+      chat_violation_reason: { Args: { _body: string }; Returns: string }
       clan_action: {
         Args: {
           _action: string
@@ -1863,6 +1982,10 @@ export type Database = {
       send_gift: {
         Args: { _gift_id: string; _note: string; _target_login: string }
         Returns: string
+      }
+      send_moderated_chat: {
+        Args: { _body: string; _clan?: string; _color?: string }
+        Returns: Json
       }
       set_player_equipment: {
         Args: { _equipped: boolean; _slot: string }

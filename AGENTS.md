@@ -42,3 +42,4 @@
 - Presence displays use server time and distinct boolean-mail/detail query keys; force the Baku h23 clock to avoid device-clock and cache-shape errors.
 - Admin position changes use a caller-only role-checked SQL function; neutral transitions require an admin caller and target, while shared PlayerName styling gives neutral precedence over VIP coloring.
 - VIP Castle uses caller-locked persistent expeditions and atomic one-time reward claims; run-scoped item provenance permits only verified castle rewards to overflow bag capacity, and countdowns advance from server time.
+- Chat moderation runs in database insert triggers across all chat channels; rejected inserts return null so one-hour bans and admin alerts persist, while role-checked RPCs isolate mail audits and forum approval from ordinary owner reads.

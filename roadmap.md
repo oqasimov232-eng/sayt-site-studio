@@ -1,4 +1,6 @@
 # Tasks
+- [x] Correct faction colors; add administrator chat deletion/bans and audited mail review, pending forum approval, server-enforced profanity/advertising rejection with one-hour bans and admin notifications. Thirteen focused tests passed; six read-only PostgreSQL normalization cases passed.
+- [ ] Verify moderation actions and message rejection through signed-in UI — blocked by user's prohibition on agent sign-in; automatic detection is pattern-based and cannot guarantee all obfuscated abuse is recognized.
 - [x] Implement VIP Castle entry, ten-hour automatic expedition, 24-hour cooldown and protected one-time rewards; add Zombie Castle box reward descriptions. Nineteen focused tests passed; account-level appearance and reward collection remain unverified under the no-sign-in rule.
 - [ ] Verify VIP Castle inside an account — blocked by the user's prohibition on agent sign-in.
 - [x] Add caller-only admin position selection with neutral status and bright blue shared nickname styling; two focused tests passed and build OK; authenticated verification prohibited by the user.

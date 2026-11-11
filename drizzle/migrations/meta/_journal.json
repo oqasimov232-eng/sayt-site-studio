@@ -372,6 +372,27 @@
       "when": 1794403477508,
       "tag": "0052_vip_castle_read_only_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1794403974296,
+      "tag": "0053_chat_moderation_forum_approval",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1794404015756,
+      "tag": "0054_moderation_admin_reads_and_normalization",
+      "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1794404097070,
+      "tag": "0055_moderation_filter_authenticated_preview",
+      "breakpoints": true
     }
   ]
 }
