@@ -1,0 +1,23 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { GameShell, GameRow } from "@/components/game-shell";
+import { PlayerName } from "@/components/player-name";
+import { ClanNavigation } from "@/components/clan-navigation";
+import { Button } from "@/components/ui/button";
+import { profileQuery, gameHead } from "@/lib/game-data";
+import { clanQuery, clanMembersQuery, clanRequestsQuery } from "@/lib/clans-data";
+import { clanAction } from "@/lib/clans.functions";
+import { clanActionSchema } from "@/lib/clan-rules";
+import type { z } from "zod";
+export const Route = createFileRoute("/_authenticated/clan/$id_/panel")({ loader: async ({ context, params }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(clanQuery(params.id)), context.queryClient.ensureQueryData(clanMembersQuery(params.id)), context.queryClient.ensureQueryData(clanRequestsQuery(params.id))]); }, head: () => gameHead("Klan paneli", "Klan rəhbərinin üzv, znak və tutum idarəetməsi."), component: ClanPanel });
+function ClanPanel() {
+  const { user } = Route.useRouteContext(); const { id } = Route.useParams(); const { data: c } = useSuspenseQuery(clanQuery(id));
+  return <GameShell userId={user.id}>{c.leader_id === user.id ? <Panel /> : <p className="game-inset">Bu bölmə yalnız klan rəhbəri üçündür.</p>}</GameShell>;
+}
+function Panel() {
+  const { id } = Route.useParams(); const { data: c } = useSuspenseQuery(clanQuery(id)); const { data: members } = useSuspenseQuery(clanMembersQuery(id)); const { data: requests } = useSuspenseQuery(clanRequestsQuery(id)); const act = useServerFn(clanAction); const cache = useQueryClient(); const navigate = useNavigate(); const [about, setAbout] = useState(c.about); const [message, setMessage] = useState(""); const [busy, setBusy] = useState(false);
+  async function run(data: Omit<z.infer<typeof clanActionSchema>, "clan">) { setBusy(true); setMessage(""); try { await act({ data: { clan: id, ...data } }); if (data.action === "delete") { cache.removeQueries({ queryKey: ["clan", id] }); await navigate({ to: "/clans" }); } await cache.invalidateQueries(); setMessage("Yadda saxlanıldı"); } catch (err) { setMessage(err instanceof Error ? err.message : "Əməliyyat alınmadı"); } finally { setBusy(false); } }
+  return <><div className="wap-title">Klan Paneli</div><GameRow><Link to="/clan/$id/rank" params={{ id }}>Rütbə Ver</Link></GameRow><GameRow><Link to="/clan/$id/limit" params={{ id }}>Qızıl Limiti</Link></GameRow><GameRow><Link to="/clan/$id/emblems" params={{ id }}>Znak Seç</Link></GameRow><GameRow><Link to="/clan/$id/capacity" params={{ id }}>Klanın Tutumunu Artır</Link></GameRow><GameRow><Button variant="ghost" className="game-text-link" disabled={busy} onClick={() => { if (window.confirm("Klan tamamilə silinsin? Brilliant geri qaytarılmır.")) void run({ action: "delete" }); }}>Klanı sil</Button></GameRow><form className="clan-edit-form" onSubmit={e => { e.preventDefault(); void run({ action: "about", text: about }); }}><label>Klan Haqqında<textarea maxLength={500} value={about} onChange={e => setAbout(e.target.value)} /></label><Button variant="wap" type="submit" disabled={busy}>Ok</Button></form><div className="game-section-title">Klana üzv olmaq istəyənlər:</div>{requests.length === 0 && <p className="game-inset">Müraciət yoxdur</p>}{requests.map(r => <div className="clan-request" key={r.id}><Link to="/warrior" search={{ id: r.user_id }}><PlayerName player={r.profiles} /></Link> <Button variant="ghost" className="game-text-link" disabled={busy} onClick={() => void run({ action: "accept", target: r.user_id })}>[Qəbul et]</Button> <Button variant="ghost" className="game-text-link" disabled={busy} onClick={() => void run({ action: "reject", target: r.user_id })}>[İmtina et]</Button></div>)}<div className="game-section-title">Klan üzvləri:</div>{members.map(m => <div className="clan-request" key={m.user_id}><Link to="/warrior" search={{ id: m.user_id }}><PlayerName player={m.profiles} /></Link> — {m.rank}{m.user_id !== c.leader_id && <Button variant="ghost" className="game-text-link" disabled={busy} onClick={() => { if (window.confirm("Oyunçu klandan çıxarılsın?")) void run({ action: "kick", target: m.user_id }); }}>[X]</Button>}</div>)}{message && <p className="wap-error" role="status">{message}</p>}<ClanNavigation id={id} /></>;
+}

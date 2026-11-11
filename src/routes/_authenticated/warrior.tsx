@@ -22,6 +22,8 @@ import { activeEffects, applyPotions } from "@/lib/consumable-rules";
 import { RarityIcon } from "@/components/rarity-icon";
 import { statIcons as si } from "@/lib/stat-icons";
 import { avatarsQuery, giftsQuery } from "@/lib/visual-products-data";
+import { membershipQuery } from "@/lib/clans-data";
+import { useQuery } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/_authenticated/warrior")({
   validateSearch: (s: Record<string, unknown>): { id?: string } => typeof s["id"] === "string" && /^[0-9a-f-]{36}$/i.test(s["id"]) ? { id: s["id"] } : {},
@@ -31,6 +33,7 @@ export const Route = createFileRoute("/_authenticated/warrior")({
 });
 function Warrior() {
   const { user } = Route.useRouteContext(); const { id } = Route.useSearch(); const target = id ?? user.id;
+  const { data: membership } = useQuery(membershipQuery(target));
   const { data: base } = useSuspenseQuery(profileQuery(target)); const { data: owned } = useSuspenseQuery(ownedItemsQuery(target));
   const { data: pres } = useSuspenseQuery(presenceQuery(target));
   const { data: avatars } = useSuspenseQuery(avatarsQuery); const avatar = avatars.find(a => a.user_id === target);
@@ -49,13 +52,13 @@ function Warrior() {
     <div className="game-character"><div>{icons(["helmet", "armor", "sword", "ring"])}</div><CharacterFigure avatar={avatar?.image_url} layers={worn.map(o => ({ key: o.id, ...o.item }))} /><div>{icons(["amulet", "belt", "gloves", "boots"])}</div></div>
     <div className="game-warrior-name"><PlayerName player={base} />{target !== user.id && <Link to="/mail/$id" params={{ id: target }} className="mail-icon-link"><img src={sendIcon.url} alt="" width={20} height={17} />Mesaj</Link>}</div>
     <div className="game-section-title">⭐ Esas Melumatlar</div>
-    <div className="game-inset game-profile-lines">{isVip(base.vip_until) && <div className="vip-profile-row"><img className="vip-v" src={vipV.url} alt="" />Vip istifadəçi:<img className="vip-medal" src={vipMedal.url} alt="VIP" /></div>}<div><img className="stat-icon" src={si.elave} alt="" />Oyunda mövqeyi:<span className="game-player-name">{p.side === "vampir" ? "Vampir" : "İnsan"}</span></div><div><img className="stat-icon" src={si.clan} alt="" /> Heç bir klana üzv deyil</div><div><img className="stat-icon" src={si.elave} alt="" /> Status: <span className="game-stat">Qalxan 00:00</span></div><div><img className="stat-icon" src={si.level} alt="" /> Merhele: <span className="game-stat">{p.level}</span></div><div><img className="stat-icon" src={si.tec} alt="" /> Tecrübe: <span className="game-stat">{p.exp}({levelTotalExp(p.level + 1)})</span></div><div><img className="stat-icon" src={si.rank} alt="" />Rütbe: <span className="game-stat">{p.rank}</span></div></div>
+    <div className="game-inset game-profile-lines">{isVip(base.vip_until) && <div className="vip-profile-row"><img className="vip-v" src={vipV.url} alt="" />Vip istifadəçi:<img className="vip-medal" src={vipMedal.url} alt="VIP" /></div>}<div><img className="stat-icon" src={si.elave} alt="" />Oyunda mövqeyi:<span className="game-player-name">{p.side === "vampir" ? "Vampir" : "İnsan"}</span></div><div><img className="stat-icon" src={si.clan} alt="" /> {membership ? <>Üzv olduğu klan: <Link to="/clan/$id" params={{ id: membership.clan_id }}>{membership.clans?.name}</Link></> : "Heç bir klana üzv deyil"}</div><div><img className="stat-icon" src={si.elave} alt="" /> Status: <span className="game-stat">Qalxan 00:00</span></div><div><img className="stat-icon" src={si.level} alt="" /> Merhele: <span className="game-stat">{p.level}</span></div><div><img className="stat-icon" src={si.tec} alt="" /> Tecrübe: <span className="game-stat">{p.exp}({levelTotalExp(p.level + 1)})</span></div><div><img className="stat-icon" src={si.rank} alt="" />Rütbe: <span className="game-stat">{p.rank}</span></div></div>
     <div className="game-section-title">⭐ Parametrleri</div>
     <div className="game-inset game-profile-lines game-parameters">{stats.map(([icon, label, value, cls, pc]) => <div key={label}><img className="stat-icon" src={String(icon)} alt="" /> <span className={cls === "game-stat" && label !== "Mudafie" ? undefined : String(cls)}>{label}: </span><span className={String(cls)}>{value} | ({pc}%)</span></div>)}
     {active.map(e => { const [n, c] = potionName[e.stat] ?? [e.name, "potion-damage"]; return <div key={e.stat}><b className={c}>{n} +</b><b>{e.boost_pct}</b><span className={c}>%</span> ({new Date(Math.max(0, Date.parse(e.expires_at) - now)).toISOString().slice(11,19)})</div>; })}</div>
     <div className="game-section-title">⭐ Anketi</div>
     <div className="game-inset game-profile-lines"><div>Adı: <span className="game-anket-value">{p.name}</span></div><div>Cinsi: <span className="game-anket-value">{p.gender === "xanim" ? "Xanım" : "Kishi"}</span></div><div>Doğum Tarixi: <span className="game-anket-value">{p.birth_date ? p.birth_date.split("-").reverse().join("-") : "00-00-0000"}</span></div><div>Haqqında: <span className="game-anket-value">{p.about}</span></div></div>
-    <GameRow icon={a.city}>Şeheri: <PlayerName player={base}>{p.login}</PlayerName> krallığı</GameRow><GameRow icon={a.rules}>Qayda pozuntuları (0)</GameRow>
+    <GameRow icon={a.city}>Şeheri: {p.login} krallığı</GameRow><GameRow icon={a.rules}>Qayda pozuntuları (0)</GameRow>
     {target !== user.id && <><GameRow icon={dostIcon.url}><a href="#" className="game-row-link" aria-disabled={busy === "friend"} onClick={async e => { e.preventDefault(); if (busy) return; setBusy("friend"); setError(""); const { error: err } = await supabase.rpc("send_friend_request", { _target: target }); setError(err ? err.message : "Dostluq təklifi göndərildi"); setBusy(""); }}>Dostluq gönder</a></GameRow><GameRow icon={iqnorIcon.url}><a href="#" className="game-row-link" aria-disabled={busy === "ignore"} onClick={async e => { e.preventDefault(); if (busy || !window.confirm("İqnor edilsin?")) return; setBusy("ignore"); setError(""); const { error: err } = await supabase.rpc("ignore_player", { _target: target }); setError(err ? err.message : "Döyüşçü iqnor olundu"); setBusy(""); }}>İqnor et</a></GameRow></>}
     <GameRow icon={giftsIcon.url}><Link to="/player-gifts/$id" params={{ id: target }}>Hediyyeler ({gifts.length})</Link></GameRow>
     {gifts.length > 0 && <div className="profile-gift-images">{gifts.map(g => <Link key={g.id} to="/player-gifts/$id" params={{ id: target }} aria-label="Hədiyyələr"><img src={g.image_url} alt="Hədiyyə" width={40} height={40} /></Link>)}</div>}

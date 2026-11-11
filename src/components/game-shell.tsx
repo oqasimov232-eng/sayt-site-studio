@@ -11,7 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import { gameAssets } from "@/lib/game-assets";
 import { levelPercent } from "@/lib/level";
 import { mailQuery } from "@/lib/mail-data";
-import { PlayerName, VipPlayersProvider } from "./player-name";
+import { VipPlayersProvider } from "./player-name";
 
 export function GameShell({ userId, children }: { userId: string; children: ReactNode }) {
   const { data: p } = useSuspenseQuery(profileQuery(userId));
@@ -40,7 +40,7 @@ export function GameShell({ userId, children }: { userId: string; children: Reac
     <footer className="game-footer">
       <nav aria-label="Oyun keçidləri" className="game-footer-nav"><Link to="/game">[Menu]</Link><Link to="/search" search={{}}>[Axtarış]</Link><Link to="/forum" search={{}}>[Forum]</Link><Link to="/settings" search={{}}>[Qurğular]</Link></nav>
       <div className="game-footer-clock">◷ {time}</div>
-      <Button variant="ghost" className="game-exit" onClick={async () => { await supabase.rpc("player_offline"); await supabase.auth.signOut(); await navigate({ to: "/" }); }}>Çıxış (<PlayerName player={p}>{p.login}</PlayerName>)</Button>
+      <Button variant="ghost" className="game-exit" onClick={async () => { await supabase.rpc("player_offline"); await supabase.auth.signOut(); await navigate({ to: "/" }); }}>Çıxış ({p.login})</Button>
       <div className="game-footer-language">Türkce: <span className="underline">türkce</span></div>
       <div>Sciript name: Qanlı efsane(modern version)</div>
       <strong>© CLAN.AZ {new Date().getFullYear()}</strong>

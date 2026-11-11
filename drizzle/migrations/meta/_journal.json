@@ -302,6 +302,20 @@
       "when": 1794389810622,
       "tag": "0042_vip_message_colors",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1794390911181,
+      "tag": "0043_clan_system",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1794391107887,
+      "tag": "0044_clan_chat_color_sender",
+      "breakpoints": true
     }
   ]
 }

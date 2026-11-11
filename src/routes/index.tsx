@@ -13,9 +13,9 @@ import aboutIcon from "@/assets/about-exact.png.asset.json";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Qanlı Əfsanə — mətn əsaslı onlayn RPG" },
+      { title: "CLAN.AZ — Qanlı Əfsanə onlayn RPG" },
       { name: "description", content: "İnsanlar və Vampirlər. Daxil ol və döyüşə başla." },
-      { property: "og:title", content: "Qanlı Əfsanə — mətn əsaslı onlayn RPG" },
+      { property: "og:title", content: "CLAN.AZ — Qanlı Əfsanə onlayn RPG" },
       { property: "og:description", content: "İnsanlar və Vampirlər. Daxil ol və döyüşə başla." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -48,9 +48,8 @@ function Index() {
   }
 
   return (
-    <WapShell logo={false}>
+    <WapShell>
       <div className="wap-language"><span className="underline">Türkce: </span><span className="underline">▧türkce</span></div>
-      <h1 className="wap-site-name">CLAN.AZ</h1>
       <WapTitle>[QANLI EFSANE]</WapTitle>
       <form onSubmit={submit} className="wap-login-form">
         <label htmlFor="login">Login:</label>

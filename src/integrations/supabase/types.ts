@@ -171,6 +171,240 @@ export type Database = {
           },
         ]
       }
+      clan_chat_messages: {
+        Row: {
+          body: string
+          clan_id: string
+          created_at: string
+          id: string
+          message_color: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          clan_id: string
+          created_at?: string
+          id?: string
+          message_color?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          clan_id?: string
+          created_at?: string
+          id?: string
+          message_color?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clan_chat_messages_clan_id_fkey"
+            columns: ["clan_id"]
+            isOneToOne: false
+            referencedRelation: "clans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clan_chat_messages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clan_deposits: {
+        Row: {
+          amount: number
+          clan_id: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          clan_id: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          clan_id?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clan_deposits_clan_id_fkey"
+            columns: ["clan_id"]
+            isOneToOne: false
+            referencedRelation: "clans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clan_deposits_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clan_emblems: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          image_url: string
+          name: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          image_url: string
+          name: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          image_url?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      clan_members: {
+        Row: {
+          clan_id: string
+          joined_at: string
+          rank: string
+          user_id: string
+        }
+        Insert: {
+          clan_id: string
+          joined_at?: string
+          rank?: string
+          user_id: string
+        }
+        Update: {
+          clan_id?: string
+          joined_at?: string
+          rank?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clan_members_clan_id_fkey"
+            columns: ["clan_id"]
+            isOneToOne: false
+            referencedRelation: "clans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clan_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clan_requests: {
+        Row: {
+          clan_id: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          clan_id: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          clan_id?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clan_requests_clan_id_fkey"
+            columns: ["clan_id"]
+            isOneToOne: false
+            referencedRelation: "clans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clan_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clans: {
+        Row: {
+          about: string
+          capacity: number
+          championship: number
+          created_at: string
+          emblem_id: string | null
+          gold: number
+          gold_limit: number
+          id: string
+          leader_id: string
+          medals: number
+          name: string
+        }
+        Insert: {
+          about?: string
+          capacity?: number
+          championship?: number
+          created_at?: string
+          emblem_id?: string | null
+          gold?: number
+          gold_limit?: number
+          id?: string
+          leader_id: string
+          medals?: number
+          name: string
+        }
+        Update: {
+          about?: string
+          capacity?: number
+          championship?: number
+          created_at?: string
+          emblem_id?: string | null
+          gold?: number
+          gold_limit?: number
+          id?: string
+          leader_id?: string
+          medals?: number
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clans_emblem_id_fkey"
+            columns: ["emblem_id"]
+            isOneToOne: false
+            referencedRelation: "clan_emblems"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clans_leader_id_fkey"
+            columns: ["leader_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       forum_replies: {
         Row: {
           body: string
@@ -1254,12 +1488,23 @@ export type Database = {
       }
       bank_withdraw: { Args: { _id: string }; Returns: undefined }
       buy_avatar: { Args: { _avatar_id: string }; Returns: undefined }
+      buy_clan: { Args: { _about: string; _name: string }; Returns: string }
       buy_consumable: { Args: { _id: string }; Returns: string }
       buy_energy: { Args: { _amount: number }; Returns: undefined }
       buy_item: { Args: { _item: string }; Returns: undefined }
       buy_vip: { Args: { _days: number }; Returns: string }
       can_receive_mail: { Args: { _recipient: string }; Returns: boolean }
       castle_light_action: { Args: { _action: string }; Returns: Json }
+      clan_action: {
+        Args: {
+          _action: string
+          _amount?: number
+          _clan: string
+          _target?: string
+          _text?: string
+        }
+        Returns: undefined
+      }
       clear_my_mail: { Args: never; Returns: undefined }
       delete_my_gift: { Args: { _id: string }; Returns: undefined }
       drink_potion: { Args: { _id: string }; Returns: undefined }
@@ -1289,6 +1534,15 @@ export type Database = {
       player_battle_stats: {
         Args: { _uid: string }
         Returns: Record<string, unknown>
+      }
+      player_clan_badges: {
+        Args: never
+        Returns: {
+          clan_id: string
+          clan_name: string
+          image_url: string
+          user_id: string
+        }[]
       }
       player_heartbeat: { Args: never; Returns: undefined }
       player_leaderboard: {

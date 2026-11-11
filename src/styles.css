@@ -517,7 +517,8 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 
 .vip-badge { color: var(--primary); font-weight: 700; text-decoration: underline; }
 
-.wap-logo { width:auto; max-width:180px; height:36px; object-fit:contain; }
+.wap-logo { width:204px; max-width:calc(100% - 16px); height:40px; object-fit:contain; }
+.wap-header, .game-shell .wap-header { height:48px; overflow:hidden; }
 :root { --vip-blue:#234da6; --vip-green:#087608; --vip-highlight:#f3f1ce; --vip-jewel-light:#ffeaaa; --vip-jewel-gold:#c97922; --vip-jewel-dark:#651b0a; --message-red:#d11a1a; --message-orange:#af5900; }
 .vip-heading { padding:18px 0; }
 .vip-heading .wap-title { margin:0 8px; }
@@ -550,3 +551,30 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .message-color-green { color:var(--vip-green); }
 .message-color-blue { color:var(--vip-blue); }
 .message-color-orange { color:var(--message-orange); }
+.clan-emblem { display:inline-block; width:24px; height:20px; object-fit:contain; vertical-align:middle; }
+.clan-name-emblem, .game-row img.clan-name-emblem { display:inline-block; width:16px; height:16px; object-fit:contain; vertical-align:middle; margin-right:2px; }
+.clan-list-heading { padding:18px 0; }
+.clan-list { padding:0 0 2px; line-height:19px; }
+.clan-list a, .clan-info a, .clan-member-list a, .clan-created a, .clan-request a, .clan-settings-form a { color:var(--primary); }
+.clan-create-form { margin-top:16px; padding-bottom:16px; }
+.clan-create-form label, .clan-edit-form label { display:block; }
+.clan-create-form input, .clan-edit-form textarea { display:block; width:48%; max-width:100%; border:1px solid var(--game-input-border); background:var(--game-input-background); color:var(--foreground); border-radius:2px; min-height:20px; }
+.clan-create-form .wap-btn { width:98px; }
+.clan-info { line-height:16px; overflow-wrap:anywhere; }
+.clan-member-list { padding:16px 0 6px; line-height:21px; }
+.clan-panel-link { border-top:1px solid var(--wap-rule); padding:6px 0; color:var(--primary); font-weight:bold; }
+.clan-created { padding:0 0 3px; }
+.clan-created p { margin-top:16px; }
+.clan-deposit { padding:8px 0; }
+.clan-deposit input, .clan-settings-form input { width:64px; background:var(--game-input-background); border:1px solid var(--game-input-border); color:var(--foreground); padding:2px; }
+.clan-deposit .wap-btn, .clan-settings-form .wap-btn { width:42px; height:22px; }
+.clan-settings-form { min-height:113px; padding-bottom:10px; }
+.clan-settings-form p { margin-bottom:16px; }
+.clan-settings-limit .wap-select { display:block; width:45%; margin-bottom:14px; }
+.clan-settings-rank .wap-select { display:block; width:55%; }
+.clan-edit-form { padding:8px 0; }
+.clan-edit-form textarea { width:80%; min-height:44px; }
+.clan-request { padding:4px 2px; overflow-wrap:anywhere; }
+.clan-emblem-catalog { display:flex; align-items:center; flex-wrap:wrap; padding:16px 0 4px; gap:2px; }
+.clan-emblem-button { display:inline-flex; align-items:center; gap:1px; padding:0; height:22px; border-radius:0; color:var(--foreground); }
+.clan-emblem-button img { width:20px; height:20px; object-fit:contain; }

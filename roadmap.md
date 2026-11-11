@@ -1,4 +1,7 @@
 # Tasks
+- [x] Restore homepage shadow header and shared logo sizing; revert exit/city nickname styling and make chat X address the sender. Homepage logo checked at phone and desktop sizes without signing in.
+- [x] Implement clan creation, membership, leader tools, treasury, private clan chat and admin emblem catalog from saved references; five focused price/name/capacity tests passed.
+- [ ] Verify clan creation, leader actions, emblem upload and chat addressing in a signed-in game — blocked by the user's prohibition on agent sign-in.
 - [x] Complete VIP nickname styling across game pages, VIP-only chat/mail color selection, inline profile medals and reference VIP purchase layout; five focused permission tests passed.
 - [ ] Verify VIP colored chat/mail sending and exact appearance in a signed-in game — blocked by the user's prohibition on agent sign-in.
 - [x] Correct all five castle image crops, display encounter mob image and move castle return above homepage after rewards; crop inspection and 4 existing rule tests passed. Signed-in visual checks remain prohibited by the user.

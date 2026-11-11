@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdminAvatarsRouteImport } from './routes/_authenticated/admin-avatars'
+import { Route as AuthenticatedAdminClansRouteImport } from './routes/_authenticated/admin-clans'
 import { Route as AuthenticatedAdminGiftsRouteImport } from './routes/_authenticated/admin-gifts'
 import { Route as AuthenticatedAdminItemsRouteImport } from './routes/_authenticated/admin-items'
 import { Route as AuthenticatedAdminMobsRouteImport } from './routes/_authenticated/admin-mobs'
@@ -32,6 +33,7 @@ import { Route as AuthenticatedBonusRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedBrilliantRouteImport } from './routes/_authenticated/brilliant'
 import { Route as AuthenticatedCastlesRouteImport } from './routes/_authenticated/castles'
 import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
+import { Route as AuthenticatedClansRouteImport } from './routes/_authenticated/clans'
 import { Route as AuthenticatedConsumablesRouteImport } from './routes/_authenticated/consumables'
 import { Route as AuthenticatedContactRouteImport } from './routes/_authenticated/contact'
 import { Route as AuthenticatedEnergyRouteImport } from './routes/_authenticated/energy'
@@ -55,6 +57,8 @@ import { Route as AuthenticatedWarriorRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedAuctionIdRouteImport } from './routes/_authenticated/auction.$id'
 import { Route as AuthenticatedBattleIdRouteImport } from './routes/_authenticated/battle.$id'
 import { Route as AuthenticatedCastlesLightRouteImport } from './routes/_authenticated/castles_.light'
+import { Route as AuthenticatedClanIdRouteImport } from './routes/_authenticated/clan.$id'
+import { Route as AuthenticatedClansCreateRouteImport } from './routes/_authenticated/clans_.create'
 import { Route as AuthenticatedConsumableIdRouteImport } from './routes/_authenticated/consumable.$id'
 import { Route as AuthenticatedGiftIdRouteImport } from './routes/_authenticated/gift.$id'
 import { Route as AuthenticatedItemIdRouteImport } from './routes/_authenticated/item.$id'
@@ -63,6 +67,11 @@ import { Route as AuthenticatedMobIdRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedPlayerGiftsIdRouteImport } from './routes/_authenticated/player-gifts.$id'
 import { Route as AuthenticatedRankingKindRouteImport } from './routes/_authenticated/ranking_.$kind'
 import { Route as AuthenticatedCastlesLightExploreRouteImport } from './routes/_authenticated/castles_.light_.explore'
+import { Route as AuthenticatedClanIdCapacityRouteImport } from './routes/_authenticated/clan.$id_.capacity'
+import { Route as AuthenticatedClanIdEmblemsRouteImport } from './routes/_authenticated/clan.$id_.emblems'
+import { Route as AuthenticatedClanIdLimitRouteImport } from './routes/_authenticated/clan.$id_.limit'
+import { Route as AuthenticatedClanIdPanelRouteImport } from './routes/_authenticated/clan.$id_.panel'
+import { Route as AuthenticatedClanIdRankRouteImport } from './routes/_authenticated/clan.$id_.rank'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -89,6 +98,11 @@ const AuthenticatedAdminAvatarsRoute =
     path: '/admin-avatars',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminClansRoute = AuthenticatedAdminClansRouteImport.update({
+  id: '/admin-clans',
+  path: '/admin-clans',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAdminGiftsRoute = AuthenticatedAdminGiftsRouteImport.update({
   id: '/admin-gifts',
   path: '/admin-gifts',
@@ -182,6 +196,11 @@ const AuthenticatedCastlesRoute = AuthenticatedCastlesRouteImport.update({
 const AuthenticatedChatRoute = AuthenticatedChatRouteImport.update({
   id: '/chat',
   path: '/chat',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedClansRoute = AuthenticatedClansRouteImport.update({
+  id: '/clans',
+  path: '/clans',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedConsumablesRoute =
@@ -302,6 +321,17 @@ const AuthenticatedCastlesLightRoute =
     path: '/castles/light',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedClanIdRoute = AuthenticatedClanIdRouteImport.update({
+  id: '/clan/$id',
+  path: '/clan/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedClansCreateRoute =
+  AuthenticatedClansCreateRouteImport.update({
+    id: '/clans_/create',
+    path: '/clans/create',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedConsumableIdRoute =
   AuthenticatedConsumableIdRouteImport.update({
     id: '/consumable/$id',
@@ -346,12 +376,42 @@ const AuthenticatedCastlesLightExploreRoute =
     path: '/castles/light/explore',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedClanIdCapacityRoute =
+  AuthenticatedClanIdCapacityRouteImport.update({
+    id: '/clan/$id_/capacity',
+    path: '/clan/$id/capacity',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedClanIdEmblemsRoute =
+  AuthenticatedClanIdEmblemsRouteImport.update({
+    id: '/clan/$id_/emblems',
+    path: '/clan/$id/emblems',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedClanIdLimitRoute =
+  AuthenticatedClanIdLimitRouteImport.update({
+    id: '/clan/$id_/limit',
+    path: '/clan/$id/limit',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedClanIdPanelRoute =
+  AuthenticatedClanIdPanelRouteImport.update({
+    id: '/clan/$id_/panel',
+    path: '/clan/$id/panel',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedClanIdRankRoute = AuthenticatedClanIdRankRouteImport.update({
+  id: '/clan/$id_/rank',
+  path: '/clan/$id/rank',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/admin-avatars': typeof AuthenticatedAdminAvatarsRoute
+  '/admin-clans': typeof AuthenticatedAdminClansRoute
   '/admin-gifts': typeof AuthenticatedAdminGiftsRoute
   '/admin-items': typeof AuthenticatedAdminItemsRoute
   '/admin-mobs': typeof AuthenticatedAdminMobsRoute
@@ -370,6 +430,7 @@ export interface FileRoutesByFullPath {
   '/brilliant': typeof AuthenticatedBrilliantRoute
   '/castles': typeof AuthenticatedCastlesRoute
   '/chat': typeof AuthenticatedChatRoute
+  '/clans': typeof AuthenticatedClansRoute
   '/consumables': typeof AuthenticatedConsumablesRoute
   '/contact': typeof AuthenticatedContactRoute
   '/energy': typeof AuthenticatedEnergyRoute
@@ -393,6 +454,8 @@ export interface FileRoutesByFullPath {
   '/auction/$id': typeof AuthenticatedAuctionIdRoute
   '/battle/$id': typeof AuthenticatedBattleIdRoute
   '/castles/light': typeof AuthenticatedCastlesLightRoute
+  '/clan/$id': typeof AuthenticatedClanIdRoute
+  '/clans/create': typeof AuthenticatedClansCreateRoute
   '/consumable/$id': typeof AuthenticatedConsumableIdRoute
   '/gift/$id': typeof AuthenticatedGiftIdRoute
   '/item/$id': typeof AuthenticatedItemIdRoute
@@ -401,12 +464,18 @@ export interface FileRoutesByFullPath {
   '/player-gifts/$id': typeof AuthenticatedPlayerGiftsIdRoute
   '/ranking/$kind': typeof AuthenticatedRankingKindRoute
   '/castles/light/explore': typeof AuthenticatedCastlesLightExploreRoute
+  '/clan/$id/capacity': typeof AuthenticatedClanIdCapacityRoute
+  '/clan/$id/emblems': typeof AuthenticatedClanIdEmblemsRoute
+  '/clan/$id/limit': typeof AuthenticatedClanIdLimitRoute
+  '/clan/$id/panel': typeof AuthenticatedClanIdPanelRoute
+  '/clan/$id/rank': typeof AuthenticatedClanIdRankRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/admin-avatars': typeof AuthenticatedAdminAvatarsRoute
+  '/admin-clans': typeof AuthenticatedAdminClansRoute
   '/admin-gifts': typeof AuthenticatedAdminGiftsRoute
   '/admin-items': typeof AuthenticatedAdminItemsRoute
   '/admin-mobs': typeof AuthenticatedAdminMobsRoute
@@ -425,6 +494,7 @@ export interface FileRoutesByTo {
   '/brilliant': typeof AuthenticatedBrilliantRoute
   '/castles': typeof AuthenticatedCastlesRoute
   '/chat': typeof AuthenticatedChatRoute
+  '/clans': typeof AuthenticatedClansRoute
   '/consumables': typeof AuthenticatedConsumablesRoute
   '/contact': typeof AuthenticatedContactRoute
   '/energy': typeof AuthenticatedEnergyRoute
@@ -448,6 +518,8 @@ export interface FileRoutesByTo {
   '/auction/$id': typeof AuthenticatedAuctionIdRoute
   '/battle/$id': typeof AuthenticatedBattleIdRoute
   '/castles/light': typeof AuthenticatedCastlesLightRoute
+  '/clan/$id': typeof AuthenticatedClanIdRoute
+  '/clans/create': typeof AuthenticatedClansCreateRoute
   '/consumable/$id': typeof AuthenticatedConsumableIdRoute
   '/gift/$id': typeof AuthenticatedGiftIdRoute
   '/item/$id': typeof AuthenticatedItemIdRoute
@@ -456,6 +528,11 @@ export interface FileRoutesByTo {
   '/player-gifts/$id': typeof AuthenticatedPlayerGiftsIdRoute
   '/ranking/$kind': typeof AuthenticatedRankingKindRoute
   '/castles/light/explore': typeof AuthenticatedCastlesLightExploreRoute
+  '/clan/$id/capacity': typeof AuthenticatedClanIdCapacityRoute
+  '/clan/$id/emblems': typeof AuthenticatedClanIdEmblemsRoute
+  '/clan/$id/limit': typeof AuthenticatedClanIdLimitRoute
+  '/clan/$id/panel': typeof AuthenticatedClanIdPanelRoute
+  '/clan/$id/rank': typeof AuthenticatedClanIdRankRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -464,6 +541,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/admin-avatars': typeof AuthenticatedAdminAvatarsRoute
+  '/_authenticated/admin-clans': typeof AuthenticatedAdminClansRoute
   '/_authenticated/admin-gifts': typeof AuthenticatedAdminGiftsRoute
   '/_authenticated/admin-items': typeof AuthenticatedAdminItemsRoute
   '/_authenticated/admin-mobs': typeof AuthenticatedAdminMobsRoute
@@ -482,6 +560,7 @@ export interface FileRoutesById {
   '/_authenticated/brilliant': typeof AuthenticatedBrilliantRoute
   '/_authenticated/castles': typeof AuthenticatedCastlesRoute
   '/_authenticated/chat': typeof AuthenticatedChatRoute
+  '/_authenticated/clans': typeof AuthenticatedClansRoute
   '/_authenticated/consumables': typeof AuthenticatedConsumablesRoute
   '/_authenticated/contact': typeof AuthenticatedContactRoute
   '/_authenticated/energy': typeof AuthenticatedEnergyRoute
@@ -505,6 +584,8 @@ export interface FileRoutesById {
   '/_authenticated/auction/$id': typeof AuthenticatedAuctionIdRoute
   '/_authenticated/battle/$id': typeof AuthenticatedBattleIdRoute
   '/_authenticated/castles_/light': typeof AuthenticatedCastlesLightRoute
+  '/_authenticated/clan/$id': typeof AuthenticatedClanIdRoute
+  '/_authenticated/clans_/create': typeof AuthenticatedClansCreateRoute
   '/_authenticated/consumable/$id': typeof AuthenticatedConsumableIdRoute
   '/_authenticated/gift/$id': typeof AuthenticatedGiftIdRoute
   '/_authenticated/item/$id': typeof AuthenticatedItemIdRoute
@@ -513,6 +594,11 @@ export interface FileRoutesById {
   '/_authenticated/player-gifts/$id': typeof AuthenticatedPlayerGiftsIdRoute
   '/_authenticated/ranking_/$kind': typeof AuthenticatedRankingKindRoute
   '/_authenticated/castles_/light_/explore': typeof AuthenticatedCastlesLightExploreRoute
+  '/_authenticated/clan/$id_/capacity': typeof AuthenticatedClanIdCapacityRoute
+  '/_authenticated/clan/$id_/emblems': typeof AuthenticatedClanIdEmblemsRoute
+  '/_authenticated/clan/$id_/limit': typeof AuthenticatedClanIdLimitRoute
+  '/_authenticated/clan/$id_/panel': typeof AuthenticatedClanIdPanelRoute
+  '/_authenticated/clan/$id_/rank': typeof AuthenticatedClanIdRankRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -521,6 +607,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/admin'
     | '/admin-avatars'
+    | '/admin-clans'
     | '/admin-gifts'
     | '/admin-items'
     | '/admin-mobs'
@@ -539,6 +626,7 @@ export interface FileRouteTypes {
     | '/brilliant'
     | '/castles'
     | '/chat'
+    | '/clans'
     | '/consumables'
     | '/contact'
     | '/energy'
@@ -562,6 +650,8 @@ export interface FileRouteTypes {
     | '/auction/$id'
     | '/battle/$id'
     | '/castles/light'
+    | '/clan/$id'
+    | '/clans/create'
     | '/consumable/$id'
     | '/gift/$id'
     | '/item/$id'
@@ -570,12 +660,18 @@ export interface FileRouteTypes {
     | '/player-gifts/$id'
     | '/ranking/$kind'
     | '/castles/light/explore'
+    | '/clan/$id/capacity'
+    | '/clan/$id/emblems'
+    | '/clan/$id/limit'
+    | '/clan/$id/panel'
+    | '/clan/$id/rank'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
     | '/admin'
     | '/admin-avatars'
+    | '/admin-clans'
     | '/admin-gifts'
     | '/admin-items'
     | '/admin-mobs'
@@ -594,6 +690,7 @@ export interface FileRouteTypes {
     | '/brilliant'
     | '/castles'
     | '/chat'
+    | '/clans'
     | '/consumables'
     | '/contact'
     | '/energy'
@@ -617,6 +714,8 @@ export interface FileRouteTypes {
     | '/auction/$id'
     | '/battle/$id'
     | '/castles/light'
+    | '/clan/$id'
+    | '/clans/create'
     | '/consumable/$id'
     | '/gift/$id'
     | '/item/$id'
@@ -625,6 +724,11 @@ export interface FileRouteTypes {
     | '/player-gifts/$id'
     | '/ranking/$kind'
     | '/castles/light/explore'
+    | '/clan/$id/capacity'
+    | '/clan/$id/emblems'
+    | '/clan/$id/limit'
+    | '/clan/$id/panel'
+    | '/clan/$id/rank'
   id:
     | '__root__'
     | '/'
@@ -632,6 +736,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_authenticated/admin'
     | '/_authenticated/admin-avatars'
+    | '/_authenticated/admin-clans'
     | '/_authenticated/admin-gifts'
     | '/_authenticated/admin-items'
     | '/_authenticated/admin-mobs'
@@ -650,6 +755,7 @@ export interface FileRouteTypes {
     | '/_authenticated/brilliant'
     | '/_authenticated/castles'
     | '/_authenticated/chat'
+    | '/_authenticated/clans'
     | '/_authenticated/consumables'
     | '/_authenticated/contact'
     | '/_authenticated/energy'
@@ -673,6 +779,8 @@ export interface FileRouteTypes {
     | '/_authenticated/auction/$id'
     | '/_authenticated/battle/$id'
     | '/_authenticated/castles_/light'
+    | '/_authenticated/clan/$id'
+    | '/_authenticated/clans_/create'
     | '/_authenticated/consumable/$id'
     | '/_authenticated/gift/$id'
     | '/_authenticated/item/$id'
@@ -681,6 +789,11 @@ export interface FileRouteTypes {
     | '/_authenticated/player-gifts/$id'
     | '/_authenticated/ranking_/$kind'
     | '/_authenticated/castles_/light_/explore'
+    | '/_authenticated/clan/$id_/capacity'
+    | '/_authenticated/clan/$id_/emblems'
+    | '/_authenticated/clan/$id_/limit'
+    | '/_authenticated/clan/$id_/panel'
+    | '/_authenticated/clan/$id_/rank'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -724,6 +837,13 @@ declare module '@tanstack/react-router' {
       path: '/admin-avatars'
       fullPath: '/admin-avatars'
       preLoaderRoute: typeof AuthenticatedAdminAvatarsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin-clans': {
+      id: '/_authenticated/admin-clans'
+      path: '/admin-clans'
+      fullPath: '/admin-clans'
+      preLoaderRoute: typeof AuthenticatedAdminClansRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin-gifts': {
@@ -850,6 +970,13 @@ declare module '@tanstack/react-router' {
       path: '/chat'
       fullPath: '/chat'
       preLoaderRoute: typeof AuthenticatedChatRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/clans': {
+      id: '/_authenticated/clans'
+      path: '/clans'
+      fullPath: '/clans'
+      preLoaderRoute: typeof AuthenticatedClansRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/consumables': {
@@ -1013,6 +1140,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCastlesLightRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/clan/$id': {
+      id: '/_authenticated/clan/$id'
+      path: '/clan/$id'
+      fullPath: '/clan/$id'
+      preLoaderRoute: typeof AuthenticatedClanIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/clans_/create': {
+      id: '/_authenticated/clans_/create'
+      path: '/clans/create'
+      fullPath: '/clans/create'
+      preLoaderRoute: typeof AuthenticatedClansCreateRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/consumable/$id': {
       id: '/_authenticated/consumable/$id'
       path: '/consumable/$id'
@@ -1069,6 +1210,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCastlesLightExploreRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/clan/$id_/capacity': {
+      id: '/_authenticated/clan/$id_/capacity'
+      path: '/clan/$id/capacity'
+      fullPath: '/clan/$id/capacity'
+      preLoaderRoute: typeof AuthenticatedClanIdCapacityRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/clan/$id_/emblems': {
+      id: '/_authenticated/clan/$id_/emblems'
+      path: '/clan/$id/emblems'
+      fullPath: '/clan/$id/emblems'
+      preLoaderRoute: typeof AuthenticatedClanIdEmblemsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/clan/$id_/limit': {
+      id: '/_authenticated/clan/$id_/limit'
+      path: '/clan/$id/limit'
+      fullPath: '/clan/$id/limit'
+      preLoaderRoute: typeof AuthenticatedClanIdLimitRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/clan/$id_/panel': {
+      id: '/_authenticated/clan/$id_/panel'
+      path: '/clan/$id/panel'
+      fullPath: '/clan/$id/panel'
+      preLoaderRoute: typeof AuthenticatedClanIdPanelRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/clan/$id_/rank': {
+      id: '/_authenticated/clan/$id_/rank'
+      path: '/clan/$id/rank'
+      fullPath: '/clan/$id/rank'
+      preLoaderRoute: typeof AuthenticatedClanIdRankRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -1086,6 +1262,7 @@ const AuthenticatedAuctionRouteWithChildren =
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedAdminAvatarsRoute: typeof AuthenticatedAdminAvatarsRoute
+  AuthenticatedAdminClansRoute: typeof AuthenticatedAdminClansRoute
   AuthenticatedAdminGiftsRoute: typeof AuthenticatedAdminGiftsRoute
   AuthenticatedAdminItemsRoute: typeof AuthenticatedAdminItemsRoute
   AuthenticatedAdminMobsRoute: typeof AuthenticatedAdminMobsRoute
@@ -1104,6 +1281,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBrilliantRoute: typeof AuthenticatedBrilliantRoute
   AuthenticatedCastlesRoute: typeof AuthenticatedCastlesRoute
   AuthenticatedChatRoute: typeof AuthenticatedChatRoute
+  AuthenticatedClansRoute: typeof AuthenticatedClansRoute
   AuthenticatedConsumablesRoute: typeof AuthenticatedConsumablesRoute
   AuthenticatedContactRoute: typeof AuthenticatedContactRoute
   AuthenticatedEnergyRoute: typeof AuthenticatedEnergyRoute
@@ -1126,6 +1304,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedWarriorRoute: typeof AuthenticatedWarriorRoute
   AuthenticatedBattleIdRoute: typeof AuthenticatedBattleIdRoute
   AuthenticatedCastlesLightRoute: typeof AuthenticatedCastlesLightRoute
+  AuthenticatedClanIdRoute: typeof AuthenticatedClanIdRoute
+  AuthenticatedClansCreateRoute: typeof AuthenticatedClansCreateRoute
   AuthenticatedConsumableIdRoute: typeof AuthenticatedConsumableIdRoute
   AuthenticatedGiftIdRoute: typeof AuthenticatedGiftIdRoute
   AuthenticatedItemIdRoute: typeof AuthenticatedItemIdRoute
@@ -1134,11 +1314,17 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPlayerGiftsIdRoute: typeof AuthenticatedPlayerGiftsIdRoute
   AuthenticatedRankingKindRoute: typeof AuthenticatedRankingKindRoute
   AuthenticatedCastlesLightExploreRoute: typeof AuthenticatedCastlesLightExploreRoute
+  AuthenticatedClanIdCapacityRoute: typeof AuthenticatedClanIdCapacityRoute
+  AuthenticatedClanIdEmblemsRoute: typeof AuthenticatedClanIdEmblemsRoute
+  AuthenticatedClanIdLimitRoute: typeof AuthenticatedClanIdLimitRoute
+  AuthenticatedClanIdPanelRoute: typeof AuthenticatedClanIdPanelRoute
+  AuthenticatedClanIdRankRoute: typeof AuthenticatedClanIdRankRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedAdminAvatarsRoute: AuthenticatedAdminAvatarsRoute,
+  AuthenticatedAdminClansRoute: AuthenticatedAdminClansRoute,
   AuthenticatedAdminGiftsRoute: AuthenticatedAdminGiftsRoute,
   AuthenticatedAdminItemsRoute: AuthenticatedAdminItemsRoute,
   AuthenticatedAdminMobsRoute: AuthenticatedAdminMobsRoute,
@@ -1157,6 +1343,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBrilliantRoute: AuthenticatedBrilliantRoute,
   AuthenticatedCastlesRoute: AuthenticatedCastlesRoute,
   AuthenticatedChatRoute: AuthenticatedChatRoute,
+  AuthenticatedClansRoute: AuthenticatedClansRoute,
   AuthenticatedConsumablesRoute: AuthenticatedConsumablesRoute,
   AuthenticatedContactRoute: AuthenticatedContactRoute,
   AuthenticatedEnergyRoute: AuthenticatedEnergyRoute,
@@ -1179,6 +1366,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedWarriorRoute: AuthenticatedWarriorRoute,
   AuthenticatedBattleIdRoute: AuthenticatedBattleIdRoute,
   AuthenticatedCastlesLightRoute: AuthenticatedCastlesLightRoute,
+  AuthenticatedClanIdRoute: AuthenticatedClanIdRoute,
+  AuthenticatedClansCreateRoute: AuthenticatedClansCreateRoute,
   AuthenticatedConsumableIdRoute: AuthenticatedConsumableIdRoute,
   AuthenticatedGiftIdRoute: AuthenticatedGiftIdRoute,
   AuthenticatedItemIdRoute: AuthenticatedItemIdRoute,
@@ -1187,6 +1376,11 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPlayerGiftsIdRoute: AuthenticatedPlayerGiftsIdRoute,
   AuthenticatedRankingKindRoute: AuthenticatedRankingKindRoute,
   AuthenticatedCastlesLightExploreRoute: AuthenticatedCastlesLightExploreRoute,
+  AuthenticatedClanIdCapacityRoute: AuthenticatedClanIdCapacityRoute,
+  AuthenticatedClanIdEmblemsRoute: AuthenticatedClanIdEmblemsRoute,
+  AuthenticatedClanIdLimitRoute: AuthenticatedClanIdLimitRoute,
+  AuthenticatedClanIdPanelRoute: AuthenticatedClanIdPanelRoute,
+  AuthenticatedClanIdRankRoute: AuthenticatedClanIdRankRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
