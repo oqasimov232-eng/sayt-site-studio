@@ -45,3 +45,4 @@
 - Chat moderation runs in database insert triggers across all chat channels; rejected inserts return null so one-hour bans and admin alerts persist, while role-checked RPCs isolate mail audits and forum approval from ordinary owner reads.
 
 - Communication bans keep their admin audit records while the authenticated profile-history server function filters early revocations; admin-only RPCs and profile-locked insert guards protect chat/mail sends, including auto-replies.
+- Daily quests: daily_quests_read SECURITY DEFINER awards once per Baku day via unique completions; start coordinate stored per day so distance can't be forged.

@@ -407,6 +407,13 @@
       "when": 1794405419604,
       "tag": "0057_lock_communication_ban_history_writes",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1794421429706,
+      "tag": "0058_daily_quests",
+      "breakpoints": true
     }
   ]
 }

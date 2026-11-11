@@ -47,6 +47,7 @@ import { Route as AuthenticatedMailRouteImport } from './routes/_authenticated/m
 import { Route as AuthenticatedMessagesRouteImport } from './routes/_authenticated/messages'
 import { Route as AuthenticatedMobsRouteImport } from './routes/_authenticated/mobs'
 import { Route as AuthenticatedOnlineRouteImport } from './routes/_authenticated/online'
+import { Route as AuthenticatedQuestsRouteImport } from './routes/_authenticated/quests'
 import { Route as AuthenticatedRankingRouteImport } from './routes/_authenticated/ranking'
 import { Route as AuthenticatedSearchRouteImport } from './routes/_authenticated/search'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
@@ -280,6 +281,11 @@ const AuthenticatedMobsRoute = AuthenticatedMobsRouteImport.update({
 const AuthenticatedOnlineRoute = AuthenticatedOnlineRouteImport.update({
   id: '/online',
   path: '/online',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedQuestsRoute = AuthenticatedQuestsRouteImport.update({
+  id: '/quests',
+  path: '/quests',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedRankingRoute = AuthenticatedRankingRouteImport.update({
@@ -519,6 +525,7 @@ export interface FileRoutesByFullPath {
   '/messages': typeof AuthenticatedMessagesRoute
   '/mobs': typeof AuthenticatedMobsRoute
   '/online': typeof AuthenticatedOnlineRoute
+  '/quests': typeof AuthenticatedQuestsRoute
   '/ranking': typeof AuthenticatedRankingRoute
   '/search': typeof AuthenticatedSearchRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -594,6 +601,7 @@ export interface FileRoutesByTo {
   '/messages': typeof AuthenticatedMessagesRoute
   '/mobs': typeof AuthenticatedMobsRoute
   '/online': typeof AuthenticatedOnlineRoute
+  '/quests': typeof AuthenticatedQuestsRoute
   '/ranking': typeof AuthenticatedRankingRoute
   '/search': typeof AuthenticatedSearchRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -671,6 +679,7 @@ export interface FileRoutesById {
   '/_authenticated/messages': typeof AuthenticatedMessagesRoute
   '/_authenticated/mobs': typeof AuthenticatedMobsRoute
   '/_authenticated/online': typeof AuthenticatedOnlineRoute
+  '/_authenticated/quests': typeof AuthenticatedQuestsRoute
   '/_authenticated/ranking': typeof AuthenticatedRankingRoute
   '/_authenticated/search': typeof AuthenticatedSearchRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
@@ -748,6 +757,7 @@ export interface FileRouteTypes {
     | '/messages'
     | '/mobs'
     | '/online'
+    | '/quests'
     | '/ranking'
     | '/search'
     | '/settings'
@@ -823,6 +833,7 @@ export interface FileRouteTypes {
     | '/messages'
     | '/mobs'
     | '/online'
+    | '/quests'
     | '/ranking'
     | '/search'
     | '/settings'
@@ -899,6 +910,7 @@ export interface FileRouteTypes {
     | '/_authenticated/messages'
     | '/_authenticated/mobs'
     | '/_authenticated/online'
+    | '/_authenticated/quests'
     | '/_authenticated/ranking'
     | '/_authenticated/search'
     | '/_authenticated/settings'
@@ -1211,6 +1223,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOnlineRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/quests': {
+      id: '/_authenticated/quests'
+      path: '/quests'
+      fullPath: '/quests'
+      preLoaderRoute: typeof AuthenticatedQuestsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/ranking': {
       id: '/_authenticated/ranking'
       path: '/ranking'
@@ -1513,6 +1532,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMessagesRoute: typeof AuthenticatedMessagesRoute
   AuthenticatedMobsRoute: typeof AuthenticatedMobsRoute
   AuthenticatedOnlineRoute: typeof AuthenticatedOnlineRoute
+  AuthenticatedQuestsRoute: typeof AuthenticatedQuestsRoute
   AuthenticatedRankingRoute: typeof AuthenticatedRankingRoute
   AuthenticatedSearchRoute: typeof AuthenticatedSearchRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
@@ -1586,6 +1606,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMessagesRoute: AuthenticatedMessagesRoute,
   AuthenticatedMobsRoute: AuthenticatedMobsRoute,
   AuthenticatedOnlineRoute: AuthenticatedOnlineRoute,
+  AuthenticatedQuestsRoute: AuthenticatedQuestsRoute,
   AuthenticatedRankingRoute: AuthenticatedRankingRoute,
   AuthenticatedSearchRoute: AuthenticatedSearchRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,

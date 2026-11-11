@@ -495,6 +495,70 @@ export type Database = {
           },
         ]
       }
+      daily_quest_completions: {
+        Row: {
+          created_at: string
+          day: string
+          id: string
+          quest: string
+          reward_exp: number
+          reward_gold: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          day: string
+          id?: string
+          quest: string
+          reward_exp?: number
+          reward_gold?: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          id?: string
+          quest?: string
+          reward_exp?: number
+          reward_gold?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_quest_completions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      daily_quest_starts: {
+        Row: {
+          day: string
+          start_coordinate: number
+          user_id: string
+        }
+        Insert: {
+          day: string
+          start_coordinate: number
+          user_id: string
+        }
+        Update: {
+          day?: string
+          start_coordinate?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_quest_starts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       forum_replies: {
         Row: {
           body: string
@@ -1983,6 +2047,7 @@ export type Database = {
         Args: { _scope: string; _user: string }
         Returns: string
       }
+      daily_quests_read: { Args: never; Returns: Json }
       delete_my_gift: { Args: { _id: string }; Returns: undefined }
       drink_potion: { Args: { _id: string }; Returns: undefined }
       enhanced_stat: { Args: { _base: number; _pct: number }; Returns: number }
