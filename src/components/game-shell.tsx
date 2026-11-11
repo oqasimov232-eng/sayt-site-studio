@@ -40,7 +40,7 @@ export function GameShell({ userId, children }: { userId: string; children: Reac
     <footer className="game-footer">
       <nav aria-label="Oyun keçidləri" className="game-footer-nav"><Link to="/game">[Menu]</Link><Link to="/search" search={{}}>[Axtarış]</Link><Link to="/forum" search={{}}>[Forum]</Link><Link to="/settings" search={{}}>[Qurğular]</Link></nav>
       <div className="game-footer-clock">◷ {time}</div>
-      <Button variant="ghost" className="game-exit" onClick={async () => { await supabase.rpc("player_offline"); await supabase.auth.signOut(); await navigate({ to: "/" }); }}>Çıxış ({p.login})</Button>
+      <Button variant="ghost" className="game-exit" onClick={async () => { const { data: zm } = await supabase.from("zombie_members").select("room_id").eq("user_id", p.id).eq("active", true).limit(1); if (zm?.length) { if (!window.confirm("Siz diger sehifelere kecmek ucun qrupu terk etmelisiz! Qrupu terk etmek isteyirsiz ?")) return; const { error } = await supabase.rpc("zombie_action", { _action: "leave", _room: zm[0].room_id }); if (error) return; } await supabase.rpc("player_offline"); await supabase.auth.signOut(); await navigate({ to: "/" }); }}>Çıxış ({p.login})</Button>
       <div className="game-footer-language">Türkce: <span className="underline">türkce</span></div>
       <div>Sciript name: Qanlı efsane(modern version)</div>
       <strong>© CLAN.AZ {new Date().getFullYear()}</strong>

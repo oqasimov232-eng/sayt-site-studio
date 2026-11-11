@@ -25,7 +25,6 @@ type Mode = "entry" | "create" | "room" | "info" | "invite" | "history";
 export function ZombieArena({ allies = 0, busy, onAttack }: { allies?: number; busy: boolean; onAttack: () => void }) {
   return <div className="zombie-arena" aria-label="Zombi döyüş meydanı">
     <img className="zombie-fence zombie-fence-top" src={fence.url} alt="" />
-    <div className="zombie-allies">{Array.from({ length: Math.min(allies, 3) }, (_, i) => <img key={i} src={warrior.url} alt="Qrup döyüşçüsü" />)}</div>
     <img className="zombie-warrior" src={warrior.url} alt="Döyüşçünüz" />
     <Button variant="ghost" className="zombie-forward" aria-label="Zombiyə hücum et" disabled={busy} onClick={onAttack}><img src={arrow.url} alt="" /></Button>
     <img className="zombie-enemy zombie-enemy-first" src={first.url} alt="Zombi" />
@@ -51,7 +50,7 @@ export function ZombieCastle({ userId, mode, roomId }: { userId: string; mode: M
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer); }, []);
   useBlocker({ enableBeforeUnload: !!ownActive, shouldBlockFn: async ({ next }) => {
     if (!ownActive || next.pathname.startsWith("/castles/zombie") || next.pathname.startsWith("/battle/")) return false;
-    if (!window.confirm("Qrupu terk etmek isdeyirsiz?")) return true;
+    if (!window.confirm("Siz diger sehifelere kecmek ucun qrupu terk etmelisiz! Qrupu terk etmek isteyirsiz ?")) return true;
     try { await action({ data: { action: "leave", room: ownActive.room_id } }); await cache.invalidateQueries({ queryKey: ["zombie", userId] }); return false; }
     catch (e) { setMessage(e instanceof Error ? e.message : "Qrupu tərk etmək mümkün deyil."); return true; }
   } });
@@ -62,8 +61,8 @@ export function ZombieCastle({ userId, mode, roomId }: { userId: string; mode: M
       const result = await action({ data: input });
       if (result.message) setMessage(result.message);
       if (input.action === "chat") setBody("");
+      if (result.battle) { void cache.invalidateQueries({ queryKey: ["zombie", userId] }); void navigate({ to: "/battle/$id", params: { id: result.battle } }); return; }
       await Promise.all([cache.invalidateQueries({ queryKey: ["zombie", userId] }), cache.invalidateQueries({ queryKey: ["zombie-chat"] })]);
-      if (result.battle) await navigate({ to: "/battle/$id", params: { id: result.battle } });
       else if (result.room && ["create", "join", "accept"].includes(input.action)) await navigate({ to: "/castles/zombie/room/$id", params: { id: result.room } });
     } catch (e) { setMessage(e instanceof Error ? e.message : "Yenidən cəhd edin."); }
     finally { setBusy(false); }
