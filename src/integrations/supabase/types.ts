@@ -812,6 +812,48 @@ export type Database = {
           },
         ]
       }
+      player_big_castle: {
+        Row: {
+          chest: number | null
+          encounter_mob: string | null
+          message: string | null
+          user_id: string
+          x: number
+          y: number
+        }
+        Insert: {
+          chest?: number | null
+          encounter_mob?: string | null
+          message?: string | null
+          user_id: string
+          x?: number
+          y?: number
+        }
+        Update: {
+          chest?: number | null
+          encounter_mob?: string | null
+          message?: string | null
+          user_id?: string
+          x?: number
+          y?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_big_castle_encounter_mob_fkey"
+            columns: ["encounter_mob"]
+            isOneToOne: false
+            referencedRelation: "game_mobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_big_castle_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       player_castles: {
         Row: {
           coordinate: number
@@ -1487,6 +1529,7 @@ export type Database = {
         Returns: undefined
       }
       bank_withdraw: { Args: { _id: string }; Returns: undefined }
+      big_castle_tile: { Args: { _x: number; _y: number }; Returns: string }
       buy_avatar: { Args: { _avatar_id: string }; Returns: undefined }
       buy_clan: { Args: { _about: string; _name: string }; Returns: string }
       buy_consumable: { Args: { _id: string }; Returns: string }
@@ -1494,6 +1537,7 @@ export type Database = {
       buy_item: { Args: { _item: string }; Returns: undefined }
       buy_vip: { Args: { _days: number }; Returns: string }
       can_receive_mail: { Args: { _recipient: string }; Returns: boolean }
+      castle_big_action: { Args: { _action: string }; Returns: Json }
       castle_light_action: { Args: { _action: string }; Returns: Json }
       clan_action: {
         Args: {

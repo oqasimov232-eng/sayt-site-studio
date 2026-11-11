@@ -15,3 +15,21 @@ export const lightCastleAction = createServerFn({ method: "POST" }).middleware([
     if (error) throw new Error(error.message);
     return result as CastleState;
   });
+export type BigCastleState = { x: number; y: number; chest: number | null; mob: string | null; message: string | null; tiles: (string | null)[][] };
+export const readBigCastle = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const { data, error } = await context.supabase.from("player_big_castle").select("x,y,chest,encounter_mob,message").eq("user_id", context.userId).maybeSingle();
+  if (error) throw new Error("Qala məlumatları açılmadı.");
+  const x = data?.x ?? 1, y = data?.y ?? 1;
+  const tiles = await Promise.all([-1, 0, 1].map(dy => Promise.all([-1, 0, 1].map(async dx => {
+    const { data: t } = await context.supabase.rpc("big_castle_tile", { _x: x + dx, _y: y + dy });
+    return (t as string | null) ?? null;
+  }))));
+  return { x, y, chest: data?.chest ?? null, mob: data?.encounter_mob ?? null, message: data?.message ?? null, tiles } as BigCastleState;
+});
+export const bigCastleAction = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ action: z.enum(["enter", "up", "down", "left", "right", "search", "change", "attack"]) }))
+  .handler(async ({ data, context }) => {
+    const { data: result, error } = await context.supabase.rpc("castle_big_action", { _action: data.action });
+    if (error) throw new Error(error.message);
+    return result as { battle: string | null };
+  });

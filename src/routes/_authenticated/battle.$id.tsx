@@ -64,7 +64,7 @@ function Battle() {
         <b>Müdafie:</b>
         <select className="game-battle-select" value={def} onChange={(e) => setDef(Number(e.target.value))}>{defends.map((t, i) => <option key={t} value={i}>{t}</option>)}</select>
         <Button type="button" className="game-mob-attack" disabled={busy} onClick={hit}>Vur</Button>
-      </> : <BattleResult key={b.id} battle={b} lines={last?.lines ?? []} castleReturn={b.castle_origin === "light"} vip={!!(p as { vip_until?: string | null }).vip_until && new Date((p as { vip_until?: string }).vip_until!) > new Date()} levelUp={p.exp >= levelTotalExp(p.level) && p.exp - 16 < levelTotalExp(p.level) && p.level > 1 ? p.level : undefined} />}
+      </> : <BattleResult key={b.id} battle={b} lines={last?.lines ?? []} castleReturn={b.castle_origin === "light" || b.castle_origin === "big" ? b.castle_origin : null} vip={!!(p as { vip_until?: string | null }).vip_until && new Date((p as { vip_until?: string }).vip_until!) > new Date()} levelUp={p.exp >= levelTotalExp(p.level) && p.exp - 16 < levelTotalExp(p.level) && p.level > 1 ? p.level : undefined} />}
       {msg && <p role="status" className="game-flash">{msg}</p>}
       {b.status === "active" && <div className="wap-divider" />}
       {b.status === "active" && <i className="game-battle-hint">Qalib geldiyiniz halda tecrübe,Qızıl ve eşya qazanmaq şansınız var.</i>}

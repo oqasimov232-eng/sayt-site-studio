@@ -1,5 +1,6 @@
 import { createContext, useContext, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { isVip } from "@/lib/vip-rules";
 import { clanBadgesQuery } from "@/lib/clans-data";
@@ -17,9 +18,10 @@ export function VipPlayersProvider({ children }: { children: ReactNode }) {
 }
 export function PlayerName({ player, id, children }: { player?: { id?: string; login?: string; level?: number; side?: string; vip_until?: string | null } | null | undefined; id?: string | undefined; children?: ReactNode }) {
   const players = useContext(VipPlayers);
+  const navigate = useNavigate();
   const badges = useContext(ClanBadges);
   const badge = badges.get(id ?? player?.id ?? "");
   const until = player?.vip_until ?? players.get(id ?? player?.id ?? "");
   const side = player?.side === "vampir" ? "game-vampire-name" : "game-player-name";
-  return <span className={`${side}${isVip(until) ? " vip-nick" : ""}`}>{badge?.image_url && <img className="clan-name-emblem" src={badge.image_url} alt={badge.clan_name} />}{children ?? <>{player?.login}{player?.level !== undefined && <> [{player.level}]</>}</>}</span>;
+  return <span className={`${side}${isVip(until) ? " vip-nick" : ""}`}>{badge?.image_url && <img className="clan-name-emblem clan-name-emblem-link" role="link" tabIndex={0} src={badge.image_url} alt={badge.clan_name} onClick={e => { e.preventDefault(); e.stopPropagation(); void navigate({ to: "/clan/$id", params: { id: badge.clan_id } }); }} />}{children ?? <>{player?.login}{player?.level !== undefined && <> [{player.level}]</>}</>}</span>;
 }

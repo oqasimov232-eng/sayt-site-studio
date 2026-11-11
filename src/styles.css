@@ -578,3 +578,10 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .clan-emblem-catalog { display:flex; align-items:center; flex-wrap:wrap; padding:16px 0 4px; gap:2px; }
 .clan-emblem-button { display:inline-flex; align-items:center; gap:1px; padding:0; height:22px; border-radius:0; color:var(--foreground); }
 .clan-emblem-button img { width:20px; height:20px; object-fit:contain; }
+
+.clan-name-emblem-link { cursor:pointer; }
+.big-castle-map { display:grid; grid-template-columns:24px repeat(3,40px) 24px; grid-template-rows:24px repeat(3,40px) 24px; justify-content:center; align-items:center; justify-items:center; margin:8px auto; }
+.big-castle-map img.big-tile { width:40px; height:40px; display:block; }
+.big-castle-tile { position:relative; width:40px; height:40px; }
+.big-castle-tile.is-player::after { content:""; position:absolute; inset:12px; border-radius:50%; background:var(--destructive); border:2px solid var(--background); }
+.big-castle-arrow { color:var(--destructive); font-weight:bold; font-size:18px; background:none; border:0; cursor:pointer; padding:0; }

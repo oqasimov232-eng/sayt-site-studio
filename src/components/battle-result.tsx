@@ -24,7 +24,7 @@ function Health({ label, current, maximum }: { label: string; current: number; m
   </span></div>;
 }
 
-export function BattleResult({ battle: b, lines, levelUp, castleReturn = false, vip = false }: { battle: Result; lines: string[]; levelUp?: number | undefined; castleReturn?: boolean; vip?: boolean }) {
+export function BattleResult({ battle: b, lines, levelUp, castleReturn = null, vip = false }: { battle: Result; lines: string[]; levelUp?: number | undefined; castleReturn?: "light" | "big" | null; vip?: boolean }) {
   const [rewards, setRewards] = useState(false);
   const won = b.status === "won";
   const note = battleDropNotice(b.drop_note);
@@ -55,6 +55,6 @@ export function BattleResult({ battle: b, lines, levelUp, castleReturn = false, 
         {note && <div>{note}</div>}
       </div>
     </>}
-    {(rewards || !won) && <nav className="game-result-nav" aria-label="Döyüşdən sonra">{castleReturn ? <Link to="/castles/light/explore">Qalaya Qayıt</Link> : <Link to="/mobs">Vəhşi moblar</Link>}<Link to="/game">Ana səhifə</Link></nav>}
+    {(rewards || !won) && <nav className="game-result-nav" aria-label="Döyüşdən sonra">{castleReturn ? <Link to={castleReturn === "big" ? "/castles/big/explore" : "/castles/light/explore"}>Qalaya Qayıt</Link> : <Link to="/mobs">Vəhşi moblar</Link>}<Link to="/game">Ana səhifə</Link></nav>}
   </section>;
 }

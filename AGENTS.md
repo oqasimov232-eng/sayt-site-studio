@@ -35,3 +35,4 @@
 - Castle position and encounters use read-only player_castles with caller-locked RPC actions; reuse start_mob_battle and persist battle origin so rewards stay standard and castle return survives refreshes.
 - PlayerName and a shared VIP-status query style nicknames across game pages; chat/mail colors use a fixed enum checked in authenticated actions and database triggers so direct writes cannot bypass active VIP requirements.
 - Clan membership and currency mutations use caller-scoped SQL with clan/profile locks; leader checks protect administration, admin-only raster emblem catalogs retain retired images, and shared PlayerName badges render membership consistently.
+- Big Castle uses read-only player_big_castle with the deterministic SQL big_castle_tile map and caller-locked castle_big_action; chest/key state stays in the castle row, never in the bag, so rewards cannot be forged.
