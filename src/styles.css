@@ -179,6 +179,16 @@
 .game-row { min-height:29px; display:flex; align-items:center; gap:5px; padding:6px; border-bottom:1px dotted var(--wap-menu-border); color:var(--primary); font-weight:bold; }
 .game-row img { width:16px; height:16px; flex:none; object-fit:contain; }
 .game-row a { color:inherit; text-decoration:none; }
+.game-violations > summary { cursor:pointer; list-style:none; touch-action:manipulation; }
+.game-violations > summary::-webkit-details-marker { display:none; }
+.game-violations > summary:active { color:var(--game-link-pressed); }
+.game-violations > summary:focus-visible { outline:1px dotted var(--game-link-pressed); outline-offset:-2px; }
+.game-violations-arrow { margin-left:auto; font-size:18px; line-height:16px; }
+.game-violations[open] .game-violations-arrow { transform:rotate(90deg); }
+.game-violations-content { padding:0 6px; line-height:18px; overflow-wrap:anywhere; }
+.game-violations-content > p { margin:6px 0; }
+.game-violation { padding:7px 0; border-bottom:1px dotted var(--wap-menu-border); }
+.game-violation p { margin:3px 0; white-space:pre-wrap; }
 .game-menu-button { padding:0; min-height:0; height:auto; border:0; border-radius:0; color:inherit; font:inherit; justify-content:flex-start; white-space:normal; text-align:left; }
 .game-menu-button:hover { background:transparent; color:var(--primary); }
 .game-footer { background:var(--wap-dark) var(--game-footer-image) repeat; text-align:center; color:var(--wap-footer-text); padding:8px 4px; font-size:11px; line-height:14px; }

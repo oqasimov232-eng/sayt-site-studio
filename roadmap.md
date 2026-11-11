@@ -1,4 +1,5 @@
 # Tasks
+- [x] Hide early-revoked bans from profile violations while retaining admin audit history; style disclosure as a game menu row. Thirteen focused tests passed; build OK. Signed-in visual verification remains prohibited by the user.
 - [x] Expand real game information; add administrator-only public-chat clearing, reasoned chat/mail bans (1h, 3h, 1d, 3d, 1w), profile violation history and blocked-send explanations. Fifteen focused tests passed; database guards and permissions checked.
 - [ ] Verify new ban/clear/send/history flows in a signed-in account — blocked by user prohibition on agent sign-in.
 - [x] Correct faction colors; add administrator chat deletion/bans and audited mail review, pending forum approval, server-enforced profanity/advertising rejection with one-hour bans and admin notifications. Thirteen focused tests passed; six read-only PostgreSQL normalization cases passed.

@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { communicationBanSchema } from "./moderation-rules";
+import { communicationBanSchema, isProfileViolation } from "./moderation-rules";
 
 export const giveCommunicationBan = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator(communicationBanSchema).handler(async ({ data, context }) => {
@@ -24,7 +24,7 @@ export const readPlayerViolations = createServerFn({ method: "POST" }).middlewar
   .inputValidator(z.object({ player: z.string().uuid() })).handler(async ({ data, context }) => {
     const { data: rows, error } = await context.supabase.from("communication_bans").select("id,scope,duration_seconds,reason,created_at,until_at,revoked_at").eq("user_id", data.player).order("created_at", { ascending: false });
     if (error) throw new Error("Qayda pozuntuları açılmadı");
-    return { rows: rows ?? [], serverNow: Date.now() };
+    return { rows: (rows ?? []).filter(isProfileViolation), serverNow: Date.now() };
   });
 
 export const moderationAction = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])

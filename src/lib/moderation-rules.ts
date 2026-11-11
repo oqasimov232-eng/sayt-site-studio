@@ -15,3 +15,7 @@ export const communicationBanSchema = z.object({
 });
 export const banScopeLabel = (scope: string) => scope === "both" ? "Çat və şəxsi mesaj" : scope === "mail" ? "Şəxsi mesaj" : "Çat";
 export const banDurationLabel = (seconds: number) => banDurations.find(d => d.seconds === seconds)?.label ?? "1 saat";
+
+// Keep completed penalties visible, but omit penalties cancelled before expiry.
+export const isProfileViolation = (ban: { revoked_at: string | null; until_at: string }) =>
+  ban.revoked_at === null || Date.parse(ban.revoked_at) >= Date.parse(ban.until_at);

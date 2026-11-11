@@ -44,4 +44,4 @@
 - VIP Castle uses caller-locked persistent expeditions and atomic one-time reward claims; run-scoped item provenance permits only verified castle rewards to overflow bag capacity, and countdowns advance from server time.
 - Chat moderation runs in database insert triggers across all chat channels; rejected inserts return null so one-hour bans and admin alerts persist, while role-checked RPCs isolate mail audits and forum approval from ordinary owner reads.
 
-- Communication bans retain a public authenticated profile history, use admin-only reason/duration RPCs and database insert guards across chat and mail (including auto-replies); profile locks serialize bans with sends so client requests cannot bypass them.
+- Communication bans keep their admin audit records while the authenticated profile-history server function filters early revocations; admin-only RPCs and profile-locked insert guards protect chat/mail sends, including auto-replies.
