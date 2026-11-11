@@ -4,6 +4,8 @@ import { useState } from "react";
 import { GameShell } from "@/components/game-shell";
 import { profileQuery, gameHead } from "@/lib/game-data";
 import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { gameAssets } from "@/lib/game-assets";
 
 export const Route = createFileRoute("/_authenticated/vip")({
   loader: ({ context }) => context.queryClient.ensureQueryData(profileQuery(context.user.id)),
@@ -28,27 +30,30 @@ function Vip() {
   }
   const [days, setDays] = useState(1);
   const price = days === 1 ? 150 : 1500;
-  return <GameShell userId={user.id}><div className="shop-service-content">
-    <div className="wap-title">Vip istifadəçi ol</div>
-    {active && <p className="vip-exp-note">VIP aktivdir: {new Date(until!).toLocaleString("az-AZ", { timeZone: "Asia/Baku" })} tarixinədək</p>}
+  return <GameShell userId={user.id}><div className="vip-page">
+    <div className="vip-heading"><div className="wap-title">Vip istifadəçi ol</div></div>
+    <div className="wap-divider" />
+    <div className="vip-details">
     <div className="game-section-title">⭐ Vip istifadəçilərin xususiyyetleri</div>
     <div className="vip-perks">
-      <div><span className="dot" />Vip Nick: <span className="vip-nick">{p.login} [{p.level}]</span></div>
+      <div><span className="dot" />Vip Nick: <span className="vip-nick">{p.login}[{p.level}]</span></div>
       <div><span className="dot" />Tecrübe: <span className="vip-blue">+100%</span></div>
       <div><span className="dot" />Auto Bot Qalasına giriş: <span className="vip-blue">Pulsuz</span></div>
       <div><span className="dot" />Avatar: <span className="vip-blue">Pulsuz</span></div>
       <div><span className="dot" />Rengli yazı: <span className="vip-blue">Pulsuz</span></div>
     </div>
-    <div style={{ margin: "6px 4px" }}>Qiymet:<br />
-      <select value={days} onChange={e => setDays(Number(e.target.value))} aria-label="Qiymet">
+    <div className="vip-price"><b>Qiymet:</b><br />
+      <select className="wap-select" value={days} onChange={e => setDays(Number(e.target.value))} aria-label="Qiymet">
         <option value={1}>1 gün = 150 Brilliant</option>
         <option value={30}>1 ay = 1500 Brilliant</option>
       </select>
-      <button type="button" className="vip-buy" disabled={busy || p.brilliant < price} onClick={() => buy(days)}>Vip al</button>
+      <Button variant="wap" type="button" className="vip-buy" disabled={busy || p.brilliant < price} onClick={() => buy(days)}>Vip al</Button>
     </div>
+    {active && until && <p className="vip-exp-note">VIP aktivdir: {new Date(until).toLocaleString("az-AZ", { timeZone: "Asia/Baku" })} tarixinədək</p>}
     {msg && <p role="status" className="game-flash">{msg}</p>}
-    <div className="game-row"><Link to="/brilliant">Brilliant hesabını artır</Link></div>
-    <p>Netmoney (1 man = 💎 100)</p>
-    <p>Netcard (1 man = 💎 100)</p>
+    </div>
+    <div className="vip-topup"><Link className="wap-title" to="/brilliant">Brilliant hesabını artır</Link></div>
+    <div className="vip-tariff">Netmoney (1 man = <img src={gameAssets.diamond} alt="Brilliant" /> 100)</div>
+    <div className="vip-tariff">Netcard (1 man = <img src={gameAssets.diamond} alt="Brilliant" /> 100)</div>
   </div></GameShell>;
 }

@@ -1,3 +1,5 @@
+import { messageColorClass } from "@/lib/vip-rules";
+import { PlayerName } from "@/components/player-name";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { GameShell } from "@/components/game-shell";
@@ -19,8 +21,8 @@ function Inbox() {
     <div className="mail-head"><div className="wap-title">Size gelen mektublar</div></div>
     {list.length === 0 && <p className="mail-empty">Mesaj yoxdur.</p>}
     {list.map(d => <Link key={d.other.id} to="/mail/$id" params={{ id: d.other.id }} className="mail-dialog">
-      <span className={d.other.side === "vampir" ? "game-vampire-name" : "game-player-name"}>{d.other.login} [{d.other.level}]</span> <span className="mail-stamp">{mailStamp(d.last.created_at)}</span><br />
-      {d.last.sender_id === user.id && <span className="mail-mine" aria-label="Men yazdim">↩</span>}<b><SmileyText text={d.last.body.length > 40 ? `${d.last.body.slice(0, 40)} ...` : d.last.body} /></b>{d.unread > 0 && <span className="mail-unread"> (+{d.unread})</span>}
+      <PlayerName player={d.other} /> <span className="mail-stamp">{mailStamp(d.last.created_at)}</span><br />
+      {d.last.sender_id === user.id && <span className="mail-mine" aria-label="Men yazdim">↩</span>}<b className={messageColorClass(d.last.message_color)}><SmileyText text={d.last.body.length > 40 ? `${d.last.body.slice(0, 40)} ...` : d.last.body} /></b>{d.unread > 0 && <span className="mail-unread"> (+{d.unread})</span>}
     </Link>)}
   </GameShell>;
 }

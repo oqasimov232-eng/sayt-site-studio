@@ -2,9 +2,9 @@ import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
 type Person = { id: string; login: string; level: number; side: string } | null;
-export type MailRow = { id: string; sender_id: string; recipient_id: string; body: string; created_at: string; is_read: boolean; read_at: string | null; sender: Person; recipient: Person };
+export type MailRow = { id: string; sender_id: string; recipient_id: string; body: string; message_color?: string; created_at: string; is_read: boolean; read_at: string | null; sender: Person; recipient: Person };
 
-const select = "id,sender_id,recipient_id,body,created_at,is_read,read_at,sender:profiles!player_mail_sender_id_fkey(id,login,level,side),recipient:profiles!player_mail_recipient_id_fkey(id,login,level,side)";
+const select = "id,sender_id,recipient_id,body,message_color,created_at,is_read,read_at,sender:profiles!player_mail_sender_id_fkey(id,login,level,side),recipient:profiles!player_mail_recipient_id_fkey(id,login,level,side)";
 
 export const mailQuery = (me: string) => queryOptions({
   queryKey: ["mail", me], refetchInterval: 20000,

@@ -8,6 +8,7 @@ import { useLinkPress } from "@/components/wap";
 import { gameHead, profileQuery } from "@/lib/game-data";
 import { supabase } from "@/integrations/supabase/client";
 import moneybag from "@/assets/game-bank-moneybag.png.asset.json";
+import { PlayerName } from "@/components/player-name";
 
 const plans = [
   { id: "ani", name: "Ani Qazanc", pct: "1%", days: 1 },
@@ -107,7 +108,7 @@ function Bank() {
     <div className="wap-title">Bankdan istifadə edənlər ({active.length})</div>
     {active.length === 0 && <p className="game-inset">Hal hazırda heç kim bankdan istifadə etmir</p>}
     {active.map((d) => <div className="game-inset" key={d.id}>
-      <div>Qızıl qoyan şəxs: <Link to="/warrior" search={{ id: d.user_id }}>{d.profiles?.login}</Link> [{d.profiles?.level}]</div>
+      <div>Qızıl qoyan şəxs: <Link to="/warrior" search={{ id: d.user_id }}><PlayerName id={d.user_id} player={d.profiles} /></Link></div>
       <div>Bölmə: {planName(d.plan)}</div>
       <div>Məbləğ: {d.amount} qızıl</div>
       <div>Qazanc: {d.profit} qızıl</div>

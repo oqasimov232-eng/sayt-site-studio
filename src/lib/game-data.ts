@@ -20,7 +20,7 @@ export const onlineQuery = queryOptions({
 export const chatQuery = queryOptions({
   queryKey: ["chat"], refetchInterval: 5000,
   queryFn: async () => {
-    const { data, error } = await supabase.from("chat_messages").select("id,user_id,body,created_at,profiles(id,login,level,side)").order("created_at", { ascending: false }).limit(50);
+    const { data, error } = await supabase.from("chat_messages").select("id,user_id,body,message_color,created_at,profiles(id,login,level,side)").order("created_at", { ascending: false }).limit(50);
     if (error) throw error;
     return data;
   },
@@ -60,7 +60,7 @@ export const presenceQuery = (id: string) => queryOptions({
 export const arenaQuery = queryOptions({
   queryKey: ["arena"], refetchInterval: 10000,
   queryFn: async () => {
-    const { data, error } = await supabase.from("mob_battles").select("id,player_hp,player_max,mob_hp,mob_max,profiles(login,level),game_mobs(name,level)").eq("status", "active").order("created_at", { ascending: false });
+    const { data, error } = await supabase.from("mob_battles").select("id,user_id,player_hp,player_max,mob_hp,mob_max,profiles(login,level),game_mobs(name,level)").eq("status", "active").order("created_at", { ascending: false });
     if (error) throw error;
     return data;
   },

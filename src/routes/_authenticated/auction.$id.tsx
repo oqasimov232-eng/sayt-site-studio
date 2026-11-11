@@ -10,6 +10,7 @@ import { enhancedStat } from "@/lib/consumable-rules";
 import { RarityIcon } from "@/components/rarity-icon";
 import { supabase } from "@/integrations/supabase/client";
 import { gameAssets as a } from "@/lib/game-assets";
+import { PlayerName } from "@/components/player-name";
 
 export const Route = createFileRoute("/_authenticated/auction/$id")({
   loader: async ({ context, params }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(auctionLotQuery(params.id))]); },
@@ -55,7 +56,7 @@ function Lot() {
       </div>
     </div>
     <div className="game-item-block">
-      <div><b>Satıcı:</b> {data.seller}</div>
+      <div><b>Satıcı:</b> <PlayerName id={lot.seller_id}>{data.seller}</PlayerName></div>
       {pct > 0 && <div><b>Güclendirilibdir:</b> +{owned?.enhancement_count} ({pct}%)</div>}
     </div>
     <div className="wap-divider" />
@@ -68,7 +69,7 @@ function Lot() {
     {consumable && <><div className="game-item-block"><div><b>Haqqında:</b> {consumable.description}</div><div><b>Artırma:</b> {consumable.boost_pct}%</div>{consumable.kind === "stone" ? <div><b>Uğur şansı:</b> {consumable.success_pct}%</div> : <div><b>Müddət:</b> 3 saat</div>}</div><div className="wap-divider" /></>}
     <div className="game-item-block">
       <div><b>Qiymət:</b> {lot.min_price} - {lot.max_price} Qızıl</div>
-      <div><b>Cari təklif:</b> {lot.bid > 0 ? `${lot.bid} Qızıl (${data.bidder})` : "yoxdur"}</div>
+      <div><b>Cari təklif:</b> {lot.bid > 0 ? <>{lot.bid} Qızıl (<PlayerName id={lot.bidder_id ?? undefined}>{data.bidder}</PlayerName>)</> : "yoxdur"}</div>
       <div><b>Qalıb:</b> {timeLeft(lot.expires_at)}</div>
     </div>
     {err && <div role="alert" className="game-flash">{err}</div>}

@@ -295,6 +295,13 @@
       "when": 1794366756602,
       "tag": "0041_vip_status",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1794389810622,
+      "tag": "0042_vip_message_colors",
+      "breakpoints": true
     }
   ]
 }

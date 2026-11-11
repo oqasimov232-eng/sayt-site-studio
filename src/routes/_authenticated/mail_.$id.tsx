@@ -1,3 +1,8 @@
+import { useServerFn } from "@tanstack/react-start";
+import { communityAction } from "@/lib/community.functions";
+import { MessageColorSelect } from "@/components/message-color-select";
+import { isVip, messageColorClass, type MessageColor } from "@/lib/vip-rules";
+import { PlayerName } from "@/components/player-name";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -17,6 +22,9 @@ export const Route = createFileRoute("/_authenticated/mail_/$id")({
 
 function Dialog() {
   const { user } = Route.useRouteContext(); const { id } = Route.useParams(); const cache = useQueryClient();
+  const action = useServerFn(communityAction);
+  const { data: me } = useSuspenseQuery(profileQuery(user.id));
+  const [color, setColor] = useState<MessageColor>("normal");
   const { data: other } = useSuspenseQuery(profileQuery(id));
   const { data: all } = useSuspenseQuery(mailQuery(user.id));
   const { data: online } = useQuery(presenceQuery(id));
@@ -32,16 +40,17 @@ function Dialog() {
     e.preventDefault(); const text = body.trim(); if (!text || busy) return;
     if (id === user.id) { setError("Özünüzə məktub yaza bilməzsiniz"); return; }
     setBusy(true); setError(""); setNote("");
-    const { error: err } = await supabase.from("player_mail").insert({ sender_id: user.id, recipient_id: id, body: text.slice(0, 2000) });
+    try { await action({ data: { action: "mail", id, body: text.slice(0, 2000), color: isVip(me.vip_until) ? color : "normal" } }); }
+    catch (err) { setError(err instanceof Error ? err.message : "Məktub göndərilmədi"); setBusy(false); return; }
     setBusy(false);
-    if (err) { setError("Məktub göndərilmədi: bu oyunçu məktub qəbul etmir"); return; }
     setBody(""); sessionStorage.removeItem(`mail-draft:${user.id}:${id}`); setNote(`Sizin mektub ${other.login}, üçün gonderildi...`); await cache.invalidateQueries({ queryKey: ["mail", user.id] });
   };
   return <GameShell userId={user.id}>
     <div className="mail-chat">
-      <div className="mail-to"><img src={sendIcon.url} alt="" width={20} height={17} /> <Link to="/warrior" search={{ id }} className={other.side === "vampir" ? "game-vampire-name" : "game-player-name"}>{other.login} [{other.level}]</Link> ({online ? "Online" : "Offline"})</div>
+      <div className="mail-to"><img src={sendIcon.url} alt="" width={20} height={17} /> <Link to="/warrior" search={{ id }} className={other.side === "vampir" ? "game-vampire-name" : "game-player-name"}><PlayerName player={other} /></Link> ({online ? "Online" : "Offline"})</div>
       {block === "friends" ? <p className="mail-friends-only">{other.login} . Dostlardan məktub qəbul edir.</p> : block === "ignore" ? <p className="wap-error">Bu döyüşçü sizi iqnor edib.</p> : <form onSubmit={send}>
         <textarea aria-label="Mektub" className="mail-text" value={body} maxLength={2000} onChange={e => setBody(e.target.value)} />
+        <MessageColorSelect until={me.vip_until} value={color} onChange={setColor} />
         <div className="mail-send"><Link to="/smileys" search={{ mail: id }} className="mail-smiley-link" aria-label="Smaylikler" onClick={() => sessionStorage.setItem(`mail-draft:${user.id}:${id}`, body)}>🙂</Link><Button variant="wap" type="submit" disabled={busy}>Gönder</Button></div>
       </form>}
       <a href="#" role="button" className="mail-refresh" aria-busy={reloading} style={{ opacity: reloading ? 0.5 : 1 }} onClick={refresh}>🔄 Sehifeni Yenile</a>
@@ -51,7 +60,7 @@ function Dialog() {
     <div className="mail-list">
       {rows.length === 0 && <p>Mesaj yoxdur.</p>}
       {rows.map(m => <div key={m.id} className={m.sender_id === user.id ? "mail-bubble mail-bubble-mine" : "mail-bubble"}>
-        <div><SmileyText text={m.body} /></div>
+        <div className={messageColorClass(m.message_color)}><SmileyText text={m.body} /></div>
         {m.sender_id === user.id && <small className="mail-check">{m.is_read ? "✔✔" : "✔"}</small>}
       </div>)}
     </div>

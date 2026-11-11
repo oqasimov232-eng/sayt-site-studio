@@ -1,4 +1,6 @@
 # Tasks
+- [x] Complete VIP nickname styling across game pages, VIP-only chat/mail color selection, inline profile medals and reference VIP purchase layout; five focused permission tests passed.
+- [ ] Verify VIP colored chat/mail sending and exact appearance in a signed-in game — blocked by the user's prohibition on agent sign-in.
 - [x] Correct all five castle image crops, display encounter mob image and move castle return above homepage after rewards; crop inspection and 4 existing rule tests passed. Signed-in visual checks remain prohibited by the user.
 - [x] Activate existing castle menu link, copy original castle image crops and implement persistent Castle of Light (1–900), same-level encounters and standard battle return; 11 focused tests passed.
 - [x] Request castle publication to clan.az; build OK and owner-only read/RPC permissions confirmed.

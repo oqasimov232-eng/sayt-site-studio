@@ -1,3 +1,4 @@
+import { PlayerName } from "@/components/player-name";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -50,7 +51,7 @@ function Battle() {
   return <GameShell userId={user.id}>
     <div className="game-battle">
       {b.status === "active" && <>
-      <div className="game-battle-box"><Link to="/warrior" className="game-battle-nick">{p.login}</Link> [{p.level}]({b.player_hp}/{b.player_max})</div>
+      <div className="game-battle-box"><Link to="/warrior" className="game-battle-nick"><PlayerName player={p}>{p.login}</PlayerName></Link> [{p.level}]({b.player_hp}/{b.player_max})</div>
       {last?.lines[0] && <div className="game-battle-last">{last.lines[0]}</div>}
       <div className="game-battle-vs">vs</div>
       <div className="game-battle-box"><b>{mob?.name} [{mob?.level}]</b>({b.mob_hp}/{b.mob_max})</div>

@@ -1,3 +1,4 @@
+import { PlayerName } from "@/components/player-name";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/forum")({
 function Forum() {
   const { user } = Route.useRouteContext(); const s = Route.useSearch(); const navigate = Route.useNavigate(); const { data } = useSuspenseQuery(communityQuery(user.id)); const { run, busy, message } = useCommunityAction(user.id);
   const [title, setTitle] = useState(""); const [body, setBody] = useState(""); const [category, setCategory] = useState(0); const [q, setQ] = useState(s.q ?? "");
-  const author = (id: string) => data.players.find(p => p.id === id)?.login ?? "Döyüşçü";
+  const author = (id: string) => <PlayerName id={id} player={data.players.find(p => p.id === id)} />;
   const topic = data.topics.find(t => t.id === s.topic); const replies = data.replies.filter(r => r.topic_id === s.topic);
   const topicLink = (t: typeof data.topics[number]) => <div key={t.id} className="forum-topic-row"><Link to="/forum" search={{ topic: t.id }}>{t.title}</Link>[{data.replies.filter(r => r.topic_id === t.id).length}] {author(t.user_id)}</div>;
   return <GameShell userId={user.id}>

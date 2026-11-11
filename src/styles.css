@@ -518,13 +518,35 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .vip-badge { color: var(--primary); font-weight: 700; text-decoration: underline; }
 
 .wap-logo { width:auto; max-width:180px; height:36px; object-fit:contain; }
-.vip-perks { background:var(--wap-panel, #fcf6d4); border:1px solid #bcb6a0; padding:4px 6px; margin:4px; }
-.vip-perks div { margin:3px 0; }
-.vip-perks .dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #ffd27a, #b8661a); margin-right:5px; vertical-align:middle; }
-.vip-blue { color:#0b5bd3; font-weight:700; }
-.vip-nick { color:#1a8a1a; font-weight:700; text-decoration:underline; }
-.vip-buy { background:#c81e1e; color:#fff; border:none; border-radius:999px; padding:4px 18px; font-weight:700; margin-left:6px; }
-.vip-buy:disabled { opacity:.6; }
-.vip-medal { vertical-align:middle; width:27px; height:30px; margin-left:4px; }
-.vip-v { vertical-align:middle; width:16px; height:16px; margin-right:3px; }
-.vip-exp-note { font-size:12px; color:#0b5bd3; }
+:root { --vip-blue:#234da6; --vip-green:#087608; --vip-highlight:#f3f1ce; --vip-jewel-light:#ffeaaa; --vip-jewel-gold:#c97922; --vip-jewel-dark:#651b0a; --message-red:#d11a1a; --message-orange:#af5900; }
+.vip-heading { padding:18px 0; }
+.vip-heading .wap-title { margin:0 8px; }
+.vip-details { padding-top:32px; }
+.vip-details .game-section-title { margin:0; padding:6px; border-top:1px dotted var(--wap-title-border); border-bottom:1px dotted var(--wap-title-border); }
+.vip-perks { background:var(--game-light-panel) var(--game-texture) repeat; border:1px solid var(--game-light-panel-border); padding:8px 10px; margin:2px 3px; line-height:17px; }
+.vip-perks div { margin:0; }
+.vip-perks .dot { display:inline-block; width:12px; height:13px; border-radius:50%; background:radial-gradient(ellipse at 45% 35%, var(--vip-jewel-light) 12%, var(--vip-jewel-gold) 40%, var(--vip-jewel-dark) 70%); border:1px solid var(--game-light-panel-border); margin-right:5px; vertical-align:middle; }
+.vip-blue { color:var(--vip-blue); font-weight:normal; }
+.game-shell .vip-nick { color:var(--vip-green); font-weight:normal; text-decoration:underline !important; text-shadow:1px 1px 1px var(--vip-highlight), 0 0 2px var(--vip-green); }
+.vip-price { margin:0; }
+.vip-price .wap-select { display:block; width:172px; height:24px; }
+.vip-price .vip-buy { display:flex; width:98px; height:25px; margin:2px 0 0; }
+.vip-topup { padding:48px 0 16px; }
+.vip-topup .wap-title { display:block; color:var(--foreground); }
+.vip-tariff { padding:8px 6px; color:var(--primary); font-weight:bold; border-bottom:1px dotted var(--wap-menu-border); }
+.vip-tariff:last-child { border:0; padding-bottom:24px; }
+.vip-tariff img { display:inline-block; width:16px; height:16px; vertical-align:middle; }
+.game-profile-lines .vip-profile-row { display:flex; align-items:center; gap:3px; min-height:40px; flex-wrap:nowrap; }
+.vip-medal { display:inline-block; vertical-align:middle; width:36px; height:40px; max-width:none; flex:none; margin-left:4px; object-fit:contain; }
+.game-result-rewards img.vip-medal { width:36px; height:40px; }
+.vip-v { display:inline-block; vertical-align:middle; width:16px; height:16px; flex:none; margin-right:3px; }
+.vip-exp-note { font-size:12px; color:var(--vip-blue); }
+.message-color-picker { display:flex; flex-direction:column; align-items:flex-start; font-weight:bold; width:100%; }
+.message-color-picker .wap-select { width:172px; max-width:100%; font-weight:normal; }
+.game-chat-form .message-color-picker { margin:0 0 16px; }
+.mail-chat .message-color-picker { padding:4px 1%; }
+.message-color-normal { color:var(--foreground); }
+.message-color-red { color:var(--message-red); }
+.message-color-green { color:var(--vip-green); }
+.message-color-blue { color:var(--vip-blue); }
+.message-color-orange { color:var(--message-orange); }

@@ -1,3 +1,4 @@
+import { PlayerName } from "@/components/player-name";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { GameShell, GameRow } from "@/components/game-shell";
@@ -31,7 +32,7 @@ function Leaderboard() {
       <div className={`ranking-list${kind === "active" ? " ranking-active-list" : ""}`}>
         {rows.map((p, index) => <div key={p.id} className="ranking-player">
           {kind !== "active" && <span>{index + 1}) </span>}
-          <Link to="/warrior" search={{ id: p.id }} className={p.side === "vampir" ? "game-vampire-name" : "game-player-name"}>{p.login} [{p.level}]</Link>
+          <Link to="/warrior" search={{ id: p.id }} className={p.side === "vampir" ? "game-vampire-name" : "game-player-name"}><PlayerName player={p} /></Link>
           {kind !== "wins" && <span> ({rankingValue(kind, p.value)})</span>}
         </div>)}
         {rows.length === 0 && <p className="ranking-empty">Hələ nəticə yoxdur</p>}

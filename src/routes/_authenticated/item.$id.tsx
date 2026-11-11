@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { RarityIcon } from "@/components/rarity-icon";
 import { enhancedStat } from "@/lib/consumable-rules";
 import { itemFinder } from "@/lib/item-finder";
+import { PlayerName } from "@/components/player-name";
 
 type Search = { own?: string | undefined; from?: string | undefined };
 
@@ -68,8 +69,8 @@ function ItemPage() {
     </div>
     <div className="game-item-block">
       {!o && <div><b>Qiymet:</b> {it.price_gold} Qızıl</div>}
-      <div><b>Tapıb:</b> {itemFinder(o?.finder_id, o?.finderLogin)}</div>
-      <div><b>Mexsusdur:</b> {owner}</div>
+      <div><b>Tapıb:</b> <PlayerName id={o?.finder_id ?? undefined}>{itemFinder(o?.finder_id, o?.finderLogin)}</PlayerName></div>
+      <div><b>Mexsusdur:</b> <PlayerName id={o?.bound_to ?? undefined}>{owner}</PlayerName></div>
       {o && o.enhancement_pct > 0 && <div><b>Güclendirilibdir:</b> +{o.enhancement_count} ({o.enhancement_pct}%)</div>}
     </div>
     <div className="wap-divider" />

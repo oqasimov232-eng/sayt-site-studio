@@ -144,18 +144,21 @@ export type Database = {
           body: string
           created_at: string
           id: string
+          message_color: string
           user_id: string
         }
         Insert: {
           body: string
           created_at?: string
           id?: string
+          message_color?: string
           user_id: string
         }
         Update: {
           body?: string
           created_at?: string
           id?: string
+          message_color?: string
           user_id?: string
         }
         Relationships: [
@@ -852,6 +855,7 @@ export type Database = {
           created_at: string
           id: string
           is_read: boolean
+          message_color: string
           read_at: string | null
           recipient_id: string
           sender_id: string
@@ -861,6 +865,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_read?: boolean
+          message_color?: string
           read_at?: string | null
           recipient_id: string
           sender_id: string
@@ -870,6 +875,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_read?: boolean
+          message_color?: string
           read_at?: string | null
           recipient_id?: string
           sender_id?: string
