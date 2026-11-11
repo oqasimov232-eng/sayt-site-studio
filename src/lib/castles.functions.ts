@@ -20,7 +20,7 @@ export const readBigCastle = createServerFn({ method: "GET" }).middleware([requi
   const { data, error } = await context.supabase.from("player_big_castle").select("x,y,chest,encounter_mob,message").eq("user_id", context.userId).maybeSingle();
   if (error) throw new Error("Qala məlumatları açılmadı.");
   const x = data?.x ?? 1, y = data?.y ?? 1;
-  const tiles = await Promise.all([-1, 0, 1].map(dy => Promise.all([-1, 0, 1].map(async dx => {
+  const tiles = await Promise.all([-2, -1, 0, 1, 2].map(dy => Promise.all([-2, -1, 0, 1, 2].map(async dx => {
     const { data: t } = await context.supabase.rpc("big_castle_tile", { _x: x + dx, _y: y + dy });
     return (t as string | null) ?? null;
   }))));

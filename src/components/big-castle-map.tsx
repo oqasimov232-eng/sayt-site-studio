@@ -1,5 +1,11 @@
 import { Button } from "@/components/ui/button";
-import { CharacterFigure, type Layer } from "@/components/character-figure";
+import type { Layer } from "@/components/character-figure";
+import warrior from "@/assets/big/ui-warrior.png.asset.json";
+import upIcon from "@/assets/big/ui-up.png.asset.json";
+import downIcon from "@/assets/big/ui-down.png.asset.json";
+import leftIcon from "@/assets/big/ui-left.png.asset.json";
+import rightIcon from "@/assets/big/ui-right.png.asset.json";
+const arrowIcons = { up: upIcon.url, down: downIcon.url, left: leftIcon.url, right: rightIcon.url };
 
 const icons = import.meta.glob("/src/assets/big/t*.asset.json", { eager: true, import: "default" }) as Record<string, { url: string }>;
 const tileUrl = (tile: string) => Object.entries(icons).find(([path]) => path.endsWith(`/t${tile}.png.asset.json`))?.[1].url;
@@ -11,27 +17,28 @@ export function BigCastleMap({ tiles, layers, avatar, busy, encounter, onAction 
   onAction: (action: MapAction, searchAfter?: boolean) => void;
 }) {
   const directions = [
-    { action: "up" as const, label: "Yuxarı", rx: 1, ry: 0 },
-    { action: "left" as const, label: "Sol", rx: 0, ry: 1 },
-    { action: "right" as const, label: "Sağ", rx: 2, ry: 1 },
-    { action: "down" as const, label: "Aşağı", rx: 1, ry: 2 },
+    { action: "up" as const, label: "Yuxarı", rx: 2, ry: 1 },
+    { action: "left" as const, label: "Sol", rx: 1, ry: 2 },
+    { action: "right" as const, label: "Sağ", rx: 3, ry: 2 },
+    { action: "down" as const, label: "Aşağı", rx: 2, ry: 3 },
   ];
   return <div className="big-castle-map" aria-label="Big Castle xəritəsi">
     <div className="big-castle-terrain">
       {tiles.map((row, ry) => row.map((tile, rx) => {
         const direction = directions.find(d => d.rx === rx && d.ry === ry);
         const searchable = tile && tile !== "empty" && tile !== "12";
-        const reachable = (rx === 1 && ry === 1) || Boolean(direction);
-        const image = tile && tile !== "empty" ? <img className="big-tile" src={tileUrl(tile)} alt={names[tile] ?? "Maneə"} /> : null;
+        const reachable = (rx === 2 && ry === 2) || Boolean(direction);
+        const shown = tile ?? "16";
+        const image = shown !== "empty" ? <img className="big-tile" src={tileUrl(shown)} alt={names[shown] ?? "Maneə"} /> : null;
         return <div key={`${rx}-${ry}`} className="big-castle-tile">
-          {searchable && reachable ? <Button variant="ghost" className="big-castle-object" disabled={busy || encounter} aria-label={`${names[tile]} axtar`} onClick={() => onAction(direction?.action ?? "search", Boolean(direction))}>{image}</Button> : image}
+          {searchable && reachable ? <Button variant="ghost" className="big-castle-object" disabled={busy || encounter} aria-label={`${names[tile] ?? "Maneə"} axtar`} onClick={() => onAction(direction?.action ?? "search", Boolean(direction))}>{image}</Button> : image}
         </div>;
       }))}
     </div>
-    <div className="big-castle-player"><CharacterFigure layers={layers} avatar={avatar} /></div>
+    <img className="big-castle-player" src={warrior.url} alt="Döyüşçü" width={30} height={30} />
     {directions.map(({ action, label, rx, ry }) => {
       const tile = tiles[ry]?.[rx];
-      return tile && tile !== "12" && !encounter ? <Button key={action} variant="ghost" className={`big-castle-arrow big-castle-arrow-${action}`} disabled={busy} aria-label={label} title={label} onClick={() => onAction(action)}><span aria-hidden="true" /></Button> : null;
+      return tile === "empty" && !encounter ? <Button key={action} variant="ghost" className={`big-castle-arrow big-castle-arrow-${action}`} disabled={busy} aria-label={label} title={label} onClick={() => onAction(action)}><img src={arrowIcons[action]} alt="" width={40} height={40} /></Button> : null;
     })}
   </div>;
 }
