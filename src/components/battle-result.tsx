@@ -5,6 +5,7 @@ import { battleDropNotice, battleHealth, finalStrike } from "@/lib/battle-result
 import { rarityClass, rarityText } from "@/lib/items-data";
 import { RarityIcon } from "@/components/rarity-icon";
 import experienceIcon from "@/assets/battle-experience.png.asset.json";
+import vipMedal from "@/assets/vip-medal.png.asset.json";
 import coinIcon from "@/assets/battle-coin.png.asset.json";
 
 type Result = {
@@ -23,7 +24,7 @@ function Health({ label, current, maximum }: { label: string; current: number; m
   </span></div>;
 }
 
-export function BattleResult({ battle: b, lines, levelUp, castleReturn = false }: { battle: Result; lines: string[]; levelUp?: number | undefined; castleReturn?: boolean }) {
+export function BattleResult({ battle: b, lines, levelUp, castleReturn = false, vip = false }: { battle: Result; lines: string[]; levelUp?: number | undefined; castleReturn?: boolean; vip?: boolean }) {
   const [rewards, setRewards] = useState(false);
   const won = b.status === "won";
   const note = battleDropNotice(b.drop_note);
@@ -41,7 +42,8 @@ export function BattleResult({ battle: b, lines, levelUp, castleReturn = false }
       {won && <Button variant="ghost" className="game-result-rewards-link" onClick={() => setRewards(true)}><span aria-hidden="true">✔</span> Əldə etdikləriniz</Button>}
     </> : <>
       <div className="game-result-rewards">
-        <div><img src={experienceIcon.url} alt="" /> Təcrübə: +16</div>
+        <div><img src={experienceIcon.url} alt="" /> Təcrübə: +{vip ? 32 : 16}{vip && <img className="vip-medal" src={vipMedal.url} alt="VIP" />}</div>
+        {vip && <div className="vip-exp-note">Siz VIP istifadəçisi olduğunuza görə 32 təcrübə qazanırsınız</div>}
         <div><img src={coinIcon.url} alt="" /> Qızıl: +10</div>
       </div>
       {levelUp && <div className="game-result-victory game-result-level">Təbriklər! Siz {levelUp} səviyyəyə keçdiniz!</div>}

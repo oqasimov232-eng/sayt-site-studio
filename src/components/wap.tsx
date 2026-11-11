@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import logo from "@/assets/klan-logo.png.asset.json";
+import logo from "@/assets/clan-horse-logo.png.asset.json";
+import registerLogo from "@/assets/clan-register-logo.png.asset.json";
 
 export function useLinkPress() {
   const clearPress = (event: ReactPointerEvent<HTMLElement>) => {
@@ -23,7 +24,7 @@ export function useLinkPress() {
 export function WapLogo({ registration = false }: { registration?: boolean }) {
   return (
     <div className="wap-header">
-      <img className={registration ? "wap-register-logo" : "wap-logo"} src={logo.url} alt="CLAN.AZ" />
+      <img className={registration ? "wap-register-logo" : "wap-logo"} src={registration ? registerLogo.url : logo.url} alt="CLAN.AZ" />
     </div>
   );
 }

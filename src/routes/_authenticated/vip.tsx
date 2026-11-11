@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { GameShell } from "@/components/game-shell";
 import { profileQuery, gameHead } from "@/lib/game-data";
 import { supabase } from "@/integrations/supabase/client";
@@ -27,20 +26,29 @@ function Vip() {
     await cache.invalidateQueries({ queryKey: ["profile", user.id] });
     setBusy(false);
   }
+  const [days, setDays] = useState(1);
+  const price = days === 1 ? 150 : 1500;
   return <GameShell userId={user.id}><div className="shop-service-content">
     <div className="wap-title">Vip istifadəçi ol</div>
-    {active ? <p className="vip-badge">★ VIP aktivdir: {new Date(until!).toLocaleString("az-AZ")} tarixinədək</p> : <p>Sizin VIP statusunuz yoxdur.</p>}
-    <div className="wap-divider" />
-    <p>VIP imtiyazları:</p>
-    <p>• Moblardan 2 qat təcrübə (16 yox, 32)</p>
-    <p>• Avatarlar 0 Brilliant</p>
-    <p>• Profildə VIP nişanı</p>
-    <p>• Vip Qalasına giriş (tezliklə)</p>
-    <div className="wap-divider" />
-    <p>1 gün — 150 Brilliant <Button variant="ghost" className="game-text-link" disabled={busy || p.brilliant < 150} onClick={() => buy(1)}>Vip al</Button></p>
-    <p>1 ay — 1500 Brilliant <Button variant="ghost" className="game-text-link" disabled={busy || p.brilliant < 1500} onClick={() => buy(30)}>Vip al</Button></p>
-    <p>Sizin balans: {p.brilliant} Brilliant</p>
+    {active && <p className="vip-exp-note">VIP aktivdir: {new Date(until!).toLocaleString("az-AZ", { timeZone: "Asia/Baku" })} tarixinədək</p>}
+    <div className="game-section-title">⭐ Vip istifadəçilərin xususiyyetleri</div>
+    <div className="vip-perks">
+      <div><span className="dot" />Vip Nick: <span className="vip-nick">{p.login} [{p.level}]</span></div>
+      <div><span className="dot" />Tecrübe: <span className="vip-blue">+100%</span></div>
+      <div><span className="dot" />Auto Bot Qalasına giriş: <span className="vip-blue">Pulsuz</span></div>
+      <div><span className="dot" />Avatar: <span className="vip-blue">Pulsuz</span></div>
+      <div><span className="dot" />Rengli yazı: <span className="vip-blue">Pulsuz</span></div>
+    </div>
+    <div style={{ margin: "6px 4px" }}>Qiymet:<br />
+      <select value={days} onChange={e => setDays(Number(e.target.value))} aria-label="Qiymet">
+        <option value={1}>1 gün = 150 Brilliant</option>
+        <option value={30}>1 ay = 1500 Brilliant</option>
+      </select>
+      <button type="button" className="vip-buy" disabled={busy || p.brilliant < price} onClick={() => buy(days)}>Vip al</button>
+    </div>
     {msg && <p role="status" className="game-flash">{msg}</p>}
-    <div className="game-row"><Link to="/brilliant">Brilliant Hesabını artır</Link></div>
+    <div className="game-row"><Link to="/brilliant">Brilliant hesabını artır</Link></div>
+    <p>Netmoney (1 man = 💎 100)</p>
+    <p>Netcard (1 man = 💎 100)</p>
   </div></GameShell>;
 }
