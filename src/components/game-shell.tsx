@@ -16,6 +16,7 @@ import { useZombieDeparture } from "./zombie-access-guard";
 import { gameHeartbeat } from "@/lib/game-time.functions";
 import { bakuClock } from "@/lib/game-time";
 import { useServerFn } from "@tanstack/react-start";
+import { LanguageSwitch, useT } from "@/lib/i18n";
 
 export function GameShell({ userId, children }: { userId: string; children: ReactNode }) {
   const { data: p } = useSuspenseQuery(profileQuery(userId));
@@ -27,6 +28,7 @@ export function GameShell({ userId, children }: { userId: string; children: Reac
   const navigate = useNavigate();
   const cache = useQueryClient();
   const departure = useZombieDeparture();
+  const t = useT();
   const heartbeat = useServerFn(gameHeartbeat);
   useEffect(() => {
     const beat = async () => {
@@ -50,10 +52,10 @@ export function GameShell({ userId, children }: { userId: string; children: Reac
     <div className="game-exp"><span>{levelPercent(p.level, p.exp)}%</span><progress aria-label="Təcrübə" value={levelPercent(p.level, p.exp)} max={100} /></div>
     {children}
     <footer className="game-footer">
-      <nav aria-label="Oyun keçidləri" className="game-footer-nav"><Link to="/game">[Menu]</Link><Link to="/search" search={{}}>[Axtarış]</Link><Link to="/forum" search={{}}>[Forum]</Link><Link to="/settings" search={{}}>[Qurğular]</Link></nav>
+      <nav aria-label="Oyun keçidləri" className="game-footer-nav"><Link to="/game">{t("[Menu]")}</Link><Link to="/search" search={{}}>{t("[Axtarış]")}</Link><Link to="/forum" search={{}}>{t("[Forum]")}</Link><Link to="/settings" search={{}}>{t("[Qurğular]")}</Link></nav>
       <div className="game-footer-clock">◷ {time}</div>
-      <Button variant="ghost" className="game-exit" onClick={async () => { if (!await departure()) return; await supabase.rpc("player_offline"); await supabase.auth.signOut(); await navigate({ to: "/" }); }}>Çıxış ({p.login})</Button>
-      <div className="game-footer-language">Türkce: <span className="underline">türkce</span></div>
+      <Button variant="ghost" className="game-exit" onClick={async () => { if (!await departure()) return; await supabase.rpc("player_offline"); await supabase.auth.signOut(); await navigate({ to: "/" }); }}>{t("Çıxış")} ({p.login})</Button>
+      <LanguageSwitch className="game-footer-language" />
       <div>Sciript name: Qanlı efsane(modern version)</div>
       <strong>© CLAN.AZ {new Date().getFullYear()}</strong>
     </footer>
