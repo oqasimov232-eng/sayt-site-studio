@@ -673,5 +673,7 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .zombie-invite-list { padding-top:18px; }
 .daily-quest { padding-bottom:6px; }
 .daily-quest-reward { color:var(--wap-gold-text, #9a6b00); }
+.daily-quest-gold { display:inline-flex; align-items:center; gap:2px; white-space:nowrap; vertical-align:middle; }
+.daily-quest-gold img { display:inline-block; background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important; mix-blend-mode:multiply; }
 .daily-quest-progress { display:inline-block; width:150px; height:4px; background:var(--muted); vertical-align:middle; }
 .daily-quest-progress span { display:block; height:100%; background:var(--primary); }

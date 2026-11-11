@@ -23,7 +23,7 @@ function Quests() {
       const count = data.completers.filter(c => c.quest === q.key).length;
       return <div key={q.key} className="daily-quest"><div className="wap-divider" />
         <div><b>Tapşırıq:</b> {q.kind === "mobs" ? <Link to="/mobs">{q.text}</Link> : <Link to="/castles/light">{q.text}</Link>}</div>
-        <div><b>Hədiyyə:</b> <span className="daily-quest-reward">({q.gold > 0 ? <>{q.gold} <img src={gameAssets.coin} alt="" width={14} height={14} />Qızıl</> : <>{q.exp} Təcrübə</>})</span></div>
+        <div><b>Hədiyyə:</b> <span className="daily-quest-reward">({q.gold > 0 ? <>{q.gold} <span className="daily-quest-gold"><img src={gameAssets.coin} alt="" width={14} height={14} /> Qızıl</span></> : <>{q.exp} Təcrübə</>})</span></div>
         <div className="daily-quest-progress"><span style={{ width: `${pct}%` }} /></div> {value}/{q.target} ({pct}%)
         <div><b>Tapşırığı keçənlər:</b> {count}</div>
       </div>;
