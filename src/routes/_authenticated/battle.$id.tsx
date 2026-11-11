@@ -1,12 +1,13 @@
 import { PlayerName } from "@/components/player-name";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { GameShell } from "@/components/game-shell";
 import { gameHead, profileQuery } from "@/lib/game-data";
 import { supabase } from "@/integrations/supabase/client";
 import { levelTotalExp } from "@/lib/level";
 import { Button } from "@/components/ui/button";
+import { zombieSeconds } from "@/lib/zombie-rules";
 import { BattleResult } from "@/components/battle-result";
 
 const battleQuery = (id: string) => queryOptions({
@@ -36,6 +37,8 @@ function Battle() {
   const cache = useQueryClient();
   const [att, setAtt] = useState(0); const [def, setDef] = useState(0);
   const [busy, setBusy] = useState(false); const [msg, setMsg] = useState("");
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { if (b?.castle_origin !== "zombie" || b.status !== "active") return; const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer); }, [b?.castle_origin, b?.status]);
   if (!b) return <GameShell userId={user.id}><p className="game-inset">Döyüş tapılmadı.</p></GameShell>;
   const mob = b.game_mobs as { name: string; level: number } | null;
   const last = ((b.log as Round[]) ?? [])[0];
@@ -58,13 +61,14 @@ function Battle() {
       {last?.lines[1] && <div className="game-battle-last">{last.lines[1]}</div>}
       </>}
       {b.status === "active" ? <>
+        {b.castle_origin === "zombie" && <div>Zerbe atmaq üçün {zombieSeconds(b.zombie_hit_deadline, now)} san. vaxtınız var!</div>}
         <div className="game-battle-round">Raund: {b.round}</div>
         <b>Hucum:</b>
         <select className="game-battle-select" value={att} onChange={(e) => setAtt(Number(e.target.value))}>{attacks.map((t, i) => <option key={t} value={i}>{t}</option>)}</select>
         <b>Müdafie:</b>
         <select className="game-battle-select" value={def} onChange={(e) => setDef(Number(e.target.value))}>{defends.map((t, i) => <option key={t} value={i}>{t}</option>)}</select>
         <Button type="button" className="game-mob-attack" disabled={busy} onClick={hit}>Vur</Button>
-      </> : <BattleResult key={b.id} battle={b} lines={last?.lines ?? []} castleReturn={b.castle_origin === "light" || b.castle_origin === "big" ? b.castle_origin : null} vip={!!(p as { vip_until?: string | null }).vip_until && new Date((p as { vip_until?: string }).vip_until!) > new Date()} levelUp={p.exp >= levelTotalExp(p.level) && p.exp - 16 < levelTotalExp(p.level) && p.level > 1 ? p.level : undefined} />}
+      </> : <BattleResult key={b.id} battle={b} lines={last?.lines ?? []} castleReturn={b.castle_origin === "light" || b.castle_origin === "big" || b.castle_origin === "zombie" ? b.castle_origin : null} zombieRoom={b.zombie_room_id} vip={!!p.vip_until && new Date(p.vip_until) > new Date()} levelUp={p.exp >= levelTotalExp(p.level) && p.exp - 16 < levelTotalExp(p.level) && p.level > 1 ? p.level : undefined} />}
       {msg && <p role="status" className="game-flash">{msg}</p>}
       {b.status === "active" && <div className="wap-divider" />}
       {b.status === "active" && <i className="game-battle-hint">Qalib geldiyiniz halda tecrübe,Qızıl ve eşya qazanmaq şansınız var.</i>}

@@ -337,6 +337,20 @@
       "when": 1794396811926,
       "tag": "0047_big_castle_search_adjacent",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1794398016620,
+      "tag": "0048_zombie_castle_groups_battles_rewards",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1794398357524,
+      "tag": "0049_zombie_result_lock_order",
+      "breakpoints": true
     }
   ]
 }

@@ -24,7 +24,7 @@ function Health({ label, current, maximum }: { label: string; current: number; m
   </span></div>;
 }
 
-export function BattleResult({ battle: b, lines, levelUp, castleReturn = null, vip = false }: { battle: Result; lines: string[]; levelUp?: number | undefined; castleReturn?: "light" | "big" | null; vip?: boolean }) {
+export function BattleResult({ battle: b, lines, levelUp, castleReturn = null, zombieRoom, vip = false }: { battle: Result; lines: string[]; levelUp?: number | undefined; castleReturn?: "light" | "big" | "zombie" | null; zombieRoom?: string | null; vip?: boolean }) {
   const [rewards, setRewards] = useState(false);
   const won = b.status === "won";
   const note = battleDropNotice(b.drop_note);
@@ -55,6 +55,6 @@ export function BattleResult({ battle: b, lines, levelUp, castleReturn = null, v
         {note && <div>{note}</div>}
       </div>
     </>}
-    {(rewards || !won) && <nav className="game-result-nav" aria-label="Döyüşdən sonra">{castleReturn ? <Link to={castleReturn === "big" ? "/castles/big/explore" : "/castles/light/explore"}>Qalaya Qayıt</Link> : <Link to="/mobs">Vəhşi moblar</Link>}<Link to="/game">Ana səhifə</Link></nav>}
+    {(rewards || !won) && <nav className="game-result-nav" aria-label="Döyüşdən sonra">{castleReturn === "zombie" && zombieRoom ? <Link to="/castles/zombie/room/$id" params={{ id: zombieRoom }}>Zombie Castle davam et</Link> : castleReturn ? <Link to={castleReturn === "big" ? "/castles/big/explore" : "/castles/light/explore"}>Qalaya Qayıt</Link> : <Link to="/mobs">Vəhşi moblar</Link>}<Link to="/game">Ana səhifə</Link></nav>}
   </section>;
 }

@@ -715,6 +715,8 @@ export type Database = {
           round: number
           status: string
           user_id: string
+          zombie_hit_deadline: string | null
+          zombie_room_id: string | null
         }
         Insert: {
           castle_coordinate?: number | null
@@ -735,6 +737,8 @@ export type Database = {
           round?: number
           status?: string
           user_id: string
+          zombie_hit_deadline?: string | null
+          zombie_room_id?: string | null
         }
         Update: {
           castle_coordinate?: number | null
@@ -755,6 +759,8 @@ export type Database = {
           round?: number
           status?: string
           user_id?: string
+          zombie_hit_deadline?: string | null
+          zombie_room_id?: string | null
         }
         Relationships: [
           {
@@ -769,6 +775,13 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mob_battles_zombie_room_id_fkey"
+            columns: ["zombie_room_id"]
+            isOneToOne: false
+            referencedRelation: "zombie_rooms"
             referencedColumns: ["id"]
           },
         ]
@@ -1476,6 +1489,183 @@ export type Database = {
         }
         Relationships: []
       }
+      zombie_chat: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          room_id: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          room_id: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          room_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "zombie_chat_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "zombie_rooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "zombie_chat_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      zombie_invites: {
+        Row: {
+          created_at: string
+          id: string
+          recipient_id: string
+          room_id: string
+          sender_id: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          recipient_id: string
+          room_id: string
+          sender_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          recipient_id?: string
+          room_id?: string
+          sender_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "zombie_invites_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "zombie_invites_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "zombie_rooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "zombie_invites_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      zombie_members: {
+        Row: {
+          active: boolean
+          deadline: string | null
+          joined_at: string
+          points: number
+          room_id: string
+          user_id: string
+        }
+        Insert: {
+          active?: boolean
+          deadline?: string | null
+          joined_at?: string
+          points?: number
+          room_id: string
+          user_id: string
+        }
+        Update: {
+          active?: boolean
+          deadline?: string | null
+          joined_at?: string
+          points?: number
+          room_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "zombie_members_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "zombie_rooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "zombie_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      zombie_rooms: {
+        Row: {
+          capacity: number
+          created_at: string
+          difficulty: string
+          id: string
+          join_deadline: string
+          leader_id: string
+          name: string
+          remaining: number
+          stage: number
+          status: string
+        }
+        Insert: {
+          capacity: number
+          created_at?: string
+          difficulty: string
+          id?: string
+          join_deadline?: string
+          leader_id: string
+          name: string
+          remaining?: number
+          stage?: number
+          status?: string
+        }
+        Update: {
+          capacity?: number
+          created_at?: string
+          difficulty?: string
+          id?: string
+          join_deadline?: string
+          leader_id?: string
+          name?: string
+          remaining?: number
+          stage?: number
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "zombie_rooms_leader_id_fkey"
+            columns: ["leader_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -1629,6 +1819,20 @@ export type Database = {
         Args: { _about: string; _birth: string; _gender: string; _name: string }
         Returns: undefined
       }
+      zombie_action: {
+        Args: {
+          _action: string
+          _body?: string
+          _box?: number
+          _capacity?: number
+          _difficulty?: string
+          _name?: string
+          _room?: string
+          _target?: string
+        }
+        Returns: Json
+      }
+      zombie_expire: { Args: never; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "user"

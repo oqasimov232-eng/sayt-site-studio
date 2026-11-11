@@ -1,4 +1,6 @@
 # Tasks
+- [x] Implement Zombie Castle from the supplied videos: entry, groups, invitations, room chat, arena, standard battles, points and reward boxes; original assets and extracted fence checked at phone/desktop sizes, 17 focused tests passed.
+- [ ] Verify Zombie Castle signed-in flow and exact appearance — blocked by the user's prohibition on agent sign-in.
 - [x] Replace Big Castle red-dot map with video-style green terrain, equipped central warrior, directional touch squares and direct obstacle clicks; update entrance copy without Brilliant or opening-hour restrictions.
 - [ ] Verify updated Big Castle movement, obstacle search and battle return in the game — blocked by the user's prohibition on agent sign-in.
 - [x] Restore homepage shadow header and shared logo sizing; revert exit/city nickname styling and make chat X address the sender. Homepage logo checked at phone and desktop sizes without signing in.

@@ -15,7 +15,7 @@ function Castles() {
   return <GameShell userId={user.id}><div className="castle-list"><h1 className="wap-title">Qorxulu Qalalar</h1>
     {castles.map((castle, i) => <div className="castle-list-band" key={castle.name}><div className="castle-list-row">
       <img src={castle.image} alt={castle.name} width={70} height={37} />
-      <div><div>{castle.name}</div>{i === 0 ? <Link to="/castles/light">Qalaya giriş</Link> : i === 1 ? <Link to="/castles/big">Qalaya giriş</Link> : <Button variant="ghost" className="game-text-link" onClick={() => toast("Bu qala hələ hazır deyil")}>Qalaya giriş</Button>}</div>
+      <div><div>{castle.name}</div>{i === 0 ? <Link to="/castles/light">Qalaya giriş</Link> : i === 1 ? <Link to="/castles/big">Qalaya giriş</Link> : i === 2 ? <Link to="/castles/zombie">Qalaya giriş</Link> : <Button variant="ghost" className="game-text-link" onClick={() => toast("Bu qala hələ hazır deyil")}>Qalaya giriş</Button>}</div>
     </div></div>)}
   </div></GameShell>;
 }
