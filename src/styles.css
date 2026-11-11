@@ -642,8 +642,21 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .zombie-enemy-first { left:168px; width:32px; height:42px; }
 .zombie-enemy-second { left:208px; width:32px; height:42px; }
 .zombie-gifts-title { display:block; border-top:1px solid var(--wap-rule); padding:8px 0 3px; }
-.zombie-gift { display:flex; justify-content:flex-start; gap:0; width:calc(100% - 6px); height:52px; margin:2px 3px; padding:0; border:1px solid var(--game-light-panel-border); border-radius:0; background:var(--background) var(--game-texture) repeat; color:var(--foreground); font:13px Arial,sans-serif; }
+.zombie-gift { display:flex; justify-content:flex-start; gap:0; width:calc(100% - 6px); min-height:52px; height:auto; margin:2px 3px; padding:0; border:1px solid var(--game-light-panel-border); border-radius:0; background:var(--background) var(--game-texture) repeat; color:var(--foreground); font:13px Arial,sans-serif; }
 .zombie-gift img { width:50px; height:50px; object-fit:contain; }
 .zombie-gift:disabled { opacity:1; }
+.zombie-gift-description { display:flex; flex:1; min-width:0; flex-direction:column; gap:3px; padding:4px 6px; text-align:left; white-space:normal; overflow-wrap:anywhere; line-height:16px; }
+.vip-castle { line-height:16px; }
+.vip-castle-intro { padding-top:0; padding-bottom:18px; }
+.vip-castle-intro .castle-entry { padding-top:24px; }
+.vip-castle-scheme { padding:0 0 8px; }
+.vip-castle-scheme label, .vip-castle-scheme b { display:block; }
+.vip-castle-scheme .wap-select { display:block; width:71%; height:24px; }
+.vip-castle-scheme .wap-btn { width:98px; height:25px; margin-top:8px; }
+.vip-castle-progress { text-align:center; padding:10px 3px 22px; }
+.vip-castle-progress p { margin:0 0 12px; }
+.vip-castle-progress .wap-btn { width:230px; max-width:100%; }
+.vip-castle-cooldown { padding-top:24px; }
+.vip-castle-denied { padding:18px 3px; text-align:center; }
 .zombie-history-copy { padding:18px 3px; }
 .zombie-invite-list { padding-top:18px; }

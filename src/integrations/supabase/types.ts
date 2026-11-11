@@ -1048,6 +1048,7 @@ export type Database = {
           rarity: string
           stats: Json | null
           user_id: string
+          vip_castle_run_id: string | null
         }
         Insert: {
           bound_to?: string | null
@@ -1064,6 +1065,7 @@ export type Database = {
           rarity?: string
           stats?: Json | null
           user_id: string
+          vip_castle_run_id?: string | null
         }
         Update: {
           bound_to?: string | null
@@ -1080,6 +1082,7 @@ export type Database = {
           rarity?: string
           stats?: Json | null
           user_id?: string
+          vip_castle_run_id?: string | null
         }
         Relationships: [
           {
@@ -1101,6 +1104,13 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_items_vip_castle_run_id_fkey"
+            columns: ["vip_castle_run_id"]
+            isOneToOne: false
+            referencedRelation: "vip_castle_runs"
             referencedColumns: ["id"]
           },
         ]
@@ -1489,6 +1499,50 @@ export type Database = {
         }
         Relationships: []
       }
+      vip_castle_runs: {
+        Row: {
+          claimed_at: string | null
+          finishes_at: string
+          id: string
+          item_count: number
+          level: number
+          next_entry_at: string
+          reward_items: Json
+          started_at: string
+          user_id: string
+        }
+        Insert: {
+          claimed_at?: string | null
+          finishes_at?: string
+          id?: string
+          item_count: number
+          level: number
+          next_entry_at?: string
+          reward_items?: Json
+          started_at?: string
+          user_id: string
+        }
+        Update: {
+          claimed_at?: string | null
+          finishes_at?: string
+          id?: string
+          item_count?: number
+          level?: number
+          next_entry_at?: string
+          reward_items?: Json
+          started_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vip_castle_runs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       zombie_chat: {
         Row: {
           body: string
@@ -1820,6 +1874,7 @@ export type Database = {
         Args: { _about: string; _birth: string; _gender: string; _name: string }
         Returns: undefined
       }
+      vip_castle_action: { Args: { _action?: string }; Returns: Json }
       zombie_action: {
         Args: {
           _action: string

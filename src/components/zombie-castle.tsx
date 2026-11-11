@@ -91,7 +91,7 @@ export function ZombieCastle({ userId, mode, roomId }: { userId: string; mode: M
           {mode === "room" ? <h2 className="wap-title">Qrupda Olanlar</h2> : <b>Qrupda olanlar:</b>}
           <div className="zombie-members">{members.map(m => <div key={m.user_id}><PlayerName player={m.profiles} />{mode === "info" && <> (Xal:{m.points})</>}</div>)}</div>
           {mode === "room" && room.status === "waiting" && own?.active ? chatForm : null}
-          {(mode === "info" || room.status === "closed" || !own?.active) && <><b className="zombie-gifts-title">Hediyyeler:</b>{zombieBoxes.map((b, i) => <Button key={b.number} variant="ghost" className="zombie-gift" disabled={busy || !own || own.points < b.cost} onClick={() => run({ action: "box", room: room.id, box: b.number })}><img src={boxImages[i]?.url} alt={`${b.number} nömrəli qutu`} /><span>= ({b.cost} Xal)</span></Button>)}</>}
+          {(mode === "info" || room.status === "closed" || !own?.active) && <><b className="zombie-gifts-title">Hediyyeler:</b>{zombieBoxes.map((b, i) => <Button key={b.number} variant="ghost" className="zombie-gift" disabled={busy || !own || own.points < b.cost} onClick={() => run({ action: "box", room: room.id, box: b.number })}><img src={boxImages[i]?.url} alt={`${b.number} nömrəli qutu`} /><span className="zombie-gift-description"><span>= ({b.cost} Xal)</span><span>{b.reward}</span></span></Button>)}</>}
         </>}
       </>}
       {mode !== "room" && <GameRow><Link to="/castles/zombie/room/$id" params={{ id: room.id }}>➜ Zombie Castle</Link></GameRow>}

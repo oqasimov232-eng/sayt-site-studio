@@ -1,4 +1,6 @@
 # Tasks
+- [x] Implement VIP Castle entry, ten-hour automatic expedition, 24-hour cooldown and protected one-time rewards; add Zombie Castle box reward descriptions. Nineteen focused tests passed; account-level appearance and reward collection remain unverified under the no-sign-in rule.
+- [ ] Verify VIP Castle inside an account — blocked by the user's prohibition on agent sign-in.
 - [x] Add caller-only admin position selection with neutral status and bright blue shared nickname styling; two focused tests passed and build OK; authenticated verification prohibited by the user.
 - [x] Apply global Zombie Castle exit confirmation, including typed addresses and battle results; use server time for clock/presence, separate conflicting mail/profile cache keys and restore plain item-detail nicknames (consumables already plain); 20 focused tests and signed-out page check passed.
 - [ ] Verify new Zombie Castle departure confirmation and tablet activity inside an account — blocked by the user's prohibition on agent sign-in.

@@ -358,6 +358,20 @@
       "when": 1794402236595,
       "tag": "0050_admin_neutral_position",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1794403373921,
+      "tag": "0051_vip_castle_timed_expeditions",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1794403477508,
+      "tag": "0052_vip_castle_read_only_grants",
+      "breakpoints": true
     }
   ]
 }

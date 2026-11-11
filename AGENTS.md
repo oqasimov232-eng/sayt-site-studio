@@ -41,3 +41,4 @@
 - Zombie Castle departure is guarded at the root using fresh caller-scoped membership and exact own-room/battle paths, so full-page loads and battle results cannot bypass confirmation.
 - Presence displays use server time and distinct boolean-mail/detail query keys; force the Baku h23 clock to avoid device-clock and cache-shape errors.
 - Admin position changes use a caller-only role-checked SQL function; neutral transitions require an admin caller and target, while shared PlayerName styling gives neutral precedence over VIP coloring.
+- VIP Castle uses caller-locked persistent expeditions and atomic one-time reward claims; run-scoped item provenance permits only verified castle rewards to overflow bag capacity, and countdowns advance from server time.
