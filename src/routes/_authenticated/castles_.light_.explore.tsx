@@ -38,6 +38,7 @@ function Explore() {
     <div><b>Dayandığınız Kordinat-</b>{c.mob && c.previous !== null ? c.previous : c.coordinate}</div>
     {c.mob && <div><b>Yolunuz {c.previous !== null && c.coordinate < c.previous ? "geriyə" : "ireliye"} Kordinat-</b>{c.coordinate}</div>}
     {c.mob ? <div className="castle-encounter">
+      {mob?.image_url && <img className="castle-mob-image" src={mob.image_url} alt={mob.name} width={44 * (mob.image_scale ?? 100) / 100} height={44 * (mob.image_scale ?? 100) / 100} />}
       {mob && <div><Link to="/mob/$id" params={{ id: mob.id }}>{mob.name}</Link><b>[{mob.level}]</b> sizin qarşınızı kəsdi.</div>}
       <Button className="game-mob-attack" disabled={busy || !mob} onClick={() => run("attack")}>Hucum et</Button>
       <Button variant="ghost" className="game-text-link castle-change" disabled={busy} onClick={() => run("change")}>Semtini Dəyiş</Button>

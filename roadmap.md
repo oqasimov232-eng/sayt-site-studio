@@ -1,4 +1,5 @@
 # Tasks
+- [x] Correct all five castle image crops, display encounter mob image and move castle return above homepage after rewards; crop inspection and 4 existing rule tests passed. Signed-in visual checks remain prohibited by the user.
 - [x] Activate existing castle menu link, copy original castle image crops and implement persistent Castle of Light (1–900), same-level encounters and standard battle return; 11 focused tests passed.
 - [x] Request castle publication to clan.az; build OK and owner-only read/RPC permissions confirmed.
 - [ ] Verify castle play and exact appearance while signed in — blocked by user's no-sign-in instruction; no account/session used.
