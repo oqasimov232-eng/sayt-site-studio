@@ -514,3 +514,5 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .castle-encounter a { color:var(--primary); font-weight:bold; }
 .castle-encounter .game-mob-attack { margin:2px 0 0; width:98px; min-width:98px; }
 .castle-change { display:block; margin:14px auto 0; line-height:16px; }
+
+.vip-badge { color: var(--primary); font-weight: 700; text-decoration: underline; }

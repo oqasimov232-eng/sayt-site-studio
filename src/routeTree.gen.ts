@@ -50,6 +50,7 @@ import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedShopRouteImport } from './routes/_authenticated/shop'
 import { Route as AuthenticatedSmileysRouteImport } from './routes/_authenticated/smileys'
 import { Route as AuthenticatedStaffRouteImport } from './routes/_authenticated/staff'
+import { Route as AuthenticatedVipRouteImport } from './routes/_authenticated/vip'
 import { Route as AuthenticatedWarriorRouteImport } from './routes/_authenticated/warrior'
 import { Route as AuthenticatedAuctionIdRouteImport } from './routes/_authenticated/auction.$id'
 import { Route as AuthenticatedBattleIdRouteImport } from './routes/_authenticated/battle.$id'
@@ -275,6 +276,11 @@ const AuthenticatedStaffRoute = AuthenticatedStaffRouteImport.update({
   path: '/staff',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedVipRoute = AuthenticatedVipRouteImport.update({
+  id: '/vip',
+  path: '/vip',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedWarriorRoute = AuthenticatedWarriorRouteImport.update({
   id: '/warrior',
   path: '/warrior',
@@ -382,6 +388,7 @@ export interface FileRoutesByFullPath {
   '/shop': typeof AuthenticatedShopRoute
   '/smileys': typeof AuthenticatedSmileysRoute
   '/staff': typeof AuthenticatedStaffRoute
+  '/vip': typeof AuthenticatedVipRoute
   '/warrior': typeof AuthenticatedWarriorRoute
   '/auction/$id': typeof AuthenticatedAuctionIdRoute
   '/battle/$id': typeof AuthenticatedBattleIdRoute
@@ -436,6 +443,7 @@ export interface FileRoutesByTo {
   '/shop': typeof AuthenticatedShopRoute
   '/smileys': typeof AuthenticatedSmileysRoute
   '/staff': typeof AuthenticatedStaffRoute
+  '/vip': typeof AuthenticatedVipRoute
   '/warrior': typeof AuthenticatedWarriorRoute
   '/auction/$id': typeof AuthenticatedAuctionIdRoute
   '/battle/$id': typeof AuthenticatedBattleIdRoute
@@ -492,6 +500,7 @@ export interface FileRoutesById {
   '/_authenticated/shop': typeof AuthenticatedShopRoute
   '/_authenticated/smileys': typeof AuthenticatedSmileysRoute
   '/_authenticated/staff': typeof AuthenticatedStaffRoute
+  '/_authenticated/vip': typeof AuthenticatedVipRoute
   '/_authenticated/warrior': typeof AuthenticatedWarriorRoute
   '/_authenticated/auction/$id': typeof AuthenticatedAuctionIdRoute
   '/_authenticated/battle/$id': typeof AuthenticatedBattleIdRoute
@@ -548,6 +557,7 @@ export interface FileRouteTypes {
     | '/shop'
     | '/smileys'
     | '/staff'
+    | '/vip'
     | '/warrior'
     | '/auction/$id'
     | '/battle/$id'
@@ -602,6 +612,7 @@ export interface FileRouteTypes {
     | '/shop'
     | '/smileys'
     | '/staff'
+    | '/vip'
     | '/warrior'
     | '/auction/$id'
     | '/battle/$id'
@@ -657,6 +668,7 @@ export interface FileRouteTypes {
     | '/_authenticated/shop'
     | '/_authenticated/smileys'
     | '/_authenticated/staff'
+    | '/_authenticated/vip'
     | '/_authenticated/warrior'
     | '/_authenticated/auction/$id'
     | '/_authenticated/battle/$id'
@@ -966,6 +978,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStaffRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/vip': {
+      id: '/_authenticated/vip'
+      path: '/vip'
+      fullPath: '/vip'
+      preLoaderRoute: typeof AuthenticatedVipRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/warrior': {
       id: '/_authenticated/warrior'
       path: '/warrior'
@@ -1103,6 +1122,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedShopRoute: typeof AuthenticatedShopRoute
   AuthenticatedSmileysRoute: typeof AuthenticatedSmileysRoute
   AuthenticatedStaffRoute: typeof AuthenticatedStaffRoute
+  AuthenticatedVipRoute: typeof AuthenticatedVipRoute
   AuthenticatedWarriorRoute: typeof AuthenticatedWarriorRoute
   AuthenticatedBattleIdRoute: typeof AuthenticatedBattleIdRoute
   AuthenticatedCastlesLightRoute: typeof AuthenticatedCastlesLightRoute
@@ -1155,6 +1175,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedShopRoute: AuthenticatedShopRoute,
   AuthenticatedSmileysRoute: AuthenticatedSmileysRoute,
   AuthenticatedStaffRoute: AuthenticatedStaffRoute,
+  AuthenticatedVipRoute: AuthenticatedVipRoute,
   AuthenticatedWarriorRoute: AuthenticatedWarriorRoute,
   AuthenticatedBattleIdRoute: AuthenticatedBattleIdRoute,
   AuthenticatedCastlesLightRoute: AuthenticatedCastlesLightRoute,

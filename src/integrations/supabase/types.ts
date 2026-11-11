@@ -1023,6 +1023,7 @@ export type Database = {
           rank_points: number
           referrer: string | null
           side: string
+          vip_until: string | null
           wins: number
         }
         Insert: {
@@ -1057,6 +1058,7 @@ export type Database = {
           rank_points?: number
           referrer?: string | null
           side?: string
+          vip_until?: string | null
           wins?: number
         }
         Update: {
@@ -1091,6 +1093,7 @@ export type Database = {
           rank_points?: number
           referrer?: string | null
           side?: string
+          vip_until?: string | null
           wins?: number
         }
         Relationships: []
@@ -1248,6 +1251,7 @@ export type Database = {
       buy_consumable: { Args: { _id: string }; Returns: string }
       buy_energy: { Args: { _amount: number }; Returns: undefined }
       buy_item: { Args: { _item: string }; Returns: undefined }
+      buy_vip: { Args: { _days: number }; Returns: string }
       can_receive_mail: { Args: { _recipient: string }; Returns: boolean }
       castle_light_action: { Args: { _action: string }; Returns: Json }
       clear_my_mail: { Args: never; Returns: undefined }
@@ -1266,6 +1270,7 @@ export type Database = {
         Returns: boolean
       }
       ignore_player: { Args: { _target: string }; Returns: undefined }
+      is_vip: { Args: { _uid: string }; Returns: boolean }
       level_bonus_total: { Args: { _lvl: number }; Returns: number }
       login_available: { Args: { _login: string }; Returns: boolean }
       mail_block_reason: { Args: { _recipient: string }; Returns: string }

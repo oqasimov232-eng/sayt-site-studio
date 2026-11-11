@@ -288,6 +288,13 @@
       "when": 1794323700444,
       "tag": "0040_castle_read_only_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1794366756602,
+      "tag": "0041_vip_status",
+      "breakpoints": true
     }
   ]
 }
