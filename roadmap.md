@@ -1,4 +1,5 @@
 # Tasks
+- [x] Add caller-only admin position selection with neutral status and bright blue shared nickname styling; two focused tests passed and build OK; authenticated verification prohibited by the user.
 - [x] Apply global Zombie Castle exit confirmation, including typed addresses and battle results; use server time for clock/presence, separate conflicting mail/profile cache keys and restore plain item-detail nicknames (consumables already plain); 20 focused tests and signed-out page check passed.
 - [ ] Verify new Zombie Castle departure confirmation and tablet activity inside an account — blocked by the user's prohibition on agent sign-in.
 - [x] Implement Zombie Castle from the supplied videos: entry, groups, invitations, room chat, arena, standard battles, points and reward boxes; original assets and extracted fence checked at phone/desktop sizes, 17 focused tests passed.

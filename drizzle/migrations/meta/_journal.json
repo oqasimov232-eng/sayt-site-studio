@@ -351,6 +351,13 @@
       "when": 1794398357524,
       "tag": "0049_zombie_result_lock_order",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1794402236595,
+      "tag": "0050_admin_neutral_position",
+      "breakpoints": true
     }
   ]
 }

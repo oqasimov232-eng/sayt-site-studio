@@ -65,6 +65,8 @@
   --wap-pill: #e3d9b0;
   --wap-gold: #E1B530;
   --wap-logo: #e01b1b;
+  --game-neutral: #008cff;
+  --game-neutral-glow: #65c7ff;
   --gradient-blood: linear-gradient(180deg, oklch(0.2 0.05 22), oklch(0.12 0.015 20));
   --shadow-ember: 0 0 24px -6px color-mix(in oklab, var(--primary) 60%, transparent);
 }
@@ -186,6 +188,7 @@
 .game-footer-language { margin-top:16px; margin-bottom:4px; font-weight:bold; }
 .game-player-name { color:var(--game-player); }
 .game-vampire-name { color:var(--game-vampire); }
+.game-shell .game-neutral-name, .game-shell .game-neutral-name.vip-nick { color:var(--game-neutral); text-shadow:0 0 2px var(--game-neutral-glow); }
 .game-stat { color:var(--game-stat); }
 .game-damage { color:var(--game-damage); }
 .game-health { color:var(--game-health); }

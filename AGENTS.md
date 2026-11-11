@@ -40,3 +40,4 @@
 - Zombie Castle uses read-only group tables and caller-locked SQL actions; standard mob battle triggers enforce hit deadlines and award points once, while shared views reuse original raster references across room pages.
 - Zombie Castle departure is guarded at the root using fresh caller-scoped membership and exact own-room/battle paths, so full-page loads and battle results cannot bypass confirmation.
 - Presence displays use server time and distinct boolean-mail/detail query keys; force the Baku h23 clock to avoid device-clock and cache-shape errors.
+- Admin position changes use a caller-only role-checked SQL function; neutral transitions require an admin caller and target, while shared PlayerName styling gives neutral precedence over VIP coloring.

@@ -1686,6 +1686,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_set_position: { Args: { _side: string }; Returns: undefined }
       allocate_bonus: {
         Args: { _n: number; _stat: string }
         Returns: undefined
