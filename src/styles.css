@@ -580,8 +580,27 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .clan-emblem-button img { width:20px; height:20px; object-fit:contain; }
 
 .clan-name-emblem-link { cursor:pointer; }
-.big-castle-map { display:grid; grid-template-columns:24px repeat(3,40px) 24px; grid-template-rows:24px repeat(3,40px) 24px; justify-content:center; align-items:center; justify-items:center; margin:8px auto; }
+:root { --castle-grass:#127a24; --castle-grass-image:url("/__l5e/assets-v1/85063d82-1633-44f9-a937-5f53fa9af095/big-castle-grass.jpg"); --castle-arrow:#da171b; --castle-arrow-shadow:0 1px 3px #473c28; --castle-arrow-pressed:color-mix(in srgb, var(--game-link-pressed) 28%, transparent); }
+.big-castle-intro { padding-bottom:22px; }
+.big-castle-clock { margin-top:18px; }
+.big-castle-intro .castle-entry { padding-top:25px; }
+.big-castle-map { position:relative; width:200px; max-width:100%; aspect-ratio:1; margin:0 auto; background:var(--castle-grass) var(--castle-grass-image) repeat; }
+.big-castle-terrain { position:absolute; inset:40px; display:grid; grid-template-columns:repeat(3,40px); grid-template-rows:repeat(3,40px); }
 .big-castle-map img.big-tile { width:40px; height:40px; display:block; }
 .big-castle-tile { position:relative; width:40px; height:40px; }
-.big-castle-tile.is-player::after { content:""; position:absolute; inset:12px; border-radius:50%; background:var(--destructive); border:2px solid var(--background); }
-.big-castle-arrow { color:var(--destructive); font-weight:bold; font-size:18px; background:none; border:0; cursor:pointer; padding:0; }
+.big-castle-object { display:block; width:40px; height:40px; padding:0; border:0; border-radius:0; background:transparent; }
+.big-castle-object:hover { background:transparent; }
+.big-castle-object:active { background:var(--castle-arrow-pressed); }
+.big-castle-player { position:absolute; top:80px; left:84px; width:32px; height:40px; pointer-events:none; }
+.big-castle-player .game-figure-frame { transform:scale(.32,.25); transform-origin:top left; background:transparent; mix-blend-mode:multiply; }
+.big-castle-arrow { position:absolute; width:40px; height:40px; padding:0; border:0; border-radius:0; background:transparent; pointer-events:none; }
+.big-castle-arrow:hover, .big-castle-arrow:active { background:var(--castle-arrow-pressed); }
+.big-castle-arrow span { display:block; width:0; height:0; border:6px solid transparent; filter:drop-shadow(var(--castle-arrow-shadow)); pointer-events:auto; }
+.big-castle-arrow-up { top:40px; left:80px; align-items:flex-end; }
+.big-castle-arrow-up span { border-bottom-color:var(--castle-arrow); }
+.big-castle-arrow-down { top:120px; left:80px; align-items:flex-start; }
+.big-castle-arrow-down span { border-top-color:var(--castle-arrow); }
+.big-castle-arrow-left { top:80px; left:40px; justify-content:flex-end; }
+.big-castle-arrow-left span { border-right-color:var(--castle-arrow); }
+.big-castle-arrow-right { top:80px; left:120px; justify-content:flex-start; }
+.big-castle-arrow-right span { border-left-color:var(--castle-arrow); }

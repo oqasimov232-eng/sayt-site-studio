@@ -1,4 +1,6 @@
 # Tasks
+- [x] Replace Big Castle red-dot map with video-style green terrain, equipped central warrior, directional touch squares and direct obstacle clicks; update entrance copy without Brilliant or opening-hour restrictions.
+- [ ] Verify updated Big Castle movement, obstacle search and battle return in the game — blocked by the user's prohibition on agent sign-in.
 - [x] Restore homepage shadow header and shared logo sizing; revert exit/city nickname styling and make chat X address the sender. Homepage logo checked at phone and desktop sizes without signing in.
 - [x] Implement clan creation, membership, leader tools, treasury, private clan chat and admin emblem catalog from saved references; five focused price/name/capacity tests passed.
 - [ ] Verify clan creation, leader actions, emblem upload and chat addressing in a signed-in game — blocked by the user's prohibition on agent sign-in.
