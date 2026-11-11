@@ -63,7 +63,7 @@ export function ZombieCastle({ userId, mode, roomId }: { userId: string; mode: M
       if (input.action === "chat") setBody("");
       if (result.battle) { void cache.invalidateQueries({ queryKey: ["zombie", userId] }); void navigate({ to: "/battle/$id", params: { id: result.battle } }); return; }
       await Promise.all([cache.invalidateQueries({ queryKey: ["zombie", userId] }), cache.invalidateQueries({ queryKey: ["zombie-chat"] })]);
-      else if (result.room && ["create", "join", "accept"].includes(input.action)) await navigate({ to: "/castles/zombie/room/$id", params: { id: result.room } });
+      if (result.room && ["create", "join", "accept"].includes(input.action)) await navigate({ to: "/castles/zombie/room/$id", params: { id: result.room } });
     } catch (e) { setMessage(e instanceof Error ? e.message : "Yenidən cəhd edin."); }
     finally { setBusy(false); }
   }
