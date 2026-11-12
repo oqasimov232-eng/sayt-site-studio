@@ -705,3 +705,7 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .daily-quest-gold img { display:inline-block; background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important; mix-blend-mode:multiply; }
 .daily-quest-progress { display:inline-block; width:150px; height:4px; background:var(--muted); vertical-align:middle; }
 .daily-quest-progress span { display:block; height:100%; background:var(--primary); }
+.pvp-attack-box{display:flex;justify-content:center;padding:8px 4px}
+.pvp-attack-wrap{display:flex;flex-direction:column;align-items:center;width:100%}
+.pvp-attack-btn{min-width:250px;padding:7px 28px;border-radius:999px;border:3px solid oklch(0.8 0.15 75);background:linear-gradient(180deg,oklch(0.5 0.17 28),oklch(0.3 0.12 25));color:oklch(0.98 0 0);font-size:20px;box-shadow:0 2px 3px oklch(0 0 0 / .4);cursor:pointer}
+.pvp-attack-btn:disabled{opacity:.6;cursor:default}
