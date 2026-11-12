@@ -403,7 +403,19 @@
 .pvp-room-member { display:flex; align-items:center; flex-wrap:wrap; gap:4px; padding:4px 6px; line-height:20px; }
 .pvp-room-links { padding:5px 6px; line-height:22px; overflow-wrap:anywhere; }
 .pvp-room-form { align-items:flex-start; }
-.pvp-room-form input { max-width:100%; }
+.pvp-room-form input { max-width:100%; width:100%; font-size:15px; padding:6px; }
+.pvp-room-member { font-size:15px; padding:6px 8px; border-bottom:1px solid var(--border); }
+.pvp-room-member .game-result-meter { flex:1 1 100%; }
+.pvp-room-member progress { width:100%; height:12px; }
+.pvp-timer { margin:6px; padding:8px; border:1px solid var(--game-gold, var(--border)); background:var(--accent); color:var(--accent-foreground); font-size:14px; font-weight:bold; text-align:center; }
+.pvp-center { display:flex; justify-content:center; padding:8px; }
+.pvp-pill { display:inline-block; min-width:60%; padding:10px 22px; border-radius:999px; background:var(--destructive); color:var(--destructive-foreground); font-size:16px; font-weight:bold; text-align:center; }
+.pvp-pill-link { font-size:15px; font-weight:bold; padding:6px 14px; }
+.pvp-group-title { margin:8px 6px 2px; padding:6px 12px; border-radius:999px; background:var(--primary); color:var(--primary-foreground); font-size:15px; font-weight:bold; }
+.pvp-big { font-size:15px; line-height:30px; text-align:center; }
+.pvp-strike { font-size:15px; }
+.pvp-strike .game-battle-select { font-size:15px; padding:6px; width:100%; }
+.pvp-strike .game-battle-last { font-size:15px; font-weight:bold; }
 
 .rarity-blue { background-color:var(--rarity-icon-blue) !important; }
 .rarity-green { background-color:var(--rarity-icon-green) !important; }
