@@ -400,22 +400,23 @@
 .game-battle-result a { text-decoration:none; color:var(--primary); font-weight:bold; }
 .game-battle-win { color:var(--wap-win); font-size:18px; font-weight:bold; }
 .game-battle-lose { color:var(--wap-lose); font-size:18px; font-weight:bold; }
-.pvp-room-member { display:flex; align-items:center; flex-wrap:wrap; gap:4px; padding:4px 6px; line-height:20px; }
-.pvp-room-links { padding:5px 6px; line-height:22px; overflow-wrap:anywhere; }
-.pvp-room-form { align-items:flex-start; }
-.pvp-room-form input { max-width:100%; width:100%; font-size:15px; padding:6px; }
-.pvp-room-member { font-size:15px; padding:6px 8px; border-bottom:1px solid var(--border); }
-.pvp-room-member .game-result-meter { flex:1 1 100%; }
-.pvp-room-member progress { width:100%; height:12px; }
-.pvp-timer { margin:6px; padding:8px; border:1px solid var(--game-gold, var(--border)); background:var(--accent); color:var(--accent-foreground); font-size:14px; font-weight:bold; text-align:center; }
-.pvp-center { display:flex; justify-content:center; padding:8px; }
-.pvp-pill { display:inline-block; min-width:60%; padding:10px 22px; border-radius:999px; background:var(--destructive); color:var(--destructive-foreground); font-size:16px; font-weight:bold; text-align:center; }
-.pvp-pill-link { font-size:15px; font-weight:bold; padding:6px 14px; }
-.pvp-group-title { margin:8px 6px 2px; padding:6px 12px; border-radius:999px; background:var(--primary); color:var(--primary-foreground); font-size:15px; font-weight:bold; }
-.pvp-big { font-size:15px; line-height:30px; text-align:center; }
-.pvp-strike { font-size:15px; }
-.pvp-strike .game-battle-select { font-size:15px; padding:6px; width:100%; }
-.pvp-strike .game-battle-last { font-size:15px; font-weight:bold; }
+.pvp-room-member { display:flex; align-items:center; gap:3px; padding:6px 10px; margin:6px 3px; font-size:13px; }
+.pvp-room-links { padding:6px 0 2px; line-height:18px; overflow-wrap:anywhere; }
+.pvp-room-form { padding:0; }
+.pvp-room-form input { width:48%; }
+.pvp-timer { padding:4px 0; color:var(--wap-note); font-size:12px; }
+.pvp-group-title { margin:14px 8px 8px; padding:4px 3px; }
+.pvp-chat-line { padding:4px 0; border-top:1px solid var(--wap-title-border); }
+.pvp-strike-title { align-self:stretch; text-align:center; color:var(--primary); font-weight:bold; font-size:13px; margin-bottom:22px; }
+.pvp-strike-line { align-self:stretch; padding:8px 0; border-bottom:1px solid var(--wap-title-border); font-size:13px; }
+.pvp-strike-member { padding:4px 4px 2px; font-weight:bold; }
+.pvp-hp { width:94px; height:12px; border:1px solid var(--battle-health-border); margin:2px 0; }
+.pvp-hp progress { display:block; appearance:none; width:100%; height:100%; border:0; background:var(--battle-health-lost); }
+.pvp-hp progress::-webkit-progress-bar { background:var(--battle-health-lost); }
+.pvp-hp progress::-webkit-progress-value { background:var(--battle-health-remaining); }
+.pvp-hp progress::-moz-progress-bar { background:var(--battle-health-remaining); }
+.pvp-round { margin-top:20px; }
+.pvp-hint { margin-top:20px; }
 
 .rarity-blue { background-color:var(--rarity-icon-blue) !important; }
 .rarity-green { background-color:var(--rarity-icon-green) !important; }
@@ -718,6 +719,6 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .daily-quest-progress { display:inline-block; width:150px; height:4px; background:var(--muted); vertical-align:middle; }
 .daily-quest-progress span { display:block; height:100%; background:var(--primary); }
 .pvp-attack-box{display:flex;justify-content:center;padding:8px 4px}
-.pvp-attack-wrap{display:flex;flex-direction:column;align-items:center;width:100%}
-.pvp-attack-btn{min-width:250px;padding:7px 28px;border-radius:999px;border:3px solid oklch(0.8 0.15 75);background:linear-gradient(180deg,oklch(0.5 0.17 28),oklch(0.3 0.12 25));color:oklch(0.98 0 0);font-size:20px;box-shadow:0 2px 3px oklch(0 0 0 / .4);cursor:pointer}
+.pvp-attack-wrap{display:flex;flex-direction:column;align-items:center;width:auto;margin:3px;padding:6px 0;border:1px solid var(--wap-title-border);background:var(--background) var(--game-texture) repeat}
+.pvp-attack-btn{width:115px;height:22px;padding:0;border:0;background:var(--wap-button-image) center/100% 100% no-repeat;color:var(--primary-foreground);font:13px Arial,sans-serif;cursor:pointer}
 .pvp-attack-btn:disabled{opacity:.6;cursor:default}
