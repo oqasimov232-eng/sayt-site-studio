@@ -456,6 +456,13 @@
       "when": 1794459320194,
       "tag": "0064_dragon_hours_validation",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1794476322220,
+      "tag": "0065_signup_equipped_starter_set",
+      "breakpoints": true
     }
   ]
 }

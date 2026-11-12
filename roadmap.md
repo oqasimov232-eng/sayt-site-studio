@@ -1,4 +1,5 @@
 # Tasks
+- [x] Give every future level-one registration eight equipped catalog items atomically; ten focused tests passed, live trigger and API execution denial verified. Account-level visual check remains prohibited by the user's no-sign-in rule.
 - [x] Apply Baku Dragon Castle opening hours and below-30-percent one-hour extension; verify timing boundaries without signing in.
 - [x] Build Dragon Castle without opening-hour restrictions: groups, tactical arrows, shared dragon health, private group chat, invitations and protected reward boxes; original video dragon crop retained.
 - [x] Verify Dragon Castle rules and database permissions: 31 focused tests passed, read-only grants and anonymous RPC denial confirmed; signed-out route and phone/desktop homepage checks passed.
