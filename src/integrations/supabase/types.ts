@@ -1725,6 +1725,7 @@ export type Database = {
           rank: string
           rank_points: number
           referrer: string | null
+          shield_until: string | null
           side: string
           vip_until: string | null
           wins: number
@@ -1760,6 +1761,7 @@ export type Database = {
           rank?: string
           rank_points?: number
           referrer?: string | null
+          shield_until?: string | null
           side?: string
           vip_until?: string | null
           wins?: number
@@ -1795,11 +1797,172 @@ export type Database = {
           rank?: string
           rank_points?: number
           referrer?: string | null
+          shield_until?: string | null
           side?: string
           vip_until?: string | null
           wins?: number
         }
         Relationships: []
+      }
+      pvp_battles: {
+        Row: {
+          attacker_id: string
+          completed_at: string | null
+          created_at: string
+          deadline: string
+          defender_id: string
+          id: string
+          log: Json
+          rank_reward: number
+          round: number
+          status: string
+          winner: number | null
+        }
+        Insert: {
+          attacker_id: string
+          completed_at?: string | null
+          created_at?: string
+          deadline?: string
+          defender_id: string
+          id?: string
+          log?: Json
+          rank_reward: number
+          round?: number
+          status?: string
+          winner?: number | null
+        }
+        Update: {
+          attacker_id?: string
+          completed_at?: string | null
+          created_at?: string
+          deadline?: string
+          defender_id?: string
+          id?: string
+          log?: Json
+          rank_reward?: number
+          round?: number
+          status?: string
+          winner?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pvp_battles_attacker_id_fkey"
+            columns: ["attacker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pvp_battles_defender_id_fkey"
+            columns: ["defender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pvp_invitations: {
+        Row: {
+          battle_id: string
+          created_at: string
+          id: string
+          recipient_id: string
+          sender_id: string
+          status: string
+          team: number
+        }
+        Insert: {
+          battle_id: string
+          created_at?: string
+          id?: string
+          recipient_id: string
+          sender_id: string
+          status?: string
+          team: number
+        }
+        Update: {
+          battle_id?: string
+          created_at?: string
+          id?: string
+          recipient_id?: string
+          sender_id?: string
+          status?: string
+          team?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pvp_invitations_battle_id_fkey"
+            columns: ["battle_id"]
+            isOneToOne: false
+            referencedRelation: "pvp_battles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pvp_invitations_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pvp_invitations_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pvp_members: {
+        Row: {
+          active: boolean
+          attack: number | null
+          battle_id: string
+          defend: number | null
+          hp: number
+          max_hp: number
+          stats: Json
+          team: number
+          user_id: string
+        }
+        Insert: {
+          active?: boolean
+          attack?: number | null
+          battle_id: string
+          defend?: number | null
+          hp: number
+          max_hp: number
+          stats: Json
+          team: number
+          user_id: string
+        }
+        Update: {
+          active?: boolean
+          attack?: number | null
+          battle_id?: string
+          defend?: number | null
+          hp?: number
+          max_hp?: number
+          stats?: Json
+          team?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pvp_members_battle_id_fkey"
+            columns: ["battle_id"]
+            isOneToOne: false
+            referencedRelation: "pvp_battles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pvp_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       side_swap_requests: {
         Row: {
@@ -2289,6 +2452,35 @@ export type Database = {
         }[]
       }
       player_offline: { Args: never; Returns: undefined }
+      pvp_action: {
+        Args: {
+          _action: string
+          _attack?: number
+          _battle?: string
+          _defend?: number
+          _invitation?: string
+          _round?: number
+          _target?: string
+        }
+        Returns: Json
+      }
+      pvp_current: { Args: { _user: string }; Returns: string }
+      pvp_finish: {
+        Args: { _battle: string; _winner: number }
+        Returns: undefined
+      }
+      pvp_help_allowed: {
+        Args: {
+          _helper_level: number
+          _helper_side: string
+          _level: number
+          _side: string
+        }
+        Returns: boolean
+      }
+      pvp_rank_reward: { Args: { _a: string; _b: string }; Returns: number }
+      pvp_read: { Args: { _battle?: string }; Returns: Json }
+      pvp_resolve: { Args: { _battle: string }; Returns: undefined }
       regen_energy: { Args: { _uid: string }; Returns: undefined }
       remove_avatar: { Args: never; Returns: undefined }
       remove_friend: { Args: { _target: string }; Returns: undefined }
@@ -2316,6 +2508,11 @@ export type Database = {
         Args: { _equipped: boolean; _slot: string }
         Returns: undefined
       }
+      shield_action: {
+        Args: { _action: string; _value: number }
+        Returns: Json
+      }
+      shield_status: { Args: { _target: string }; Returns: Json }
       start_mob_battle: { Args: { _mob: string }; Returns: string }
       unequip_item: { Args: { _id: string }; Returns: undefined }
       update_player_profile: {

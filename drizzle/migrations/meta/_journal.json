@@ -463,6 +463,27 @@
       "when": 1794476322220,
       "tag": "0065_signup_equipped_starter_set",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1794504749364,
+      "tag": "0066_pvp_shield_combat",
+      "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1794504900022,
+      "tag": "0067_pvp_read_alias_correction",
+      "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1794504982559,
+      "tag": "0068_pvp_simultaneous_hits_and_read_only_grants",
+      "breakpoints": true
     }
   ]
 }

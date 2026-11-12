@@ -1,0 +1,38 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { PvpData, ShieldData } from "./pvp-rules";
+
+type PvpRpc = (name: "pvp_read" | "pvp_action" | "shield_status" | "shield_action", args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+export const readPvp = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ battle: z.string().uuid().optional() }))
+  .handler(async ({ data, context }): Promise<PvpData> => {
+    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as PvpRpc;
+    const result = await rpc("pvp_read", data.battle ? { _battle: data.battle } : {});
+    if (result.error) throw new Error(result.error.message);
+    return result.data as PvpData;
+  });
+export const pvpAction = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ action: z.enum(["start", "hit", "invite", "accept", "decline"]), target: z.string().uuid().optional(), battle: z.string().uuid().optional(), invitation: z.string().uuid().optional(), attack: z.number().int().min(0).max(3).optional(), defend: z.number().int().min(0).max(3).optional(), round: z.number().int().min(1).optional() }))
+  .handler(async ({ data, context }) => {
+    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as PvpRpc;
+    const result = await rpc("pvp_action", { _action: data.action, ...Object.fromEntries(Object.entries(data).filter(([k]) => k !== "action").map(([k,v]) => [`_${k}`,v])) });
+    if (result.error) throw new Error(result.error.message);
+    return result.data as { battle: string | null };
+  });
+export const readShield = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ target: z.string().uuid() }))
+  .handler(async ({ data, context }): Promise<ShieldData> => {
+    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as PvpRpc;
+    const result = await rpc("shield_status", { _target: data.target });
+    if (result.error) throw new Error(result.error.message);
+    return result.data as ShieldData;
+  });
+export const shieldAction = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ action: z.enum(["buy", "open"]), value: z.number().int() }))
+  .handler(async ({ data, context }) => {
+    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as PvpRpc;
+    const result = await rpc("shield_action", { _action: data.action, _value: data.value });
+    if (result.error) throw new Error(result.error.message);
+    return result.data as ShieldData;
+  });

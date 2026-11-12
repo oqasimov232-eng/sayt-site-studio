@@ -51,6 +51,7 @@ import { Route as AuthenticatedQuestsRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedRankingRouteImport } from './routes/_authenticated/ranking'
 import { Route as AuthenticatedSearchRouteImport } from './routes/_authenticated/search'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as AuthenticatedShieldRouteImport } from './routes/_authenticated/shield'
 import { Route as AuthenticatedShopRouteImport } from './routes/_authenticated/shop'
 import { Route as AuthenticatedSmileysRouteImport } from './routes/_authenticated/smileys'
 import { Route as AuthenticatedStaffRouteImport } from './routes/_authenticated/staff'
@@ -71,6 +72,7 @@ import { Route as AuthenticatedItemIdRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedMailIdRouteImport } from './routes/_authenticated/mail_.$id'
 import { Route as AuthenticatedMobIdRouteImport } from './routes/_authenticated/mob.$id'
 import { Route as AuthenticatedPlayerGiftsIdRouteImport } from './routes/_authenticated/player-gifts.$id'
+import { Route as AuthenticatedPvpIdRouteImport } from './routes/_authenticated/pvp.$id'
 import { Route as AuthenticatedRankingKindRouteImport } from './routes/_authenticated/ranking_.$kind'
 import { Route as AuthenticatedCastlesBigExploreRouteImport } from './routes/_authenticated/castles_.big_.explore'
 import { Route as AuthenticatedCastlesDragonCreateRouteImport } from './routes/_authenticated/castles_.dragon_.create'
@@ -308,6 +310,11 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedShieldRoute = AuthenticatedShieldRouteImport.update({
+  id: '/shield',
+  path: '/shield',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedShopRoute = AuthenticatedShopRouteImport.update({
   id: '/shop',
   path: '/shop',
@@ -414,6 +421,11 @@ const AuthenticatedPlayerGiftsIdRoute =
     path: '/player-gifts/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPvpIdRoute = AuthenticatedPvpIdRouteImport.update({
+  id: '/pvp/$id',
+  path: '/pvp/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedRankingKindRoute =
   AuthenticatedRankingKindRouteImport.update({
     id: '/ranking_/$kind',
@@ -564,6 +576,7 @@ export interface FileRoutesByFullPath {
   '/ranking': typeof AuthenticatedRankingRoute
   '/search': typeof AuthenticatedSearchRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/shield': typeof AuthenticatedShieldRoute
   '/shop': typeof AuthenticatedShopRoute
   '/smileys': typeof AuthenticatedSmileysRoute
   '/staff': typeof AuthenticatedStaffRoute
@@ -584,6 +597,7 @@ export interface FileRoutesByFullPath {
   '/mail/$id': typeof AuthenticatedMailIdRoute
   '/mob/$id': typeof AuthenticatedMobIdRoute
   '/player-gifts/$id': typeof AuthenticatedPlayerGiftsIdRoute
+  '/pvp/$id': typeof AuthenticatedPvpIdRoute
   '/ranking/$kind': typeof AuthenticatedRankingKindRoute
   '/castles/big/explore': typeof AuthenticatedCastlesBigExploreRoute
   '/castles/dragon/create': typeof AuthenticatedCastlesDragonCreateRoute
@@ -645,6 +659,7 @@ export interface FileRoutesByTo {
   '/ranking': typeof AuthenticatedRankingRoute
   '/search': typeof AuthenticatedSearchRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/shield': typeof AuthenticatedShieldRoute
   '/shop': typeof AuthenticatedShopRoute
   '/smileys': typeof AuthenticatedSmileysRoute
   '/staff': typeof AuthenticatedStaffRoute
@@ -665,6 +680,7 @@ export interface FileRoutesByTo {
   '/mail/$id': typeof AuthenticatedMailIdRoute
   '/mob/$id': typeof AuthenticatedMobIdRoute
   '/player-gifts/$id': typeof AuthenticatedPlayerGiftsIdRoute
+  '/pvp/$id': typeof AuthenticatedPvpIdRoute
   '/ranking/$kind': typeof AuthenticatedRankingKindRoute
   '/castles/big/explore': typeof AuthenticatedCastlesBigExploreRoute
   '/castles/dragon/create': typeof AuthenticatedCastlesDragonCreateRoute
@@ -728,6 +744,7 @@ export interface FileRoutesById {
   '/_authenticated/ranking': typeof AuthenticatedRankingRoute
   '/_authenticated/search': typeof AuthenticatedSearchRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/_authenticated/shield': typeof AuthenticatedShieldRoute
   '/_authenticated/shop': typeof AuthenticatedShopRoute
   '/_authenticated/smileys': typeof AuthenticatedSmileysRoute
   '/_authenticated/staff': typeof AuthenticatedStaffRoute
@@ -748,6 +765,7 @@ export interface FileRoutesById {
   '/_authenticated/mail_/$id': typeof AuthenticatedMailIdRoute
   '/_authenticated/mob/$id': typeof AuthenticatedMobIdRoute
   '/_authenticated/player-gifts/$id': typeof AuthenticatedPlayerGiftsIdRoute
+  '/_authenticated/pvp/$id': typeof AuthenticatedPvpIdRoute
   '/_authenticated/ranking_/$kind': typeof AuthenticatedRankingKindRoute
   '/_authenticated/castles_/big_/explore': typeof AuthenticatedCastlesBigExploreRoute
   '/_authenticated/castles_/dragon_/create': typeof AuthenticatedCastlesDragonCreateRoute
@@ -811,6 +829,7 @@ export interface FileRouteTypes {
     | '/ranking'
     | '/search'
     | '/settings'
+    | '/shield'
     | '/shop'
     | '/smileys'
     | '/staff'
@@ -831,6 +850,7 @@ export interface FileRouteTypes {
     | '/mail/$id'
     | '/mob/$id'
     | '/player-gifts/$id'
+    | '/pvp/$id'
     | '/ranking/$kind'
     | '/castles/big/explore'
     | '/castles/dragon/create'
@@ -892,6 +912,7 @@ export interface FileRouteTypes {
     | '/ranking'
     | '/search'
     | '/settings'
+    | '/shield'
     | '/shop'
     | '/smileys'
     | '/staff'
@@ -912,6 +933,7 @@ export interface FileRouteTypes {
     | '/mail/$id'
     | '/mob/$id'
     | '/player-gifts/$id'
+    | '/pvp/$id'
     | '/ranking/$kind'
     | '/castles/big/explore'
     | '/castles/dragon/create'
@@ -974,6 +996,7 @@ export interface FileRouteTypes {
     | '/_authenticated/ranking'
     | '/_authenticated/search'
     | '/_authenticated/settings'
+    | '/_authenticated/shield'
     | '/_authenticated/shop'
     | '/_authenticated/smileys'
     | '/_authenticated/staff'
@@ -994,6 +1017,7 @@ export interface FileRouteTypes {
     | '/_authenticated/mail_/$id'
     | '/_authenticated/mob/$id'
     | '/_authenticated/player-gifts/$id'
+    | '/_authenticated/pvp/$id'
     | '/_authenticated/ranking_/$kind'
     | '/_authenticated/castles_/big_/explore'
     | '/_authenticated/castles_/dragon_/create'
@@ -1316,6 +1340,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/shield': {
+      id: '/_authenticated/shield'
+      path: '/shield'
+      fullPath: '/shield'
+      preLoaderRoute: typeof AuthenticatedShieldRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/shop': {
       id: '/_authenticated/shop'
       path: '/shop'
@@ -1454,6 +1485,13 @@ declare module '@tanstack/react-router' {
       path: '/player-gifts/$id'
       fullPath: '/player-gifts/$id'
       preLoaderRoute: typeof AuthenticatedPlayerGiftsIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/pvp/$id': {
+      id: '/_authenticated/pvp/$id'
+      path: '/pvp/$id'
+      fullPath: '/pvp/$id'
+      preLoaderRoute: typeof AuthenticatedPvpIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/ranking_/$kind': {
@@ -1636,6 +1674,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedRankingRoute: typeof AuthenticatedRankingRoute
   AuthenticatedSearchRoute: typeof AuthenticatedSearchRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedShieldRoute: typeof AuthenticatedShieldRoute
   AuthenticatedShopRoute: typeof AuthenticatedShopRoute
   AuthenticatedSmileysRoute: typeof AuthenticatedSmileysRoute
   AuthenticatedStaffRoute: typeof AuthenticatedStaffRoute
@@ -1655,6 +1694,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMailIdRoute: typeof AuthenticatedMailIdRoute
   AuthenticatedMobIdRoute: typeof AuthenticatedMobIdRoute
   AuthenticatedPlayerGiftsIdRoute: typeof AuthenticatedPlayerGiftsIdRoute
+  AuthenticatedPvpIdRoute: typeof AuthenticatedPvpIdRoute
   AuthenticatedRankingKindRoute: typeof AuthenticatedRankingKindRoute
   AuthenticatedCastlesBigExploreRoute: typeof AuthenticatedCastlesBigExploreRoute
   AuthenticatedCastlesDragonCreateRoute: typeof AuthenticatedCastlesDragonCreateRoute
@@ -1715,6 +1755,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedRankingRoute: AuthenticatedRankingRoute,
   AuthenticatedSearchRoute: AuthenticatedSearchRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedShieldRoute: AuthenticatedShieldRoute,
   AuthenticatedShopRoute: AuthenticatedShopRoute,
   AuthenticatedSmileysRoute: AuthenticatedSmileysRoute,
   AuthenticatedStaffRoute: AuthenticatedStaffRoute,
@@ -1734,6 +1775,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMailIdRoute: AuthenticatedMailIdRoute,
   AuthenticatedMobIdRoute: AuthenticatedMobIdRoute,
   AuthenticatedPlayerGiftsIdRoute: AuthenticatedPlayerGiftsIdRoute,
+  AuthenticatedPvpIdRoute: AuthenticatedPvpIdRoute,
   AuthenticatedRankingKindRoute: AuthenticatedRankingKindRoute,
   AuthenticatedCastlesBigExploreRoute: AuthenticatedCastlesBigExploreRoute,
   AuthenticatedCastlesDragonCreateRoute: AuthenticatedCastlesDragonCreateRoute,

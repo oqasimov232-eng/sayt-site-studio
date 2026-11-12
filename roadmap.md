@@ -1,4 +1,7 @@
 # Tasks
+- [x] Build player-versus-player combat, profile-only sword/shield status, gold-only shield purchases/early opening, Rank awards, same-side level ±1 assistance and strict active-room navigation confinement.
+- [x] Verify PvP rules and database boundaries without agent sign-in; isolated PostgreSQL two-player rounds, purchases, help, settlement and signed-out routes checked.
+- [ ] Verify PvP through two signed-in players — blocked by user's prohibition on agent sign-in.
 - [x] Complete empty equipment slots for previously registered level-one players without replacing existing equipment; live read confirms 26/26 players have eight worn slots, four isolated SQL tests passed. Signed-in visual verification remains prohibited by the user.
 - [x] Give every future level-one registration eight equipped catalog items atomically; ten focused tests passed, live trigger and API execution denial verified. Account-level visual check remains prohibited by the user's no-sign-in rule.
 - [x] Apply Baku Dragon Castle opening hours and below-30-percent one-hour extension; verify timing boundaries without signing in.
