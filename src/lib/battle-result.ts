@@ -9,7 +9,7 @@ export function finalStrike(line: string | undefined, player: boolean) {
   if (!hit?.[1]) return "";
   const who = player ? "Siz" : "Rəqib";
   const zone = hit[1].toLocaleLowerCase("az");
-  if (hit[2]) return `${who} ${hit[2]} zərbə ${player ? "vurdunuz" : "vurdu"} ${zone}${hit[3] ? " (krit)" : ""}.`;
+  if (hit[2]) return `${who} ${hit[2]}${hit[3] ? " (krit)" : ""} zərbə ${player ? "vurdunuz" : "vurdu"} ${zone}.`;
   return `${who} ${zone} ${player ? "vurdunuz" : "vurdu"}, ${line?.endsWith("yayındı") ? "zərbədən yayınıldı" : "zərbə dəf edildi"}.`;
 }
 

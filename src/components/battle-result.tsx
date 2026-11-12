@@ -17,7 +17,7 @@ type Result = {
 };
 
 function Strike({ text }: { text: string }) {
-  const m = text.match(/(\d+)( zərbə [^(]*)(\(krit\))/);
+  const m = text.match(/(\d+)( )(\(krit\))/);
   if (!m || m.index === undefined) return <>{text}</>;
   return <>{text.slice(0, m.index)}<b className="game-battle-crit">{m[1]}</b>{m[2]}<b className="game-battle-crit">{m[3]}</b>{text.slice(m.index + m[0].length)}</>;
 }
