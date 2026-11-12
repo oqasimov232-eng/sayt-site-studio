@@ -7,6 +7,7 @@ import { readZombieAccess, zombieAction } from "@/lib/zombie.functions";
 import { zombieAllowsPath, type ZombieAccess } from "@/lib/zombie-access";
 import { AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription } from "./ui/alert-dialog";
 import { Button } from "./ui/button";
+import { navigationQuery } from "@/lib/navigation-query";
 
 const Departure = createContext<() => Promise<boolean>>(async () => false);
 export const useZombieDeparture = () => useContext(Departure);
@@ -23,7 +24,7 @@ export function ZombieAccessGuard({ children }: { children: ReactNode }) {
       return data.session?.user ?? null;
     }, retry: false, staleTime: 60_000,
   });
-  const options = { queryKey: ["zombie-access", user?.id], queryFn: () => read(), staleTime: 0 };
+  const options = { queryKey: ["zombie-access", user?.id], queryFn: () => read(), staleTime: 5000 };
   const { data: access, isPending, error } = useQuery({ ...options, enabled: !!user, refetchInterval: (q) => (q.state.data ? 5000 : 30000), retry: 2 });
   const [prompt, setPrompt] = useState<ZombieAccess>(null);
   const [busy, setBusy] = useState(false);
@@ -42,13 +43,14 @@ export function ZombieAccessGuard({ children }: { children: ReactNode }) {
   }
   async function requestDeparture() {
     if (!user) return true;
-    const current = await cache.fetchQuery(options);
+    const current = await navigationQuery(cache, options);
     return current ? ask(current) : true;
   }
   useBlocker({ enableBeforeUnload: !!access, shouldBlockFn: async ({ next }) => {
     if (!user) return false;
+    if (access && zombieAllowsPath(access, next.pathname)) return false;
     try {
-      const current = await cache.fetchQuery(options);
+      const current = await navigationQuery(cache, options);
       if (!current || zombieAllowsPath(current, next.pathname)) return false;
       return !(await ask(current));
     } catch { return false; }

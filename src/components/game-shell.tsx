@@ -33,7 +33,7 @@ export function GameShell({ userId, children, locked = false }: { userId: string
   useEffect(() => {
     const beat = async () => {
       try {
-        const now = await heartbeat();
+        const now = await cache.fetchQuery({ queryKey: ["game-heartbeat", userId], queryFn: () => heartbeat(), staleTime: 20_000 });
         setTime(bakuClock(now));
         void cache.invalidateQueries({ queryKey: ["online"] });
         void cache.invalidateQueries({ queryKey: ["presence", userId] });

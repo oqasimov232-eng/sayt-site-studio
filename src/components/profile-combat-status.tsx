@@ -22,5 +22,5 @@ export function ProfileCombatStatus({ target, own, attackOnly = false, level, op
     catch(e) { setError(e instanceof Error ? e.message : "Hücum edilmədi."); void cache.invalidateQueries({ queryKey: ["shield",target] }); } finally { setBusy(false); }
   }
   if (attackOnly) return <div className={data?.mob||data?.duel ? "game-row" : "pvp-attack-wrap"}>{data?.mob ? <><img src={gameAssets.arena} alt="" /><span>Döyüşdədir: <b className={mobNameClass(data.mob.name)}>{data.mob.name} [{data.mob.level}]</b> ({data.mob.hp}/{data.mob.max_hp})</span></> : data?.duel ? <><img src={gameAssets.arena} alt="" /><span>Döyüşdədir: {data.duel.opponents.map(p=><PlayerName key={p.id} player={p} />)}</span></> : <><button type="button" className="pvp-attack-btn" disabled={!data || seconds>0 || busy} onClick={attack}>Hücum et</button></>}{error && <p role="alert" className="wap-error">{error}</p>}</div>;
-  return <div>Status: <span className="game-stat">{!data ? isError ? "Yoxlanılmadı" : "Yüklənir…" : seconds>0 ? `🛡 Qalxan ${shieldClock(seconds)}` : "⚔ Qılınc"}</span>{own && <> <Link to="/shield">[Qalxan Statusu]</Link></>}</div>;
+  return <div>Status: <span className="game-stat">{!data ? isError ? "Yoxlanılmadı" : "—" : seconds>0 ? `🛡 Qalxan ${shieldClock(seconds)}` : "⚔ Qılınc"}</span>{own && <> <Link to="/shield">[Qalxan Statusu]</Link></>}</div>;
 }

@@ -108,7 +108,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <PvpAccessGuard><ZombieAccessGuard><DragonAccessGuard><Outlet /></DragonAccessGuard></ZombieAccessGuard></PvpAccessGuard>
+      <ZombieAccessGuard><DragonAccessGuard><PvpAccessGuard><Outlet /></PvpAccessGuard></DragonAccessGuard></ZombieAccessGuard>
       <Toaster />
     </QueryClientProvider>
   );

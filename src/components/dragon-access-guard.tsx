@@ -7,12 +7,13 @@ import { readDragon, dragonAction } from "@/lib/dragon.functions";
 import { dragonAllowsPath } from "@/lib/dragon-rules";
 import { AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription } from "./ui/alert-dialog";
 import { Button } from "./ui/button";
+import { navigationQuery } from "@/lib/navigation-query";
 
 export function DragonAccessGuard({ children }: { children: ReactNode }) {
   const cache = useQueryClient(); const navigate = useNavigate(); const location = useLocation();
   const read = useServerFn(readDragon); const action = useServerFn(dragonAction);
   const { data: user } = useQuery({ queryKey: ["zombie-guard-session"], queryFn: async () => (await supabase.auth.getSession()).data.session?.user ?? null, retry: false, staleTime: 60_000 });
-  const options = { queryKey: ["dragon-access", user?.id], queryFn: async () => { const d = await read({ data: {} }); return d.own?.active && d.group?.status === "active" ? d.group.id : null; }, staleTime: 0 };
+  const options = { queryKey: ["dragon-access", user?.id], queryFn: async () => { const d = await read({ data: {} }); return d.own?.active && d.group?.status === "active" ? d.group.id : null; }, staleTime: 5000 };
   const { data: group } = useQuery({ ...options, enabled: !!user, refetchInterval: 10000 });
   const [prompt, setPrompt] = useState<string | null>(null); const [busy, setBusy] = useState(false); const [message, setMessage] = useState("");
   const resolve = useRef<((leave: boolean) => void) | null>(null); const showing = useRef(false);
@@ -20,7 +21,8 @@ export function DragonAccessGuard({ children }: { children: ReactNode }) {
   function ask(g: string) { if (showing.current) return Promise.resolve(false); showing.current = true; setMessage(""); setPrompt(g); return new Promise<boolean>(done => { resolve.current = done; }); }
   useBlocker({ enableBeforeUnload: !!group, shouldBlockFn: async ({ next }) => {
     if (!user) return false;
-    try { const g = await cache.fetchQuery(options); if (!g || dragonAllowsPath(g, next.pathname)) return false; return !(await ask(g)); } catch { return false; }
+    if (group && dragonAllowsPath(group, next.pathname)) return false;
+    try { const g = await navigationQuery(cache, options); if (!g || dragonAllowsPath(g, next.pathname)) return false; return !(await ask(g)); } catch { return false; }
   } });
   useEffect(() => {
     if (!group || allowed || showing.current) return;
