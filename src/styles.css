@@ -389,6 +389,7 @@
 .game-battle-box { align-self:stretch; margin:6px 0 0; padding:0 2px; border:0; background:transparent; font-size:15px; }
 .game-battle-nick { color:var(--primary); font-weight:bold; text-decoration:none; }
 .game-battle-last { margin:0 2px; font-size:12px; }
+.game-battle-crit { color:var(--destructive); font-size:15px; font-weight:bold; }
 .game-battle-vs { font-weight:bold; margin-top:4px; }
 .game-battle-round { color:var(--wap-note); margin-top:4px; }
 .game-battle-select { width:45%; min-width:180px; padding:3px 8px; border:1px solid var(--wap-gold); background:var(--wap-input); color:var(--foreground); font-size:15px; }

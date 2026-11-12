@@ -27,6 +27,11 @@ export const Route = createFileRoute("/_authenticated/battle/$id")({
 
 const attacks = ["Başdan", "Sineden", "Gövdeden", "Ayaqdan"];
 const defends = ["Baş ve Sine", "Sine ve Gövde", "Gövde ve Ayaq", "Ayaq ve Baş"];
+function critLine(line: string) {
+  const m = line.match(/(\d+)\(krit\)/);
+  if (!m || m.index === undefined) return line;
+  return <>{line.slice(0, m.index)}<b className="game-battle-crit">{m[1]}(krit)</b>{line.slice(m.index + m[0].length)}</>;
+}
 type Round = { round: number; lines: string[] };
 
 function Battle() {
@@ -55,10 +60,10 @@ function Battle() {
     <div className="game-battle">
       {b.status === "active" && <>
       <div className="game-battle-box"><Link to="/warrior" className="game-battle-nick"><PlayerName player={p}>{p.login}</PlayerName></Link> [{p.level}]({b.player_hp}/{b.player_max})</div>
-      {last?.lines[0] && <div className="game-battle-last">{last.lines[0]}</div>}
+      {last?.lines[0] && <div className="game-battle-last">{critLine(last.lines[0])}</div>}
       <div className="game-battle-vs">vs</div>
       <div className="game-battle-box"><b>{mob?.name} [{mob?.level}]</b>({b.mob_hp}/{b.mob_max})</div>
-      {last?.lines[1] && <div className="game-battle-last">{last.lines[1]}</div>}
+      {last?.lines[1] && <div className="game-battle-last">{critLine(last.lines[1])}</div>}
       </>}
       {b.status === "active" ? <>
         {b.castle_origin === "zombie" && <div>Zerbe atmaq üçün {zombieSeconds(b.zombie_hit_deadline, now)} san. vaxtınız var!</div>}
