@@ -1,4 +1,5 @@
 # Tasks
+- [x] Place profile attack under nickname; enforce level difference ≤2 before battle creation, replace attack with live mob/opponent details and list PvP teams in Arena; 34 focused tests and signed-out route check passed. Account visual checks remain prohibited by user.
 - [x] Build player-versus-player combat, profile-only sword/shield status, gold-only shield purchases/early opening, Rank awards, same-side level ±1 assistance and strict active-room navigation confinement.
 - [x] Verify PvP rules and database boundaries without agent sign-in; isolated PostgreSQL two-player rounds, purchases, help, settlement and signed-out routes checked.
 - [ ] Verify PvP through two signed-in players — blocked by user's prohibition on agent sign-in.

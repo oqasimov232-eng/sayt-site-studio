@@ -484,6 +484,13 @@
       "when": 1794504982559,
       "tag": "0068_pvp_simultaneous_hits_and_read_only_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1794505513747,
+      "tag": "0069_pvp_level_limit_and_live_arena",
+      "breakpoints": true
     }
   ]
 }

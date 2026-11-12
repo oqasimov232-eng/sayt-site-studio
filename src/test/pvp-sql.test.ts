@@ -17,6 +17,9 @@ describe("PvP SQL in isolated PostgreSQL", () => {
     await db.exec(readFileSync("drizzle/migrations/0066_pvp_shield_combat.sql","utf8"));
     await db.exec(readFileSync("drizzle/migrations/0067_pvp_read_alias_correction.sql","utf8"));
     await db.exec(readFileSync("drizzle/migrations/0068_pvp_simultaneous_hits_and_read_only_grants.sql","utf8"));
+    await db.exec(`CREATE TABLE game_mobs(id uuid PRIMARY KEY,name text,level integer);
+      ALTER TABLE mob_battles ADD COLUMN id uuid DEFAULT gen_random_uuid(), ADD COLUMN mob_id uuid, ADD COLUMN mob_hp integer, ADD COLUMN mob_max integer, ADD COLUMN created_at timestamptz DEFAULT now();`);
+    await db.exec(readFileSync("drizzle/migrations/0069_pvp_level_limit_and_live_arena.sql","utf8"));
   },30000);
   afterAll(async()=>db.close());
   beforeEach(async()=>{
@@ -44,7 +47,7 @@ describe("PvP SQL in isolated PostgreSQL", () => {
     await action("start",`,_target=>'${b}'`);
     await expect(action("start",`,_target=>'${c}'`)).rejects.toThrow(/döyüşdədir/);
     await expect(db.query("select shield_action('buy',1)")).rejects.toThrow(/Döyüş zamanı/);
-    await expect(db.exec(`INSERT INTO mob_battles VALUES('${a}','active')`)).rejects.toThrow(/döyüş bitməlidir/);
+    await expect(db.exec(`INSERT INTO mob_battles(user_id,status) VALUES('${a}','active')`)).rejects.toThrow(/döyüş bitməlidir/);
   });
   it("hides opponent choices and rejects replayed round submissions",async()=>{
     const id=await action("start",`,_target=>'${b}'`);
@@ -97,5 +100,36 @@ describe("PvP SQL in isolated PostgreSQL", () => {
     const id=await action("start",`,_target=>'${b}'`); await asUser(c);
     await expect(db.query(`select pvp_read('${id}')`)).rejects.toThrow(/sizin deyil/);
     const r=await db.query<{allowed:boolean}>("select has_function_privilege('anon','public.pvp_action(text,uuid,uuid,uuid,integer,integer,integer)','execute') allowed"); expect(r.rows[0]?.allowed).toBe(false);
+  });
+  it.each([2,-2])("permits a level difference of %i",async(delta)=>{
+    await db.query(`UPDATE profiles SET level=$1 WHERE id='${b}'`,[5+delta]);
+    expect(await action("start",`,_target=>'${b}'`)).not.toBe("");
+  });
+  it.each([3,-3])("rejects level difference %i before creating any room, membership or notice",async(delta)=>{
+    await db.query(`UPDATE profiles SET level=$1 WHERE id='${b}'`,[5+delta]);
+    await expect(action("start",`,_target=>'${b}'`)).rejects.toThrow(/Səviyyə fərqi 2-dən çoxdur/);
+    const r=await db.query<{battles:number;members:number;notices:number}>("select (select count(*)::int from pvp_battles) battles,(select count(*)::int from pvp_members) members,(select count(*)::int from system_messages) notices");
+    expect(r.rows[0]).toEqual({battles:0,members:0,notices:0});
+  });
+  it("rejects mob-combat targets and replaces their profile action with the exact live mob",async()=>{
+    await db.exec(`INSERT INTO game_mobs VALUES('20000000-0000-4000-8000-000000000001','Vampir mob',5) ON CONFLICT DO NOTHING;
+      INSERT INTO mob_battles(user_id,status,mob_id,mob_hp,mob_max) VALUES('${b}','active','20000000-0000-4000-8000-000000000001',35,50);`);
+    await expect(action("start",`,_target=>'${b}'`)).rejects.toThrow(/başqa döyüşdədir/);
+    const r=await db.query<{data:{mob:{name:string;hp:number;max_hp:number}}}>(`select shield_status('${b}') data`);
+    expect(r.rows[0]?.data.mob).toMatchObject({name:"Vampir mob",hp:35,max_hp:50});
+    const count=await db.query<{count:number}>("select count(*)::int count from pvp_battles"); expect(count.rows[0]?.count).toBe(0);
+  });
+  it("shows both live PvP combatants to arena viewers without exposing tactical selections",async()=>{
+    const id=await action("start",`,_target=>'${b}'`);
+    await action("hit",`,_battle=>'${id}',_attack=>0,_defend=>2,_round=>1`);
+    await asUser(c);
+    const r=await db.query<{data:{id:string;members:{login:string;team:number;attack?:number}[]}[]}>("select pvp_arena_read() data");
+    expect(r.rows[0]?.data[0]?.id).toBe(id);
+    expect(r.rows[0]?.data[0]?.members.map(m=>[m.login,m.team])).toEqual([["A",0],["B",1]]);
+    expect(r.rows[0]?.data[0]?.members.some(m=>Object.hasOwn(m,"attack"))).toBe(false);
+    const profile=await db.query<{data:{duel:{id:string;opponents:{login:string}[]}}}>(`select shield_status('${a}') data`);
+    expect(profile.rows[0]?.data.duel.opponents[0]?.login).toBe("B");
+    await db.query(`select pvp_finish('${id}',0)`);
+    const finished=await db.query<{data:unknown[]}>("select pvp_arena_read() data"); expect(finished.rows[0]?.data).toEqual([]);
   });
 });

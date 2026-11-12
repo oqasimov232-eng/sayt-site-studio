@@ -2464,6 +2464,7 @@ export type Database = {
         }
         Returns: Json
       }
+      pvp_arena_read: { Args: never; Returns: Json }
       pvp_current: { Args: { _user: string }; Returns: string }
       pvp_finish: {
         Args: { _battle: string; _winner: number }

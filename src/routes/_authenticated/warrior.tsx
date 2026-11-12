@@ -39,6 +39,7 @@ function Warrior() {
   const { user } = Route.useRouteContext(); const { id } = Route.useSearch(); const target = id ?? user.id;
   const { data: membership } = useQuery(membershipQuery(target));
   const { data: base } = useSuspenseQuery(profileQuery(target)); const { data: owned } = useSuspenseQuery(ownedItemsQuery(target));
+  const { data: caller } = useSuspenseQuery(profileQuery(user.id));
   const { data: pres } = useSuspenseQuery(presenceQuery(target));
   const { data: violations } = useSuspenseQuery(violationsQuery(target));
   const { data: avatars } = useSuspenseQuery(avatarsQuery); const avatar = avatars.find(a => a.user_id === target);
@@ -56,6 +57,7 @@ function Warrior() {
   return <GameShell userId={user.id}>
     <div className="game-character"><div>{icons(["helmet", "armor", "sword", "ring"])}</div><CharacterFigure avatar={avatar?.image_url} layers={worn.map(o => ({ key: o.id, ...o.item }))} /><div>{icons(["amulet", "belt", "gloves", "boots"])}</div></div>
     <div className="game-warrior-name"><PlayerName player={base} />{target !== user.id && <Link to="/mail/$id" params={{ id: target }} className="mail-icon-link"><img src={sendIcon.url} alt="" width={20} height={17} />Mesaj</Link>}</div>
+    {target !== user.id && <ProfileCombatStatus target={target} own={false} attackOnly level={caller.level} opponentLevel={base.level} />}
     <div className="game-section-title">⭐ Esas Melumatlar</div>
     <div className="game-inset game-profile-lines">{isVip(base.vip_until) && <div className="vip-profile-row"><img className="vip-v" src={vipV.url} alt="" />Vip istifadəçi:<img className="vip-medal" src={vipMedal.url} alt="VIP" /></div>}<div><img className="stat-icon" src={si.elave} alt="" />Oyunda mövqeyi:<span className={positionClass(p.side)}>{positionLabel(p.side)}</span></div><div><img className="stat-icon" src={si.clan} alt="" /> {membership ? <>Üzv olduğu klan: <Link to="/clan/$id" params={{ id: membership.clan_id }}>{membership.clans?.name}</Link></> : "Heç bir klana üzv deyil"}</div><ProfileCombatStatus target={target} own={target===user.id} /><div><img className="stat-icon" src={si.level} alt="" /> Merhele: <span className="game-stat">{p.level}</span></div><div><img className="stat-icon" src={si.tec} alt="" /> Tecrübe: <span className="game-stat">{p.exp}({levelTotalExp(p.level + 1)})</span></div><div><img className="stat-icon" src={si.rank} alt="" />Rütbe: <span className="game-stat">{p.rank}</span></div></div>
     <div className="game-section-title">⭐ Parametrleri</div>

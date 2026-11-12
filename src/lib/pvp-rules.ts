@@ -9,6 +9,7 @@ export const shieldOpening = [
   { minutes: 0, gold: 100000 },
 ] as const;
 export const pvpRank = (a: string, b: string) => a === b ? 1 : 4;
+export const pvpLevelAllowed = (level: number, opponentLevel: number) => Math.abs(level - opponentLevel) <= 2;
 export const pvpCanHelp = (side: string, level: number, helperSide: string, helperLevel: number) => side === helperSide && Math.abs(level - helperLevel) <= 1;
 export const pvpAllowsPath = (battle: string, path: string) => path === `/pvp/${battle}` || path === `/pvp/${battle}/`;
 export const shieldSeconds = (until: string | null, now: number) => until ? Math.max(0, Math.ceil((Date.parse(until) - now) / 1000)) : 0;
@@ -18,4 +19,5 @@ export function shieldClock(seconds: number) {
 export type PvpMember = { user_id: string; team: number; hp: number; max_hp: number; attack: number | null; defend: number | null; login: string; side: string; level: number };
 export type PvpBattle = { id: string; status: string; winner: number | null; round: number; deadline: string; rank_reward: number; log: { round: number; lines: string[] }[] };
 export type PvpData = { server_now: string; active: string | null; battle: PvpBattle | null; members: PvpMember[]; candidates: { id: string; login: string; side: string; level: number }[]; invitations: { id: string; battle_id: string; login: string }[] };
-export type ShieldData = { until: string | null; server_now: string };
+export type PvpArenaBattle = { id: string; members: PvpMember[] };
+export type ShieldData = { until: string | null; server_now: string; mob?: { id: string; name: string; level: number; hp: number; max_hp: number } | null; duel?: { id: string; opponents: { id: string; login: string; side: string; level: number }[] } | null };

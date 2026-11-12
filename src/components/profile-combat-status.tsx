@@ -3,18 +3,25 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { shieldQuery } from "@/lib/pvp-data";
 import { pvpAction } from "@/lib/pvp.functions";
-import { shieldClock, shieldSeconds } from "@/lib/pvp-rules";
+import { shieldClock, shieldSeconds, pvpLevelAllowed } from "@/lib/pvp-rules";
 import { Button } from "./ui/button";
+import { PlayerName } from "./player-name";
+import { gameAssets } from "@/lib/game-assets";
+import { mobNameClass } from "@/lib/mob-name";
+import { useServerFn } from "@tanstack/react-start";
 
-export function ProfileCombatStatus({ target, own }: { target: string; own: boolean }) {
+export function ProfileCombatStatus({ target, own, attackOnly = false, level, opponentLevel }: { target: string; own: boolean; attackOnly?: boolean; level?: number; opponentLevel?: number }) {
   const { data, isError } = useQuery(shieldQuery(target)); const nav = useNavigate(); const cache = useQueryClient();
+  const start = useServerFn(pvpAction);
   const [elapsed, setElapsed] = useState(0); const [busy,setBusy] = useState(false); const [error,setError] = useState("");
   useEffect(() => { setElapsed(0); const timer = setInterval(() => setElapsed(v => v+1000),1000); return () => clearInterval(timer); }, [data]);
   const seconds = data ? shieldSeconds(data.until,Date.parse(data.server_now)+elapsed) : 0;
   async function attack() {
+    if (level !== undefined && opponentLevel !== undefined && !pvpLevelAllowed(level,opponentLevel)) { setError("Səviyyə fərqi 2-dən çoxdur. Bu oyunçuya hücum edə bilməzsiniz."); return; }
     setBusy(true); setError("");
-    try { const result = await pvpAction({ data: { action: "start", target } }); await cache.invalidateQueries({ queryKey: ["pvp"] }); if (result.battle) await nav({ to: "/pvp/$id", params: { id: result.battle }, ignoreBlocker: true }); }
-    catch(e) { setError(e instanceof Error ? e.message : "Hücum edilmədi."); } finally { setBusy(false); }
+    try { const result = await start({ data: { action: "start", target } }); await Promise.all([cache.invalidateQueries({ queryKey: ["pvp"] }),cache.invalidateQueries({ queryKey: ["pvp-arena"] }),cache.invalidateQueries({ queryKey: ["shield"] })]); if (result.battle) await nav({ to: "/pvp/$id", params: { id: result.battle }, ignoreBlocker: true }); }
+    catch(e) { setError(e instanceof Error ? e.message : "Hücum edilmədi."); void cache.invalidateQueries({ queryKey: ["shield",target] }); } finally { setBusy(false); }
   }
-  return <div>Status: <span className="game-stat">{!data ? isError ? "Yoxlanılmadı" : "Yüklənir…" : seconds>0 ? `🛡 Qalxan ${shieldClock(seconds)}` : "⚔ Qılınc"}</span>{own ? <> <Link to="/shield">[Qalxan Statusu]</Link></> : <Button variant="ghost" className="game-text-link" disabled={!data || seconds>0 || busy} onClick={attack}>[Hücum et]</Button>}{error && <p role="alert" className="wap-error">{error}</p>}</div>;
+  if (attackOnly) return <div className="game-row">{data?.mob ? <><img src={gameAssets.arena} alt="" /><span>Döyüşdədir: <b className={mobNameClass(data.mob.name)}>{data.mob.name} [{data.mob.level}]</b> ({data.mob.hp}/{data.mob.max_hp})</span></> : data?.duel ? <><img src={gameAssets.arena} alt="" /><span>Döyüşdədir: {data.duel.opponents.map(p=><PlayerName key={p.id} player={p} />)}</span></> : <><img src={gameAssets.sword} alt="" /><Button variant="ghost" className="game-text-link" disabled={!data || seconds>0 || busy} onClick={attack}>Hücum et</Button></>}{error && <p role="alert" className="wap-error">{error}</p>}</div>;
+  return <div>Status: <span className="game-stat">{!data ? isError ? "Yoxlanılmadı" : "Yüklənir…" : seconds>0 ? `🛡 Qalxan ${shieldClock(seconds)}` : "⚔ Qılınc"}</span>{own && <> <Link to="/shield">[Qalxan Statusu]</Link></>}</div>;
 }

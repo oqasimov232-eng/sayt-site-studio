@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { pvpRank, pvpCanHelp, pvpAllowsPath, shieldPlans, shieldOpening, shieldSeconds } from "@/lib/pvp-rules";
+import { pvpRank, pvpCanHelp, pvpAllowsPath, pvpLevelAllowed, shieldPlans, shieldOpening, shieldSeconds } from "@/lib/pvp-rules";
 describe("PvP user rules", () => {
+  it("allows a two-level difference in either direction but rejects three", () => {
+    expect(pvpLevelAllowed(5,7)).toBe(true); expect(pvpLevelAllowed(5,3)).toBe(true);
+    expect(pvpLevelAllowed(5,8)).toBe(false); expect(pvpLevelAllowed(5,2)).toBe(false);
+  });
   it("awards four Rank for opposite positions", () => expect(pvpRank("insan","vampir")).toBe(4));
   it("awards one Rank for matching positions", () => expect(pvpRank("vampir","vampir")).toBe(1));
   it("permits only same-position helpers within one level", () => {
