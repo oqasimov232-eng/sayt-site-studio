@@ -15,8 +15,14 @@ export const dragonBoxContents = [
   "Yaşıl Almaz, Qara Almaz, 40%-lik məcun və ya səviyyənizə uyğun güclü əşya.",
 ] as const;
 export function dragonAllowsPath(groupId: string, pathname: string) { const base = `/castles/dragon/room/${groupId}`; return [base, `${base}/rewards`, `${base}/invite`].includes(pathname.replace(/\/$/, "")); }
-export function dragonIsOpen(_date: Date) { return true; }
+export function dragonIsOpen(date: Date) { return (date.getUTCHours() + 4) % 24 === 21; }
+export function dragonCanContinue(date: Date, hp: number, createdAt: Date) {
+  const local = new Date(date.getTime() + 4 * 3600000);
+  const created = new Date(createdAt.getTime() + 4 * 3600000);
+  if (local.toISOString().slice(0,10) !== created.toISOString().slice(0,10) || created.getUTCHours() !== 21 || hp <= 0) return false;
+  return dragonIsOpen(date) || (local.getUTCHours() === 22 && hp < DRAGON_HP * 0.3);
+}
 export type DragonGroup = { id: string; name: string; leader_id: string; hp: number; status: "active" | "won" | "closed"; created_at: string; count?: number };
 export type DragonOwn = { group_id: string; user_id: string; hp: number; damage: number; spent: number; active: boolean; direction: number; version: number };
 export type DragonPlayer = { id: string; login: string; level: number; side: string; hp: number; damage: number; active: boolean };
-export type DragonData = { groups: DragonGroup[]; group: DragonGroup | null; own: DragonOwn | null; members: DragonPlayer[]; chat: { id: string; body: string; user_id: string; login: string; level: number; side: string; created_at: string }[]; rewards: { box: number; reward_name: string; created_at: string }[] };
+export type DragonData = { is_open: boolean; groups: DragonGroup[]; group: DragonGroup | null; own: DragonOwn | null; members: DragonPlayer[]; chat: { id: string; body: string; user_id: string; login: string; level: number; side: string; created_at: string }[]; rewards: { box: number; reward_name: string; created_at: string }[] };

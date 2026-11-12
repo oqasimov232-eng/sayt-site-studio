@@ -40,17 +40,18 @@ export function DragonCastle({ userId, mode, groupId }: { userId: string; mode: 
   }
   return <GameShell userId={userId}><section className="dragon-castle">
     <h1 className="wap-title">Dragon Castle</h1>
+    <p className="dragon-about">Qala Bakı vaxtı ilə 21:00–22:00 açıqdır. Saat 22:00-da əjdahanın canı 30%-dən azdırsa, həmin qrupun döyüşü 23:00-dək davam edə bilər.</p>
     {message && <p className="game-flash" role="status">{message}</p>}
     {mode === "entry" && <>
       <div className="dragon-about"><b>Haqqında:</b> Əjdahaya qarşı maksimum 10 nəfərlik qrupla döyüşün. Hər oyunçu 2000 canla başlayır. Əşyalar və şəxsi parametrlər bu döyüşə təsir etmir. Düzgün mövqedən ox atın; səhv seçim 200 can aparır.</div>
       {own?.active && group && <GameRow><Link to="/castles/dragon/room/$id" params={{ id: group.id }}>Döyüşə davam et — {group.name}</Link></GameRow>}
       {own && !own.active && group && <GameRow><Link to="/castles/dragon/room/$id/rewards" params={{ id: group.id }}>Son döyüşün hədiyyələri — {group.name}</Link></GameRow>}
       <h2 className="wap-title">Aktiv qrupların siyahısı</h2>
-      {data.groups.filter(g => g.status === "active").map(g => <div key={g.id} className="zombie-group-row"><Button variant="ghost" className="game-text-link" disabled={busy || (g.count ?? 0) >= 10 && own?.group_id !== g.id || !!own?.active && own.group_id !== g.id} onClick={() => own?.group_id === g.id ? void navigate({ to: "/castles/dragon/room/$id", params: { id: g.id } }) : void run({ action: "join", group: g.id })}>{g.name} ({g.count ?? 0}/10)</Button></div>)}
+      {data.groups.filter(g => g.status === "active").map(g => <div key={g.id} className="zombie-group-row"><Button variant="ghost" className="game-text-link" disabled={busy || !data.is_open && own?.group_id !== g.id || (g.count ?? 0) >= 10 && own?.group_id !== g.id || !!own?.active && own.group_id !== g.id} onClick={() => own?.group_id === g.id ? void navigate({ to: "/castles/dragon/room/$id", params: { id: g.id } }) : void run({ action: "join", group: g.id })}>{g.name} ({g.count ?? 0}/10)</Button></div>)}
       {!data.groups.some(g => g.status === "active") && <p className="dragon-about">Aktiv qrup yoxdur.</p>}
-      <GameRow><Link to="/castles/dragon/create">[Yeni qrup yarat]</Link></GameRow>
+      {data.is_open ? <GameRow><Link to="/castles/dragon/create">[Yeni qrup yarat]</Link></GameRow> : <p className="dragon-about">Yeni qrup yaratmaq və qoşulmaq üçün saat 21:00-ı gözləyin.</p>}
     </>}
-    {mode === "create" && <form className="zombie-create" onSubmit={e => { e.preventDefault(); void run({ action: "create", name }); }}><label>Qrupun adı<input required maxLength={40} value={name} onChange={e => setName(e.target.value)} /></label><p>Oyunçu tutumu: 10 nəfər</p><Button variant="wap" disabled={busy || !!own?.active}>Yarat</Button></form>}
+    {mode === "create" && <form className="zombie-create" onSubmit={e => { e.preventDefault(); void run({ action: "create", name }); }}><label>Qrupun adı<input required maxLength={40} value={name} onChange={e => setName(e.target.value)} /></label><p>Oyunçu tutumu: 10 nəfər</p><Button variant="wap" disabled={busy || !data.is_open || !!own?.active}>Yarat</Button></form>}
     {["room","rewards","invite"].includes(mode) && (!group || !own ? <p className="dragon-about">Bu qrupda deyilsiniz.</p> : <>
       {mode === "room" && <>
         <div className="dragon-stats"><div className="dragon-damage">✊ Cəmi vurduğum Zərbə: {own.damage}</div><div>♥ Mənim canım: {own.hp}</div><div>♥ Əjdahanın Canı: {group.hp}</div></div>

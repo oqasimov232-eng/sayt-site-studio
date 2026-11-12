@@ -2233,6 +2233,12 @@ export type Database = {
         Returns: Json
       }
       dragon_box_cost: { Args: { _box: number }; Returns: number }
+      dragon_entry_open: { Args: { _at: string }; Returns: boolean }
+      dragon_expire_caller: { Args: never; Returns: undefined }
+      dragon_fight_open: {
+        Args: { _at: string; _created: string; _hp: number }
+        Returns: boolean
+      }
       dragon_read: { Args: { _group?: string }; Returns: Json }
       drink_potion: { Args: { _id: string }; Returns: undefined }
       enhanced_stat: { Args: { _base: number; _pct: number }; Returns: number }

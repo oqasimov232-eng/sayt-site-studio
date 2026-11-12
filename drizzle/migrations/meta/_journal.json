@@ -442,6 +442,20 @@
       "when": 1794456217168,
       "tag": "0062_dragon_box_shop_stats",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1794459292415,
+      "tag": "0063_dragon_baku_hours",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1794459320194,
+      "tag": "0064_dragon_hours_validation",
+      "breakpoints": true
     }
   ]
 }
