@@ -59,6 +59,7 @@ import { Route as AuthenticatedWarriorRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedAuctionIdRouteImport } from './routes/_authenticated/auction.$id'
 import { Route as AuthenticatedBattleIdRouteImport } from './routes/_authenticated/battle.$id'
 import { Route as AuthenticatedCastlesBigRouteImport } from './routes/_authenticated/castles_.big'
+import { Route as AuthenticatedCastlesDragonRouteImport } from './routes/_authenticated/castles_.dragon'
 import { Route as AuthenticatedCastlesLightRouteImport } from './routes/_authenticated/castles_.light'
 import { Route as AuthenticatedCastlesVipRouteImport } from './routes/_authenticated/castles_.vip'
 import { Route as AuthenticatedCastlesZombieRouteImport } from './routes/_authenticated/castles_.zombie'
@@ -72,6 +73,7 @@ import { Route as AuthenticatedMobIdRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedPlayerGiftsIdRouteImport } from './routes/_authenticated/player-gifts.$id'
 import { Route as AuthenticatedRankingKindRouteImport } from './routes/_authenticated/ranking_.$kind'
 import { Route as AuthenticatedCastlesBigExploreRouteImport } from './routes/_authenticated/castles_.big_.explore'
+import { Route as AuthenticatedCastlesDragonCreateRouteImport } from './routes/_authenticated/castles_.dragon_.create'
 import { Route as AuthenticatedCastlesLightExploreRouteImport } from './routes/_authenticated/castles_.light_.explore'
 import { Route as AuthenticatedCastlesVipExploreRouteImport } from './routes/_authenticated/castles_.vip_.explore'
 import { Route as AuthenticatedCastlesZombieCreateRouteImport } from './routes/_authenticated/castles_.zombie_.create'
@@ -81,7 +83,10 @@ import { Route as AuthenticatedClanIdEmblemsRouteImport } from './routes/_authen
 import { Route as AuthenticatedClanIdLimitRouteImport } from './routes/_authenticated/clan.$id_.limit'
 import { Route as AuthenticatedClanIdPanelRouteImport } from './routes/_authenticated/clan.$id_.panel'
 import { Route as AuthenticatedClanIdRankRouteImport } from './routes/_authenticated/clan.$id_.rank'
+import { Route as AuthenticatedCastlesDragonRoomIdRouteImport } from './routes/_authenticated/castles_.dragon_.room_.$id'
 import { Route as AuthenticatedCastlesZombieRoomIdRouteImport } from './routes/_authenticated/castles_.zombie_.room_.$id'
+import { Route as AuthenticatedCastlesDragonRoomIdInviteRouteImport } from './routes/_authenticated/castles_.dragon_.room_.$id_.invite'
+import { Route as AuthenticatedCastlesDragonRoomIdRewardsRouteImport } from './routes/_authenticated/castles_.dragon_.room_.$id_.rewards'
 import { Route as AuthenticatedCastlesZombieRoomIdInfoRouteImport } from './routes/_authenticated/castles_.zombie_.room_.$id_.info'
 import { Route as AuthenticatedCastlesZombieRoomIdInviteRouteImport } from './routes/_authenticated/castles_.zombie_.room_.$id_.invite'
 
@@ -343,6 +348,12 @@ const AuthenticatedCastlesBigRoute = AuthenticatedCastlesBigRouteImport.update({
   path: '/castles/big',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCastlesDragonRoute =
+  AuthenticatedCastlesDragonRouteImport.update({
+    id: '/castles_/dragon',
+    path: '/castles/dragon',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCastlesLightRoute =
   AuthenticatedCastlesLightRouteImport.update({
     id: '/castles_/light',
@@ -415,6 +426,12 @@ const AuthenticatedCastlesBigExploreRoute =
     path: '/castles/big/explore',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedCastlesDragonCreateRoute =
+  AuthenticatedCastlesDragonCreateRouteImport.update({
+    id: '/castles_/dragon_/create',
+    path: '/castles/dragon/create',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCastlesLightExploreRoute =
   AuthenticatedCastlesLightExploreRouteImport.update({
     id: '/castles_/light_/explore',
@@ -468,10 +485,28 @@ const AuthenticatedClanIdRankRoute = AuthenticatedClanIdRankRouteImport.update({
   path: '/clan/$id/rank',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCastlesDragonRoomIdRoute =
+  AuthenticatedCastlesDragonRoomIdRouteImport.update({
+    id: '/castles_/dragon_/room_/$id',
+    path: '/castles/dragon/room/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCastlesZombieRoomIdRoute =
   AuthenticatedCastlesZombieRoomIdRouteImport.update({
     id: '/castles_/zombie_/room_/$id',
     path: '/castles/zombie/room/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCastlesDragonRoomIdInviteRoute =
+  AuthenticatedCastlesDragonRoomIdInviteRouteImport.update({
+    id: '/castles_/dragon_/room_/$id_/invite',
+    path: '/castles/dragon/room/$id/invite',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCastlesDragonRoomIdRewardsRoute =
+  AuthenticatedCastlesDragonRoomIdRewardsRouteImport.update({
+    id: '/castles_/dragon_/room_/$id_/rewards',
+    path: '/castles/dragon/room/$id/rewards',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedCastlesZombieRoomIdInfoRoute =
@@ -537,6 +572,7 @@ export interface FileRoutesByFullPath {
   '/auction/$id': typeof AuthenticatedAuctionIdRoute
   '/battle/$id': typeof AuthenticatedBattleIdRoute
   '/castles/big': typeof AuthenticatedCastlesBigRoute
+  '/castles/dragon': typeof AuthenticatedCastlesDragonRoute
   '/castles/light': typeof AuthenticatedCastlesLightRoute
   '/castles/vip': typeof AuthenticatedCastlesVipRoute
   '/castles/zombie': typeof AuthenticatedCastlesZombieRoute
@@ -550,6 +586,7 @@ export interface FileRoutesByFullPath {
   '/player-gifts/$id': typeof AuthenticatedPlayerGiftsIdRoute
   '/ranking/$kind': typeof AuthenticatedRankingKindRoute
   '/castles/big/explore': typeof AuthenticatedCastlesBigExploreRoute
+  '/castles/dragon/create': typeof AuthenticatedCastlesDragonCreateRoute
   '/castles/light/explore': typeof AuthenticatedCastlesLightExploreRoute
   '/castles/vip/explore': typeof AuthenticatedCastlesVipExploreRoute
   '/castles/zombie/create': typeof AuthenticatedCastlesZombieCreateRoute
@@ -559,7 +596,10 @@ export interface FileRoutesByFullPath {
   '/clan/$id/limit': typeof AuthenticatedClanIdLimitRoute
   '/clan/$id/panel': typeof AuthenticatedClanIdPanelRoute
   '/clan/$id/rank': typeof AuthenticatedClanIdRankRoute
+  '/castles/dragon/room/$id': typeof AuthenticatedCastlesDragonRoomIdRoute
   '/castles/zombie/room/$id': typeof AuthenticatedCastlesZombieRoomIdRoute
+  '/castles/dragon/room/$id/invite': typeof AuthenticatedCastlesDragonRoomIdInviteRoute
+  '/castles/dragon/room/$id/rewards': typeof AuthenticatedCastlesDragonRoomIdRewardsRoute
   '/castles/zombie/room/$id/info': typeof AuthenticatedCastlesZombieRoomIdInfoRoute
   '/castles/zombie/room/$id/invite': typeof AuthenticatedCastlesZombieRoomIdInviteRoute
 }
@@ -613,6 +653,7 @@ export interface FileRoutesByTo {
   '/auction/$id': typeof AuthenticatedAuctionIdRoute
   '/battle/$id': typeof AuthenticatedBattleIdRoute
   '/castles/big': typeof AuthenticatedCastlesBigRoute
+  '/castles/dragon': typeof AuthenticatedCastlesDragonRoute
   '/castles/light': typeof AuthenticatedCastlesLightRoute
   '/castles/vip': typeof AuthenticatedCastlesVipRoute
   '/castles/zombie': typeof AuthenticatedCastlesZombieRoute
@@ -626,6 +667,7 @@ export interface FileRoutesByTo {
   '/player-gifts/$id': typeof AuthenticatedPlayerGiftsIdRoute
   '/ranking/$kind': typeof AuthenticatedRankingKindRoute
   '/castles/big/explore': typeof AuthenticatedCastlesBigExploreRoute
+  '/castles/dragon/create': typeof AuthenticatedCastlesDragonCreateRoute
   '/castles/light/explore': typeof AuthenticatedCastlesLightExploreRoute
   '/castles/vip/explore': typeof AuthenticatedCastlesVipExploreRoute
   '/castles/zombie/create': typeof AuthenticatedCastlesZombieCreateRoute
@@ -635,7 +677,10 @@ export interface FileRoutesByTo {
   '/clan/$id/limit': typeof AuthenticatedClanIdLimitRoute
   '/clan/$id/panel': typeof AuthenticatedClanIdPanelRoute
   '/clan/$id/rank': typeof AuthenticatedClanIdRankRoute
+  '/castles/dragon/room/$id': typeof AuthenticatedCastlesDragonRoomIdRoute
   '/castles/zombie/room/$id': typeof AuthenticatedCastlesZombieRoomIdRoute
+  '/castles/dragon/room/$id/invite': typeof AuthenticatedCastlesDragonRoomIdInviteRoute
+  '/castles/dragon/room/$id/rewards': typeof AuthenticatedCastlesDragonRoomIdRewardsRoute
   '/castles/zombie/room/$id/info': typeof AuthenticatedCastlesZombieRoomIdInfoRoute
   '/castles/zombie/room/$id/invite': typeof AuthenticatedCastlesZombieRoomIdInviteRoute
 }
@@ -691,6 +736,7 @@ export interface FileRoutesById {
   '/_authenticated/auction/$id': typeof AuthenticatedAuctionIdRoute
   '/_authenticated/battle/$id': typeof AuthenticatedBattleIdRoute
   '/_authenticated/castles_/big': typeof AuthenticatedCastlesBigRoute
+  '/_authenticated/castles_/dragon': typeof AuthenticatedCastlesDragonRoute
   '/_authenticated/castles_/light': typeof AuthenticatedCastlesLightRoute
   '/_authenticated/castles_/vip': typeof AuthenticatedCastlesVipRoute
   '/_authenticated/castles_/zombie': typeof AuthenticatedCastlesZombieRoute
@@ -704,6 +750,7 @@ export interface FileRoutesById {
   '/_authenticated/player-gifts/$id': typeof AuthenticatedPlayerGiftsIdRoute
   '/_authenticated/ranking_/$kind': typeof AuthenticatedRankingKindRoute
   '/_authenticated/castles_/big_/explore': typeof AuthenticatedCastlesBigExploreRoute
+  '/_authenticated/castles_/dragon_/create': typeof AuthenticatedCastlesDragonCreateRoute
   '/_authenticated/castles_/light_/explore': typeof AuthenticatedCastlesLightExploreRoute
   '/_authenticated/castles_/vip_/explore': typeof AuthenticatedCastlesVipExploreRoute
   '/_authenticated/castles_/zombie_/create': typeof AuthenticatedCastlesZombieCreateRoute
@@ -713,7 +760,10 @@ export interface FileRoutesById {
   '/_authenticated/clan/$id_/limit': typeof AuthenticatedClanIdLimitRoute
   '/_authenticated/clan/$id_/panel': typeof AuthenticatedClanIdPanelRoute
   '/_authenticated/clan/$id_/rank': typeof AuthenticatedClanIdRankRoute
+  '/_authenticated/castles_/dragon_/room_/$id': typeof AuthenticatedCastlesDragonRoomIdRoute
   '/_authenticated/castles_/zombie_/room_/$id': typeof AuthenticatedCastlesZombieRoomIdRoute
+  '/_authenticated/castles_/dragon_/room_/$id_/invite': typeof AuthenticatedCastlesDragonRoomIdInviteRoute
+  '/_authenticated/castles_/dragon_/room_/$id_/rewards': typeof AuthenticatedCastlesDragonRoomIdRewardsRoute
   '/_authenticated/castles_/zombie_/room_/$id_/info': typeof AuthenticatedCastlesZombieRoomIdInfoRoute
   '/_authenticated/castles_/zombie_/room_/$id_/invite': typeof AuthenticatedCastlesZombieRoomIdInviteRoute
 }
@@ -769,6 +819,7 @@ export interface FileRouteTypes {
     | '/auction/$id'
     | '/battle/$id'
     | '/castles/big'
+    | '/castles/dragon'
     | '/castles/light'
     | '/castles/vip'
     | '/castles/zombie'
@@ -782,6 +833,7 @@ export interface FileRouteTypes {
     | '/player-gifts/$id'
     | '/ranking/$kind'
     | '/castles/big/explore'
+    | '/castles/dragon/create'
     | '/castles/light/explore'
     | '/castles/vip/explore'
     | '/castles/zombie/create'
@@ -791,7 +843,10 @@ export interface FileRouteTypes {
     | '/clan/$id/limit'
     | '/clan/$id/panel'
     | '/clan/$id/rank'
+    | '/castles/dragon/room/$id'
     | '/castles/zombie/room/$id'
+    | '/castles/dragon/room/$id/invite'
+    | '/castles/dragon/room/$id/rewards'
     | '/castles/zombie/room/$id/info'
     | '/castles/zombie/room/$id/invite'
   fileRoutesByTo: FileRoutesByTo
@@ -845,6 +900,7 @@ export interface FileRouteTypes {
     | '/auction/$id'
     | '/battle/$id'
     | '/castles/big'
+    | '/castles/dragon'
     | '/castles/light'
     | '/castles/vip'
     | '/castles/zombie'
@@ -858,6 +914,7 @@ export interface FileRouteTypes {
     | '/player-gifts/$id'
     | '/ranking/$kind'
     | '/castles/big/explore'
+    | '/castles/dragon/create'
     | '/castles/light/explore'
     | '/castles/vip/explore'
     | '/castles/zombie/create'
@@ -867,7 +924,10 @@ export interface FileRouteTypes {
     | '/clan/$id/limit'
     | '/clan/$id/panel'
     | '/clan/$id/rank'
+    | '/castles/dragon/room/$id'
     | '/castles/zombie/room/$id'
+    | '/castles/dragon/room/$id/invite'
+    | '/castles/dragon/room/$id/rewards'
     | '/castles/zombie/room/$id/info'
     | '/castles/zombie/room/$id/invite'
   id:
@@ -922,6 +982,7 @@ export interface FileRouteTypes {
     | '/_authenticated/auction/$id'
     | '/_authenticated/battle/$id'
     | '/_authenticated/castles_/big'
+    | '/_authenticated/castles_/dragon'
     | '/_authenticated/castles_/light'
     | '/_authenticated/castles_/vip'
     | '/_authenticated/castles_/zombie'
@@ -935,6 +996,7 @@ export interface FileRouteTypes {
     | '/_authenticated/player-gifts/$id'
     | '/_authenticated/ranking_/$kind'
     | '/_authenticated/castles_/big_/explore'
+    | '/_authenticated/castles_/dragon_/create'
     | '/_authenticated/castles_/light_/explore'
     | '/_authenticated/castles_/vip_/explore'
     | '/_authenticated/castles_/zombie_/create'
@@ -944,7 +1006,10 @@ export interface FileRouteTypes {
     | '/_authenticated/clan/$id_/limit'
     | '/_authenticated/clan/$id_/panel'
     | '/_authenticated/clan/$id_/rank'
+    | '/_authenticated/castles_/dragon_/room_/$id'
     | '/_authenticated/castles_/zombie_/room_/$id'
+    | '/_authenticated/castles_/dragon_/room_/$id_/invite'
+    | '/_authenticated/castles_/dragon_/room_/$id_/rewards'
     | '/_authenticated/castles_/zombie_/room_/$id_/info'
     | '/_authenticated/castles_/zombie_/room_/$id_/invite'
   fileRoutesById: FileRoutesById
@@ -1307,6 +1372,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCastlesBigRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/castles_/dragon': {
+      id: '/_authenticated/castles_/dragon'
+      path: '/castles/dragon'
+      fullPath: '/castles/dragon'
+      preLoaderRoute: typeof AuthenticatedCastlesDragonRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/castles_/light': {
       id: '/_authenticated/castles_/light'
       path: '/castles/light'
@@ -1398,6 +1470,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCastlesBigExploreRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/castles_/dragon_/create': {
+      id: '/_authenticated/castles_/dragon_/create'
+      path: '/castles/dragon/create'
+      fullPath: '/castles/dragon/create'
+      preLoaderRoute: typeof AuthenticatedCastlesDragonCreateRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/castles_/light_/explore': {
       id: '/_authenticated/castles_/light_/explore'
       path: '/castles/light/explore'
@@ -1461,11 +1540,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedClanIdRankRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/castles_/dragon_/room_/$id': {
+      id: '/_authenticated/castles_/dragon_/room_/$id'
+      path: '/castles/dragon/room/$id'
+      fullPath: '/castles/dragon/room/$id'
+      preLoaderRoute: typeof AuthenticatedCastlesDragonRoomIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/castles_/zombie_/room_/$id': {
       id: '/_authenticated/castles_/zombie_/room_/$id'
       path: '/castles/zombie/room/$id'
       fullPath: '/castles/zombie/room/$id'
       preLoaderRoute: typeof AuthenticatedCastlesZombieRoomIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/castles_/dragon_/room_/$id_/invite': {
+      id: '/_authenticated/castles_/dragon_/room_/$id_/invite'
+      path: '/castles/dragon/room/$id/invite'
+      fullPath: '/castles/dragon/room/$id/invite'
+      preLoaderRoute: typeof AuthenticatedCastlesDragonRoomIdInviteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/castles_/dragon_/room_/$id_/rewards': {
+      id: '/_authenticated/castles_/dragon_/room_/$id_/rewards'
+      path: '/castles/dragon/room/$id/rewards'
+      fullPath: '/castles/dragon/room/$id/rewards'
+      preLoaderRoute: typeof AuthenticatedCastlesDragonRoomIdRewardsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/castles_/zombie_/room_/$id_/info': {
@@ -1543,6 +1643,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedWarriorRoute: typeof AuthenticatedWarriorRoute
   AuthenticatedBattleIdRoute: typeof AuthenticatedBattleIdRoute
   AuthenticatedCastlesBigRoute: typeof AuthenticatedCastlesBigRoute
+  AuthenticatedCastlesDragonRoute: typeof AuthenticatedCastlesDragonRoute
   AuthenticatedCastlesLightRoute: typeof AuthenticatedCastlesLightRoute
   AuthenticatedCastlesVipRoute: typeof AuthenticatedCastlesVipRoute
   AuthenticatedCastlesZombieRoute: typeof AuthenticatedCastlesZombieRoute
@@ -1556,6 +1657,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPlayerGiftsIdRoute: typeof AuthenticatedPlayerGiftsIdRoute
   AuthenticatedRankingKindRoute: typeof AuthenticatedRankingKindRoute
   AuthenticatedCastlesBigExploreRoute: typeof AuthenticatedCastlesBigExploreRoute
+  AuthenticatedCastlesDragonCreateRoute: typeof AuthenticatedCastlesDragonCreateRoute
   AuthenticatedCastlesLightExploreRoute: typeof AuthenticatedCastlesLightExploreRoute
   AuthenticatedCastlesVipExploreRoute: typeof AuthenticatedCastlesVipExploreRoute
   AuthenticatedCastlesZombieCreateRoute: typeof AuthenticatedCastlesZombieCreateRoute
@@ -1565,7 +1667,10 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedClanIdLimitRoute: typeof AuthenticatedClanIdLimitRoute
   AuthenticatedClanIdPanelRoute: typeof AuthenticatedClanIdPanelRoute
   AuthenticatedClanIdRankRoute: typeof AuthenticatedClanIdRankRoute
+  AuthenticatedCastlesDragonRoomIdRoute: typeof AuthenticatedCastlesDragonRoomIdRoute
   AuthenticatedCastlesZombieRoomIdRoute: typeof AuthenticatedCastlesZombieRoomIdRoute
+  AuthenticatedCastlesDragonRoomIdInviteRoute: typeof AuthenticatedCastlesDragonRoomIdInviteRoute
+  AuthenticatedCastlesDragonRoomIdRewardsRoute: typeof AuthenticatedCastlesDragonRoomIdRewardsRoute
   AuthenticatedCastlesZombieRoomIdInfoRoute: typeof AuthenticatedCastlesZombieRoomIdInfoRoute
   AuthenticatedCastlesZombieRoomIdInviteRoute: typeof AuthenticatedCastlesZombieRoomIdInviteRoute
 }
@@ -1617,6 +1722,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedWarriorRoute: AuthenticatedWarriorRoute,
   AuthenticatedBattleIdRoute: AuthenticatedBattleIdRoute,
   AuthenticatedCastlesBigRoute: AuthenticatedCastlesBigRoute,
+  AuthenticatedCastlesDragonRoute: AuthenticatedCastlesDragonRoute,
   AuthenticatedCastlesLightRoute: AuthenticatedCastlesLightRoute,
   AuthenticatedCastlesVipRoute: AuthenticatedCastlesVipRoute,
   AuthenticatedCastlesZombieRoute: AuthenticatedCastlesZombieRoute,
@@ -1630,6 +1736,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPlayerGiftsIdRoute: AuthenticatedPlayerGiftsIdRoute,
   AuthenticatedRankingKindRoute: AuthenticatedRankingKindRoute,
   AuthenticatedCastlesBigExploreRoute: AuthenticatedCastlesBigExploreRoute,
+  AuthenticatedCastlesDragonCreateRoute: AuthenticatedCastlesDragonCreateRoute,
   AuthenticatedCastlesLightExploreRoute: AuthenticatedCastlesLightExploreRoute,
   AuthenticatedCastlesVipExploreRoute: AuthenticatedCastlesVipExploreRoute,
   AuthenticatedCastlesZombieCreateRoute: AuthenticatedCastlesZombieCreateRoute,
@@ -1640,7 +1747,12 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedClanIdLimitRoute: AuthenticatedClanIdLimitRoute,
   AuthenticatedClanIdPanelRoute: AuthenticatedClanIdPanelRoute,
   AuthenticatedClanIdRankRoute: AuthenticatedClanIdRankRoute,
+  AuthenticatedCastlesDragonRoomIdRoute: AuthenticatedCastlesDragonRoomIdRoute,
   AuthenticatedCastlesZombieRoomIdRoute: AuthenticatedCastlesZombieRoomIdRoute,
+  AuthenticatedCastlesDragonRoomIdInviteRoute:
+    AuthenticatedCastlesDragonRoomIdInviteRoute,
+  AuthenticatedCastlesDragonRoomIdRewardsRoute:
+    AuthenticatedCastlesDragonRoomIdRewardsRoute,
   AuthenticatedCastlesZombieRoomIdInfoRoute:
     AuthenticatedCastlesZombieRoomIdInfoRoute,
   AuthenticatedCastlesZombieRoomIdInviteRoute:

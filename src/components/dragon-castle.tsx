@@ -1,0 +1,84 @@
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { GameShell, GameRow } from "./game-shell";
+import { Button } from "./ui/button";
+import { PlayerName } from "./player-name";
+import { dragonQuery } from "@/lib/dragon-data";
+import { dragonAction } from "@/lib/dragon.functions";
+import { dragonBoxes, dragonPositions, dragonInstructions, dragonCanOpenBox, dragonHealthPercent, DRAGON_HP, DRAGON_PLAYER_HP } from "@/lib/dragon-rules";
+import { onlineQuery } from "@/lib/game-data";
+import dragon from "@/assets/dragon-reference.png.asset.json";
+import box1 from "@/assets/zombie/box-1.png.asset.json";
+import box2 from "@/assets/zombie/box-2.png.asset.json";
+import box3 from "@/assets/zombie/box-3.png.asset.json";
+import box4 from "@/assets/zombie/box-4.png.asset.json";
+import box5 from "@/assets/zombie/box-5.png.asset.json";
+const boxImages = [box1,box2,box3,box4,box5];
+type Mode = "entry" | "create" | "room" | "rewards" | "invite";
+
+export function DragonCastle({ userId, mode, groupId }: { userId: string; mode: Mode; groupId?: string }) {
+  const { data } = useSuspenseQuery(dragonQuery(userId, groupId));
+  const { group, own, members } = data;
+  const action = useServerFn(dragonAction); const cache = useQueryClient(); const navigate = useNavigate();
+  const [busy,setBusy] = useState(false); const [message,setMessage] = useState("");
+  const [name,setName] = useState(""); const [body,setBody] = useState(""); const [direction,setDirection] = useState(0);
+  const [leaving,setLeaving] = useState(false);
+  const { data: online = [] } = useQuery({ ...onlineQuery, enabled: mode === "invite" });
+  async function run(input: Parameters<typeof action>[0]["data"]) {
+    if (busy) return; setBusy(true); setMessage("");
+    try {
+      const result = await action({ data: input });
+      if (result.message) setMessage(result.message);
+      if (input.action === "chat") setBody("");
+      await Promise.all([cache.invalidateQueries({ queryKey: ["dragon", userId] }), cache.invalidateQueries({ queryKey: ["profile", userId] }), cache.invalidateQueries({ queryKey: ["owned", userId] }), cache.invalidateQueries({ queryKey: ["consumables-owned", userId] })]);
+      if (result.group) await navigate({ to: "/castles/dragon/room/$id", params: { id: result.group } });
+      if (input.action === "leave") { setLeaving(false); await navigate({ to: "/castles/dragon" }); }
+    } catch (e) { setMessage(e instanceof Error ? e.message : "Yenidən cəhd edin."); }
+    finally { setBusy(false); }
+  }
+  return <GameShell userId={userId}><section className="dragon-castle">
+    <h1 className="wap-title">Dragon Castle</h1>
+    {message && <p className="game-flash" role="status">{message}</p>}
+    {mode === "entry" && <>
+      <div className="dragon-about"><b>Haqqında:</b> Əjdahaya qarşı maksimum 10 nəfərlik qrupla döyüşün. Hər oyunçu 2000 canla başlayır. Əşyalar və şəxsi parametrlər bu döyüşə təsir etmir. Düzgün mövqedən ox atın; səhv seçim 200 can aparır.</div>
+      {own?.active && group && <GameRow><Link to="/castles/dragon/room/$id" params={{ id: group.id }}>Döyüşə davam et — {group.name}</Link></GameRow>}
+      {own && !own.active && group && <GameRow><Link to="/castles/dragon/room/$id/rewards" params={{ id: group.id }}>Son döyüşün hədiyyələri — {group.name}</Link></GameRow>}
+      <h2 className="wap-title">Aktiv qrupların siyahısı</h2>
+      {data.groups.filter(g => g.status === "active").map(g => <div key={g.id} className="zombie-group-row"><Button variant="ghost" className="game-text-link" disabled={busy || (g.count ?? 0) >= 10 && own?.group_id !== g.id || !!own?.active && own.group_id !== g.id} onClick={() => own?.group_id === g.id ? void navigate({ to: "/castles/dragon/room/$id", params: { id: g.id } }) : void run({ action: "join", group: g.id })}>{g.name} ({g.count ?? 0}/10)</Button></div>)}
+      {!data.groups.some(g => g.status === "active") && <p className="dragon-about">Aktiv qrup yoxdur.</p>}
+      <GameRow><Link to="/castles/dragon/create">[Yeni qrup yarat]</Link></GameRow>
+    </>}
+    {mode === "create" && <form className="zombie-create" onSubmit={e => { e.preventDefault(); void run({ action: "create", name }); }}><label>Qrupun adı<input required maxLength={40} value={name} onChange={e => setName(e.target.value)} /></label><p>Oyunçu tutumu: 10 nəfər</p><Button variant="wap" disabled={busy || !!own?.active}>Yarat</Button></form>}
+    {["room","rewards","invite"].includes(mode) && (!group || !own ? <p className="dragon-about">Bu qrupda deyilsiniz.</p> : <>
+      {mode === "room" && <>
+        <div className="dragon-stats"><div className="dragon-damage">✊ Cəmi vurduğum Zərbə: {own.damage}</div><div>♥ Mənim canım: {own.hp}</div><div>♥ Əjdahanın Canı: {group.hp}</div></div>
+        {group.status === "active" && own.active ? <>
+          <p className="dragon-instruction">{dragonInstructions[own.direction]}</p>
+          <form className="dragon-shot" onSubmit={e => { e.preventDefault(); void run({ action: "shoot", group: group.id, direction, version: own.version }); }}><label>Mövqe:<select className="wap-select" value={direction} onChange={e => setDirection(Number(e.target.value))}>{dragonPositions.map((p,i) => <option key={p} value={i}>{p}</option>)}</select></label><Button variant="wap" disabled={busy}>Ox At</Button></form>
+        </> : <p className="dragon-instruction">{group.status === "won" ? "Qələbə! Əjdaha məğlub edildi." : own.hp === 0 ? "Canınız bitdi. Döyüşünüz sona çatdı." : "Qrupda döyüşünüz bitib."}</p>}
+        <div className="dragon-health"><span>{dragonHealthPercent(own.hp,DRAGON_PLAYER_HP)}%</span><progress aria-label="Oyunçunun canı" max={DRAGON_PLAYER_HP} value={own.hp} /></div>
+        <img className="dragon-figure" src={dragon.url} width={291} height={164} alt="Əjdaha" />
+        <div className="dragon-enemy-health"><progress aria-label="Əjdahanın canı" max={DRAGON_HP} value={group.hp} /></div>
+        <GameRow><Button variant="ghost" className="game-text-link" disabled={busy} onClick={() => cache.refetchQueries({ queryKey: ["dragon",userId] })}>Səhifəni Yenilə</Button></GameRow>
+        <GameRow><Link to="/castles/dragon/room/$id/rewards" params={{ id: group.id }}>Hədiyyələr</Link></GameRow>
+        {own.active && <GameRow><Link to="/castles/dragon/room/$id/invite" params={{ id: group.id }}>Döyüşçü çağır</Link></GameRow>}
+        <h2 className="wap-title">Qrupda Olanlar</h2><div className="zombie-members">{members.map(m => <div key={m.id}><PlayerName player={m} /> ({m.damage}){!m.active && " — Döyüşü bitib"}</div>)}</div>
+        {own.active && <form className="game-chat-form zombie-chat-form" onSubmit={e => { e.preventDefault(); void run({ action: "chat",group:group.id,body }); }}><input aria-label="Qrup söhbəti" maxLength={500} value={body} onChange={e => setBody(e.target.value)} /><Button variant="wap" disabled={busy || !body.trim()}>Göndər</Button></form>}
+        <div className="game-chat-messages">{data.chat.map(c => <div key={c.id}><PlayerName player={{ id:c.user_id,login:c.login,level:c.level,side:c.side }} /> » <span className="zombie-chat-body">{c.body}</span></div>)}</div>
+        {own.active && (leaving ? <div className="dragon-leave" role="alert"><p>Qrupu tərk etmək istəyirsiniz?</p><Button variant="wap" disabled={busy} onClick={() => run({ action:"leave",group:group.id })}>Hə</Button><Button variant="wap" disabled={busy} onClick={() => setLeaving(false)}>Yox</Button></div> : <GameRow><Button variant="ghost" className="game-text-link" onClick={() => setLeaving(true)}>Qrupu tərk et</Button></GameRow>)}
+      </>}
+      {mode === "rewards" && <>
+        <div className="dragon-about">Qalan zərbə xalı: <b>{own.damage-own.spent}</b></div>
+        {dragonBoxes.map((cost,i) => <Button key={cost} variant="ghost" className="zombie-gift" disabled={busy || !dragonCanOpenBox(own.damage,own.spent,i+1)} onClick={() => run({ action:"box",group:group.id,box:i+1 })}><img src={boxImages[i]?.url} alt={`${i+1}-ci qutu`} width={50} height={50} /><span className="zombie-gift-description"><span>= ({cost} Zərbə)</span><span>{i===4 ? "Ametist: 315–350 parametr, 11–24%" : i>=2 ? "Ametist: 263–350 parametr, 6–18%" : "Ametist: 70–350 parametr, 6–12%"}</span></span></Button>)}
+        <p className="dragon-about">Hər qutudan bir mükafat: Ametist əşya, 10%-lik Qara və ya Yaşıl almaz, yaxud 30%/40%-lik Can, Zərbə və ya Müdafiə məcunu. Qutu açıldıqda zərbə xalı sərf olunur.</p>
+        {data.rewards.length > 0 && <><h2 className="wap-title">Aldığım hədiyyələr</h2>{data.rewards.map((r,i) => <GameRow key={`${r.created_at}-${i}`}>{r.box}-ci qutu: {r.reward_name}</GameRow>)}</>}
+      </>}
+      {mode === "invite" && <div className="zombie-invite-list">{online.filter(p => !members.some(m => m.id === p.user_id && m.active)).map(p => <div className="game-online-player" key={p.user_id}><PlayerName player={p.profiles} /><Button variant="ghost" className="game-text-link" disabled={busy || !own.active} onClick={() => run({ action:"invite",group:group.id,target:p.user_id })}>[Çağır]</Button></div>)}{online.length === 0 && <p>Onlayn oyunçu yoxdur.</p>}</div>}
+      {mode !== "room" && <GameRow><Link to="/castles/dragon/room/$id" params={{ id:group.id }}>Dragon Castle — Qrupa qayıt</Link></GameRow>}
+    </>)}
+    {mode !== "entry" && <GameRow><Link to="/castles/dragon">Dragon Castle</Link></GameRow>}
+    <div className="wap-divider" /><GameRow><Link to="/castles">Qorxulu Qalalar</Link></GameRow><GameRow><Link to="/game">Ana səhifə</Link></GameRow>
+  </section></GameShell>;
+}

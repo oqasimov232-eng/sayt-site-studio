@@ -46,3 +46,4 @@
 
 - Communication bans keep their admin audit records while the authenticated profile-history server function filters early revocations; admin-only RPCs and profile-locked insert guards protect chat/mail sends, including auto-replies.
 - Daily quests: daily_quests_read SECURITY DEFINER awards once per Baku day via unique completions; start coordinate stored per day so distance can't be forged.
+- Dragon Castle uses read-only groups and caller/profile-plus-group-locked SQL actions; per-player instruction versions reject replayed shots, shared health is atomic, and box costs and moderated chat stay server-enforced.

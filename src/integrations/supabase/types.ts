@@ -559,6 +559,176 @@ export type Database = {
           },
         ]
       }
+      dragon_chat: {
+        Row: {
+          body: string
+          created_at: string
+          group_id: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          group_id: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          group_id?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dragon_chat_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "dragon_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dragon_chat_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dragon_groups: {
+        Row: {
+          created_at: string
+          hp: number
+          id: string
+          leader_id: string
+          name: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          hp?: number
+          id?: string
+          leader_id: string
+          name: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          hp?: number
+          id?: string
+          leader_id?: string
+          name?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dragon_groups_leader_id_fkey"
+            columns: ["leader_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dragon_members: {
+        Row: {
+          active: boolean
+          damage: number
+          direction: number
+          group_id: string
+          hp: number
+          joined_at: string
+          last_shot: string | null
+          spent: number
+          user_id: string
+          version: number
+        }
+        Insert: {
+          active?: boolean
+          damage?: number
+          direction?: number
+          group_id: string
+          hp?: number
+          joined_at?: string
+          last_shot?: string | null
+          spent?: number
+          user_id: string
+          version?: number
+        }
+        Update: {
+          active?: boolean
+          damage?: number
+          direction?: number
+          group_id?: string
+          hp?: number
+          joined_at?: string
+          last_shot?: string | null
+          spent?: number
+          user_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dragon_members_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "dragon_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dragon_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dragon_rewards: {
+        Row: {
+          box: number
+          created_at: string
+          group_id: string
+          id: string
+          reward_name: string
+          user_id: string
+        }
+        Insert: {
+          box: number
+          created_at?: string
+          group_id: string
+          id?: string
+          reward_name: string
+          user_id: string
+        }
+        Update: {
+          box?: number
+          created_at?: string
+          group_id?: string
+          id?: string
+          reward_name?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dragon_rewards_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "dragon_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dragon_rewards_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       forum_replies: {
         Row: {
           body: string
@@ -2049,6 +2219,21 @@ export type Database = {
       }
       daily_quests_read: { Args: never; Returns: Json }
       delete_my_gift: { Args: { _id: string }; Returns: undefined }
+      dragon_action: {
+        Args: {
+          _action: string
+          _body?: string
+          _box?: number
+          _direction?: number
+          _group?: string
+          _name?: string
+          _target?: string
+          _version?: number
+        }
+        Returns: Json
+      }
+      dragon_box_cost: { Args: { _box: number }; Returns: number }
+      dragon_read: { Args: { _group?: string }; Returns: Json }
       drink_potion: { Args: { _id: string }; Returns: undefined }
       enhanced_stat: { Args: { _base: number; _pct: number }; Returns: number }
       equip_item: { Args: { _id: string }; Returns: undefined }

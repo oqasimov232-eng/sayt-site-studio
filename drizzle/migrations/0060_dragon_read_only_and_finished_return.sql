@@ -1,0 +1,3 @@
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON public.dragon_groups,public.dragon_members,public.dragon_chat,public.dragon_rewards FROM authenticated,anon;
+GRANT SELECT ON public.dragon_groups,public.dragon_members,public.dragon_chat,public.dragon_rewards TO authenticated;
+DO $$ DECLARE f text; BEGIN SELECT pg_get_functiondef('public.dragon_read(uuid)'::regprocedure) INTO f; f:=replace(f,'IF rid IS NULL THEN SELECT group_id INTO rid FROM dragon_members WHERE user_id=uid AND active LIMIT 1; END IF;','IF rid IS NULL THEN SELECT group_id INTO rid FROM dragon_members WHERE user_id=uid ORDER BY active DESC,joined_at DESC LIMIT 1; END IF;'); EXECUTE f; END $$;

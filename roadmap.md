@@ -1,4 +1,7 @@
 # Tasks
+- [x] Build Dragon Castle without opening-hour restrictions: groups, tactical arrows, shared dragon health, private group chat, invitations and protected reward boxes; original video dragon crop retained.
+- [x] Verify Dragon Castle rules and database permissions: 31 focused tests passed, read-only grants and anonymous RPC denial confirmed; signed-out route and phone/desktop homepage checks passed.
+- [ ] Verify Dragon Castle create/join/shoot/chat/box inside an account — blocked by user's prohibition on agent sign-in.
 - [x] Hide early-revoked bans from profile violations while retaining admin audit history; style disclosure as a game menu row. Thirteen focused tests passed; build OK. Signed-in visual verification remains prohibited by the user.
 - [x] Expand real game information; add administrator-only public-chat clearing, reasoned chat/mail bans (1h, 3h, 1d, 3d, 1w), profile violation history and blocked-send explanations. Fifteen focused tests passed; database guards and permissions checked.
 - [ ] Verify new ban/clear/send/history flows in a signed-in account — blocked by user prohibition on agent sign-in.

@@ -414,6 +414,20 @@
       "when": 1794421429706,
       "tag": "0058_daily_quests",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1794455095759,
+      "tag": "0059_dragon_castle_always_open",
+      "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1794455237641,
+      "tag": "0060_dragon_read_only_and_finished_return",
+      "breakpoints": true
     }
   ]
 }
