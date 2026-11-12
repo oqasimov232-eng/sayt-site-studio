@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { pvpRank, pvpCanHelp, pvpAllowsPath, pvpLevelAllowed, shieldPlans, shieldOpening, shieldSeconds } from "@/lib/pvp-rules";
+import { pvpRank, pvpCanHelp, pvpAllowsPath, pvpLevelAllowed, shieldPlans, shieldOpening, shieldSeconds, pvpSwitchSeconds, pvpFighters, type PvpMember } from "@/lib/pvp-rules";
 describe("PvP user rules", () => {
+  it("includes only the two active fighters, not a waiting helper",()=>{
+    const member=(user_id:string,team:number,fighting:boolean):PvpMember=>({user_id,team,fighting,hp:50,max_hp:50,switched_at:null,attack:null,defend:null,login:user_id,side:"insan",level:5});
+    expect(pvpFighters([member("attacker",0,true),member("defender",1,true),member("helper",0,false)]).map(p=>p.user_id)).toEqual(["attacker","defender"]);
+  });
+  it("counts the Go lock down from sixty seconds to zero",()=>{
+    const at="2026-11-12T18:30:00Z"; const now=Date.parse(at);
+    expect(pvpSwitchSeconds(at,now)).toBe(60);
+    expect(pvpSwitchSeconds(at,now+59_000)).toBe(1);
+    expect(pvpSwitchSeconds(at,now+60_000)).toBe(0);
+  });
   it("allows a two-level difference in either direction but rejects three", () => {
     expect(pvpLevelAllowed(5,7)).toBe(true); expect(pvpLevelAllowed(5,3)).toBe(true);
     expect(pvpLevelAllowed(5,8)).toBe(false); expect(pvpLevelAllowed(5,2)).toBe(false);

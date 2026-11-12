@@ -28,7 +28,7 @@ export const readPvp = createServerFn({ method: "POST" }).middleware([requireSup
     return result.data as PvpData;
   });
 export const pvpAction = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ action: z.enum(["start", "hit", "invite", "accept", "decline"]), target: z.string().uuid().optional(), battle: z.string().uuid().optional(), invitation: z.string().uuid().optional(), attack: z.number().int().min(0).max(3).optional(), defend: z.number().int().min(0).max(3).optional(), round: z.number().int().min(1).optional() }))
+  .inputValidator(z.object({ action: z.enum(["start", "hit", "invite", "accept", "decline", "go"]), target: z.string().uuid().optional(), battle: z.string().uuid().optional(), invitation: z.string().uuid().optional(), attack: z.number().int().min(0).max(3).optional(), defend: z.number().int().min(0).max(3).optional(), round: z.number().int().min(1).optional() }))
   .handler(async ({ data, context }) => {
     const rpc = context.supabase.rpc.bind(context.supabase) as unknown as PvpRpc;
     const result = await rpc("pvp_action", { _action: data.action, ...Object.fromEntries(Object.entries(data).filter(([k]) => k !== "action").map(([k,v]) => [`_${k}`,v])) });

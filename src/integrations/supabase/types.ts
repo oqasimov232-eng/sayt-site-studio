@@ -1958,9 +1958,11 @@ export type Database = {
           attack: number | null
           battle_id: string
           defend: number | null
+          fighting: boolean
           hp: number
           max_hp: number
           stats: Json
+          switched_at: string | null
           team: number
           user_id: string
         }
@@ -1969,9 +1971,11 @@ export type Database = {
           attack?: number | null
           battle_id: string
           defend?: number | null
+          fighting?: boolean
           hp: number
           max_hp: number
           stats: Json
+          switched_at?: string | null
           team: number
           user_id: string
         }
@@ -1980,9 +1984,11 @@ export type Database = {
           attack?: number | null
           battle_id?: string
           defend?: number | null
+          fighting?: boolean
           hp?: number
           max_hp?: number
           stats?: Json
+          switched_at?: string | null
           team?: number
           user_id?: string
         }

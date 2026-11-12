@@ -23,6 +23,7 @@ describe("PvP SQL in isolated PostgreSQL", () => {
     await db.exec(`CREATE FUNCTION guard_communication_ban() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$;
       CREATE FUNCTION moderate_chat_insert() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$;`);
     await db.exec(readFileSync("drizzle/migrations/0070_pvp_room_private_chat.sql","utf8"));
+    await db.exec(readFileSync("drizzle/migrations/0071_pvp_single_fighter_go_handover.sql","utf8"));
   },30000);
   afterAll(async()=>db.close());
   beforeEach(async()=>{
@@ -142,5 +143,53 @@ describe("PvP SQL in isolated PostgreSQL", () => {
     await asUser(c); await expect(db.query(`select pvp_chat_send('${id}','Gizli')`)).rejects.toThrow(/icazəniz yoxdur/);
     await asUser(a); await db.query(`select pvp_finish('${id}',0)`);
     await expect(db.query(`select pvp_chat_send('${id}','Sonra')`)).rejects.toThrow(/icazəniz yoxdur/);
+  });
+  async function withHelper(){
+    const id=await action("start",`,_target=>'${b}'`);
+    await action("invite",`,_battle=>'${id}',_target=>'${c}'`);
+    const inv=await db.query<{id:string}>("select id from pvp_invitations");
+    await asUser(c); await action("accept",`,_invitation=>'${inv.rows[0]?.id}'`); await asUser(a);
+    return id;
+  }
+  it("keeps the helper waiting and resolves exactly one fighter per team",async()=>{
+    const id=await withHelper(); await asUser(c);
+    await expect(action("hit",`,_battle=>'${id}',_attack=>0,_defend=>2,_round=>1`)).rejects.toThrow(/növbəsi sizdə deyil/);
+    await asUser(a); await action("hit",`,_battle=>'${id}',_attack=>0,_defend=>2,_round=>1`);
+    await asUser(b); await action("hit",`,_battle=>'${id}',_attack=>0,_defend=>2,_round=>1`);
+    const r=await db.query<{user_id:string;hp:number;fighting:boolean}>(`select user_id,hp,fighting from pvp_members where battle_id='${id}' order by user_id`);
+    expect(r.rows).toEqual([{user_id:a,hp:40,fighting:true},{user_id:b,hp:40,fighting:true},{user_id:c,hp:50,fighting:false}]);
+  });
+  it("Go replaces the fighter and preserves the former fighter in the room",async()=>{
+    const id=await withHelper(); await action("go",`,_battle=>'${id}',_target=>'${c}'`);
+    const r=await db.query<{user_id:string;fighting:boolean;active:boolean}>(`select user_id,fighting,active from pvp_members where battle_id='${id}' order by user_id`);
+    expect(r.rows).toEqual([{user_id:a,fighting:false,active:true},{user_id:b,fighting:true,active:true},{user_id:c,fighting:true,active:true}]);
+    await expect(action("hit",`,_battle=>'${id}',_attack=>0,_defend=>2,_round=>1`)).rejects.toThrow(/növbəsi sizdə deyil/);
+    await asUser(c); await action("hit",`,_battle=>'${id}',_attack=>0,_defend=>2,_round=>1`);
+    await asUser(b); await action("hit",`,_battle=>'${id}',_attack=>0,_defend=>2,_round=>1`);
+    const hp=await db.query<{hp:number}>(`select hp from pvp_members where battle_id='${id}' and user_id='${a}'`);
+    expect(hp.rows[0]?.hp).toBe(50);
+  });
+  it("blocks another Go before 60 seconds and permits it at exactly 60 seconds",async()=>{
+    const id=await withHelper(); await action("go",`,_battle=>'${id}',_target=>'${c}'`);
+    await db.exec(`UPDATE pvp_members SET switched_at=now()-interval '59 seconds' WHERE battle_id='${id}' AND user_id='${c}'`);
+    await expect(action("go",`,_battle=>'${id}',_target=>'${a}'`)).rejects.toThrow(/1 dəqiqə/);
+    await db.exec(`UPDATE pvp_members SET switched_at=now()-interval '60 seconds' WHERE battle_id='${id}' AND user_id='${c}'`);
+    await action("go",`,_battle=>'${id}',_target=>'${a}'`);
+    const r=await db.query<{user_id:string}>(`select user_id from pvp_members where battle_id='${id}' and team=0 and fighting`);
+    expect(r.rows[0]?.user_id).toBe(a);
+  });
+  it("rejects opponent handovers and handovers after a selected strike",async()=>{
+    const id=await withHelper(); await expect(action("go",`,_battle=>'${id}',_target=>'${b}'`)).rejects.toThrow(/Uyğun gözləyən/);
+    await action("hit",`,_battle=>'${id}',_attack=>0,_defend=>2,_round=>1`);
+    await expect(action("go",`,_battle=>'${id}',_target=>'${c}'`)).rejects.toThrow(/Raundun bitməsini/);
+  });
+  it("never times out waiting helpers and promotes a survivor when the fighter loses",async()=>{
+    const id=await withHelper(); await asUser(b);
+    await action("hit",`,_battle=>'${id}',_attack=>0,_defend=>2,_round=>1`);
+    await db.exec(`UPDATE pvp_battles SET deadline=now()-interval '1 second' WHERE id='${id}'`);
+    await db.query(`select pvp_read('${id}')`);
+    const r=await db.query<{hp:number;fighting:boolean}>(`select hp,fighting from pvp_members where battle_id='${id}' and user_id='${c}'`);
+    expect(r.rows[0]).toEqual({hp:50,fighting:true});
+    const bt=await db.query<{status:string}>(`select status from pvp_battles where id='${id}'`); expect(bt.rows[0]?.status).toBe("active");
   });
 });

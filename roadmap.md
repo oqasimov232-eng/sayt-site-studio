@@ -1,4 +1,5 @@
 # Tasks
+- [x] Implement one fighter per PvP team, waiting helpers, protected Go handover with 60-second cooldown, and slightly larger strike display; isolated combat and cooldown tests passed. Signed-in UI checks remain prohibited by the user.
 - [x] Split PvP room and strike screens; add room return, private moderated messages, combat history and assistance pages matching video; 35 rule/SQL tests and four signed-out route checks passed. Signed-in appearance and messaging verification prohibited by user.
 - [x] Place profile attack under nickname; enforce level difference ≤2 before battle creation, replace attack with live mob/opponent details and list PvP teams in Arena; 34 focused tests and signed-out route check passed. Account visual checks remain prohibited by user.
 - [x] Build player-versus-player combat, profile-only sword/shield status, gold-only shield purchases/early opening, Rank awards, same-side level ±1 assistance and strict active-room navigation confinement.

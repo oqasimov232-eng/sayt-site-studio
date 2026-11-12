@@ -498,6 +498,13 @@
       "when": 1794505681680,
       "tag": "0070_pvp_room_private_chat",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1794508302947,
+      "tag": "0071_pvp_single_fighter_go_handover",
+      "breakpoints": true
     }
   ]
 }
