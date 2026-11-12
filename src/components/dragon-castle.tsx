@@ -7,7 +7,7 @@ import { Button } from "./ui/button";
 import { PlayerName } from "./player-name";
 import { dragonQuery } from "@/lib/dragon-data";
 import { dragonAction } from "@/lib/dragon.functions";
-import { dragonBoxes, dragonPositions, dragonInstructions, dragonCanOpenBox, dragonBoxContents, dragonHealthPercent, DRAGON_HP, DRAGON_PLAYER_HP } from "@/lib/dragon-rules";
+import { dragonBoxes, dragonPositions, dragonInstructions, dragonCanOpenBox, dragonBoxContents, dragonHealthPercent, DRAGON_HP } from "@/lib/dragon-rules";
 import { onlineQuery } from "@/lib/game-data";
 import dragon from "@/assets/dragon-reference.png.asset.json";
 import box1 from "@/assets/zombie/box-1.png.asset.json";
@@ -58,9 +58,8 @@ export function DragonCastle({ userId, mode, groupId }: { userId: string; mode: 
           <p className="dragon-instruction">{dragonInstructions[own.direction]}</p>
           <form className="dragon-shot" onSubmit={e => { e.preventDefault(); void run({ action: "shoot", group: group.id, direction, version: own.version }); }}><label>Mövqe:<select className="wap-select" value={direction} onChange={e => setDirection(Number(e.target.value))}>{dragonPositions.map((p,i) => <option key={p} value={i}>{p}</option>)}</select></label><Button variant="wap" disabled={busy}>Ox At</Button></form>
         </> : <p className="dragon-instruction">{group.status === "won" ? "Qələbə! Əjdaha məğlub edildi." : own.hp === 0 ? "Canınız bitdi. Döyüşünüz sona çatdı." : "Qrupda döyüşünüz bitib."}</p>}
-        <div className="dragon-health"><span>{dragonHealthPercent(own.hp,DRAGON_PLAYER_HP)}%</span><progress aria-label="Oyunçunun canı" max={DRAGON_PLAYER_HP} value={own.hp} /></div>
+        <div className="dragon-health"><span>{dragonHealthPercent(group.hp,DRAGON_HP)}%</span><progress aria-label="Əjdahanın canı" max={DRAGON_HP} value={group.hp} /></div>
         <img className="dragon-figure" src={dragon.url} width={291} height={164} alt="Əjdaha" />
-        <div className="dragon-enemy-health"><progress aria-label="Əjdahanın canı" max={DRAGON_HP} value={group.hp} /></div>
         <GameRow><Button variant="ghost" className="game-text-link" disabled={busy} onClick={() => cache.refetchQueries({ queryKey: ["dragon",userId] })}>Səhifəni Yenilə</Button></GameRow>
         <GameRow><Link to="/castles/dragon/room/$id/rewards" params={{ id: group.id }}>Hədiyyələr</Link></GameRow>
         {own.active && <GameRow><Link to="/castles/dragon/room/$id/invite" params={{ id: group.id }}>Döyüşçü çağır</Link></GameRow>}
