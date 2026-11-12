@@ -6,11 +6,11 @@ import systemIcon from "@/assets/mektub-blue.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { WapLogo } from "@/components/wap";
 import { supabase } from "@/integrations/supabase/client";
-import { profileQuery, systemMessagesQuery } from "@/lib/game-data";
+import { profileQuery, systemUnreadQuery } from "@/lib/game-data";
 import { useQuery } from "@tanstack/react-query";
 import { gameAssets } from "@/lib/game-assets";
 import { levelPercent } from "@/lib/level";
-import { mailQuery } from "@/lib/mail-data";
+import { mailUnreadQuery } from "@/lib/mail-data";
 import { VipPlayersProvider } from "./player-name";
 import { useZombieDeparture } from "./zombie-access-guard";
 import { gameHeartbeat } from "@/lib/game-time.functions";
@@ -20,10 +20,8 @@ import { LanguageSwitch, useT } from "@/lib/i18n";
 
 export function GameShell({ userId, children, locked = false }: { userId: string; children: ReactNode; locked?: boolean }) {
   const { data: p } = useSuspenseQuery(profileQuery(userId));
-  const { data: msgs = [] } = useQuery(systemMessagesQuery(userId));
-  const unread = msgs.filter(m => !m.is_read).length;
-  const { data: mail = [] } = useQuery(mailQuery(userId));
-  const mailUnread = mail.filter(m => m.recipient_id === userId && !m.is_read).length;
+  const { data: unread = 0 } = useQuery(systemUnreadQuery(userId));
+  const { data: mailUnread = 0 } = useQuery(mailUnreadQuery(userId));
   const [time, setTime] = useState("");
   const navigate = useNavigate();
   const cache = useQueryClient();

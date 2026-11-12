@@ -54,9 +54,9 @@ export function totalStats<T extends Record<(typeof statKeys)[number], number>>(
 }
 
 export const shopItemsQuery = (level: number) => queryOptions({
-  queryKey: ["shop", level],
+  queryKey: ["shop", level], staleTime: 60_000,
   queryFn: async () => {
-    const { data, error } = await supabase.from("game_items").select("*").eq("in_shop", true).eq("level", level).order("slot").order("price_gold");
+    const { data, error } = await supabase.from("game_items").select("id,name,level,price_gold,slot").eq("in_shop", true).eq("level", level).order("slot").order("price_gold");
     if (error) throw error;
     return data;
   },

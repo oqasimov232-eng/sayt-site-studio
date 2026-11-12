@@ -44,12 +44,22 @@ export const equipmentSlots = [
 ] as const;
 export function gameHead(title: string, description: string) {
   return { meta: [{ title: `${title} — CLAN.AZ` }, { name: "description", content: description }, { property: "og:title", content: `${title} — CLAN.AZ` }, { property: "og:description", content: description }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] };
-}export const systemMessagesQuery = (id: string) => queryOptions({
-  queryKey: ["sysmsg", id], refetchInterval: 30000,
+}
+export const systemUnreadQuery = (id: string) => queryOptions({
+  queryKey: ["sysmsg", id, "unread"], staleTime: 30_000, refetchInterval: 30_000,
   queryFn: async () => {
-    const { data, error } = await supabase.from("system_messages").select("id,body,is_read,created_at,friend_from").eq("user_id", id).order("created_at", { ascending: false }).limit(100);
+    const { count, error } = await supabase.from("system_messages").select("id", { count: "exact", head: true }).eq("user_id", id).eq("is_read", false);
     if (error) throw error;
-    return data;
+    return count ?? 0;
+  },
+});
+export const systemMessagesQuery = (id: string, page = 1) => queryOptions({
+  queryKey: ["sysmsg", id, "page", page], staleTime: 30_000, refetchInterval: 30000,
+  queryFn: async () => {
+    const offset = (page - 1) * 20;
+    const { data, error } = await supabase.from("system_messages").select("id,body,is_read,created_at,friend_from").eq("user_id", id).order("created_at", { ascending: false }).order("id").range(offset, offset + 20);
+    if (error) throw error;
+    return { messages: (data ?? []).slice(0, 20), hasNext: (data?.length ?? 0) > 20 };
   },
 });
 export const presenceQuery = (id: string) => queryOptions({

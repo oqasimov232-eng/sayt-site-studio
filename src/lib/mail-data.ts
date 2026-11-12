@@ -8,6 +8,15 @@ export type MailRow = { id: string; sender_id: string; recipient_id: string; bod
 
 const select = "id,sender_id,recipient_id,body,message_color,created_at,is_read,read_at,sender:profiles!player_mail_sender_id_fkey(id,login,level,side),recipient:profiles!player_mail_recipient_id_fkey(id,login,level,side)";
 
+export const mailUnreadQuery = (me: string) => queryOptions({
+  queryKey: ["mail", me, "unread"], staleTime: 20_000, refetchInterval: 20_000,
+  queryFn: async () => {
+    const { count, error } = await supabase.from("player_mail").select("id", { count: "exact", head: true }).eq("recipient_id", me).eq("is_read", false);
+    if (error) throw error;
+    return count ?? 0;
+  },
+});
+
 export const mailQuery = (me: string) => queryOptions({
   queryKey: ["mail", me], refetchInterval: 20000,
   queryFn: async () => {

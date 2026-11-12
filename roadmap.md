@@ -1,4 +1,5 @@
 # Tasks
+- [x] Reduce notification traffic to unread counts, paginate system messages without deleting archives, remove loading headings and streamline narrow shop lists; 37 tests and build passed, public phone/desktop checks passed, database indexes verified. Signed-in timing remains blocked by user's no-sign-in rule; publication requested.
 - [x] Speed up navigation with five-second shared access checks, parallel guard mounting and deduplicated heartbeats; remove loading-message flashes and retain current page during transitions. 65 tests, build and signed-out phone/desktop checks passed; signed-in timing verification prohibited by the user.
 - [x] Implement one fighter per PvP team, waiting helpers, protected Go handover with 60-second cooldown, and slightly larger strike display; isolated combat and cooldown tests passed. Signed-in UI checks remain prohibited by the user.
 - [x] Split PvP room and strike screens; add room return, private moderated messages, combat history and assistance pages matching video; 35 rule/SQL tests and four signed-out route checks passed. Signed-in appearance and messaging verification prohibited by user.

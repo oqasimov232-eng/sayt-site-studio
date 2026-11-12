@@ -512,6 +512,13 @@
       "when": 1794512403685,
       "tag": "0072_pvp_level_limit_one",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1794513654622,
+      "tag": "0073_notification_inventory_query_indexes",
+      "breakpoints": true
     }
   ]
 }

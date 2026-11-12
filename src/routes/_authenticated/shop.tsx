@@ -1,5 +1,5 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -14,9 +14,22 @@ import avatarIc from "@/assets/shop-icon-avatar.png.asset.json";
 import shieldIc from "@/assets/shop-icon-shield.png.asset.json";
 
 export const Route = createFileRoute("/_authenticated/shop")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(profileQuery(context.user.id)),
+  validateSearch: (s: Record<string, unknown>): { level?: number | undefined } => ({ level: Number.isInteger(Number(s['level'])) && Number(s['level']) > 0 ? Number(s['level']) : undefined }),
+  loaderDeps: ({ search }) => ({ level: search.level }),
+  loader: async ({ context, deps }) => {
+    const profile = await context.queryClient.ensureQueryData(profileQuery(context.user.id));
+    if (deps.level !== undefined) await context.queryClient.ensureQueryData(shopItemsQuery(deps.level));
+    else void context.queryClient.prefetchQuery(shopItemsQuery(profile.level));
+  },
+  errorComponent: ShopError,
+  notFoundComponent: () => <p className="game-inset">Dükan tapılmadı.</p>,
   head: () => gameHead("Mərkəz Dükan", "Mərhələnizə uyğun əşyaları alın."), component: Shop,
 });
+
+function ShopError() {
+  const router = useRouter();
+  return <div className="wap-shell game-inset"><p role="alert">Dükan açılmadı.</p><Button variant="wap" onClick={() => router.invalidate()}>Yenidən cəhd et</Button></div>;
+}
 
 import { potionLabels, type PotionStat } from "@/lib/consumable-rules";
 const mecun = ["Zerbe mecunu", "Müdafie mecunu", "Can mecunu", "Tecrübe mecunu"];
@@ -28,7 +41,9 @@ function Shop() {
   const { data: p } = useSuspenseQuery(profileQuery(user.id));
   const levels = shopLevels(p.level);
   const [pick, setPick] = useState(p.level);
-  const [level, setLevel] = useState<number | null>(null);
+  const { level } = Route.useSearch();
+  const cache = useQueryClient();
+  const setLevel = (value: number | null) => nav({ to: "/shop", search: { level: value ?? undefined } });
   const [msg, setMsg] = useState("");
   return <GameShell userId={user.id}>
     {msg ? <>
@@ -37,11 +52,11 @@ function Shop() {
       <div className="wap-divider" />
       <GameRow icon={a.bag}><Link to="/bag">Eşya çantası</Link></GameRow>
       <GameRow icon={a.shop}><Button variant="ghost" className="game-text-link" onClick={() => { setMsg(""); setLevel(null); }}>Merkez dükan</Button></GameRow>
-    </> : level === null ? <>
+    </> : level === undefined ? <>
       <div className="wap-title">Merkez Dükan</div>
       <div className="wap-divider" />
       <div className="game-shop-filter">Eşyalar:
-        <select aria-label="Mərhələ" value={pick} onChange={(e) => setPick(Number(e.target.value))}>{levels.map((l) => <option key={l} value={l}>Merhele {l}</option>)}</select>
+        <select aria-label="Mərhələ" value={pick} onChange={(e) => { const next = Number(e.target.value); setPick(next); void cache.prefetchQuery(shopItemsQuery(next)); }}>{levels.map((l) => <option key={l} value={l}>Merhele {l}</option>)}</select>
         <Button className="wap-btn" onClick={() => setLevel(pick)}>Ok</Button>
       </div>
       <div className="game-shop-filter">Döyüşde istifade olunan mecunlar:<select aria-label="Döyüş mecunları">{mecun.map(m => <option key={m}>{m}</option>)}</select><Button className="wap-btn" onClick={soon}>Ok</Button></div>
@@ -58,7 +73,7 @@ function Shop() {
 }
 
 function ShopLevel({ level, userId, onBought, onBack }: { level: number; userId: string; onBought: (m: string) => void; onBack: () => void }) {
-  const { data: items = [], isLoading } = useQuery(shopItemsQuery(level));
+  const { data: items } = useSuspenseQuery(shopItemsQuery(level));
   const cache = useQueryClient(); const [busy, setBusy] = useState("");
   async function buy(id: string) {
     setBusy(id);
@@ -71,7 +86,7 @@ function ShopLevel({ level, userId, onBought, onBack }: { level: number; userId:
   return <>
     <div className="game-shop-caption">{level}-ci Merhelenin eşyaları</div>
     <div className="game-shop-list">
-      {isLoading ? <p>Yüklənir…</p> : items.length === 0 ? <p className="game-shop-row">Bu mərhələdə eşya yoxdur.</p> : items.map((it, i) => <div className="game-shop-row" key={it.id}>
+      {items.length === 0 ? <p className="game-shop-row">Bu mərhələdə eşya yoxdur.</p> : items.map((it, i) => <div className="game-shop-row" key={it.id}>
         {i + 1}).<Link to="/item/$id" params={{ id: it.id }} className="game-item-name">{it.name}</Link>[{it.level}] <em>{it.price_gold} qızıl</em>{" "}
         <Button variant="ghost" className="game-text-link" disabled={busy === it.id} onClick={() => buy(it.id)}>[Satın al]</Button>
       </div>)}
