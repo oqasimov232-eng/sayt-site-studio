@@ -12,8 +12,8 @@ describe("PvP user rules", () => {
     expect(pvpSwitchSeconds(at,now+60_000)).toBe(0);
   });
   it("allows a two-level difference in either direction but rejects three", () => {
-    expect(pvpLevelAllowed(5,7)).toBe(true); expect(pvpLevelAllowed(5,3)).toBe(true);
-    expect(pvpLevelAllowed(5,8)).toBe(false); expect(pvpLevelAllowed(5,2)).toBe(false);
+    expect(pvpLevelAllowed(5,6)).toBe(true); expect(pvpLevelAllowed(5,4)).toBe(true);
+    expect(pvpLevelAllowed(5,7)).toBe(false); expect(pvpLevelAllowed(5,3)).toBe(false);
   });
   it("awards four Rank for opposite positions", () => expect(pvpRank("insan","vampir")).toBe(4));
   it("awards one Rank for matching positions", () => expect(pvpRank("vampir","vampir")).toBe(1));

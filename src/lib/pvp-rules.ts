@@ -9,7 +9,7 @@ export const shieldOpening = [
   { minutes: 0, gold: 100000 },
 ] as const;
 export const pvpRank = (a: string, b: string) => a === b ? 1 : 4;
-export const pvpLevelAllowed = (level: number, opponentLevel: number) => Math.abs(level - opponentLevel) <= 2;
+export const pvpLevelAllowed = (level: number, opponentLevel: number) => Math.abs(level - opponentLevel) <= 1;
 export const pvpCanHelp = (side: string, level: number, helperSide: string, helperLevel: number) => side === helperSide && Math.abs(level - helperLevel) <= 1;
 export const pvpAllowsPath = (battle: string, path: string) => ["", "/", "/strike", "/history", "/help"].some(suffix => path === `/pvp/${battle}${suffix}`);
 export const shieldSeconds = (until: string | null, now: number) => until ? Math.max(0, Math.ceil((Date.parse(until) - now) / 1000)) : 0;

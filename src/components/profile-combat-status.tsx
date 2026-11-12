@@ -16,7 +16,7 @@ export function ProfileCombatStatus({ target, own, attackOnly = false, level, op
   useEffect(() => { setElapsed(0); const timer = setInterval(() => setElapsed(v => v+1000),1000); return () => clearInterval(timer); }, [data]);
   const seconds = data ? shieldSeconds(data.until,Date.parse(data.server_now)+elapsed) : 0;
   async function attack() {
-    if (level !== undefined && opponentLevel !== undefined && !pvpLevelAllowed(level,opponentLevel)) { setError("Səviyyə fərqi 2-dən çoxdur. Bu oyunçuya hücum edə bilməzsiniz."); return; }
+    if (level !== undefined && opponentLevel !== undefined && !pvpLevelAllowed(level,opponentLevel)) { setError("Səviyyə fərqi 1-dən çoxdur. Bu oyunçuya hücum edə bilməzsiniz."); return; }
     setBusy(true); setError("");
     try { const result = await start({ data: { action: "start", target } }); await Promise.all([cache.invalidateQueries({ queryKey: ["pvp"] }),cache.invalidateQueries({ queryKey: ["pvp-arena"] }),cache.invalidateQueries({ queryKey: ["shield"] })]); if (result.battle) await nav({ to: "/pvp/$id", params: { id: result.battle }, ignoreBlocker: true }); }
     catch(e) { setError(e instanceof Error ? e.message : "Hücum edilmədi."); void cache.invalidateQueries({ queryKey: ["shield",target] }); } finally { setBusy(false); }

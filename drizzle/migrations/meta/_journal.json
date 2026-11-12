@@ -505,6 +505,13 @@
       "when": 1794508302947,
       "tag": "0071_pvp_single_fighter_go_handover",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1794512403685,
+      "tag": "0072_pvp_level_limit_one",
+      "breakpoints": true
     }
   ]
 }
