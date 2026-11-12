@@ -401,6 +401,7 @@
 .game-battle-win { color:var(--wap-win); font-size:18px; font-weight:bold; }
 .game-battle-lose { color:var(--wap-lose); font-size:18px; font-weight:bold; }
 .pvp-room-member { display:flex; align-items:center; gap:3px; padding:6px 10px; margin:6px 3px; font-size:13px; }
+.pvp-fighting-mark { color:#8b0000; font-size:14px; line-height:1; }
 .pvp-room-links { padding:6px 0 2px; line-height:18px; overflow-wrap:anywhere; }
 .pvp-room-form { padding:0; }
 .pvp-room-form input { width:48%; }
