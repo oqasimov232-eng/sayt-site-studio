@@ -726,3 +726,5 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .pvp-attack-wrap{display:flex;flex-direction:column;align-items:center;width:auto;margin:3px;padding:6px 0;border:1px solid var(--wap-title-border);background:var(--background) var(--game-texture) repeat}
 .pvp-attack-btn{width:115px;height:22px;padding:0;border:0;background:var(--wap-button-image) center/100% 100% no-repeat;color:var(--primary-foreground);font:13px Arial,sans-serif;cursor:pointer}
 .pvp-attack-btn:disabled{opacity:.6;cursor:default}
+
+.pvp-enter-link { color: #cc0000 !important; font-weight: bold; margin-left: 4px; }

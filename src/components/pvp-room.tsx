@@ -40,7 +40,7 @@ export function PvpRoom({ id,userId,view="room" }: { id:string;userId:string;vie
   const switchSeconds=pvpSwitchSeconds(current?.switched_at??null,Date.parse(data.server_now)+elapsed);
   const canSwitch=active&&own.hp>0&&(own.fighting||userId===(own.team===0?b.attacker_id:b.defender_id));
   return <GameShell userId={userId} locked={active}>
-    {view==="room" && active && <div className="pvp-timer">{own.fighting?<>Rəqibə zərbə atmaq üçün {remaining} saniyə vaxt qalıb.<Link to="/pvp/$id/strike" params={{id}}>döyüşə daxil olun</Link></>:"Döyüş otağında növbənizi gözləyirsiniz."}{canSwitch&&switchSeconds>0&&<div>Növbəni dəyişməyə {switchSeconds} saniyə qalıb.</div>}</div>}
+    {view==="room" && active && <div className="pvp-timer">{own.fighting?<>Rəqibə zərbə atmaq üçün {remaining} saniyə vaxt qalıb.<Link to="/pvp/$id/strike" params={{id}} className="pvp-enter-link">döyüşə daxil olun</Link></>:"Döyüş otağında növbənizi gözləyirsiniz."}{canSwitch&&switchSeconds>0&&<div>Növbəni dəyişməyə {switchSeconds} saniyə qalıb.</div>}</div>}
     {view!=="room" && view!=="strike" && <div className="wap-title">{view==="history"?"Oyunun gedişatı":"Kömək çağır"}</div>}
     {!active && <div className={`game-inset ${b.winner===own.team?"game-result-victory":"game-result-defeat"}`}>{b.winner===null?"Heç-heçə!":b.winner===own.team?"Siz qalib gəldiniz!":"Siz məğlub oldunuz!"} <div>Rank: +{b.winner===own.team?b.rank_reward:0}</div></div>}
     {view==="strike" ? <div className="game-battle pvp-strike">
