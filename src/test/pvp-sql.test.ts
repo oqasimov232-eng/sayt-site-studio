@@ -20,10 +20,13 @@ describe("PvP SQL in isolated PostgreSQL", () => {
     await db.exec(`CREATE TABLE game_mobs(id uuid PRIMARY KEY,name text,level integer);
       ALTER TABLE mob_battles ADD COLUMN id uuid DEFAULT gen_random_uuid(), ADD COLUMN mob_id uuid, ADD COLUMN mob_hp integer, ADD COLUMN mob_max integer, ADD COLUMN created_at timestamptz DEFAULT now();`);
     await db.exec(readFileSync("drizzle/migrations/0069_pvp_level_limit_and_live_arena.sql","utf8"));
+    await db.exec(`CREATE FUNCTION guard_communication_ban() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$;
+      CREATE FUNCTION moderate_chat_insert() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$;`);
+    await db.exec(readFileSync("drizzle/migrations/0070_pvp_room_private_chat.sql","utf8"));
   },30000);
   afterAll(async()=>db.close());
   beforeEach(async()=>{
-    await db.exec(`TRUNCATE pvp_invitations,pvp_members,pvp_battles,system_messages,profiles,player_presence,mob_battles,dragon_members,zombie_members CASCADE;
+    await db.exec(`TRUNCATE pvp_chat_messages,pvp_invitations,pvp_members,pvp_battles,system_messages,profiles,player_presence,mob_battles,dragon_members,zombie_members CASCADE;
       INSERT INTO profiles(id,login,side,level) VALUES ('${a}','A','insan',5),('${b}','B','vampir',5),('${c}','C','insan',6);
       INSERT INTO player_presence VALUES('${c}',now());`);
     await asUser(a);
@@ -131,5 +134,13 @@ describe("PvP SQL in isolated PostgreSQL", () => {
     expect(profile.rows[0]?.data.duel.opponents[0]?.login).toBe("B");
     await db.query(`select pvp_finish('${id}',0)`);
     const finished=await db.query<{data:unknown[]}>("select pvp_arena_read() data"); expect(finished.rows[0]?.data).toEqual([]);
+  });
+  it("only active participants can send room messages",async()=>{
+    const id=await action("start",`,_target=>'${b}'`);
+    await db.query(`select pvp_chat_send('${id}','Salam')`);
+    const sent=await db.query<{body:string}>("select body from pvp_chat_messages"); expect(sent.rows[0]?.body).toBe("Salam");
+    await asUser(c); await expect(db.query(`select pvp_chat_send('${id}','Gizli')`)).rejects.toThrow(/icazəniz yoxdur/);
+    await asUser(a); await db.query(`select pvp_finish('${id}',0)`);
+    await expect(db.query(`select pvp_chat_send('${id}','Sonra')`)).rejects.toThrow(/icazəniz yoxdur/);
   });
 });

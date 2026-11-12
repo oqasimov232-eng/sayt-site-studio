@@ -400,6 +400,10 @@
 .game-battle-result a { text-decoration:none; color:var(--primary); font-weight:bold; }
 .game-battle-win { color:var(--wap-win); font-size:18px; font-weight:bold; }
 .game-battle-lose { color:var(--wap-lose); font-size:18px; font-weight:bold; }
+.pvp-room-member { display:flex; align-items:center; flex-wrap:wrap; gap:4px; padding:4px 6px; line-height:20px; }
+.pvp-room-links { padding:5px 6px; line-height:22px; overflow-wrap:anywhere; }
+.pvp-room-form { align-items:flex-start; }
+.pvp-room-form input { max-width:100%; }
 
 .rarity-blue { background-color:var(--rarity-icon-blue) !important; }
 .rarity-green { background-color:var(--rarity-icon-green) !important; }

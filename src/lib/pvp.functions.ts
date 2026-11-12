@@ -3,7 +3,15 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { PvpData, ShieldData, PvpArenaBattle } from "./pvp-rules";
 
-type PvpRpc = (name: "pvp_read" | "pvp_action" | "shield_status" | "shield_action" | "pvp_arena_read", args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+type PvpRpc = (name: "pvp_read" | "pvp_action" | "shield_status" | "shield_action" | "pvp_arena_read" | "pvp_chat_send", args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+export const sendPvpChat = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ battle: z.string().uuid(), body: z.string().trim().min(1).max(500) }))
+  .handler(async ({ data,context }) => {
+    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as PvpRpc;
+    const result = await rpc("pvp_chat_send", { _battle:data.battle,_body:data.body });
+    if(result.error) throw new Error(result.error.message);
+    return result.data as { ok:boolean;message:string|null };
+  });
 export const readPvpArena = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<PvpArenaBattle[]> => {
     const rpc = context.supabase.rpc.bind(context.supabase) as unknown as PvpRpc;

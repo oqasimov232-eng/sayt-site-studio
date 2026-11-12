@@ -1861,6 +1861,45 @@ export type Database = {
           },
         ]
       }
+      pvp_chat_messages: {
+        Row: {
+          battle_id: string
+          body: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          battle_id: string
+          body: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          battle_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pvp_chat_messages_battle_id_fkey"
+            columns: ["battle_id"]
+            isOneToOne: false
+            referencedRelation: "pvp_battles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pvp_chat_messages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pvp_invitations: {
         Row: {
           battle_id: string
@@ -2465,6 +2504,7 @@ export type Database = {
         Returns: Json
       }
       pvp_arena_read: { Args: never; Returns: Json }
+      pvp_chat_send: { Args: { _battle: string; _body: string }; Returns: Json }
       pvp_current: { Args: { _user: string }; Returns: string }
       pvp_finish: {
         Args: { _battle: string; _winner: number }

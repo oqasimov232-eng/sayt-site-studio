@@ -16,6 +16,7 @@ describe("PvP user rules", () => {
   });
   it("confines every participant to their exact battle room", () => {
     expect(pvpAllowsPath("one","/pvp/one")).toBe(true);
+    for(const path of ["/pvp/one/strike","/pvp/one/history","/pvp/one/help"]) expect(pvpAllowsPath("one",path)).toBe(true);
     for(const path of ["/online","/warrior","/pvp/two","/pvp/one/other","/"]) expect(pvpAllowsPath("one",path)).toBe(false);
   });
   it("prices one-hour shields at 5000 gold", () => expect(shieldPlans.find(p=>p.hours===1)?.gold).toBe(5000));
