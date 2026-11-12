@@ -1,0 +1,1 @@
+- Keep activity tracking above game access guards and report elapsed real-input time through caller-scoped presence SQL; route remounts and background polling must not renew idle sessions or alter battle/castle membership.

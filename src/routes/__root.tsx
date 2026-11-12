@@ -19,6 +19,7 @@ import logo from "@/assets/klan-logo.png.asset.json";
 import { ZombieAccessGuard } from "@/components/zombie-access-guard";
 import { DragonAccessGuard } from "@/components/dragon-access-guard";
 import { PvpAccessGuard } from "@/components/pvp-access-guard";
+import { PlayerActivityGuard } from "@/components/player-activity-guard";
 
 function NotFoundComponent() {
   return (
@@ -108,7 +109,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ZombieAccessGuard><DragonAccessGuard><PvpAccessGuard><Outlet /></PvpAccessGuard></DragonAccessGuard></ZombieAccessGuard>
+      <PlayerActivityGuard><ZombieAccessGuard><DragonAccessGuard><PvpAccessGuard><Outlet /></PvpAccessGuard></DragonAccessGuard></ZombieAccessGuard></PlayerActivityGuard>
       <Toaster />
     </QueryClientProvider>
   );

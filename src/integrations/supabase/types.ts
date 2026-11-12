@@ -2472,6 +2472,10 @@ export type Database = {
         Args: { _attack: number; _defend: number; _id: string }
         Returns: undefined
       }
+      player_activity_heartbeat: {
+        Args: { _idle_ms?: number }
+        Returns: undefined
+      }
       player_battle_stats: {
         Args: { _uid: string }
         Returns: Record<string, unknown>

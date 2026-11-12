@@ -519,6 +519,13 @@
       "when": 1794513654622,
       "tag": "0073_notification_inventory_query_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1794514967995,
+      "tag": "0074_real_player_activity_presence",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import letterIcon from "@/assets/mektub_1.png.asset.json";
 import systemIcon from "@/assets/mektub-blue.png.asset.json";
 import { Button } from "@/components/ui/button";
@@ -13,10 +13,9 @@ import { levelPercent } from "@/lib/level";
 import { mailUnreadQuery } from "@/lib/mail-data";
 import { VipPlayersProvider } from "./player-name";
 import { useZombieDeparture } from "./zombie-access-guard";
-import { gameHeartbeat } from "@/lib/game-time.functions";
 import { bakuClock } from "@/lib/game-time";
-import { useServerFn } from "@tanstack/react-start";
 import { LanguageSwitch, useT } from "@/lib/i18n";
+import { activityKey } from "@/lib/player-activity";
 
 export function GameShell({ userId, children, locked = false }: { userId: string; children: ReactNode; locked?: boolean }) {
   const { data: p } = useSuspenseQuery(profileQuery(userId));
@@ -24,25 +23,16 @@ export function GameShell({ userId, children, locked = false }: { userId: string
   const { data: mailUnread = 0 } = useQuery(mailUnreadQuery(userId));
   const [time, setTime] = useState("");
   const navigate = useNavigate();
-  const cache = useQueryClient();
   const departure = useZombieDeparture();
   const t = useT();
-  const heartbeat = useServerFn(gameHeartbeat);
+  const { data: serverTime } = useQuery<number>({ queryKey: ["game-heartbeat", userId], enabled: false });
   useEffect(() => {
-    const beat = async () => {
-      try {
-        const now = await cache.fetchQuery({ queryKey: ["game-heartbeat", userId], queryFn: () => heartbeat(), staleTime: 20_000 });
-        setTime(bakuClock(now));
-        void cache.invalidateQueries({ queryKey: ["online"] });
-        void cache.invalidateQueries({ queryKey: ["presence", userId] });
-        void cache.invalidateQueries({ queryKey: ["mail-online", userId] });
-      } catch { setTime("—"); }
-    };
-    const resume = () => { if (document.visibilityState === "visible") void beat(); };
-    document.addEventListener("visibilitychange", resume);
-    void beat(); const timer = setInterval(beat, 30000);
-    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", resume); };
-  }, [cache, heartbeat, userId]);
+    if (serverTime === undefined) return;
+    const started = performance.now();
+    const tick = () => setTime(bakuClock(serverTime + performance.now() - started));
+    tick(); const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [serverTime]);
   return <VipPlayersProvider><div className="wap-shell game-shell" onTouchStart={() => {}}>
     {locked ? <div className="game-logo-link"><WapLogo /></div> : <Link to="/game" aria-label="CLAN.AZ — Menu" className="game-logo-link"><WapLogo /></Link>}
     <div className="wap-divider" />
@@ -52,7 +42,7 @@ export function GameShell({ userId, children, locked = false }: { userId: string
     {!locked && <footer className="game-footer">
       <nav aria-label="Oyun keçidləri" className="game-footer-nav"><Link to="/game">{t("[Menu]")}</Link><Link to="/search" search={{}}>{t("[Axtarış]")}</Link><Link to="/forum" search={{}}>{t("[Forum]")}</Link><Link to="/settings" search={{}}>{t("[Qurğular]")}</Link></nav>
       <div className="game-footer-clock">◷ {time}</div>
-      <Button variant="ghost" className="game-exit" onClick={async () => { if (!await departure()) return; await supabase.rpc("player_offline"); await supabase.auth.signOut(); await navigate({ to: "/" }); }}>{t("Çıxış")} ({p.login})</Button>
+      <Button variant="ghost" className="game-exit" onClick={async () => { if (!await departure()) return; await supabase.rpc("player_offline"); await supabase.auth.signOut(); localStorage.removeItem(activityKey(userId)); await navigate({ to: "/" }); }}>{t("Çıxış")} ({p.login})</Button>
       <LanguageSwitch className="game-footer-language" />
       <div>Sciript name: Qanlı efsane(modern version)</div>
       <strong>© CLAN.AZ {new Date().getFullYear()}</strong>
