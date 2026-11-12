@@ -428,6 +428,20 @@
       "when": 1794455237641,
       "tag": "0060_dragon_read_only_and_finished_return",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1794456165503,
+      "tag": "0061_dragon_boxes_after_win",
+      "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1794456217168,
+      "tag": "0062_dragon_box_shop_stats",
+      "breakpoints": true
     }
   ]
 }

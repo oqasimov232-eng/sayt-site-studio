@@ -6,7 +6,15 @@ export const dragonPositions = ["Yaxınlaş", "Geri çəkil", "Sağa çəkil", "
 export const dragonInstructions = ["Yaxınlaşıb ox-u atın", "Geri çəkilib ox-u atın", "Sağa çəkilib ox-u atın", "Sola çəkilib ox-u atın"] as const;
 export const dragonBoxes = [3000, 5000, 10000, 50000, 70000] as const;
 export function dragonHealthPercent(hp: number, max: number) { return Math.min(100, Math.max(0, Math.ceil(hp / max * 100))); }
-export function dragonCanOpenBox(damage: number, spent: number, box: number) { const cost = dragonBoxes[box - 1]; return cost !== undefined && damage - spent >= cost; }
+export function dragonCanOpenBox(damage: number, box: number, dragonHp: number, opened: number[]) { const cost = dragonBoxes[box - 1]; return cost !== undefined && dragonHp === 0 && damage >= cost && !opened.includes(box); }
+export const dragonBoxContents = [
+  "Səviyyənizə uyğun zəif əşya.",
+  "Səviyyənizə uyğun əşya.",
+  "30%-lik Can, Zərbə və ya Müdafiə məcunu, yaxud səviyyənizə uyğun əşya.",
+  "40%-lik Can, Zərbə və ya Müdafiə məcunu, yaxud səviyyənizə uyğun əşya.",
+  "Yaşıl Almaz, Qara Almaz, 40%-lik məcun və ya səviyyənizə uyğun güclü əşya.",
+] as const;
+export function dragonAllowsPath(groupId: string, pathname: string) { const base = `/castles/dragon/room/${groupId}`; return [base, `${base}/rewards`, `${base}/invite`].includes(pathname.replace(/\/$/, "")); }
 export function dragonIsOpen(_date: Date) { return true; }
 export type DragonGroup = { id: string; name: string; leader_id: string; hp: number; status: "active" | "won" | "closed"; created_at: string; count?: number };
 export type DragonOwn = { group_id: string; user_id: string; hp: number; damage: number; spent: number; active: boolean; direction: number; version: number };

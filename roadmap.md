@@ -69,3 +69,5 @@
 - [x] Verify footer Forum, Axtarış and Qurğular taps; enlarge touch targets and wire homepage Forum link.
 - [x] Mektub ikonu sistem ikonunun sağına köçürüldü; oxunan mesajın altında Göndərildi/Oxundu 2 sətir
 - [ ] Sayta agent tərəfindən giriş edilməsin (istifadəçi qadağası)
+- [x] Əjdaha: qrupdan çıxış qoruyucusu, zərbə mesajı yox, qutular əjdaha öləndə 1 dəfə, səviyyəyə uyğun mükafatlar
+- [x] Əjdaha qutu əşyaları dükandakı səviyyə parametrləri ilə, rəqəmsiz təsvir

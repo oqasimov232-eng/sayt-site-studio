@@ -17,6 +17,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/klan-logo.png.asset.json";
 import { ZombieAccessGuard } from "@/components/zombie-access-guard";
+import { DragonAccessGuard } from "@/components/dragon-access-guard";
 
 function NotFoundComponent() {
   return (
@@ -106,7 +107,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ZombieAccessGuard><Outlet /></ZombieAccessGuard>
+      <ZombieAccessGuard><DragonAccessGuard><Outlet /></DragonAccessGuard></ZombieAccessGuard>
       <Toaster />
     </QueryClientProvider>
   );
