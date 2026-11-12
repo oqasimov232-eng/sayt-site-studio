@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { GameShell, GameRow } from "@/components/game-shell";
@@ -52,7 +52,14 @@ function ItemPage() {
   const { data: it } = useSuspenseQuery(itemQuery(id));
   const { data: o } = useSuspenseQuery(ownedQuery(own));
   const nav = useNavigate();
-  const back = <div className="game-item-back"><Button className="wap-btn" onClick={() => from ? nav({ to: "/warrior", search: { id: from } }) : nav({ to: o ? (o.equipped ? "/warrior" : "/bag") : "/shop" })}>Geri</Button></div>;
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
+  const goBack = () => {
+    if (canGoBack) { router.history.back(); return; }
+    if (from) { nav({ to: "/warrior", search: { id: from } }); return; }
+    nav({ to: o ? (o.equipped ? "/warrior" : "/bag") : "/shop" });
+  };
+  const back = <div className="game-item-back"><Button className="wap-btn" onClick={goBack}>Geri</Button></div>;
   if (!it) return <GameShell userId={user.id}><p className="game-inset">Eşya tapılmadı.</p>{back}</GameShell>;
   const owner = o?.login || "—";
   const sign = (n: number) => `+${n}`;
