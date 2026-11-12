@@ -16,6 +16,12 @@ type Result = {
   drop: { name: string; icon_url: string | null } | null;
 };
 
+function Strike({ text }: { text: string }) {
+  const m = text.match(/(\d+)( zərbə [^(]*)(\(krit\))/);
+  if (!m || m.index === undefined) return <>{text}</>;
+  return <>{text.slice(0, m.index)}<b className="game-battle-crit">{m[1]}</b>{m[2]}<b className="game-battle-crit">{m[3]}</b>{text.slice(m.index + m[0].length)}</>;
+}
+
 function Health({ label, current, maximum }: { label: string; current: number; maximum: number }) {
   const hp = battleHealth(current, maximum);
   return <div className="game-result-health"><span>{label}:</span><span className="game-result-meter">
@@ -34,9 +40,9 @@ export function BattleResult({ battle: b, lines, levelUp, castleReturn = null, z
     </h1>
     {!rewards ? <>
       <div className="game-result-strikes">
-        <div>{finalStrike(lines[0], true)}</div>
+        <div><Strike text={finalStrike(lines[0], true)} /></div>
         <Health label="Sizin canınız" current={b.player_hp} maximum={b.player_max} />
-        <div>{finalStrike(lines[1], false)}</div>
+        <div><Strike text={finalStrike(lines[1], false)} /></div>
         <Health label="Rəqibin canı" current={b.mob_hp} maximum={b.mob_max} />
       </div>
       {won && <Button variant="ghost" className="game-result-rewards-link" onClick={() => setRewards(true)}><span aria-hidden="true">✔</span> Əldə etdikləriniz</Button>}

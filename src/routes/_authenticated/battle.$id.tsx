@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { levelTotalExp } from "@/lib/level";
 import { Button } from "@/components/ui/button";
 import { zombieSeconds } from "@/lib/zombie-rules";
+import { mobNameClass } from "@/lib/mob-name";
 import { BattleResult } from "@/components/battle-result";
 
 const battleQuery = (id: string) => queryOptions({
@@ -62,7 +63,7 @@ function Battle() {
       <div className="game-battle-box"><Link to="/warrior" className="game-battle-nick"><PlayerName player={p}>{p.login}</PlayerName></Link> [{p.level}]({b.player_hp}/{b.player_max})</div>
       {last?.lines[0] && <div className="game-battle-last">{critLine(last.lines[0])}</div>}
       <div className="game-battle-vs">vs</div>
-      <div className="game-battle-box"><b>{mob?.name} [{mob?.level}]</b>({b.mob_hp}/{b.mob_max})</div>
+      <div className="game-battle-box"><b className={mobNameClass(mob?.name)}>{mob?.name} [{mob?.level}]</b>({b.mob_hp}/{b.mob_max})</div>
       {last?.lines[1] && <div className="game-battle-last">{critLine(last.lines[1])}</div>}
       </>}
       {b.status === "active" ? <>

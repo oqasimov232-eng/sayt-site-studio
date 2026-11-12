@@ -381,6 +381,7 @@
 .game-mob-card img { width:44px; height:44px; object-fit:contain; }
 .game-mob-detail { display:flex; flex-direction:column; align-items:flex-start; gap:0; padding:0 0 2px; line-height:16px; }
 .game-mob-name { font-weight:bold; }
+.game-mob-vampire { color:var(--game-vampire); font-weight:bold; }
 .game-mob-photo { width:48px; height:48px; object-fit:contain; margin:20px 4px 2px; }
 .game-mob-attack { margin:0 2px 4px; padding:2px 20px; min-width:106px; height:24px; border:0; border-radius:999px; background:var(--wap-button-image) center/100% 100% no-repeat; color:var(--primary-foreground); font-size:13px; }
 .game-mob-stat { color:var(--wap-mob-stat); }

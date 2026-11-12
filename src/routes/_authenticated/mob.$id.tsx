@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { GameShell } from "@/components/game-shell";
 import { gameHead, profileQuery } from "@/lib/game-data";
 import { mobQuery } from "@/lib/mobs-data";
+import { mobNameClass } from "@/lib/mob-name";
 
 export const Route = createFileRoute("/_authenticated/mob/$id")({
   loader: async ({ context, params }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(mobQuery(params.id))]); },
@@ -18,7 +19,7 @@ function MobPage() {
   const navigate = useNavigate();
   return <GameShell userId={user.id}>
     {!m ? <p className="game-inset">Mob tapılmadı.</p> : <div className="game-mob-detail">
-      <div className="game-mob-name">{m.name} [{m.level}]</div>
+      <div className={`game-mob-name ${mobNameClass(m.name)}`}>{m.name} [{m.level}]</div>
       {m.image_url && <img className="game-mob-photo" src={m.image_url} alt={m.name} style={{ width: 48 * (m.image_scale ?? 100) / 100, height: 48 * (m.image_scale ?? 100) / 100 }} />}
       <button type="button" className="game-mob-attack" onClick={async () => { const { data, error } = await supabase.rpc("start_mob_battle", { _mob: m.id }); if (error) { toast(error.message); return; } await navigate({ to: "/battle/$id", params: { id: data } }); }}>Hucum et</button>
       <div>» <b>Merhele:</b> {m.level}</div>
