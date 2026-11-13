@@ -1,0 +1,38 @@
+import { act, render, cleanup } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { PlayerActivityGuard } from "@/components/player-activity-guard";
+
+const mocks = vi.hoisted(() => ({
+  signOut: vi.fn(), navigate: vi.fn(), clear: vi.fn(),
+  heartbeat: vi.fn().mockResolvedValue({}),
+  setQueryData: vi.fn(), invalidateQueries: vi.fn(),
+}));
+vi.mock("@tanstack/react-router", () => ({ useNavigate: () => mocks.navigate }));
+vi.mock("@tanstack/react-query", () => ({
+  useQuery: () => ({ data: { id: "activity-test" } }),
+  useQueryClient: () => mocks,
+}));
+vi.mock("@tanstack/react-start", () => ({ useServerFn: () => mocks.heartbeat }));
+vi.mock("@/lib/game-time.functions", () => ({ gameHeartbeat: vi.fn() }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { signOut: mocks.signOut } } }));
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); vi.clearAllMocks(); localStorage.clear(); });
+
+it("keeps the session and page after fifteen idle minutes, then resumes presence on real input", async () => {
+  vi.useFakeTimers(); vi.setSystemTime(1000000);
+  Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
+  const listeners = vi.spyOn(document, "addEventListener");
+  render(<PlayerActivityGuard><div>Game</div></PlayerActivityGuard>);
+  await act(async () => {});
+  await act(async () => { await vi.advanceTimersByTimeAsync(900000); });
+  expect(mocks.signOut).not.toHaveBeenCalled();
+  expect(mocks.navigate).not.toHaveBeenCalled();
+  expect(mocks.clear).not.toHaveBeenCalled();
+  const idleCalls = mocks.heartbeat.mock.calls.length;
+  await act(async () => { await vi.advanceTimersByTimeAsync(60000); });
+  expect(mocks.heartbeat).toHaveBeenCalledTimes(idleCalls);
+  const handler = listeners.mock.calls.find(([name]) => name === "pointerdown")?.[1];
+  if (typeof handler !== "function") throw new Error("Missing activity listener");
+  await act(async () => { handler.call(document, { isTrusted: true } as Event); });
+  expect(mocks.heartbeat).toHaveBeenCalledTimes(idleCalls + 1);
+  expect(mocks.heartbeat).toHaveBeenLastCalledWith({ data: { idleMs: 0 } });
+});

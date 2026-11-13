@@ -6,7 +6,7 @@ export function activityExpired(lastActivity: number, now: number) {
   return now - lastActivity >= ONLINE_WINDOW_MS;
 }
 
-export function watchPlayerActivity(userId: string, onExpire: () => void, storage = window.localStorage) {
+export function watchPlayerActivity(userId: string, onExpire: () => void, storage = window.localStorage, onResume: () => void = () => {}) {
   const key = activityKey(userId);
   const stored = Number(storage.getItem(key));
   let lastActivity = stored > 0 && stored <= Date.now() ? stored : Date.now();
@@ -14,7 +14,12 @@ export function watchPlayerActivity(userId: string, onExpire: () => void, storag
   storage.setItem(key, String(lastActivity));
   const check = () => {
     const shared = Number(storage.getItem(key));
-    if (shared > lastActivity && shared <= Date.now()) lastActivity = shared;
+    if (shared > lastActivity && shared <= Date.now()) {
+      lastActivity = shared;
+      const wasExpired = expired;
+      expired = activityExpired(lastActivity, Date.now());
+      if (wasExpired && !expired) onResume();
+    }
     if (!expired && activityExpired(lastActivity, Date.now())) {
       expired = true;
       onExpire();
@@ -22,12 +27,16 @@ export function watchPlayerActivity(userId: string, onExpire: () => void, storag
     return expired;
   };
   const activity = (event: Event) => {
-    if (!event.isTrusted || document.visibilityState !== "visible" || check()) return;
+    if (!event.isTrusted || document.visibilityState !== "visible") return;
+    check();
+    const wasExpired = expired;
     const now = Date.now();
     // Bound writes during continuous mouse movement.
     if (now - lastActivity < 1000) return;
     lastActivity = now;
+    expired = false;
     storage.setItem(key, String(now));
+    if (wasExpired) onResume();
   };
   const events = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"];
   events.forEach(name => document.addEventListener(name, activity, { passive: true, capture: true }));
