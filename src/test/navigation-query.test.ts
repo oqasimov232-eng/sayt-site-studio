@@ -29,3 +29,16 @@ describe("navigation access checks", () => {
     cache.clear();
   });
 });
+describe("instant navigation", () => {
+  it("answers from an older cached state without waiting and refreshes in background", async () => {
+    const cache = new QueryClient();
+    let resolve!: (v: string | null) => void;
+    const queryFn = vi.fn<() => Promise<string | null>>().mockResolvedValueOnce(null).mockImplementation(() => new Promise(r => { resolve = r; }));
+    const options = { queryKey: ["access", "player-c"], queryFn };
+    await navigationQuery(cache, options);
+    vi.spyOn(Date, "now").mockReturnValue(Date.now() + 10_000);
+    expect(await navigationQuery(cache, options)).toBeNull();
+    expect(queryFn).toHaveBeenCalledTimes(2);
+    resolve("battle-c"); vi.restoreAllMocks(); cache.clear();
+  });
+});
