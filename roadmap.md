@@ -1,4 +1,5 @@
 # Tasks
+- [x] Make VIP Castle reward items match the player's final level after awarding expedition EXP; 16 focused tests passed, live function ordering verified, build OK. Signed-in collection verification prohibited by the user; already-claimed items remain unchanged.
 - [x] Preserve remembered sessions during inactivity, keep the ten-minute offline window and resume presence only on genuine input; 16 focused tests passed and build OK. Signed-in browser verification remains prohibited by the user; publication requested.
 - [x] Stop idle background presence renewal, retain ten-minute online window and return idle tabs to sign-in; 16 activity/time/SQL/navigation tests passed, build OK, signed-out login screen checked. Signed-in verification prohibited by user; existing tabs require reload. Publication requested.
 - [ ] Return Samil to the sign-in screen immediately without changing other players' sessions — blocked: the already-open published app has no remote sign-out listener, and available managed-auth tools expose no targeted session revocation. New code cannot execute in that tab before it reloads.

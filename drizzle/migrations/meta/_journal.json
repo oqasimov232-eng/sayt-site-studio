@@ -526,6 +526,13 @@
       "when": 1794514967995,
       "tag": "0074_real_player_activity_presence",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1794553157785,
+      "tag": "0075_vip_castle_final_level_rewards",
+      "breakpoints": true
     }
   ]
 }
