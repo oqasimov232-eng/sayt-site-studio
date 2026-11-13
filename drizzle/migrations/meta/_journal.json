@@ -533,6 +533,13 @@
       "when": 1794553157785,
       "tag": "0075_vip_castle_final_level_rewards",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1794557578594,
+      "tag": "0076_pvp_offline_protection",
+      "breakpoints": true
     }
   ]
 }

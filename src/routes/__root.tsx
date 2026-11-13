@@ -104,7 +104,10 @@ function RootComponent() {
       if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
       else queryClient.clear();
     });
-    return () => data.subscription.unsubscribe();
+    // Wake token refresh as soon as a frozen mobile tab returns, before the next page guard runs.
+    const wake = () => { if (document.visibilityState === "visible") { void supabase.auth.startAutoRefresh(); void supabase.auth.getSession().then(({ data: s }) => { if (s.session && (s.session.expires_at ?? 0) * 1000 - Date.now() < 120000) void supabase.auth.refreshSession(); }); } };
+    document.addEventListener("visibilitychange", wake); window.addEventListener("focus", wake); window.addEventListener("online", wake);
+    return () => { data.subscription.unsubscribe(); document.removeEventListener("visibilitychange", wake); window.removeEventListener("focus", wake); window.removeEventListener("online", wake); };
   }, [router, queryClient]);
 
   return (

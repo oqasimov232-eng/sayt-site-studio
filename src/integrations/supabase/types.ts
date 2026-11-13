@@ -2501,6 +2501,7 @@ export type Database = {
         }[]
       }
       player_offline: { Args: never; Returns: undefined }
+      pvp_absent_attacker: { Args: { _uid: string }; Returns: Json }
       pvp_action: {
         Args: {
           _action: string
@@ -2532,6 +2533,7 @@ export type Database = {
       pvp_rank_reward: { Args: { _a: string; _b: string }; Returns: number }
       pvp_read: { Args: { _battle?: string }; Returns: Json }
       pvp_resolve: { Args: { _battle: string }; Returns: undefined }
+      pvp_target_online: { Args: { _uid: string }; Returns: boolean }
       regen_energy: { Args: { _uid: string }; Returns: undefined }
       remove_avatar: { Args: never; Returns: undefined }
       remove_friend: { Args: { _target: string }; Returns: undefined }

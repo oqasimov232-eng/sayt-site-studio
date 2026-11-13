@@ -7,7 +7,10 @@ export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async ({ location, context }) => {
     const { data: s } = await supabase.auth.getSession();
     let user = s.session?.user ?? null;
+    // Mobile browsers freeze background token refresh; retry silently before treating the player as signed out.
+    if (!user) user = (await supabase.auth.refreshSession()).data.session?.user ?? null;
     if (!user) user = (await supabase.auth.getUser()).data.user;
+    if (!user) { await new Promise(r => setTimeout(r, 800)); user = (await supabase.auth.refreshSession()).data.session?.user ?? (await supabase.auth.getSession()).data.session?.user ?? null; }
     if (!user) throw redirect({ to: "/" });
     const data = { user };
     const options = { queryKey: ["mob-access", user.id], queryFn: async () => {
