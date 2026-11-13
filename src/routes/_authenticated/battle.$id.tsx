@@ -57,7 +57,7 @@ function Battle() {
     await cache.invalidateQueries({ queryKey: ["profile", user.id] });
     await cache.invalidateQueries({ queryKey: ["arena"] });
   }
-  return <GameShell userId={user.id}>
+  return <GameShell userId={user.id} bare>
     <div className="game-battle">
       {b.status === "active" && <>
       <div className="game-battle-box"><Link to="/warrior" className="game-battle-nick"><PlayerName player={p}>{p.login}</PlayerName></Link> [{p.level}]({b.player_hp}/{b.player_max})</div>
