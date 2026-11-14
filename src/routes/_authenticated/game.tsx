@@ -10,6 +10,7 @@ import { arenaQuery, gameHead, onlineQuery, profileQuery } from "@/lib/game-data
 import { gameAssets } from "@/lib/game-assets";
 import { freeBonus } from "@/lib/bonus-rules";
 import { ownedConsumablesQuery } from "@/lib/consumables-data";
+import { PlayerGuide } from "@/components/player-guide";
 import { ZombieInvitations } from "@/components/zombie-invitations";
 import transparentDiamond from "@/assets/game-diamond-transparent.png";
 import { useT } from "@/lib/i18n";
@@ -23,8 +24,8 @@ function Game() {
   const { user } = Route.useRouteContext();
   const { data: p } = useSuspenseQuery(profileQuery(user.id));
   const { data: online } = useSuspenseQuery(onlineQuery);
-  const { data: owned = [] } = useQuery(ownedItemsQuery(user.id));
-  const { data: consumables = [] } = useQuery(ownedConsumablesQuery(user.id));
+  const { data: owned = [], isSuccess: itemsReady } = useQuery(ownedItemsQuery(user.id));
+  const { data: consumables = [], isSuccess: consumablesReady } = useQuery(ownedConsumablesQuery(user.id));
   const bagCount = owned.filter(o => !o.equipped).length + consumables.filter(c => c.kind === "stone").length;
   const { data: arena = [] } = useQuery(arenaQuery);
   const { data: lots = 0 } = useQuery(auctionCountQuery);
@@ -38,5 +39,5 @@ function Game() {
     [["city", t("Menim Şeherim")], ["vip", t("Vip istifadəçi ol"), "/vip"], ["shop", t("Merkezi Dükan"), "/shop"], ["auction", `${t("Auksion")} (${lots})`, "/auction"], ["bank", t("Bank Xidmetleri"), "/bank"]],
     [["clan", `${t("Klanlar")} (${clans.length})`, "/clans"], ["ranking", t("Top Reyting"), "/ranking"], ["admin", t("İdare heyeti"), "/staff"], ["rules", t("Melumat ve Qaydalar"), "/help"], ...(isAdmin ? [["settings", t("Admin panel"), "/admin"]] : [])],
   ];
-  return <GameShell userId={user.id}><ZombieInvitations userId={user.id} />{groups.map((group, i) => <div key={i} className="game-menu-group"><div className="wap-divider" />{group.map(([icon, label, to]) => <GameRow key={label} icon={a[icon as keyof typeof a]}>{to === "/quests" ? <Link to="/quests">{label}</Link> : to === "/clans" ? <Link to="/clans">{label}</Link> : to === "/castles" ? <Link to="/castles">{label}</Link> : to === "/vip" ? <Link to="/vip">{label}</Link> : to === "/ranking" ? <Link to="/ranking">{label}</Link> : to === "/blacksmith" ? <Link to="/blacksmith">{label}</Link> : to === "/brilliant" ? <Link to="/brilliant">{label}</Link> : to === "/help" ? <Link to="/help">{label}</Link> : to === "/forum" ? <Link to="/forum">{label}</Link> : to === "/settings" ? <Link to="/settings">{label}</Link> : to === "/online" ? <Link to="/online">{label}</Link> : to === "/chat" ? <Link to="/chat">{label}</Link> : to === "/warrior" ? <Link to="/warrior">{label}</Link> : to === "/bag" ? <Link to="/bag">{label}</Link> : to === "/shop" ? <Link to="/shop">{label}</Link> : to === "/bank" ? <Link to="/bank">{label}</Link> : to === "/bonus" ? <Link to="/bonus">{label}</Link> : to === "/staff" ? <Link to="/staff">{label}</Link> : to === "/admin" ? <Link to="/admin">{label}</Link> : to === "/arena" ? <Link to="/arena">{label}</Link> : to === "/auction" ? <Link to="/auction">{label}</Link> : to === "/mobs" ? <Link to="/mobs">{label}</Link> : <Button variant="ghost" className="game-menu-button" onClick={() => toast(t("Bu bölmə hələ hazır deyil"))}>{label}</Button>}</GameRow>)}</div>)}</GameShell>;
+  return <GameShell userId={user.id}><ZombieInvitations userId={user.id} /><PlayerGuide login={p.login} level={p.level} exp={p.exp} freeBonus={freeBonus(p)} bagCount={itemsReady && consumablesReady ? bagCount : undefined} bagCapacity={bagCapacity} />{groups.map((group, i) => <div key={i} className="game-menu-group"><div className="wap-divider" />{group.map(([icon, label, to]) => <GameRow key={label} icon={a[icon as keyof typeof a]}>{to === "/quests" ? <Link to="/quests">{label}</Link> : to === "/clans" ? <Link to="/clans">{label}</Link> : to === "/castles" ? <Link to="/castles">{label}</Link> : to === "/vip" ? <Link to="/vip">{label}</Link> : to === "/ranking" ? <Link to="/ranking">{label}</Link> : to === "/blacksmith" ? <Link to="/blacksmith">{label}</Link> : to === "/brilliant" ? <Link to="/brilliant">{label}</Link> : to === "/help" ? <Link to="/help">{label}</Link> : to === "/forum" ? <Link to="/forum">{label}</Link> : to === "/settings" ? <Link to="/settings">{label}</Link> : to === "/online" ? <Link to="/online">{label}</Link> : to === "/chat" ? <Link to="/chat">{label}</Link> : to === "/warrior" ? <Link to="/warrior">{label}</Link> : to === "/bag" ? <Link to="/bag">{label}</Link> : to === "/shop" ? <Link to="/shop">{label}</Link> : to === "/bank" ? <Link to="/bank">{label}</Link> : to === "/bonus" ? <Link to="/bonus">{label}</Link> : to === "/staff" ? <Link to="/staff">{label}</Link> : to === "/admin" ? <Link to="/admin">{label}</Link> : to === "/arena" ? <Link to="/arena">{label}</Link> : to === "/auction" ? <Link to="/auction">{label}</Link> : to === "/mobs" ? <Link to="/mobs">{label}</Link> : <Button variant="ghost" className="game-menu-button" onClick={() => toast(t("Bu bölmə hələ hazır deyil"))}>{label}</Button>}</GameRow>)}</div>)}</GameShell>;
 }

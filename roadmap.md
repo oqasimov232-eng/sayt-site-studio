@@ -1,4 +1,6 @@
 # Tasks
+- [x] Add supplied character above daily leaders with live nickname, next-level EXP, bag and bonus guidance; seven tests passed, build OK. Signed-in appearance verification prohibited by user.
+- [ ] Publish menu guidance — awaiting the user's choice about existing critical security findings.
 - [x] Add admin-only IP/device records and possible related nicknames in player administration; 17 focused tests passed, live grants deny anonymous reads/player writes, build OK. Records begin after deployment and expire after 30 days; signed-in collection and display checks blocked by the user's no-sign-in rule.
 - [x] Make VIP Castle reward items match the player's final level after awarding expedition EXP; 16 focused tests passed, live function ordering verified, build OK. Signed-in collection verification prohibited by the user; already-claimed items remain unchanged.
 - [x] Preserve remembered sessions during inactivity, keep the ten-minute offline window and resume presence only on genuine input; 16 focused tests passed and build OK. Signed-in browser verification remains prohibited by the user; publication requested.

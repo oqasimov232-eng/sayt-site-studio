@@ -352,6 +352,14 @@
 .game-sysmsg { margin:4px 0; }
 .game-sysmsg button.game-text-link { padding:0; height:auto; text-decoration:none; }
 .game-menu-group + .game-menu-group > .wap-divider { margin-top:8px; }
+.game-guide { display:flex; align-items:flex-start; gap:8px; padding:8px 6px; border-top:1px solid var(--game-light-panel-border); border-bottom:1px solid var(--game-light-panel-border); background:var(--game-light-panel); line-height:17px; }
+.game-guide-portrait { width:72px; height:132px; flex:none; object-fit:contain; }
+.game-guide-copy { min-width:0; flex:1; overflow-wrap:anywhere; }
+.game-guide-copy h2 { margin:0 0 4px; color:var(--game-stat); font:bold 13px Arial,Verdana,sans-serif; }
+.game-guide-copy p { margin:0 0 6px; }
+.game-guide-copy p:last-child { margin-bottom:0; }
+.game-guide-copy a { color:var(--primary); font-weight:bold; }
+.game-guide-warning { color:var(--primary); }
 .game-bag-footer .game-row { border-bottom:0; margin-top:10px; }
 .game-bag-footer .wap-divider { margin-bottom:6px; }
 :root { --game-mail: #5aa9ff; }
