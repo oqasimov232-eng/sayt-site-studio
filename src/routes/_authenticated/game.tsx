@@ -33,7 +33,7 @@ function Game() {
   const { data: isAdmin } = useQuery(isAdminQuery(user.id));
   const t = useT();
   const groups: string[][][] = [
-    [["ranking", t("Günün liderləri")], ["online", `${t("Hal-hazırda Online")} (${online.length})`, "/online"], ["arena", `${t("Arena")} (${arena.length})`, "/arena"], ["group", t("Qrup Döyüşləri")], ["group", t("Klan Döyüşləri")], ["chat", t("Çat Söhbət"), "/chat"], ["forum", t("Forum Müzakire"), "/forum"]],
+    [["online", `${t("Hal-hazırda Online")} (${online.length})`, "/online"], ["arena", `${t("Arena")} (${arena.length})`, "/arena"], ["group", t("Qrup Döyüşləri")], ["group", t("Klan Döyüşləri")], ["chat", t("Çat Söhbət"), "/chat"], ["forum", t("Forum Müzakire"), "/forum"]],
     [["task", `${t("Günün Tapşırıqları")} (4)`, "/quests"], ["castle", t("Qorxulu Qalalar"), "/castles"], ["mob", t("Vəhşi Moblar"), "/mobs"]],
     [["transparentDiamond", t("Brilliant Hesabını artır"), "/brilliant"], ["warrior", `${t("Menim Döyüşçüm")} [${p.level}]`, "/warrior"], ["bag", `${t("Eşya Çantası")} (${bagCount}/${bagCapacity})`, "/bag"], ["forge", t("Demirçixana"), "/blacksmith"], ["bonus", freeBonus(p as never) > 0 ? `${t("Güc Bonusları")} (+${freeBonus(p as never)})` : t("Güc Bonusları"), "/bonus"], ["settings", t("Şexsi Ayarlar"), "/settings"]],
     [["city", t("Menim Şeherim")], ["vip", t("Vip istifadəçi ol"), "/vip"], ["shop", t("Merkezi Dükan"), "/shop"], ["auction", `${t("Auksion")} (${lots})`, "/auction"], ["bank", t("Bank Xidmetleri"), "/bank"]],
