@@ -1184,6 +1184,47 @@ export type Database = {
           },
         ]
       }
+      player_access_records: {
+        Row: {
+          device: string
+          device_id: string | null
+          fingerprint: string
+          first_seen: string
+          id: string
+          ip: unknown
+          last_seen: string
+          user_id: string
+        }
+        Insert: {
+          device: string
+          device_id?: string | null
+          fingerprint: string
+          first_seen?: string
+          id?: string
+          ip?: unknown
+          last_seen?: string
+          user_id: string
+        }
+        Update: {
+          device?: string
+          device_id?: string | null
+          fingerprint?: string
+          first_seen?: string
+          id?: string
+          ip?: unknown
+          last_seen?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_access_records_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       player_avatars: {
         Row: {
           created_at: string
@@ -2350,6 +2391,7 @@ export type Database = {
         Args: { _action: string; _channel?: string; _id?: string }
         Returns: undefined
       }
+      admin_player_access: { Args: { _player: string }; Returns: Json }
       admin_review_mail: { Args: { _player: string }; Returns: Json }
       admin_revoke_communication_ban: {
         Args: { _id: string }
@@ -2534,6 +2576,16 @@ export type Database = {
       pvp_read: { Args: { _battle?: string }; Returns: Json }
       pvp_resolve: { Args: { _battle: string }; Returns: undefined }
       pvp_target_online: { Args: { _uid: string }; Returns: boolean }
+      record_player_access: {
+        Args: {
+          _agent: string
+          _device: string
+          _device_id: string
+          _ip: unknown
+          _user: string
+        }
+        Returns: undefined
+      }
       regen_energy: { Args: { _uid: string }; Returns: undefined }
       remove_avatar: { Args: never; Returns: undefined }
       remove_friend: { Args: { _target: string }; Returns: undefined }

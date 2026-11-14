@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { GameShell, GameRow } from "@/components/game-shell";
@@ -6,6 +7,9 @@ import { gameHead, profileQuery } from "@/lib/game-data";
 import { gameAssets as a } from "@/lib/game-assets";
 import { isAdminQuery } from "@/lib/items-data";
 import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { readPlayerAccess } from "@/lib/player-access.functions";
+import type { AccessReport } from "@/lib/access-metadata";
 
 export const Route = createFileRoute("/_authenticated/admin-players")({
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(isAdminQuery(context.user.id))]); },
@@ -21,12 +25,23 @@ function AdminPlayers() {
   const [login, setLogin] = useState("");
   const [f, setF] = useState<F | null>(null);
   const [msg, setMsg] = useState("");
+  const readAccess = useServerFn(readPlayerAccess);
+  const [access, setAccess] = useState<AccessReport | null>(null);
+  const [accessError, setAccessError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const date = (value: string) => new Intl.DateTimeFormat("az-AZ", { timeZone: "Asia/Baku", dateStyle: "short", timeStyle: "short" }).format(new Date(value));
 
   async function find() {
-    setMsg(""); setF(null);
-    const { data } = await supabase.from("profiles").select("login,gold,brilliant,exp,level").ilike("login", login.trim()).maybeSingle();
+    if (busy) return;
+    setMsg(""); setF(null); setAccess(null); setAccessError(""); setBusy(true);
+    try {
+    const { data } = await supabase.from("profiles").select("id,login,gold,brilliant,exp,level").ilike("login", login.trim().replace(/[%_]/g, "\\$&")).maybeSingle();
     if (!data) return setMsg("Oyunçu tapılmadı");
     setLogin(data.login); setF({ gold: String(data.gold), brilliant: String(data.brilliant), exp: String(data.exp), level: String(data.level) });
+    try { setAccess(await readAccess({ data: { player: data.id } })); }
+    catch { setAccessError("Giriş məlumatları açılmadı. Yenidən yoxlayın."); }
+    } catch { setMsg("Oyunçu məlumatları açılmadı"); }
+    finally { setBusy(false); }
   }
   async function save() {
     if (!f) return;
@@ -39,10 +54,28 @@ function AdminPlayers() {
   return <GameShell userId={user.id}>
     <GameRow icon={a.admin}><strong>Oyunçu redaktə et</strong></GameRow><div className="wap-divider" />
     {isAdmin ? <div className="game-inset">
-      <p>Ləqəb:<br /><input className="wap-input" value={login} onChange={(e) => setLogin(e.target.value)} /><br /><button className="wap-btn" onClick={find}>Tap</button></p>
+      <p>Ləqəb:<br /><input className="wap-input" value={login} onChange={(e) => setLogin(e.target.value)} /><br /><Button variant="wap" disabled={busy} onClick={find}>Tap</Button></p>
       {f && <>
+        {access && <section aria-label="Giriş və uyğun niklər">
+          <GameRow><strong>Son girişlər · 30 gün</strong></GameRow>
+          {access.records.length === 0 && <p>Hələ giriş qeydi yoxdur; məlumatlar bu yenilikdən sonrakı girişlərdə toplanır.</p>}
+          {access.records.map((record, i) => <div className="game-row" key={i}>
+            <div>IP: {record.ip ?? "Müəyyən edilmədi"}</div>
+            <div>Cihaz: {record.device}</div>
+            <div>İlk: {date(record.first_seen)}</div><div>Son: {date(record.last_seen)}</div>
+          </div>)}
+          <GameRow><strong>Uyğun gələn digər niklər</strong></GameRow>
+          {access.matches.length === 0 && <p>Uyğun nik tapılmadı.</p>}
+          {access.matches.map(match => <div className="game-row" key={match.id}>
+            <Link to="/warrior" search={{ id: match.id }}>{match.login}</Link>
+            <div>{[match.same_device && "Eyni brauzer qeydi", match.same_ip && "Eyni IP"].filter(Boolean).join(" · ")}</div>
+            <div>Son: {date(match.last_seen)}</div>
+          </div>)}
+          <p>Uyğunluq eyni şəxs olduğunu sübut etmir. Ortaq internet və cihaz ola bilər; telefon modeli həmişə müəyyən edilmir.</p>
+        </section>}
+        {accessError && <p role="status">{accessError}</p>}
         {fields.map(([k, l]) => <p key={k}>{l}:<br /><input className="wap-input" inputMode="numeric" value={f[k]} onFocus={(e) => e.target.select()} onChange={(e) => setF({ ...f, [k]: e.target.value.replace(/\D/g, "") })} /></p>)}
-        <button className="wap-btn" onClick={save}>Yadda saxla</button>
+        <Button variant="wap" onClick={save}>Yadda saxla</Button>
       </>}
       {msg && <p>{msg}</p>}
     </div> : <p className="game-inset">Bu bölmə yalnız administrator üçündür.</p>}

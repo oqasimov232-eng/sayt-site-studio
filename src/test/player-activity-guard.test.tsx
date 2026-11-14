@@ -14,6 +14,7 @@ vi.mock("@tanstack/react-query", () => ({
 }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: () => mocks.heartbeat }));
 vi.mock("@/lib/game-time.functions", () => ({ gameHeartbeat: vi.fn() }));
+vi.mock("@/components/player-access-recorder", () => ({ PlayerAccessRecorder: () => null }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { signOut: mocks.signOut } } }));
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); vi.clearAllMocks(); localStorage.clear(); });
 

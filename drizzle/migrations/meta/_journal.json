@@ -540,6 +540,20 @@
       "when": 1794557578594,
       "tag": "0076_pvp_offline_protection",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1794658179439,
+      "tag": "0077_player_access_admin",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1794658295217,
+      "tag": "0078_restrict_access_record_grants",
+      "breakpoints": true
     }
   ]
 }

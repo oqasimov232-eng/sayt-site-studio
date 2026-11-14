@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { gameHeartbeat } from "@/lib/game-time.functions";
 import { ONLINE_WINDOW_MS } from "@/lib/game-time";
 import { watchPlayerActivity } from "@/lib/player-activity";
+import { PlayerAccessRecorder } from "@/components/player-access-recorder";
 
 export function PlayerActivityGuard({ children }: { children: ReactNode }) {
   const cache = useQueryClient();
@@ -37,5 +38,5 @@ export function PlayerActivityGuard({ children }: { children: ReactNode }) {
     const timer = window.setInterval(beat, 30_000);
     return () => { stopped = true; activity.stop(); clearInterval(timer); document.removeEventListener("visibilitychange", resume); };
   }, [cache, heartbeat, userId]);
-  return children;
+  return <>{userId && <PlayerAccessRecorder key={userId} userId={userId} />}{children}</>;
 }
