@@ -1264,6 +1264,35 @@ export type Database = {
           },
         ]
       }
+      player_bag_upgrades: {
+        Row: {
+          capacity: number
+          expires_at: string
+          purchased_at: string
+          user_id: string
+        }
+        Insert: {
+          capacity: number
+          expires_at: string
+          purchased_at?: string
+          user_id: string
+        }
+        Update: {
+          capacity?: number
+          expires_at?: string
+          purchased_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_bag_upgrades_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       player_big_castle: {
         Row: {
           chest: number | null
@@ -2436,6 +2465,7 @@ export type Database = {
       auction_settle_expired: { Args: never; Returns: undefined }
       auction_settle_lot: { Args: { _lot: string }; Returns: undefined }
       bag_item_count: { Args: { _uid: string }; Returns: number }
+      bag_upgrade_read: { Args: never; Returns: Json }
       bank_deposit: {
         Args: { _amount: number; _plan: string }
         Returns: undefined
@@ -2443,6 +2473,7 @@ export type Database = {
       bank_withdraw: { Args: { _id: string }; Returns: undefined }
       big_castle_tile: { Args: { _x: number; _y: number }; Returns: string }
       buy_avatar: { Args: { _avatar_id: string }; Returns: undefined }
+      buy_bag_upgrade: { Args: { _capacity: number }; Returns: Json }
       buy_clan: { Args: { _about: string; _name: string }; Returns: string }
       buy_consumable: { Args: { _id: string }; Returns: string }
       buy_energy: { Args: { _amount: number }; Returns: undefined }
@@ -2518,6 +2549,7 @@ export type Database = {
         Args: { _idle_ms?: number }
         Returns: undefined
       }
+      player_bag_capacity: { Args: { _uid: string }; Returns: number }
       player_battle_stats: {
         Args: { _uid: string }
         Returns: Record<string, unknown>

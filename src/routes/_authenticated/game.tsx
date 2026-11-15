@@ -2,7 +2,8 @@ import { auctionCountQuery } from "@/lib/auction-data";
 import { clansQuery } from "@/lib/clans-data";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { bagCapacity, isAdminQuery, ownedItemsQuery } from "@/lib/items-data";
+import { isAdminQuery, ownedItemsQuery } from "@/lib/items-data";
+import { bagUpgradeQuery, useBagUpgrade } from "@/lib/bag-upgrades-data";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { GameShell, GameRow } from "@/components/game-shell";
@@ -17,13 +18,14 @@ import { useT } from "@/lib/i18n";
 const a = { ...gameAssets, transparentDiamond };
 
 export const Route = createFileRoute("/_authenticated/game")({
-  loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(onlineQuery)]); },
+  loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(onlineQuery), context.queryClient.ensureQueryData(bagUpgradeQuery(context.user.id))]); },
   head: () => gameHead("Oyun menyusu", "CLAN.AZ döyüşçü menyusu, çat və onlayn oyunçular."), component: Game,
 });
 function Game() {
   const { user } = Route.useRouteContext();
   const { data: p } = useSuspenseQuery(profileQuery(user.id));
   const { data: online } = useSuspenseQuery(onlineQuery);
+  const { capacity: bagCapacity } = useBagUpgrade(user.id);
   const { data: owned = [], isSuccess: itemsReady } = useQuery(ownedItemsQuery(user.id));
   const { data: consumables = [], isSuccess: consumablesReady } = useQuery(ownedConsumablesQuery(user.id));
   const bagCount = owned.filter(o => !o.equipped).length + consumables.filter(c => c.kind === "stone").length;

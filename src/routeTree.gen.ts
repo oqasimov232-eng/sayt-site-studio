@@ -29,6 +29,7 @@ import { Route as AuthenticatedAuctionRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedAuctionSellRouteImport } from './routes/_authenticated/auction-sell'
 import { Route as AuthenticatedAvatarsRouteImport } from './routes/_authenticated/avatars'
 import { Route as AuthenticatedBagRouteImport } from './routes/_authenticated/bag'
+import { Route as AuthenticatedBagUpgradesRouteImport } from './routes/_authenticated/bag-upgrades'
 import { Route as AuthenticatedBankRouteImport } from './routes/_authenticated/bank'
 import { Route as AuthenticatedBlacksmithRouteImport } from './routes/_authenticated/blacksmith'
 import { Route as AuthenticatedBonusRouteImport } from './routes/_authenticated/bonus'
@@ -202,6 +203,12 @@ const AuthenticatedBagRoute = AuthenticatedBagRouteImport.update({
   path: '/bag',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedBagUpgradesRoute =
+  AuthenticatedBagUpgradesRouteImport.update({
+    id: '/bag-upgrades',
+    path: '/bag-upgrades',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedBankRoute = AuthenticatedBankRouteImport.update({
   id: '/bank',
   path: '/bank',
@@ -580,6 +587,7 @@ export interface FileRoutesByFullPath {
   '/auction-sell': typeof AuthenticatedAuctionSellRoute
   '/avatars': typeof AuthenticatedAvatarsRoute
   '/bag': typeof AuthenticatedBagRoute
+  '/bag-upgrades': typeof AuthenticatedBagUpgradesRoute
   '/bank': typeof AuthenticatedBankRoute
   '/blacksmith': typeof AuthenticatedBlacksmithRoute
   '/bonus': typeof AuthenticatedBonusRoute
@@ -667,6 +675,7 @@ export interface FileRoutesByTo {
   '/auction-sell': typeof AuthenticatedAuctionSellRoute
   '/avatars': typeof AuthenticatedAvatarsRoute
   '/bag': typeof AuthenticatedBagRoute
+  '/bag-upgrades': typeof AuthenticatedBagUpgradesRoute
   '/bank': typeof AuthenticatedBankRoute
   '/blacksmith': typeof AuthenticatedBlacksmithRoute
   '/bonus': typeof AuthenticatedBonusRoute
@@ -756,6 +765,7 @@ export interface FileRoutesById {
   '/_authenticated/auction-sell': typeof AuthenticatedAuctionSellRoute
   '/_authenticated/avatars': typeof AuthenticatedAvatarsRoute
   '/_authenticated/bag': typeof AuthenticatedBagRoute
+  '/_authenticated/bag-upgrades': typeof AuthenticatedBagUpgradesRoute
   '/_authenticated/bank': typeof AuthenticatedBankRoute
   '/_authenticated/blacksmith': typeof AuthenticatedBlacksmithRoute
   '/_authenticated/bonus': typeof AuthenticatedBonusRoute
@@ -845,6 +855,7 @@ export interface FileRouteTypes {
     | '/auction-sell'
     | '/avatars'
     | '/bag'
+    | '/bag-upgrades'
     | '/bank'
     | '/blacksmith'
     | '/bonus'
@@ -932,6 +943,7 @@ export interface FileRouteTypes {
     | '/auction-sell'
     | '/avatars'
     | '/bag'
+    | '/bag-upgrades'
     | '/bank'
     | '/blacksmith'
     | '/bonus'
@@ -1020,6 +1032,7 @@ export interface FileRouteTypes {
     | '/_authenticated/auction-sell'
     | '/_authenticated/avatars'
     | '/_authenticated/bag'
+    | '/_authenticated/bag-upgrades'
     | '/_authenticated/bank'
     | '/_authenticated/blacksmith'
     | '/_authenticated/bonus'
@@ -1235,6 +1248,13 @@ declare module '@tanstack/react-router' {
       path: '/bag'
       fullPath: '/bag'
       preLoaderRoute: typeof AuthenticatedBagRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/bag-upgrades': {
+      id: '/_authenticated/bag-upgrades'
+      path: '/bag-upgrades'
+      fullPath: '/bag-upgrades'
+      preLoaderRoute: typeof AuthenticatedBagUpgradesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/bank': {
@@ -1730,6 +1750,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAuctionSellRoute: typeof AuthenticatedAuctionSellRoute
   AuthenticatedAvatarsRoute: typeof AuthenticatedAvatarsRoute
   AuthenticatedBagRoute: typeof AuthenticatedBagRoute
+  AuthenticatedBagUpgradesRoute: typeof AuthenticatedBagUpgradesRoute
   AuthenticatedBankRoute: typeof AuthenticatedBankRoute
   AuthenticatedBlacksmithRoute: typeof AuthenticatedBlacksmithRoute
   AuthenticatedBonusRoute: typeof AuthenticatedBonusRoute
@@ -1814,6 +1835,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAuctionSellRoute: AuthenticatedAuctionSellRoute,
   AuthenticatedAvatarsRoute: AuthenticatedAvatarsRoute,
   AuthenticatedBagRoute: AuthenticatedBagRoute,
+  AuthenticatedBagUpgradesRoute: AuthenticatedBagUpgradesRoute,
   AuthenticatedBankRoute: AuthenticatedBankRoute,
   AuthenticatedBlacksmithRoute: AuthenticatedBlacksmithRoute,
   AuthenticatedBonusRoute: AuthenticatedBonusRoute,

@@ -5,7 +5,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { GameShell, GameRow } from "@/components/game-shell";
 import { gameHead, profileQuery } from "@/lib/game-data";
-import { rarityClass, rarityText, bagCapacity, ownedItemsQuery, sellPrice, slotInfo } from "@/lib/items-data";
+import { rarityClass, rarityText, ownedItemsQuery, sellPrice, slotInfo } from "@/lib/items-data";
+import { bagUpgradeQuery, useBagUpgrade } from "@/lib/bag-upgrades-data";
 import { supabase } from "@/integrations/supabase/client";
 import { enhancementLabel } from "@/lib/items-data";
 import { ownedConsumablesQuery, potionEffectsQuery } from "@/lib/consumables-data";
@@ -14,10 +15,11 @@ import { useServerFn } from "@tanstack/react-start";
 import { canDrink } from "@/lib/consumable-rules";
 import { RarityIcon } from "@/components/rarity-icon";
 
-export const Route = createFileRoute("/_authenticated/bag")({ validateSearch: (s: Record<string, unknown>): { view?: "items" | "potions" } => s["view"] === "items" || s["view"] === "potions" ? { view: s["view"] } : {}, loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(ownedItemsQuery(context.user.id)), context.queryClient.ensureQueryData(ownedConsumablesQuery(context.user.id)), context.queryClient.ensureQueryData(potionEffectsQuery(context.user.id))]); }, head: () => gameHead("Eşya Çantası", "Döyüşçünün əşyaları və təchizatı."), component: Bag });
+export const Route = createFileRoute("/_authenticated/bag")({ validateSearch: (s: Record<string, unknown>): { view?: "items" | "potions" } => s["view"] === "items" || s["view"] === "potions" ? { view: s["view"] } : {}, loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(ownedItemsQuery(context.user.id)), context.queryClient.ensureQueryData(ownedConsumablesQuery(context.user.id)), context.queryClient.ensureQueryData(potionEffectsQuery(context.user.id)), context.queryClient.ensureQueryData(bagUpgradeQuery(context.user.id))]); }, head: () => gameHead("Eşya Çantası", "Döyüşçünün əşyaları və təchizatı."), component: Bag });
 
 function Bag() {
   const { user } = Route.useRouteContext(); const { data } = useSuspenseQuery(ownedItemsQuery(user.id)); const cache = useQueryClient();
+  const { capacity: bagCapacity } = useBagUpgrade(user.id);
   const initial = Route.useSearch().view;
   const [view, setView] = useState<"menu" | "items" | "potions">(initial ?? "menu");
   const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(""); const [sell, setSell] = useState<(typeof data)[number] | null>(null);
