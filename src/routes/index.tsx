@@ -1,5 +1,5 @@
 import { ClientOnly, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveLoginEmail } from "@/lib/login-email";
@@ -10,6 +10,7 @@ import registerIcon from "@/assets/register-exact.png.asset.json";
 import forumIcon from "@/assets/forum-exact.png.asset.json";
 import rankingIcon from "@/assets/ranking-exact.png.asset.json";
 import aboutIcon from "@/assets/about-exact.png.asset.json";
+import { EntryPlaceholder, SessionEntry } from "@/components/session-entry";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -26,22 +27,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  return <ClientOnly fallback={<WapShell><WapTitle>[QANLI EFSANE]</WapTitle></WapShell>}><SessionEntry /></ClientOnly>;
-}
-
-function SessionEntry() {
-  const navigate = useNavigate();
-  const [checked, setChecked] = useState(false);
-  useEffect(() => {
-    let live = true;
-    void supabase.auth.getSession().then(({ data }) => {
-      if (!live) return;
-      if (data.session) void navigate({ to: "/game", replace: true });
-      else setChecked(true);
-    }).catch(() => { if (live) setChecked(true); });
-    return () => { live = false; };
-  }, [navigate]);
-  return checked ? <LoginForm /> : <WapShell><WapTitle>[QANLI EFSANE]</WapTitle></WapShell>;
+  return <ClientOnly fallback={<EntryPlaceholder />}><SessionEntry><LoginForm /></SessionEntry></ClientOnly>;
 }
 
 function LoginForm() {

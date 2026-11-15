@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as Char91indexChar93RouteImport } from './routes/[index]'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -95,6 +96,11 @@ import { Route as AuthenticatedCastlesDragonRoomIdRewardsRouteImport } from './r
 import { Route as AuthenticatedCastlesZombieRoomIdInfoRouteImport } from './routes/_authenticated/castles_.zombie_.room_.$id_.info'
 import { Route as AuthenticatedCastlesZombieRoomIdInviteRouteImport } from './routes/_authenticated/castles_.zombie_.room_.$id_.invite'
 
+const Char91indexChar93Route = Char91indexChar93RouteImport.update({
+  id: '/index',
+  path: '/index',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -557,6 +563,7 @@ const AuthenticatedCastlesZombieRoomIdInviteRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/index': typeof Char91indexChar93Route
   '/admin': typeof AuthenticatedAdminRoute
   '/admin-avatars': typeof AuthenticatedAdminAvatarsRoute
   '/admin-clans': typeof AuthenticatedAdminClansRoute
@@ -643,6 +650,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/index': typeof Char91indexChar93Route
   '/admin': typeof AuthenticatedAdminRoute
   '/admin-avatars': typeof AuthenticatedAdminAvatarsRoute
   '/admin-clans': typeof AuthenticatedAdminClansRoute
@@ -731,6 +739,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/index': typeof Char91indexChar93Route
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/admin-avatars': typeof AuthenticatedAdminAvatarsRoute
   '/_authenticated/admin-clans': typeof AuthenticatedAdminClansRoute
@@ -819,6 +828,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/index'
     | '/admin'
     | '/admin-avatars'
     | '/admin-clans'
@@ -905,6 +915,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/index'
     | '/admin'
     | '/admin-avatars'
     | '/admin-clans'
@@ -992,6 +1003,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/index'
     | '/_authenticated/admin'
     | '/_authenticated/admin-avatars'
     | '/_authenticated/admin-clans'
@@ -1080,10 +1092,18 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  Char91indexChar93Route: typeof Char91indexChar93Route
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/index': {
+      id: '/index'
+      path: '/index'
+      fullPath: '/index'
+      preLoaderRoute: typeof Char91indexChar93RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -1873,6 +1893,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  Char91indexChar93Route: Char91indexChar93Route,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
