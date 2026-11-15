@@ -1,0 +1,2 @@
+CREATE INDEX IF NOT EXISTS mob_battles_user_status_created_idx ON public.mob_battles (user_id, status, created_at DESC);
+CREATE INDEX IF NOT EXISTS mob_battles_active_created_idx ON public.mob_battles (created_at DESC) WHERE status = 'active';

@@ -20,6 +20,7 @@ import { ZombieAccessGuard } from "@/components/zombie-access-guard";
 import { DragonAccessGuard } from "@/components/dragon-access-guard";
 import { PvpAccessGuard } from "@/components/pvp-access-guard";
 import { PlayerActivityGuard } from "@/components/player-activity-guard";
+import { sessionTransitions } from "@/lib/session-transitions";
 
 function NotFoundComponent() {
   return (
@@ -98,11 +99,20 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      router.invalidate();
-      if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
-      else queryClient.clear();
+    const transition = sessionTransitions();
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      const change = transition(event, session?.user.id ?? null);
+      if (change === "none") return;
+      if (change === "profile") {
+        void queryClient.invalidateQueries({ queryKey: ["profile", session?.user.id] });
+        return;
+      }
+      // Run outside the auth callback, never clear cached pages on same-account focus.
+      setTimeout(() => {
+        if (change === "signed-out") queryClient.clear();
+        void router.invalidate();
+        if (change === "signed-in") void queryClient.invalidateQueries();
+      }, 0);
     });
     // Wake token refresh as soon as a frozen mobile tab returns, before the next page guard runs.
     const wake = () => { if (document.visibilityState === "visible") { void supabase.auth.startAutoRefresh(); void supabase.auth.getSession().then(({ data: s }) => { if (s.session && (s.session.expires_at ?? 0) * 1000 - Date.now() < 120000) void supabase.auth.refreshSession(); }); } };

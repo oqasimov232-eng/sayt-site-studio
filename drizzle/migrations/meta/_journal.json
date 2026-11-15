@@ -554,6 +554,13 @@
       "when": 1794658295217,
       "tag": "0078_restrict_access_record_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1794733455075,
+      "tag": "0079_mob_active_navigation_index",
+      "breakpoints": true
     }
   ]
 }

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { zombieSeconds } from "@/lib/zombie-rules";
 import { mobNameClass } from "@/lib/mob-name";
 import { BattleResult } from "@/components/battle-result";
+import { refreshBattle } from "@/lib/battle-refresh";
 
 const battleQuery = (id: string) => queryOptions({
   queryKey: ["battle", id],
@@ -49,13 +50,14 @@ function Battle() {
   const mob = b.game_mobs as { name: string; level: number } | null;
   const last = ((b.log as Round[]) ?? [])[0];
   async function hit() {
+    if (busy) return;
     setBusy(true); setMsg("");
-    const { error } = await supabase.rpc("mob_battle_hit", { _id: id, _attack: att, _defend: def });
-    setBusy(false);
-    if (error) { setMsg(error.message); return; }
-    await cache.invalidateQueries({ queryKey: ["battle", id] });
-    await cache.invalidateQueries({ queryKey: ["profile", user.id] });
-    await cache.invalidateQueries({ queryKey: ["arena"] });
+    try {
+      const { error } = await supabase.rpc("mob_battle_hit", { _id: id, _attack: att, _defend: def });
+      if (error) { setMsg(error.message); return; }
+      await refreshBattle(cache, id, user.id);
+    } catch (error) { setMsg(error instanceof Error ? error.message : "Döyüş yenilənmədi."); }
+    finally { setBusy(false); }
   }
   return <GameShell userId={user.id} bare>
     <div className="game-battle">

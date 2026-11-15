@@ -1,4 +1,5 @@
 # Tasks
+- [x] Preserve remembered home-page entry, avoid same-account auth cache resets, parallelize mob-hit refreshes and unblock chat after confirmed sending; active battle indexes applied and verified. Account-level timing checks remain prohibited by user's no-sign-in rule; public desktop/phone entry checks passed. Publication requested.
 - [x] Add supplied character above daily leaders with live nickname, next-level EXP, bag and bonus guidance; seven tests passed, build OK. Signed-in appearance verification prohibited by user.
 - [x] Request publication of menu guidance after the user chose to proceed despite existing critical security findings.
 - [x] Add admin-only IP/device records and possible related nicknames in player administration; 17 focused tests passed, live grants deny anonymous reads/player writes, build OK. Records begin after deployment and expire after 30 days; signed-in collection and display checks blocked by the user's no-sign-in rule.

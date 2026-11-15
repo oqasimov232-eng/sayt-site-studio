@@ -6,8 +6,10 @@ import { canUseMessageColor } from "./vip-rules";
 export const sendMessage = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator(z.object({ body: z.string().trim().min(1).max(500), color: z.enum(["normal", "red", "green", "blue", "orange"]).default("normal"), clan: z.string().uuid().optional() }))
   .handler(async ({ data, context }) => {
-    const { data: profile, error: profileError } = await context.supabase.from("profiles").select("vip_until").eq("id", context.userId).single();
-    if (profileError || !canUseMessageColor(data.color, profile?.vip_until)) throw new Error("Rəngli yazı yalnız aktiv VIP istifadəçilər üçündür");
+    if (data.color !== "normal") {
+      const { data: profile, error: profileError } = await context.supabase.from("profiles").select("vip_until").eq("id", context.userId).single();
+      if (profileError || !canUseMessageColor(data.color, profile?.vip_until)) throw new Error("Rəngli yazı yalnız aktiv VIP istifadəçilər üçündür");
+    }
     const { data: result, error } = await context.supabase.rpc("send_moderated_chat", { _body: data.body, _color: data.color, ...(data.clan ? { _clan: data.clan } : {}) });
     if (error) throw new Error("Mesaj göndərilmədi. Yenidən cəhd edin.");
     return result as { ok: boolean; message?: string; until?: string };
