@@ -93,3 +93,4 @@
 - [ ] Sayta agent tərəfindən giriş edilməsin (istifadəçi qadağası)
 - [x] Əjdaha: qrupdan çıxış qoruyucusu, zərbə mesajı yox, qutular əjdaha öləndə 1 dəfə, səviyyəyə uyğun mükafatlar
 - [x] Əjdaha qutu əşyaları dükandakı səviyyə parametrləri ilə, rəqəmsiz təsvir
+- [x] Add a server-rendered game description block to the index page with richer title, description, canonical and VideoGame JSON-LD; one SEO block and one footer confirmed in the browser, signup page unaffected, no console errors, build OK.
