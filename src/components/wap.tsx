@@ -29,18 +29,31 @@ export function WapLogo({ registration = false }: { registration?: boolean }) {
   );
 }
 
-export function WapShell({ children, registration = false, logo: showLogo = true }: { children: ReactNode; registration?: boolean; logo?: boolean }) {
+export function WapShell({ children, registration = false, logo: showLogo = true, footer = true }: { children: ReactNode; registration?: boolean; logo?: boolean; footer?: boolean }) {
   return (
     <div className="wap-shell">
       {showLogo && <WapLogo registration={registration} />}
       {children}
-      {!registration && <WapFooter />}
+      {footer && !registration && <WapFooter />}
     </div>
   );
 }
 
 export function WapTitle({ children }: { children: ReactNode }) {
   return <div className="wap-title">{children}</div>;
+}
+
+export function WapSeoText() {
+  return (
+    <section className="wap-seo">
+      <h2>CLAN.AZ — Qanlı Əfsanə: Onlayn WAP RPG Oyunu</h2>
+      <p>CLAN.AZ — «Qanlı Əfsanə» onlayn WAP RPG oyunudur. Oyun birbaşa brauzerdə işləyir: heç nə yükləmək lazım deyil. İstənilən telefon, planshet və ya kompüterdən daxil olub dərhal oynamaq olur.</p>
+      <p>Oyun dünyası iki tərəfə bölünüb: İnsanlar və Vampirlər. Xarakterini yaradıb tərəfini seçir, vəhşi canavarlarla döyüşür, təcrübə və qızıl qazanır, səviyyə qaldırır və güclü əşyalar yığırsan. Hər səviyyədə güc bonusları açılır — zərbə, müdafiə, can və sürət parametrlərini özün bölüşdürürsən.</p>
+      <p>Oyunda onlarla canavar, beş qorxulu qala (İşıq Qalası, Böyük Qala, Zombi Qalası, VIP Qalası, Ejdəha Qalası), oyunculararası döyüş, klan müharibələri, auksion, bank, dəmirçixana, məcun və almaz sistemi var. Klanını qurub üzv yığa, klan çatında danışa, klan bayrağı seçə bilərsən.</p>
+      <p>İqtisadiyyat tam işləyir: qızıl ilə əşya alıb-satır, auksionda hərraca qoyur, bankda saxlayırsan. Brilliant ilə enerji, avatar, eşya çantasının tutumu və VIP statusu alınır.</p>
+      <p>CLAN.AZ köhnə WAP brauzer oyunlarının ruhunda hazırlanıb: yüngüldür, tez açılır və zəif internetdə belə işləyir. Qeydiyyat pulsuzdur — nik və şifrə seç, tərəfini təyin et və Qanlı Əfsanəyə qoşul.</p>
+    </section>
+  );
 }
 
 export function WapFooter() {

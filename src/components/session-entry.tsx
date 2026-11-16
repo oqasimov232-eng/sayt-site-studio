@@ -2,10 +2,10 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveSessionEntry } from "@/lib/session-entry";
-import { WapShell, WapTitle } from "@/components/wap";
+import { WapTitle } from "@/components/wap";
 
 export function EntryPlaceholder() {
-  return <WapShell><WapTitle>[QANLI EFSANE]</WapTitle></WapShell>;
+  return <WapTitle>[QANLI EFSANE]</WapTitle>;
 }
 
 export function SessionEntry({ children }: { children: ReactNode }) {

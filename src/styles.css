@@ -138,6 +138,10 @@
 .wap-menu-link img { width:17px; height:20px; object-fit:contain; flex-shrink:0; }
 .wap-footer { background:var(--wap-dark) var(--wap-header-image) repeat; padding:21px 8px 13px; text-align:center; color:var(--wap-footer-text); font-size:12px; }
 .wap-footer hr { border:0; border-top:1px solid var(--wap-rule); margin:7px 0 0; }
+.wap-seo { margin:6px 8px 10px; padding:7px 8px 9px; border:1px solid var(--wap-title-border); background:var(--background) var(--game-texture) repeat; color:var(--foreground); font-size:12px; line-height:17px; text-align:left; }
+.wap-seo h2 { margin:0 0 6px; font:bold 13px Verdana,Arial,sans-serif; color:var(--primary); }
+.wap-seo p { margin:0 0 6px; }
+.wap-seo p:last-child { margin-bottom:0; }
 .wap-swords { height:137px; text-align:center; }
 .wap-swords img { display:inline-block; width:130px; height:136px; object-fit:contain; }
 .wap-registration-rule { margin:29px 0 7px; border:0; border-top:1px solid var(--wap-rule); }

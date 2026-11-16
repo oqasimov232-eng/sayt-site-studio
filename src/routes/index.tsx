@@ -15,19 +15,42 @@ import { EntryPlaceholder, SessionEntry } from "@/components/session-entry";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "CLAN.AZ — Qanlı Əfsanə onlayn RPG" },
-      { name: "description", content: "İnsanlar və Vampirlər. Daxil ol və döyüşə başla." },
-      { property: "og:title", content: "CLAN.AZ — Qanlı Əfsanə onlayn RPG" },
-      { property: "og:description", content: "İnsanlar və Vampirlər. Daxil ol və döyüşə başla." },
+      { title: "CLAN.AZ — Qanlı Əfsanə | Onlayn WAP RPG Oyunu" },
+      { name: "description", content: "CLAN.AZ — «Qanlı Əfsanə» onlayn WAP RPG oyunu. İnsanlar və Vampirlər, vəhşi canavarlarla döyüş, qorxulu qalalar, klanlar, auksion və PvP. Brauzerdə işləyir, qeydiyyat pulsuzdur." },
+      { property: "og:title", content: "CLAN.AZ — Qanlı Əfsanə | Onlayn WAP RPG Oyunu" },
+      { property: "og:description", content: "İnsanlar və Vampirlər dünyasında xarakterini yarat, canavarlarla və digər döyüşçülərlə vuruş, qalaları fəth et, klanını qur. Brauzerdə işləyən pulsuz onlayn RPG." },
+      { property: "og:url", content: "https://clan.az/" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://clan.az/" }],
+    scripts: [{
+      type: "application/ld+json",
+      children: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "VideoGame",
+        name: "CLAN.AZ — Qanlı Əfsanə",
+        url: "https://clan.az/",
+        description: "İnsanlar və Vampirlər dünyasında brauzerdə işləyən onlayn WAP RPG oyunu: canavar döyüşləri, qorxulu qalalar, klanlar, auksion və oyunculararası döyüş.",
+        genre: ["MMORPG", "Text-based", "Strategy"],
+        inLanguage: "az",
+        playMode: "MultiPlayer",
+        applicationCategory: "Game",
+        operatingSystem: "Web browser",
+        audience: { "@type": "PeopleAudience", suggestedMinAge: 13 },
+        isAccessibleForFree: true,
+      }),
+    }],
   }),
   component: Index,
 });
 
 function Index() {
-  return <ClientOnly fallback={<EntryPlaceholder />}><SessionEntry><LoginForm /></SessionEntry></ClientOnly>;
+  return (
+    <WapShell footer={false}>
+      <ClientOnly fallback={<EntryPlaceholder />}><SessionEntry><LoginForm /></SessionEntry></ClientOnly>
+    </WapShell>
+  );
 }
 
 function LoginForm() {
@@ -55,7 +78,7 @@ function LoginForm() {
   }
 
   return (
-    <WapShell>
+    <>
       <LanguageSwitch className="wap-language" />
       <WapTitle>[QANLI EFSANE]</WapTitle>
       <form onSubmit={submit} className="wap-login-form">
@@ -72,6 +95,6 @@ function LoginForm() {
         { icon: rankingIcon.url, label: t("Top Reyting"), to: "/ranking" },
         { icon: aboutIcon.url, label: t("Şifrenin Berpası"), onClick: soon },
       ]} />
-    </WapShell>
+    </>
   );
 }

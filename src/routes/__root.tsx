@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useLocation,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -20,6 +21,7 @@ import { ZombieAccessGuard } from "@/components/zombie-access-guard";
 import { DragonAccessGuard } from "@/components/dragon-access-guard";
 import { PvpAccessGuard } from "@/components/pvp-access-guard";
 import { PlayerActivityGuard } from "@/components/player-activity-guard";
+import { WapFooter, WapSeoText } from "@/components/wap";
 import { sessionTransitions } from "@/lib/session-transitions";
 
 function NotFoundComponent() {
@@ -98,6 +100,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+  const { pathname } = useLocation();
   useEffect(() => {
     const transition = sessionTransitions();
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
@@ -123,6 +126,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <PlayerActivityGuard><ZombieAccessGuard><DragonAccessGuard><PvpAccessGuard><Outlet /></PvpAccessGuard></DragonAccessGuard></ZombieAccessGuard></PlayerActivityGuard>
+      {(pathname === "/" || pathname === "/index") && <div className="wap-shell"><WapSeoText /><WapFooter /></div>}
       <Toaster />
     </QueryClientProvider>
   );
