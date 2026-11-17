@@ -9,6 +9,7 @@ import { isAdminQuery } from "@/lib/items-data";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { readPlayerAccess } from "@/lib/player-access.functions";
+import { adminSetPassword } from "@/lib/admin-password.functions";
 import type { AccessReport } from "@/lib/access-metadata";
 
 export const Route = createFileRoute("/_authenticated/admin-players")({
@@ -30,6 +31,16 @@ function AdminPlayers() {
   const [access, setAccess] = useState<AccessReport | null>(null);
   const [accessError, setAccessError] = useState("");
   const [busy, setBusy] = useState(false);
+  const setPass = useServerFn(adminSetPassword);
+  const [pid, setPid] = useState("");
+  const [pass, setPassVal] = useState("");
+  const [passMsg, setPassMsg] = useState("");
+  async function changePass() {
+    setPassMsg("");
+    if (pass.length < 6) return setPassMsg("Parol ən azı 6 simvol olmalıdır");
+    try { await setPass({ data: { player: pid, password: pass } }); setPassMsg("Parol dəyişdirildi"); setPassVal(""); }
+    catch (e) { setPassMsg(e instanceof Error ? e.message : "Parol dəyişdirilmədi"); }
+  }
   const date = (value: string) => new Intl.DateTimeFormat("az-AZ", { timeZone: "Asia/Baku", dateStyle: "short", timeStyle: "short" }).format(new Date(value));
 
   async function find() {
@@ -38,7 +49,7 @@ function AdminPlayers() {
     try {
     const { data } = await supabase.from("profiles").select("id,login,gold,brilliant,exp,level").ilike("login", login.trim().replace(/[%_]/g, "\\$&")).maybeSingle();
     if (!data) return setMsg("Oyunçu tapılmadı");
-    setLogin(data.login); setF({ gold: String(data.gold), brilliant: String(data.brilliant), exp: String(data.exp), level: String(data.level) });
+    setPid(data.id); setPassMsg(""); setLogin(data.login); setF({ gold: String(data.gold), brilliant: String(data.brilliant), exp: String(data.exp), level: String(data.level) });
     try { setAccess(await readAccess({ data: { player: data.id } })); }
     catch { setAccessError("Giriş məlumatları açılmadı. Yenidən yoxlayın."); }
     } catch { setMsg("Oyunçu məlumatları açılmadı"); }
@@ -77,6 +88,9 @@ function AdminPlayers() {
         {accessError && <p role="status">{accessError}</p>}
         {fields.map(([k, l]) => <p key={k}>{l}:<br /><input className="wap-input" inputMode="numeric" value={f[k]} onFocus={(e) => e.target.select()} onChange={(e) => setF({ ...f, [k]: e.target.value.replace(/\D/g, "") })} /></p>)}
         <Button variant="wap" onClick={save}>Yadda saxla</Button>
+        <p>Yeni parol:<br /><input className="wap-input" value={pass} onChange={(e) => setPassVal(e.target.value)} /></p>
+        <Button variant="wap" onClick={changePass}>Parolu dəyiş</Button>
+        {passMsg && <p role="status">{passMsg}</p>}
       </>}
       {msg && <p>{msg}</p>}
     </div> : <p className="game-inset">Bu bölmə yalnız administrator üçündür.</p>}
