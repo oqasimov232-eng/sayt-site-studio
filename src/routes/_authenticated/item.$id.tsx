@@ -86,7 +86,7 @@ function ItemPage() {
       <div><b>Zərbə:</b> {primary("damage_max") > 0 ? `${primary("damage_min")}-${primary("damage_max")}` : "+0"}</div>
       <div><b>Can:</b> {sign(primary("hp"))}</div>
       <div><b>Müdafie:</b> {sign(primary("defense"))}</div>
-      {tacticalKeys.map((k) => <div key={k}><b>{tacticalLabels[k]}:</b> {sign(st(k))}{pct(k) > 0 && <span className="game-stat"> | ({pct(k)}%)</span>}</div>)}
+      {tacticalKeys.map((k) => <div key={k}><b>{tacticalLabels[k]}:</b> {sign(st(k))} <span className="game-stat">| ({Math.max(0, pct(k))}%)</span></div>)}
     </div>
     {o && <><div className="wap-divider" /><div className="game-item-block"><div><b>Qiymet:</b> {o.price_paid} Qızıl</div></div></>}
     {back}
