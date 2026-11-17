@@ -1,3 +1,4 @@
+import { useNavigate } from "@tanstack/react-router";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -22,7 +23,9 @@ function Bag() {
   const { user } = Route.useRouteContext(); const { data } = useSuspenseQuery(ownedItemsQuery(user.id)); const cache = useQueryClient();
   const { capacity: bagCapacity } = useBagUpgrade(user.id);
   const initial = Route.useSearch().view;
-  const [view, setView] = useState<"menu" | "items" | "potions">(initial ?? "menu");
+  const [view, setViewState] = useState<"menu" | "items" | "potions">(initial ?? "menu");
+  const navBag = useNavigate();
+  const setView = (v: "menu" | "items" | "potions") => { setViewState(v); navBag({ to: "/bag", search: v === "menu" ? {} : { view: v }, replace: true }); };
   const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(""); const [sell, setSell] = useState<(typeof data)[number] | null>(null);
   const { data: consumables } = useSuspenseQuery(ownedConsumablesQuery(user.id)); const { data: effects } = useSuspenseQuery(potionEffectsQuery(user.id)); const drink = useServerFn(consumePotion);
   const [sellStone, setSellStone] = useState<(typeof consumables)[number] | null>(null);
