@@ -10,6 +10,6 @@ export const adminSetPassword = createServerFn({ method: "POST" }).middleware([r
     if (error || !admin) throw new Error("Yalnız administrator üçün");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error: e } = await supabaseAdmin.auth.admin.updateUserById(data.player, { password: data.password });
-    if (e) throw new Error("Parol dəyişdirilmədi");
+    if (e) throw new Error(/weak|guess|pwned/i.test(e.message) ? "Bu parol çox zəifdir (12345678, 88888888 kimi). Hərf və rəqəmlə daha güclü parol yazın" : "Parol dəyişdirilmədi");
     return { ok: true };
   });
