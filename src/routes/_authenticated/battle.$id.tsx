@@ -23,6 +23,7 @@ const battleQuery = (id: string) => queryOptions({
 });
 
 export const Route = createFileRoute("/_authenticated/battle/$id")({
+  staticData: { sitemap: false },
   loader: async ({ context, params }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(battleQuery(params.id))]); },
   head: () => gameHead("Döyüş", "Mobla döyüş raundları, nəticə və əldə etdiyiniz mükafatlar."), component: Battle,
 });

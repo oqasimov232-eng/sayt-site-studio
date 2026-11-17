@@ -1,6 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/index")({
+  staticData: { sitemap: false },
   beforeLoad: () => { throw redirect({ to: "/", replace: true }); },
   head: () => ({ meta: [
     { title: "Oyuna giriş — CLAN.AZ" },

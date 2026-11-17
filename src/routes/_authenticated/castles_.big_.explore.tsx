@@ -14,6 +14,7 @@ import { avatarsQuery } from "@/lib/visual-products-data";
 type Act = "up" | "down" | "left" | "right" | "search_up" | "search_down" | "search_left" | "search_right" | "change" | "attack";
 
 export const Route = createFileRoute("/_authenticated/castles_/big_/explore")({
+  staticData: { sitemap: false },
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(bigCastleQuery(context.user.id)), context.queryClient.ensureQueryData(ownedItemsQuery(context.user.id)), context.queryClient.ensureQueryData(avatarsQuery)]); },
   head: () => gameHead("Big Castle — Xəritə", "CLAN.AZ Big Castle xəritəsində hərəkət, maneələrdə axtarış, sandıq və açarlar."),
   component: Explore,

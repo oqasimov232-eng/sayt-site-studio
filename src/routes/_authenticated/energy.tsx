@@ -6,7 +6,8 @@ import { GameShell } from "@/components/game-shell";
 import { profileQuery, gameHead } from "@/lib/game-data";
 import { energyPackages, energyPurchaseError } from "@/lib/visual-product-rules";
 import { supabase } from "@/integrations/supabase/client";
-export const Route = createFileRoute("/_authenticated/energy")({ loader: ({ context }) => context.queryClient.ensureQueryData(profileQuery(context.user.id)), head: () => gameHead("Enerji al", "CLAN.AZ Brilliant ilə 25 və ya 50 enerji alışı."), component: Energy });
+export const Route = createFileRoute("/_authenticated/energy")({
+  staticData: { sitemap: false }, loader: ({ context }) => context.queryClient.ensureQueryData(profileQuery(context.user.id)), head: () => gameHead("Enerji al", "CLAN.AZ Brilliant ilə 25 və ya 50 enerji alışı."), component: Energy });
 function Energy() {
   const { user } = Route.useRouteContext(); const { data: p } = useSuspenseQuery(profileQuery(user.id)); const cache = useQueryClient(); const [busy, setBusy] = useState(false); const [message, setMessage] = useState("");
   return <GameShell userId={user.id}><div className="energy-service-content">

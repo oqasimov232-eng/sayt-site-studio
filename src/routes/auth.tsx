@@ -11,6 +11,7 @@ import { validateRegistration } from "@/lib/registration";
 type Mode = "login" | "register";
 
 export const Route = createFileRoute("/auth")({
+  staticData: { sitemap: true },
   validateSearch: (s: Record<string, unknown>): { mode: Mode } => ({
     mode: s["mode"] === "register" ? "register" : "login",
   }),

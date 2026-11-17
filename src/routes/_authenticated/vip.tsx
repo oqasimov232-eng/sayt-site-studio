@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { gameAssets } from "@/lib/game-assets";
 
 export const Route = createFileRoute("/_authenticated/vip")({
+  staticData: { sitemap: false },
   loader: ({ context }) => context.queryClient.ensureQueryData(profileQuery(context.user.id)),
   head: () => gameHead("Vip istifadəçi ol", "CLAN.AZ VIP statusu: 2 qat təcrübə, pulsuz avatarlar və Vip Qalası."),
   component: Vip,

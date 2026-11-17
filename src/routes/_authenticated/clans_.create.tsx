@@ -9,7 +9,8 @@ import { profileQuery, gameHead } from "@/lib/game-data";
 import { membershipQuery } from "@/lib/clans-data";
 import { clanCreateSchema } from "@/lib/clan-rules";
 import { createClan } from "@/lib/clans.functions";
-export const Route = createFileRoute("/_authenticated/clans_/create")({ loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(membershipQuery(context.user.id))]); }, head: () => gameHead("Klan Yarat", "500 Brilliant ilə öz klanınızı yaradın."), component: CreateClan });
+export const Route = createFileRoute("/_authenticated/clans_/create")({
+  staticData: { sitemap: false }, loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(membershipQuery(context.user.id))]); }, head: () => gameHead("Klan Yarat", "500 Brilliant ilə öz klanınızı yaradın."), component: CreateClan });
 function CreateClan() {
   const { user } = Route.useRouteContext(); const { data: membership } = useSuspenseQuery(membershipQuery(user.id));
   const create = useServerFn(createClan); const cache = useQueryClient(); const [name, setName] = useState(""); const [about, setAbout] = useState(""); const [created, setCreated] = useState(""); const [message, setMessage] = useState(""); const [busy, setBusy] = useState(false);

@@ -40,6 +40,7 @@ const ownedQuery = (own?: string) => queryOptions({
 });
 
 export const Route = createFileRoute("/_authenticated/item/$id")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): Search => ({ own: typeof s["own"] === "string" ? s["own"] : undefined, from: typeof s["from"] === "string" && /^[0-9a-f-]{36}$/i.test(s["from"]) ? s["from"] : undefined }),
   loaderDeps: ({ search }) => ({ own: search.own }),
   loader: async ({ context, params, deps }) => { await Promise.all([context.queryClient.ensureQueryData(itemQuery(params.id)), context.queryClient.ensureQueryData(ownedQuery(deps.own))]); },

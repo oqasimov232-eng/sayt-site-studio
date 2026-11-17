@@ -25,6 +25,7 @@ import renameIcon from "@/assets/settings-rename.png.asset.json";
 import sideIcon from "@/assets/settings-side.png.asset.json";
 import smilesIcon from "@/assets/settings-smiles.png.asset.json";
 export const Route = createFileRoute("/_authenticated/settings")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { view?: string } => ({ view: typeof s["view"] === "string" ? s["view"] : "" }),
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(communityQuery(context.user.id)), context.queryClient.ensureQueryData(smileysQuery)]); },
   head: () => gameHead("Şexsi Ayarlar", "CLAN.AZ şəxsi profil, məktublar, dostlar və hesab qurğuları."), errorComponent: CommunityError, notFoundComponent: CommunityMissing, component: Settings,

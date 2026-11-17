@@ -11,7 +11,8 @@ import { clanQuery, clanMembersQuery, clanRequestsQuery } from "@/lib/clans-data
 import { clanAction } from "@/lib/clans.functions";
 import { clanActionSchema } from "@/lib/clan-rules";
 import type { z } from "zod";
-export const Route = createFileRoute("/_authenticated/clan/$id_/panel")({ loader: async ({ context, params }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(clanQuery(params.id)), context.queryClient.ensureQueryData(clanMembersQuery(params.id)), context.queryClient.ensureQueryData(clanRequestsQuery(params.id))]); }, head: () => gameHead("Klan paneli", "Klan rəhbərinin üzv, znak və tutum idarəetməsi."), component: ClanPanel });
+export const Route = createFileRoute("/_authenticated/clan/$id_/panel")({
+  staticData: { sitemap: false }, loader: async ({ context, params }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(clanQuery(params.id)), context.queryClient.ensureQueryData(clanMembersQuery(params.id)), context.queryClient.ensureQueryData(clanRequestsQuery(params.id))]); }, head: () => gameHead("Klan paneli", "Klan rəhbərinin üzv, znak və tutum idarəetməsi."), component: ClanPanel });
 function ClanPanel() {
   const { user } = Route.useRouteContext(); const { id } = Route.useParams(); const { data: c } = useSuspenseQuery(clanQuery(id));
   return <GameShell userId={user.id}>{c.leader_id === user.id ? <Panel /> : <p className="game-inset">Bu bölmə yalnız klan rəhbəri üçündür.</p>}</GameShell>;

@@ -12,6 +12,7 @@ import { readPlayerAccess } from "@/lib/player-access.functions";
 import type { AccessReport } from "@/lib/access-metadata";
 
 export const Route = createFileRoute("/_authenticated/admin-players")({
+  staticData: { sitemap: false },
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(isAdminQuery(context.user.id))]); },
   head: () => gameHead("Oyunçu redaktə", "Oyunçunun qızıl, brilyant, təcrübə və levelini dəyiş."), component: AdminPlayers,
 });

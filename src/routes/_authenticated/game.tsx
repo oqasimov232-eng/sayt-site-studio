@@ -18,6 +18,7 @@ import { useT } from "@/lib/i18n";
 const a = { ...gameAssets, transparentDiamond };
 
 export const Route = createFileRoute("/_authenticated/game")({
+  staticData: { sitemap: false },
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(onlineQuery), context.queryClient.ensureQueryData(bagUpgradeQuery(context.user.id))]); },
   head: () => gameHead("Oyun menyusu", "CLAN.AZ döyüşçü menyusu, çat və onlayn oyunçular."), component: Game,
 });

@@ -9,6 +9,7 @@ import { profileQuery, gameHead } from "@/lib/game-data";
 import { communityQuery, forumCategories } from "@/lib/community-data";
 import { gameAssets } from "@/lib/game-assets";
 export const Route = createFileRoute("/_authenticated/forum")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { view?: string; category?: number; topic?: string; q?: string } => ({ view: typeof s["view"] === "string" ? s["view"] : "", category: typeof s["category"] === "number" ? s["category"] : -1, topic: typeof s["topic"] === "string" ? s["topic"] : "", q: typeof s["q"] === "string" ? s["q"] : "" }),
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(communityQuery(context.user.id))]); },
   head: () => gameHead("Forum Müzakire", "CLAN.AZ mövzuları, oyun sualları və döyüşçülərin fikirləri."), errorComponent: CommunityError, notFoundComponent: CommunityMissing, component: Forum,

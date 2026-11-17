@@ -8,6 +8,7 @@ import { dailyQuests, questPercent } from "@/lib/daily-quests-rules";
 
 const questsQuery = (id: string) => queryOptions({ queryKey: ["daily-quests", id], queryFn: () => readDailyQuests(), staleTime: 0 });
 export const Route = createFileRoute("/_authenticated/quests")({
+  staticData: { sitemap: false },
   loader: ({ context }) => context.queryClient.ensureQueryData(questsQuery(context.user.id)),
   head: () => gameHead("Günün Tapşırıqları", "CLAN.AZ günün tapşırıqları: mob öldür, Castle of Light kordinatlarını keç, qızıl və təcrübə qazan."),
   component: Quests,

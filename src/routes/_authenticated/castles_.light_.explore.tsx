@@ -11,6 +11,7 @@ import { castleDirections, LIGHT_CASTLE } from "@/lib/castle-rules";
 import { mobQuery } from "@/lib/mobs-data";
 
 export const Route = createFileRoute("/_authenticated/castles_/light_/explore")({
+  staticData: { sitemap: false },
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(lightCastleQuery(context.user.id))]); },
   head: () => gameHead("The Castle of Light — Kordinat", "CLAN.AZ qalada hərəkət, səviyyənizə uyğun moblar və qaldığınız kordinatdan davam."),
   component: Explore,

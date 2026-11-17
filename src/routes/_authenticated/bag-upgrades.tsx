@@ -11,6 +11,7 @@ import { bagUpgradeQuery, useBagUpgrade } from "@/lib/bag-upgrades-data";
 import { purchaseBagUpgrade } from "@/lib/bag-upgrades.functions";
 
 export const Route = createFileRoute("/_authenticated/bag-upgrades")({
+  staticData: { sitemap: false },
   loader: async ({ context }) => {
     await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(bagUpgradeQuery(context.user.id))]);
   },

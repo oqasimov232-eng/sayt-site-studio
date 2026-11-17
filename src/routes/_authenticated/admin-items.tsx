@@ -10,6 +10,7 @@ import { allItemsQuery, hasBodyLayer, isAdminQuery, itemSlots, slotInfo, statKey
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/admin-items")({
+  staticData: { sitemap: false },
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(isAdminQuery(context.user.id))]); },
   head: () => gameHead("Əşya əlavə et", "Əşya əlavə etmə və kalibrasiya paneli."), component: Admin,
 });

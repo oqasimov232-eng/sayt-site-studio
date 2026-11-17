@@ -8,7 +8,8 @@ import { profileQuery, gameHead } from "@/lib/game-data";
 import { isAdminQuery } from "@/lib/items-data";
 import { clanEmblemsQuery } from "@/lib/clans-data";
 import { saveClanEmblem, retireClanEmblem } from "@/lib/clans.functions";
-export const Route = createFileRoute("/_authenticated/admin-clans")({ loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(isAdminQuery(context.user.id)), context.queryClient.ensureQueryData(clanEmblemsQuery)]); }, head: () => gameHead("Klan Znakları", "CLAN.AZ admin klan ikon kataloqu."), component: AdminClans });
+export const Route = createFileRoute("/_authenticated/admin-clans")({
+  staticData: { sitemap: false }, loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(isAdminQuery(context.user.id)), context.queryClient.ensureQueryData(clanEmblemsQuery)]); }, head: () => gameHead("Klan Znakları", "CLAN.AZ admin klan ikon kataloqu."), component: AdminClans });
 function AdminClans() { const { user } = Route.useRouteContext(); const { data: admin } = useSuspenseQuery(isAdminQuery(user.id)); return <GameShell userId={user.id}>{admin ? <EmblemForm /> : <p className="game-inset">Bu bölmə yalnız administrator üçündür.</p>}</GameShell>; }
 function EmblemForm() {
   const { data } = useSuspenseQuery(clanEmblemsQuery); const save = useServerFn(saveClanEmblem); const remove = useServerFn(retireClanEmblem); const cache = useQueryClient(); const [name, setName] = useState(""); const [image, setImage] = useState(""); const [editing, setEditing] = useState<string>(); const [message, setMessage] = useState(""); const [busy, setBusy] = useState(false); const [key, setKey] = useState(0);

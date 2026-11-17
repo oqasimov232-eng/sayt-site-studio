@@ -8,7 +8,8 @@ import { profileQuery, gameHead } from "@/lib/game-data";
 import { visualProductsQuery } from "@/lib/visual-products-data";
 import { sendGift } from "@/lib/visual-products.functions";
 import { giftSendSchema } from "@/lib/visual-product-rules";
-export const Route = createFileRoute("/_authenticated/gift/$id")({ validateSearch: (s: Record<string, unknown>): { to?: string } => typeof s["to"] === "string" ? { to: s["to"].slice(0, 15) } : {}, loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(visualProductsQuery)]); }, head: () => gameHead("Hədiyyə göndər", "CLAN.AZ oyunçuya ürək sözü ilə hədiyyə göndərin."), component: Gift });
+export const Route = createFileRoute("/_authenticated/gift/$id")({
+  staticData: { sitemap: false }, validateSearch: (s: Record<string, unknown>): { to?: string } => typeof s["to"] === "string" ? { to: s["to"].slice(0, 15) } : {}, loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(visualProductsQuery)]); }, head: () => gameHead("Hədiyyə göndər", "CLAN.AZ oyunçuya ürək sözü ilə hədiyyə göndərin."), component: Gift });
 function Gift() {
   const { user } = Route.useRouteContext(); const { id } = Route.useParams(); const { to } = Route.useSearch(); const { data } = useSuspenseQuery(visualProductsQuery); const { data: p } = useSuspenseQuery(profileQuery(user.id)); const gift = data.find(g => g.id === id && g.kind === "gift" && g.in_shop);
   const send = useServerFn(sendGift); const cache = useQueryClient(); const [login, setLogin] = useState(to ?? ""); const [note, setNote] = useState(""); const [busy, setBusy] = useState(false); const [message, setMessage] = useState("");

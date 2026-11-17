@@ -3,6 +3,7 @@ import { ZombieCastle } from "@/components/zombie-castle";
 import { profileQuery, gameHead } from "@/lib/game-data";
 import { zombieQuery } from "@/lib/zombie-data";
 export const Route = createFileRoute("/_authenticated/castles_/zombie")({
+  staticData: { sitemap: false },
  loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(zombieQuery(context.user.id))]); },
  head: () => gameHead("Zombie Castle", "CLAN.AZ Zombie Castle qrupları, döyüşçülər, zombi döyüşləri və xal mükafatları."),
  component: Page,

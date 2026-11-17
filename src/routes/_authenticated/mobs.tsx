@@ -6,6 +6,7 @@ import { wildMobsQuery } from "@/lib/mobs-data";
 import { mobNameClass } from "@/lib/mob-name";
 
 export const Route = createFileRoute("/_authenticated/mobs")({
+  staticData: { sitemap: false },
   loader: async ({ context }) => {
     const p = await context.queryClient.ensureQueryData(profileQuery(context.user.id));
     await context.queryClient.ensureQueryData(wildMobsQuery(p.level));

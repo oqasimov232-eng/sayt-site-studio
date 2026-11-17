@@ -12,7 +12,8 @@ import { strengthenItem } from "@/lib/consumables.functions";
 import { enhancedStat, canEnhance } from "@/lib/consumable-rules";
 import smith from "@/assets/forge-smith.png.asset.json";
 import { PlayerName } from "@/components/player-name";
-export const Route = createFileRoute("/_authenticated/blacksmith")({ loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(ownedItemsQuery(context.user.id)), context.queryClient.ensureQueryData(ownedConsumablesQuery(context.user.id))]); }, head: () => gameHead("Dəmirçixana", "CLAN.AZ əşyalarının almaz daşları ilə gücləndirilməsi."), component: Forge });
+export const Route = createFileRoute("/_authenticated/blacksmith")({
+  staticData: { sitemap: false }, loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(ownedItemsQuery(context.user.id)), context.queryClient.ensureQueryData(ownedConsumablesQuery(context.user.id))]); }, head: () => gameHead("Dəmirçixana", "CLAN.AZ əşyalarının almaz daşları ilə gücləndirilməsi."), component: Forge });
 function Forge() {
   const { user } = Route.useRouteContext(); const { data: p } = useSuspenseQuery(profileQuery(user.id)); const { data: items } = useSuspenseQuery(ownedItemsQuery(user.id)); const { data: consumables } = useSuspenseQuery(ownedConsumablesQuery(user.id));
   const [itemId, setItem] = useState(""); const [stoneId, setStone] = useState(""); const [stage, setStage] = useState<"items" | "item-ok" | "stones" | "stone-ok" | "preview" | "result">("items"); const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const [result, setResult] = useState<{ success: boolean; added_pct: number; total_pct: number } | null>(null);

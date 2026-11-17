@@ -29,6 +29,7 @@ const depositsQuery = queryOptions({
 });
 
 export const Route = createFileRoute("/_authenticated/bank")({
+  staticData: { sitemap: false },
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(depositsQuery)]); },
   head: () => gameHead("Bank Xidmətləri", "Banka qızıl qoy və daha çox qızıl götür."),
   component: Bank,

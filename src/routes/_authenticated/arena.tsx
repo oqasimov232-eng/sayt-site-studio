@@ -7,6 +7,7 @@ import { mobNameClass } from "@/lib/mob-name";
 import { pvpArenaQuery } from "@/lib/pvp-data";
 
 export const Route = createFileRoute("/_authenticated/arena")({
+  staticData: { sitemap: false },
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(arenaQuery),context.queryClient.ensureQueryData(pvpArenaQuery)]); },
   head: () => gameHead("Arena", "Hazırda bir-biri ilə və moblarla döyüşən oyunçular."), component: Arena,
 });

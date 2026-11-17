@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { gameHead, profileQuery } from "@/lib/game-data";
 
 export const Route = createFileRoute("/_authenticated/castles_/big")({
+  staticData: { sitemap: false },
   loader: ({ context }) => context.queryClient.ensureQueryData(profileQuery(context.user.id)),
   head: () => gameHead("Big Castle", "CLAN.AZ Big Castle — X/Y xəritəsi, maneələr, sandıq və açarlar."),
   component: BigCastle,

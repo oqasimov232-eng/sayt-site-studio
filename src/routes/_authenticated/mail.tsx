@@ -9,6 +9,7 @@ import { SmileyText } from "@/components/smiley-text";
 import { smileysQuery } from "@/lib/smileys-data";
 
 export const Route = createFileRoute("/_authenticated/mail")({
+  staticData: { sitemap: false },
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(mailQuery(context.user.id)), context.queryClient.ensureQueryData(smileysQuery)]); },
   head: () => gameHead("Size gelen mektublar", "Oyunçular arası şəxsi məktublar."), component: Inbox,
 });

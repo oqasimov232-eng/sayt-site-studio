@@ -4,6 +4,7 @@ import { gameHead, profileQuery } from "@/lib/game-data";
 import { LIGHT_CASTLE } from "@/lib/castle-rules";
 
 export const Route = createFileRoute("/_authenticated/castles_/light")({
+  staticData: { sitemap: false },
   loader: ({ context }) => context.queryClient.ensureQueryData(profileQuery(context.user.id)),
   head: () => gameHead(LIGHT_CASTLE, "CLAN.AZ The Castle of Light — 1–900 kordinatlı qala."),
   component: LightCastle,

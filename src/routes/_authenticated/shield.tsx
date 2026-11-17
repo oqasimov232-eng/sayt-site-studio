@@ -10,6 +10,7 @@ import { shieldPlans, shieldOpening } from "@/lib/pvp-rules";
 import shield from "@/assets/shop-icon-shield.png.asset.json";
 
 export const Route = createFileRoute("/_authenticated/shield")({
+  staticData: { sitemap: false },
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)),context.queryClient.ensureQueryData(shieldQuery(context.user.id))]); },
   head: () => gameHead("Qalxan Statusu", "Qızıl ilə qorunma müddəti alın və qalxanı vaxtından əvvəl açın."), component: Shield,
 });

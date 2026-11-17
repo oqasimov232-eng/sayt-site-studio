@@ -10,6 +10,7 @@ import { leaderboardQuery } from "@/lib/ranking-data";
 import { rankingKinds, rankings, rankingValue } from "@/lib/ranking-rules";
 
 export const Route = createFileRoute("/_authenticated/ranking_/$kind")({
+  staticData: { sitemap: false },
   loader: async ({ context, params }) => {
     const kind = rankingKinds.find(k => k === params.kind);
     if (!kind) throw notFound();

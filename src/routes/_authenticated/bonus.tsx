@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatMinLevel, freeBonus } from "@/lib/bonus-rules";
 
 export const Route = createFileRoute("/_authenticated/bonus")({
+  staticData: { sitemap: false },
   loader: ({ context }) => Promise.all([
     context.queryClient.ensureQueryData(profileQuery(context.user.id)),
     context.queryClient.ensureQueryData(ownedItemsQuery(context.user.id)),

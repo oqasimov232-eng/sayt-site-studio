@@ -14,6 +14,7 @@ import avatarIc from "@/assets/shop-icon-avatar.png.asset.json";
 import shieldIc from "@/assets/shop-icon-shield.png.asset.json";
 
 export const Route = createFileRoute("/_authenticated/shop")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { level?: number | undefined } => ({ level: Number.isInteger(Number(s['level'])) && Number(s['level']) > 0 ? Number(s['level']) : undefined }),
   loaderDeps: ({ search }) => ({ level: search.level }),
   loader: async ({ context, deps }) => {

@@ -7,6 +7,7 @@ import { gameHead, profileQuery, systemMessagesQuery } from "@/lib/game-data";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/messages")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { page?: number | undefined } => ({ page: Number.isFinite(Number(s['page'])) ? Math.max(1, Math.floor(Number(s['page']))) : 1 }),
   loaderDeps: ({ search }) => ({ page: search.page ?? 1 }),
   loader: async ({ context, deps }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(systemMessagesQuery(context.user.id, deps.page))]); },

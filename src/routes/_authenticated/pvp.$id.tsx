@@ -4,6 +4,7 @@ import { profileQuery, gameHead } from "@/lib/game-data";
 import { pvpQuery, pvpChatQuery } from "@/lib/pvp-data";
 import { smileysQuery } from "@/lib/smileys-data";
 export const Route = createFileRoute("/_authenticated/pvp/$id")({
+  staticData: { sitemap: false },
   loader: async ({context,params}) => {await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)),context.queryClient.ensureQueryData(pvpQuery(context.user.id,params.id)),context.queryClient.ensureQueryData(pvpChatQuery(params.id)),context.queryClient.ensureQueryData(smileysQuery)]);},
   head: () => gameHead("Döyüş otağı","CLAN.AZ oyunçulararası döyüş — döyüş otağı."), component: Page,
 });

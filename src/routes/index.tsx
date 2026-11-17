@@ -13,6 +13,7 @@ import aboutIcon from "@/assets/about-exact.png.asset.json";
 import { EntryPlaceholder, SessionEntry } from "@/components/session-entry";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "CLAN.AZ — Qanlı Əfsanə | Onlayn WAP RPG Oyunu" },

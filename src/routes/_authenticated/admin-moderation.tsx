@@ -10,6 +10,7 @@ import { moderationQuery } from "@/lib/moderation-data";
 import { moderationAction, reviewMail, giveCommunicationBan, revokeCommunicationBan, clearGeneralChat } from "@/lib/moderation.functions";
 import { banDurations, banScopeLabel, banDurationLabel } from "@/lib/moderation-rules";
 export const Route = createFileRoute("/_authenticated/admin-moderation")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { player?: string } => typeof s["player"] === "string" && /^[0-9a-f-]{36}$/i.test(s["player"]) ? { player: s["player"] } : {},
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(moderationQuery(context.user.id))]); },
   head: () => gameHead("Administrator nəzarəti", "CLAN.AZ çat banları, mesaj nəzarəti, forum təsdiqi və şəxsi yazışma yoxlaması."),

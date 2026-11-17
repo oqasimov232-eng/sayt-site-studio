@@ -6,7 +6,8 @@ import { GameShell } from "@/components/game-shell";
 import { profileQuery, gameHead } from "@/lib/game-data";
 import { giftsQuery } from "@/lib/visual-products-data";
 import { supabase } from "@/integrations/supabase/client";
-export const Route = createFileRoute("/_authenticated/player-gifts/$id")({ loader: async ({ context, params }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(profileQuery(params.id)), context.queryClient.ensureQueryData(giftsQuery(params.id))]); }, head: () => gameHead("Oyunçunun hədiyyələri", "CLAN.AZ oyunçunun hədiyyələri, göndərənlər və ürək sözləri."), component: PlayerGifts });
+export const Route = createFileRoute("/_authenticated/player-gifts/$id")({
+  staticData: { sitemap: false }, loader: async ({ context, params }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(profileQuery(params.id)), context.queryClient.ensureQueryData(giftsQuery(params.id))]); }, head: () => gameHead("Oyunçunun hədiyyələri", "CLAN.AZ oyunçunun hədiyyələri, göndərənlər və ürək sözləri."), component: PlayerGifts });
 function PlayerGifts() {
   const { user } = Route.useRouteContext(); const { id } = Route.useParams(); const { data: p } = useSuspenseQuery(profileQuery(id)); const { data: gifts } = useSuspenseQuery(giftsQuery(id));
   const own = id === user.id; const cache = useQueryClient(); const [busy, setBusy] = useState(""); const [error, setError] = useState("");

@@ -10,6 +10,7 @@ import { allMobsQuery, type GameMob } from "@/lib/mobs-data";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/admin-mobs")({
+  staticData: { sitemap: false },
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(isAdminQuery(context.user.id))]); },
   head: () => gameHead("Mob əlavə et", "Vəhşi mobların əlavə edilməsi paneli."), component: AdminMobs,
 });

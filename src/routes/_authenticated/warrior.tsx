@@ -30,6 +30,7 @@ import { banScopeLabel, banDurationLabel } from "@/lib/moderation-rules";
 import { ProfileCombatStatus } from "@/components/profile-combat-status";
 
 export const Route = createFileRoute("/_authenticated/warrior")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { id?: string } => typeof s["id"] === "string" && /^[0-9a-f-]{36}$/i.test(s["id"]) ? { id: s["id"] } : {},
   loaderDeps: ({ search }) => ({ id: search.id }),
   loader: async ({ context, deps }) => { const id = deps.id ?? context.user.id; await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(profileQuery(id)), context.queryClient.ensureQueryData(ownedItemsQuery(id)), context.queryClient.ensureQueryData(presenceQuery(id)), context.queryClient.ensureQueryData(potionEffectsQuery(id)), context.queryClient.ensureQueryData(avatarsQuery), context.queryClient.ensureQueryData(giftsQuery(id)), context.queryClient.ensureQueryData(violationsQuery(id))]); },

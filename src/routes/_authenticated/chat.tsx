@@ -15,7 +15,8 @@ import { smileysQuery } from "@/lib/smileys-data";
 import { isAdminQuery } from "@/lib/items-data";
 import { moderationAction, clearGeneralChat } from "@/lib/moderation.functions";
 
-export const Route = createFileRoute("/_authenticated/chat")({ loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(chatQuery), context.queryClient.ensureQueryData(smileysQuery)]); }, head: () => gameHead("Çat Söhbət", "CLAN.AZ döyüşçülərinin ümumi söhbəti."), component: Chat });
+export const Route = createFileRoute("/_authenticated/chat")({
+  staticData: { sitemap: false }, loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(chatQuery), context.queryClient.ensureQueryData(smileysQuery)]); }, head: () => gameHead("Çat Söhbət", "CLAN.AZ döyüşçülərinin ümumi söhbəti."), component: Chat });
 function Chat() {
   const { user } = Route.useRouteContext();
   const { data: p } = useSuspenseQuery(profileQuery(user.id));

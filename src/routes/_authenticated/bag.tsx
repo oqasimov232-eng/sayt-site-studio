@@ -15,7 +15,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { canDrink } from "@/lib/consumable-rules";
 import { RarityIcon } from "@/components/rarity-icon";
 
-export const Route = createFileRoute("/_authenticated/bag")({ validateSearch: (s: Record<string, unknown>): { view?: "items" | "potions" } => s["view"] === "items" || s["view"] === "potions" ? { view: s["view"] } : {}, loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(ownedItemsQuery(context.user.id)), context.queryClient.ensureQueryData(ownedConsumablesQuery(context.user.id)), context.queryClient.ensureQueryData(potionEffectsQuery(context.user.id)), context.queryClient.ensureQueryData(bagUpgradeQuery(context.user.id))]); }, head: () => gameHead("Eşya Çantası", "Döyüşçünün əşyaları və təchizatı."), component: Bag });
+export const Route = createFileRoute("/_authenticated/bag")({
+  staticData: { sitemap: false }, validateSearch: (s: Record<string, unknown>): { view?: "items" | "potions" } => s["view"] === "items" || s["view"] === "potions" ? { view: s["view"] } : {}, loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(ownedItemsQuery(context.user.id)), context.queryClient.ensureQueryData(ownedConsumablesQuery(context.user.id)), context.queryClient.ensureQueryData(potionEffectsQuery(context.user.id)), context.queryClient.ensureQueryData(bagUpgradeQuery(context.user.id))]); }, head: () => gameHead("Eşya Çantası", "Döyüşçünün əşyaları və təchizatı."), component: Bag });
 
 function Bag() {
   const { user } = Route.useRouteContext(); const { data } = useSuspenseQuery(ownedItemsQuery(user.id)); const cache = useQueryClient();

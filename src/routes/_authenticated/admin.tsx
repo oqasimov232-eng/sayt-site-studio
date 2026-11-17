@@ -10,6 +10,7 @@ import { gameAssets as a } from "@/lib/game-assets";
 import { isAdminQuery } from "@/lib/items-data";
 
 export const Route = createFileRoute("/_authenticated/admin")({
+  staticData: { sitemap: false },
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(isAdminQuery(context.user.id))]); },
   head: () => gameHead("Admin panel", "Əşya və mob idarəetməsi."), component: AdminHome,
 });

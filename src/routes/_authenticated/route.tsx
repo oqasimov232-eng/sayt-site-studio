@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { navigationQuery } from "@/lib/navigation-query";
 
 export const Route = createFileRoute("/_authenticated")({
+  staticData: { sitemap: "exclude-subtree" },
   ssr: false,
   beforeLoad: async ({ location, context }) => {
     const { data: s } = await supabase.auth.getSession();

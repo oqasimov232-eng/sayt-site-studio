@@ -8,6 +8,7 @@ import { smileysQuery } from "@/lib/smileys-data";
 import { categoryCounts } from "@/lib/smiley-rules";
 
 export const Route = createFileRoute("/_authenticated/smileys")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { category?: string | undefined; mail?: string | undefined; page?: number | undefined } => ({ category: typeof s["category"] === "string" ? s["category"] : undefined, mail: z.string().uuid().safeParse(s["mail"]).success ? String(s["mail"]) : undefined, page: Number.isFinite(Number(s["page"])) ? Math.max(1, Math.floor(Number(s["page"]))) : 1 }),
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(smileysQuery)]); },
   head: () => gameHead("Smaylikler", "CLAN.AZ smaylik kateqoriyaları və çat, şəxsi məktublar üçün smaylik kodları."),

@@ -6,7 +6,8 @@ import { onlineQuery, profileQuery, gameHead } from "@/lib/game-data";
 import { gameAssets } from "@/lib/game-assets";
 import sendIcon from "@/assets/send.png.asset.json";
 
-export const Route = createFileRoute("/_authenticated/online")({ loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(onlineQuery)]); }, head: () => gameHead("Online döyüşçülər", "CLAN.AZ-da hal-hazırda aktiv oyunçular."), component: Online });
+export const Route = createFileRoute("/_authenticated/online")({
+  staticData: { sitemap: false }, loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(onlineQuery)]); }, head: () => gameHead("Online döyüşçülər", "CLAN.AZ-da hal-hazırda aktiv oyunçular."), component: Online });
 function Online() {
   const { user } = Route.useRouteContext();
   const { data: players } = useSuspenseQuery(onlineQuery); const cache = useQueryClient();

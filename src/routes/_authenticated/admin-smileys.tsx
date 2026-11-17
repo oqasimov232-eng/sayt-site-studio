@@ -11,6 +11,7 @@ import { categoryCounts, smileyCategories, smileySchema } from "@/lib/smiley-rul
 import { saveSmiley, deleteSmiley } from "@/lib/smileys.functions";
 
 export const Route = createFileRoute("/_authenticated/admin-smileys")({
+  staticData: { sitemap: false },
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(isAdminQuery(context.user.id)), context.queryClient.ensureQueryData(smileysQuery)]); },
   head: () => gameHead("Smaylik əlavə et", "CLAN.AZ administrator smaylik şəkilləri, kodları və kateqoriyalarını idarə edir."), component: AdminSmileys,
 });

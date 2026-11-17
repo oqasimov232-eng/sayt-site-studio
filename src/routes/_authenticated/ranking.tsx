@@ -6,6 +6,7 @@ import { gameHead, profileQuery } from "@/lib/game-data";
 import { rankingKinds, rankings } from "@/lib/ranking-rules";
 
 export const Route = createFileRoute("/_authenticated/ranking")({
+  staticData: { sitemap: false },
   loader: ({ context }) => context.queryClient.ensureQueryData(profileQuery(context.user.id)),
   head: () => gameHead("Oyunda Liderler", "CLAN.AZ real qələbə, rang, qızıl, Brilliant, mob və aktiv vaxt reytinqləri."),
   component: Ranking,

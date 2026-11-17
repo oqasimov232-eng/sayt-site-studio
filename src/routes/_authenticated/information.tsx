@@ -6,6 +6,7 @@ import { positionLabel, positionClass } from "@/lib/player-position";
 import { levelTotalExp } from "@/lib/level";
 
 export const Route = createFileRoute("/_authenticated/information")({
+  staticData: { sitemap: false },
   loader: ({ context }) => context.queryClient.ensureQueryData(profileQuery(context.user.id)),
   head: () => gameHead("Ümumi məlumat və oyun qaydaları", "CLAN.AZ döyüşlər, əşyalar, qalalar, klanlar, VIP və ünsiyyət qaydaları."),
   component: Information,

@@ -8,6 +8,7 @@ import { mobQuery } from "@/lib/mobs-data";
 import { mobNameClass } from "@/lib/mob-name";
 
 export const Route = createFileRoute("/_authenticated/mob/$id")({
+  staticData: { sitemap: false },
   loader: async ({ context, params }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(mobQuery(params.id))]); },
   head: () => gameHead("Mob", "Vəhşi mobun parametrləri."), component: MobPage,
 });

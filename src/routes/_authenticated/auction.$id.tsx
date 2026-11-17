@@ -13,6 +13,7 @@ import { gameAssets as a } from "@/lib/game-assets";
 import { PlayerName } from "@/components/player-name";
 
 export const Route = createFileRoute("/_authenticated/auction/$id")({
+  staticData: { sitemap: false },
   loader: async ({ context, params }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(auctionLotQuery(params.id))]); },
   head: () => gameHead("Auksion eşyası", "Auksiondakı eşyanın göstəriciləri və təklif."), component: Lot,
 });

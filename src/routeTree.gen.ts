@@ -13,6 +13,7 @@ import { Route as Char91indexChar93RouteImport } from './routes/[index]'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdminAvatarsRouteImport } from './routes/_authenticated/admin-avatars'
 import { Route as AuthenticatedAdminClansRouteImport } from './routes/_authenticated/admin-clans'
@@ -114,6 +115,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
@@ -571,6 +577,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/index': typeof Char91indexChar93Route
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/admin-avatars': typeof AuthenticatedAdminAvatarsRoute
   '/admin-clans': typeof AuthenticatedAdminClansRoute
@@ -659,6 +666,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/index': typeof Char91indexChar93Route
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/admin-avatars': typeof AuthenticatedAdminAvatarsRoute
   '/admin-clans': typeof AuthenticatedAdminClansRoute
@@ -749,6 +757,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/index': typeof Char91indexChar93Route
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/admin-avatars': typeof AuthenticatedAdminAvatarsRoute
   '/_authenticated/admin-clans': typeof AuthenticatedAdminClansRoute
@@ -839,6 +848,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/index'
+    | '/sitemap.xml'
     | '/admin'
     | '/admin-avatars'
     | '/admin-clans'
@@ -927,6 +937,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/index'
+    | '/sitemap.xml'
     | '/admin'
     | '/admin-avatars'
     | '/admin-clans'
@@ -1016,6 +1027,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/index'
+    | '/sitemap.xml'
     | '/_authenticated/admin'
     | '/_authenticated/admin-avatars'
     | '/_authenticated/admin-clans'
@@ -1106,6 +1118,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   Char91indexChar93Route: typeof Char91indexChar93Route
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1136,6 +1149,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -1916,6 +1936,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   Char91indexChar93Route: Char91indexChar93Route,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

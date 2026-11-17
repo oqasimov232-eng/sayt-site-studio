@@ -4,6 +4,7 @@ import { gameHead, profileQuery } from "@/lib/game-data";
 import { gameAssets as a } from "@/lib/game-assets";
 
 export const Route = createFileRoute("/_authenticated/staff")({
+  staticData: { sitemap: false },
   loader: ({ context }) => context.queryClient.ensureQueryData(profileQuery(context.user.id)),
   head: () => gameHead("İdarə heyəti", "Oyunun idarə heyəti."), component: Staff,
 });

@@ -4,6 +4,7 @@ import { gameHead, profileQuery } from "@/lib/game-data";
 import { castles } from "@/lib/castles-data";
 
 export const Route = createFileRoute("/_authenticated/castles")({
+  staticData: { sitemap: false },
   loader: ({ context }) => context.queryClient.ensureQueryData(profileQuery(context.user.id)),
   head: () => gameHead("Qorxulu Qalalar", "CLAN.AZ Qorxulu Qalalar: The Castle of Light, Big Castle, Zombie Castle, Vip Castle və Dragon Castle."),
   component: Castles,

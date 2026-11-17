@@ -10,6 +10,7 @@ import { allMobsQuery } from "@/lib/mobs-data";
 import { mobNameClass } from "@/lib/mob-name";
 import { CommunityError, CommunityMissing } from "@/components/community-ui";
 export const Route = createFileRoute("/_authenticated/search")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { q?: string } => ({ q: typeof s["q"] === "string" ? s["q"] : "" }),
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(communityQuery(context.user.id)), context.queryClient.ensureQueryData(allMobsQuery)]); },
   head: () => gameHead("Axtarış Sistemi", "CLAN.AZ döyüşçülərini ləqəb və ya ID ilə axtarın."), errorComponent: CommunityError, notFoundComponent: CommunityMissing, component: Search,

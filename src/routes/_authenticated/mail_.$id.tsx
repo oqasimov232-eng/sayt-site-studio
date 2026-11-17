@@ -16,6 +16,7 @@ import { SmileyText } from "@/components/smiley-text";
 import { smileysQuery } from "@/lib/smileys-data";
 
 export const Route = createFileRoute("/_authenticated/mail_/$id")({
+  staticData: { sitemap: false },
   loader: async ({ context, params }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(profileQuery(params.id)), context.queryClient.ensureQueryData(mailQuery(context.user.id)), context.queryClient.ensureQueryData(smileysQuery)]); },
   head: () => gameHead("Mektub", "Oyunçu ilə şəxsi yazışma."), component: Dialog,
 });

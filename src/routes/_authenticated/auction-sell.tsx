@@ -13,6 +13,7 @@ import { gameAssets as a } from "@/lib/game-assets";
 
 type Search = { kind: "item" | "consumable"; id: string };
 export const Route = createFileRoute("/_authenticated/auction-sell")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): Search => ({ kind: s["kind"] === "consumable" ? "consumable" : "item", id: typeof s["id"] === "string" ? s["id"] : "" }),
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(ownedItemsQuery(context.user.id)), context.queryClient.ensureQueryData(ownedConsumablesQuery(context.user.id))]); },
   head: () => gameHead("Auksiona çıxart", "Eşyanı auksionda satışa çıxart."), component: Sell,

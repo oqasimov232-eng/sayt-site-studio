@@ -11,6 +11,7 @@ import { gameAssets as a } from "@/lib/game-assets";
 
 type S = { cat?: string; lvl?: number; mine?: boolean };
 export const Route = createFileRoute("/_authenticated/auction")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): S => {
     const o: S = {};
     if (typeof s["cat"] === "string" && auctionCategories.some((c) => c.key === s["cat"])) o.cat = s["cat"];

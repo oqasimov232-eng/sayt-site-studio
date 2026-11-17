@@ -1,4 +1,5 @@
 # Tasks
+- [x] Add router-derived public sitemap and robots directive for clan.az; 30 focused tests passed, preview XML returns only homepage/registration, crawler blocks preserved and build OK; publication requested.
 - [x] Add a differently colored bag-upgrade announcement below Kahin Morqor's existing menu messages, using shared plan values without new requests.
 - [x] Implement 30-day bag purchases (34/50/150/200), shared server-time capacity and inventory gates; 28 focused tests passed and build OK. Publication requested; signed-in purchase/display verification blocked by the user's no-sign-in rule.
 - [x] Restore remembered entry on both / and /index before displaying login; 36 tests and build passed, signed-out phone/desktop entry and alias redirect checked without runtime errors. Signed-in restoration verification prohibited by user; request publication.
