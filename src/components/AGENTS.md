@@ -1,2 +1,3 @@
 - Keep activity tracking above game access guards and report elapsed real-input time through caller-scoped presence SQL; pause idle heartbeats without clearing auth or navigating, and resume them on genuine input so remembered sessions survive inactivity without altering battle/castle membership.
 - Menu guidance is presentation-only and uses existing queries and shared EXP, capacity and bonus helpers; it adds no blocking requests or player-state mutations.
+- Confirmed Zombie Castle attack responses synchronously add the exact battle to the caller's access cache before navigating with ignoreBlocker; this avoids stale departure prompts while keeping outside-page confirmation intact.
