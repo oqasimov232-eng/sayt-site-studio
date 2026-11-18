@@ -575,6 +575,20 @@
       "when": 1794748042398,
       "tag": "0081_bag_upgrade_read_only_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1795010011872,
+      "tag": "0082_profile_duels",
+      "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1795010068188,
+      "tag": "0083_duel_read_only_grants",
+      "breakpoints": true
     }
   ]
 }

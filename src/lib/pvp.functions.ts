@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { PvpData, ShieldData, PvpArenaBattle } from "./pvp-rules";
 
-type PvpRpc = (name: "pvp_read" | "pvp_action" | "shield_status" | "shield_action" | "pvp_arena_read" | "pvp_chat_send", args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+type PvpRpc = (name: "duel_action" | "pvp_read" | "pvp_action" | "shield_status" | "shield_action" | "pvp_arena_read" | "pvp_chat_send", args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
 export const sendPvpChat = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator(z.object({ battle: z.string().uuid(), body: z.string().trim().min(1).max(500) }))
   .handler(async ({ data,context }) => {
@@ -50,4 +50,12 @@ export const shieldAction = createServerFn({ method: "POST" }).middleware([requi
     const result = await rpc("shield_action", { _action: data.action, _value: data.value });
     if (result.error) throw new Error(result.error.message);
     return result.data as ShieldData;
+  });
+export const duelAction = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ action: z.enum(["send", "accept", "decline", "cancel"]), target: z.string().uuid().optional(), request: z.string().uuid().optional() }))
+  .handler(async ({ data, context }) => {
+    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as PvpRpc;
+    const result = await rpc("duel_action", { _action: data.action, ...(data.target ? { _target: data.target } : {}), ...(data.request ? { _request: data.request } : {}) });
+    if (result.error) throw new Error(result.error.message);
+    return result.data as { battle: string | null; request?: string; status?: string };
   });

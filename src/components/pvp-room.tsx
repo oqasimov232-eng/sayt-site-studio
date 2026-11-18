@@ -28,15 +28,16 @@ export function PvpRoom({ id,userId,view="room" }: { id:string;userId:string;vie
   useEffect(()=>{if(b?.status==="finished"){void cache.invalidateQueries({queryKey:["profile",userId]});void cache.invalidateQueries({queryKey:["pvp",userId,"access"]});}},[b?.status,cache,userId]);
   useEffect(()=>{if(b?.status!=="active"||!own)return;
     if(view==="strike"&&!own.fighting)void navigate({to:"/pvp/$id",params:{id},replace:true});
+    else if(view!=="strike"&&b.is_duel)void navigate({to:"/pvp/$id/strike",params:{id},replace:true,ignoreBlocker:true});
     else if(view==="room"&&own.fighting&&previousFighting.current===false)void navigate({to:"/pvp/$id/strike",params:{id}});
     previousFighting.current=own.fighting;
-  },[b?.status,own?.fighting,id,view,navigate]);
+  },[b?.status,b?.is_duel,own?.fighting,id,view,navigate]);
   async function handover(target:string){setBusy(true);setMessage("");try{await action({data:{battle:id,action:"go",target}});await cache.invalidateQueries({queryKey:["pvp"]});}catch(e){setMessage(e instanceof Error?e.message:"Növbə dəyişmədi.");}finally{setBusy(false);}}
   async function run(target?:string){if(!b)return;setBusy(true);setMessage("");try{await action({data:{battle:id,action:target?"invite":"hit",...(target?{target}:{attack,defend,round:b.round})}});await cache.invalidateQueries({queryKey:["pvp"]});if(target)setMessage("Kömək çağırışı göndərildi.");}catch(e){setMessage(e instanceof Error?e.message:"Əməliyyat alınmadı.");}finally{setBusy(false);}}
   if(!b||!own)return <GameShell userId={userId}><p className="game-inset">Döyüş tapılmadı.</p></GameShell>;
   const active=b.status==="active"; const remaining=Math.max(0,Math.ceil((Date.parse(b.deadline)-Date.parse(data.server_now)-elapsed)/1000));
   const lost=b.log[0]?.lines??[];
-  const fighters=pvpFighters(data.members); const current=fighters.find(p=>p.team===own.team);
+  const fighters=b.is_duel && !active ? data.members : pvpFighters(data.members); const current=fighters.find(p=>p.team===own.team);
   const switchSeconds=pvpSwitchSeconds(current?.switched_at??null,Date.parse(data.server_now)+elapsed);
   const canSwitch=active&&own.hp>0&&(own.fighting||userId===(own.team===0?b.attacker_id:b.defender_id));
   return <GameShell userId={userId} locked={active}>
@@ -44,16 +45,16 @@ export function PvpRoom({ id,userId,view="room" }: { id:string;userId:string;vie
     {view!=="room" && view!=="strike" && <div className="wap-title">{view==="history"?"Oyunun gedişatı":"Kömək çağır"}</div>}
     {!active && <div className={`game-inset ${b.winner===own.team?"game-result-victory":"game-result-defeat"}`}>{b.winner===null?"Heç-heçə!":b.winner===own.team?"Siz qalib gəldiniz!":"Siz məğlub oldunuz!"} <div>Rank: +{b.winner===own.team?b.rank_reward:0}</div></div>}
     {view==="strike" ? <div className="game-battle pvp-strike">
-      <div className="pvp-strike-title">Döyüş otağı</div>
+      <div className="pvp-strike-title">{b.is_duel?"Duel":"Döyüş otağı"}</div>
       {lost.map((line,i)=><div className="pvp-strike-line" key={i}><PvpStrikeLine line={line}/></div>)}
       {active && <div className="game-battle-round">{remaining} saniyə ərzində zərbə atmasanız məğlub olacaqsınız.</div>}
       {[own.team,own.team===0?1:0].map((team,i)=><div className="w-full" key={team}>{i===1&&<div className="game-battle-vs">VS</div>}{fighters.filter(p=>p.team===team).map(p=><div className="game-inset pvp-strike-member" key={p.user_id}><PlayerName id={p.user_id} player={{login:p.login,side:p.side}}>{p.login}</PlayerName>[{p.level}]<div className="pvp-hp"><progress aria-label={`${p.login} can`} value={p.hp} max={p.max_hp}/></div></div>)}</div>)}
-      {active && <><div className="pvp-round">Raund: {b.round}</div>{own.fighting&&own.hp>0&&own.attack===null?<><label htmlFor="pvp-attack"><b>Hücum:</b></label><select id="pvp-attack" className="game-battle-select" value={attack} onChange={e=>setAttack(Number(e.target.value))}>{["Başdan","Sinədən","Gövdədən","Ayaqdan"].map((s,i)=><option key={s} value={i}>{s}</option>)}</select><label htmlFor="pvp-defend"><b>Müdafiə:</b></label><select id="pvp-defend" className="game-battle-select" value={defend} onChange={e=>setDefend(Number(e.target.value))}>{["Baş və Sinə","Sinə və Gövdə","Gövdə və Ayaq","Ayaq və Baş"].map((s,i)=><option key={s} value={i}>{s}</option>)}</select><Button variant="wap" disabled={busy} onClick={()=>run()}>Zərbə Vur</Button></>:<p>{!own.fighting?"Döyüş otağında növbənizi gözləyirsiniz.":"Rəqibin seçimi gözlənilir…"}</p>}<i className="game-battle-hint pvp-hint">Qalib gəldiyiniz halda təcrübə və rank qazanacaqsınız.</i></>}
+      {active && <><div className="pvp-round">Raund: {b.round}</div>{own.fighting&&own.hp>0&&own.attack===null?<><label htmlFor="pvp-attack"><b>Hücum:</b></label><select id="pvp-attack" className="game-battle-select" value={attack} onChange={e=>setAttack(Number(e.target.value))}>{["Başdan","Sinədən","Gövdədən","Ayaqdan"].map((s,i)=><option key={s} value={i}>{s}</option>)}</select><label htmlFor="pvp-defend"><b>Müdafiə:</b></label><select id="pvp-defend" className="game-battle-select" value={defend} onChange={e=>setDefend(Number(e.target.value))}>{["Baş və Sinə","Sinə və Gövdə","Gövdə və Ayaq","Ayaq və Baş"].map((s,i)=><option key={s} value={i}>{s}</option>)}</select><Button variant="wap" disabled={busy} onClick={()=>run()}>Zərbə Vur</Button></>:<p>{!own.fighting?"Döyüş otağında növbənizi gözləyirsiniz.":"Rəqibin seçimi gözlənilir…"}</p>}<i className="game-battle-hint pvp-hint">{b.is_duel ? `Qalib gəldiyiniz halda ${b.rank_reward} Rank qazanacaqsınız.` : "Qalib gəldiyiniz halda təcrübə və rank qazanacaqsınız."}</i></>}
     </div>:view==="room"?<>
       <div className="wap-title pvp-group-title">Sizin qrupun üzvləri</div>{data.members.filter(p=>p.team===own.team).map(p=><Member key={p.user_id} player={p} go={canSwitch&&!p.fighting&&p.hp>0?()=>handover(p.user_id):undefined} disabled={busy||switchSeconds>0||current?.attack!==null}/>)}
       <div className="wap-title pvp-group-title">Rəqib qrupun üzvləri</div>{data.members.filter(p=>p.team!==own.team).map(p=><Member key={p.user_id} player={p}/>)}
     </>:null}
-    {view!=="room" && <div className="game-row"><Link to="/pvp/$id" params={{id}}>Otağa qayıt</Link></div>}
+    {!b.is_duel && view!=="room" && <div className="game-row"><Link to="/pvp/$id" params={{id}}>Otağa qayıt</Link></div>}
     {view==="history" && <div className="game-inset">{b.log.length===0?<p>Hələ zərbə vurulmayıb.</p>:b.log.map(r=><div key={r.round}><b>Raund {r.round}</b>{r.lines.map((line,i)=><div key={i}><PvpStrikeLine line={line}/></div>)}</div>)}</div>}
     {view==="help" && <div className="game-inset">{!active?"Döyüş bitib.":data.candidates.length===0?"Uyğun köməkçi yoxdur.":data.candidates.map(p=><div key={p.id}><PlayerName player={p}/><Button variant="ghost" className="game-text-link" disabled={busy} onClick={()=>run(p.id)}>[Çağır]</Button></div>)}</div>}
     {view==="room" && <>

@@ -19,7 +19,8 @@ export function shieldClock(seconds: number) {
 export const pvpSwitchSeconds = (switchedAt: string | null, now: number) => switchedAt ? Math.max(0, Math.ceil((Date.parse(switchedAt) + 60_000 - now) / 1000)) : 0;
 export const pvpFighters = (members: PvpMember[]) => members.filter(member => member.fighting);
 export type PvpMember = { user_id: string; team: number; hp: number; max_hp: number; fighting: boolean; switched_at: string | null; attack: number | null; defend: number | null; login: string; side: string; level: number };
-export type PvpBattle = { id: string; attacker_id: string; defender_id: string; status: string; winner: number | null; round: number; deadline: string; rank_reward: number; log: { round: number; lines: string[] }[] };
-export type PvpData = { server_now: string; active: string | null; battle: PvpBattle | null; members: PvpMember[]; candidates: { id: string; login: string; side: string; level: number }[]; invitations: { id: string; battle_id: string; login: string }[] };
+export type PvpBattle = { is_duel?: boolean; id: string; attacker_id: string; defender_id: string; status: string; winner: number | null; round: number; deadline: string; rank_reward: number; log: { round: number; lines: string[] }[] };
+export type DuelRequest = { id: string; sender_id: string; recipient_id: string; login: string; expires_at: string };
+export type PvpData = { active_is_duel?: boolean; duel_requests?: DuelRequest[]; server_now: string; active: string | null; battle: PvpBattle | null; members: PvpMember[]; candidates: { id: string; login: string; side: string; level: number }[]; invitations: { id: string; battle_id: string; login: string }[] };
 export type PvpArenaBattle = { id: string; members: PvpMember[] };
 export type ShieldData = { until: string | null; server_now: string; mob?: { id: string; name: string; level: number; hp: number; max_hp: number } | null; duel?: { id: string; opponents: { id: string; login: string; side: string; level: number }[] } | null; online?: boolean; attacked_by?: { id: string; login: string; side: string; level: number } | null };

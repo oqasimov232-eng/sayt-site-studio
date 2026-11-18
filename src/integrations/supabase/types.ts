@@ -729,6 +729,58 @@ export type Database = {
           },
         ]
       }
+      duel_requests: {
+        Row: {
+          battle_id: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          recipient_id: string
+          sender_id: string
+          status: string
+        }
+        Insert: {
+          battle_id?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          recipient_id: string
+          sender_id: string
+          status?: string
+        }
+        Update: {
+          battle_id?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          recipient_id?: string
+          sender_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "duel_requests_battle_id_fkey"
+            columns: ["battle_id"]
+            isOneToOne: false
+            referencedRelation: "pvp_battles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "duel_requests_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "duel_requests_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       forum_replies: {
         Row: {
           body: string
@@ -1882,6 +1934,7 @@ export type Database = {
           deadline: string
           defender_id: string
           id: string
+          is_duel: boolean
           log: Json
           rank_reward: number
           round: number
@@ -1895,6 +1948,7 @@ export type Database = {
           deadline?: string
           defender_id: string
           id?: string
+          is_duel?: boolean
           log?: Json
           rank_reward: number
           round?: number
@@ -1908,6 +1962,7 @@ export type Database = {
           deadline?: string
           defender_id?: string
           id?: string
+          is_duel?: boolean
           log?: Json
           rank_reward?: number
           round?: number
@@ -2522,6 +2577,10 @@ export type Database = {
       }
       dragon_read: { Args: { _group?: string }; Returns: Json }
       drink_potion: { Args: { _id: string }; Returns: undefined }
+      duel_action: {
+        Args: { _action: string; _request?: string; _target?: string }
+        Returns: Json
+      }
       enhanced_stat: { Args: { _base: number; _pct: number }; Returns: number }
       equip_item: { Args: { _id: string }; Returns: undefined }
       experience_level: { Args: { _exp: number }; Returns: number }

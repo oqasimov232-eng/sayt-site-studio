@@ -1,4 +1,5 @@
 # Tasks
+- [ ] Add profile duels: ±1 level, 180-second invitation, direct strike entry, 69-second rounds and 4/1 Rank; essential checks only.
 - [x] Fix Zombie Castle attack navigation by caching the confirmed battle before bypassing the transition blocker; 17 focused tests passed and build OK. Signed-in verification is prohibited by the user; publication requested.
 - [x] Add router-derived public sitemap and robots directive for clan.az; 30 focused tests passed, preview XML returns only homepage/registration, crawler blocks preserved and build OK; publication requested.
 - [x] Add a differently colored bag-upgrade announcement below Kahin Morqor's existing menu messages, using shared plan values without new requests.
