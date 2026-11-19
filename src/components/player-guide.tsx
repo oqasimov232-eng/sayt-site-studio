@@ -12,6 +12,7 @@ export function PlayerGuide({ login, ...state }: GuideState & { login: string })
       {(guide.bag === "full" || guide.bag === "near-full") && <p className="game-guide-warning">{guide.bag === "full" ? "Çantan doludur" : "Çantan dolmağa yaxındır"} ({state.bagCount}/{state.bagCapacity}). Yeni qənimətlərə yer aç: <Link to="/bag">lazımsız əşyalarını sat</Link> və ya <Link to="/auction">auksiona çıxar</Link>.</p>}
       {guide.bonus > 0 && <p><strong>+{guide.bonus} Güc Bonusun</strong> paylanmayıb. <Link to="/bonus">Parametrlərini gücləndir</Link>, döyüşə daha hazırlıqlı gir!</p>}
       {guide.bag !== "full" && guide.bag !== "near-full" && guide.bonus === 0 && <p><Link to="/quests">Günün tapşırıqlarını</Link> da unutma — əlavə mükafatlar səni gözləyir.</p>}
+      <p className="game-guide-news">Qrup Döyüşləri oyuna əlavə edildi!</p>
     </div>
   </section>;
 }
