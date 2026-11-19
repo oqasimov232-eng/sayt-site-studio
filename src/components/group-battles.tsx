@@ -2,6 +2,8 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { onlineQuery } from "@/lib/game-data";
 import { GameShell, GameRow } from "./game-shell";
 import { PlayerName } from "./player-name";
 import { Button } from "./ui/button";
@@ -16,7 +18,8 @@ export function GroupBattles({ userId, mode, roomId }: { userId: string; mode: "
   const cache = useQueryClient(); const navigate = useNavigate(); const act = useServerFn(groupAction);
   const [busy, setBusy] = useState(false); const [msg, setMsg] = useState("");
   const [form, setForm] = useState({ name: "", capacity: 4, min: "", max: "", gold: 0, mode: "vs" as "vs" | "mixed" });
-  const [login, setLogin] = useState(""); const [elapsed, setElapsed] = useState(0);
+  const [inviting, setInviting] = useState(false);
+  const { data: online = [] } = useQuery({ ...onlineQuery, enabled: inviting }); const [elapsed, setElapsed] = useState(0);
   useEffect(() => { setElapsed(0); const t = setInterval(() => setElapsed(v => v + 1000), 1000); return () => clearInterval(t); }, [data.server_now]);
   useEffect(() => { if (data.active_battle) void navigate({ to: "/pvp/$id", params: { id: data.active_battle }, replace: true }); }, [data.active_battle, navigate]);
   async function run(input: Parameters<typeof act>[0]["data"], after?: (room: string | null) => void) {
@@ -71,9 +74,8 @@ export function GroupBattles({ userId, mode, roomId }: { userId: string; mode: "
     <Team t={myTeam} /><Team t={myTeam === 0 ? 1 : 0} />
     {r.mode === "vs" && !me && !data.mine && r.status === "waiting" && <GameRow><Button variant="ghost" className="game-text-link" disabled={busy} onClick={() => run({ action: "join", room: r.id })}>[Qoşul]</Button></GameRow>}
     {me && r.status === "waiting" && <>
-      <form className="game-chat-form" onSubmit={e => { e.preventDefault(); if (login.trim()) void run({ action: "invite", room: r.id, login }, () => { setLogin(""); setMsg("Çağırış göndərildi."); }); }}>
-        <label htmlFor="group-invite">Döyüşçü çağır</label><input id="group-invite" value={login} maxLength={40} onChange={e => setLogin(e.target.value)} /><Button variant="wap" disabled={busy}>Göndər</Button>
-      </form>
+      <GameRow><Button variant="ghost" className="game-text-link group-invite-link" onClick={() => setInviting(v => !v)}>Döyüşçü çağır</Button></GameRow>
+      {inviting && <div className="zombie-invite-list">{online.filter(p => p.profiles && !r.members.some(m => m.user_id === p.user_id)).map(p => <div className="game-online-player" key={p.user_id}><PlayerName player={p.profiles!} /><Button variant="ghost" className="game-text-link" disabled={busy} onClick={() => run({ action: "invite", room: r.id, login: p.profiles!.login }, () => setMsg("Çağırış göndərildi."))}> [Çağır]</Button></div>)}{online.length === 0 && <p>Onlayn oyunçu yoxdur.</p>}</div>}
       <GameRow><Button variant="ghost" className="game-text-link" disabled={busy} onClick={() => run({ action: "leave", room: r.id }, () => navigate({ to: "/groups" }))}>{me.user_id === r.leader_id ? "Otağı ləğv et" : "Qrupdan çıx"}</Button></GameRow>
     </>}
     {err}<GameRow><Link to="/groups">Geri</Link></GameRow>

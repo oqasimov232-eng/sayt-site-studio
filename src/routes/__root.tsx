@@ -21,6 +21,7 @@ import logo from "@/assets/klan-logo.png.asset.json";
 import { ZombieAccessGuard } from "@/components/zombie-access-guard";
 import { DragonAccessGuard } from "@/components/dragon-access-guard";
 import { PvpAccessGuard } from "@/components/pvp-access-guard";
+import { GroupAccessGuard } from "@/components/group-access-guard";
 import { PlayerActivityGuard } from "@/components/player-activity-guard";
 import { WapFooter, WapSeoText } from "@/components/wap";
 import { sessionTransitions } from "@/lib/session-transitions";
@@ -148,7 +149,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {(navigating || linkTapped) && <div className="nav-progress" role="progressbar" aria-label="Səhifə açılır" />}
-      <PlayerActivityGuard><ZombieAccessGuard><DragonAccessGuard><PvpAccessGuard><Outlet /></PvpAccessGuard></DragonAccessGuard></ZombieAccessGuard></PlayerActivityGuard>
+      <PlayerActivityGuard><ZombieAccessGuard><DragonAccessGuard><PvpAccessGuard><GroupAccessGuard><Outlet /></GroupAccessGuard></PvpAccessGuard></DragonAccessGuard></ZombieAccessGuard></PlayerActivityGuard>
       {(pathname === "/" || pathname === "/index") && <div className="wap-shell"><WapSeoText /><WapFooter /></div>}
       <Toaster />
     </QueryClientProvider>

@@ -753,3 +753,5 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .group-create select.game-battle-select { display:block; width:171px; min-width:0; height:23px; margin-top:2px; padding:0 6px; font-size:14px; font-weight:400; }
 .group-create .group-create-btn, .group-create-back .group-create-btn { width:92px; height:23px; margin:4px 0 0 3px; font-size:14px; }
 .group-create-back { padding:4px 0 2px; }
+
+.game-text-link.group-invite-link, .game-text-link.group-invite-link:hover { color:var(--destructive); font-weight:bold; }

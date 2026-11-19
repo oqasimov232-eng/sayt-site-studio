@@ -1116,6 +1116,58 @@ export type Database = {
         }
         Relationships: []
       }
+      group_invites: {
+        Row: {
+          created_at: string
+          id: string
+          room_id: string
+          sender_id: string
+          status: string
+          target_id: string
+          team: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          room_id: string
+          sender_id: string
+          status?: string
+          target_id: string
+          team?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          room_id?: string
+          sender_id?: string
+          status?: string
+          target_id?: string
+          team?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_invites_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "group_rooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_invites_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_invites_target_id_fkey"
+            columns: ["target_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       group_members: {
         Row: {
           active: boolean
@@ -2757,6 +2809,11 @@ export type Database = {
       }
       group_battle_read: { Args: { _room?: string }; Returns: Json }
       group_cancel: { Args: { _room: string }; Returns: undefined }
+      group_invite_answer: {
+        Args: { _accept: boolean; _invite: string }
+        Returns: Json
+      }
+      group_my_state: { Args: never; Returns: Json }
       group_try_start: { Args: { _room: string }; Returns: undefined }
       has_role: {
         Args: {

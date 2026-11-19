@@ -4,3 +4,4 @@
 - Duels reuse PvP combat but persist caller-scoped expiring requests; the global PvP guard directs both players straight to strike and disables help/room navigation, so consent cannot become a group battle.
 - Dragon guard polls lock-free dragon_my_active_group; dragon_read locks profiles only to close expired groups, so site-wide polling never contends on profile rows.
 - Group battles: escrowed waiting rooms start lazily at deadline as is_group PvP; trigger pays fund; no help invites.
+- Group waiting rooms are guarded at the root via lock-free group_my_state; members may only open their own room or pvp pages, and invites are persisted pending rows answered by group_invite_answer which reuses the join action.

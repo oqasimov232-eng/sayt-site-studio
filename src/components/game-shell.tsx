@@ -14,6 +14,7 @@ import { mailUnreadQuery } from "@/lib/mail-data";
 import { VipPlayersProvider } from "./player-name";
 import { useZombieDeparture } from "./zombie-access-guard";
 import { usePvpNotices } from "./pvp-access-guard";
+import { useGroupNotices } from "./group-access-guard";
 import { bakuClock } from "@/lib/game-time";
 import { LanguageSwitch, useT } from "@/lib/i18n";
 import { activityKey } from "@/lib/player-activity";
@@ -26,7 +27,7 @@ export function GameShell({ userId, children, locked = false, bare = false }: { 
   const navigate = useNavigate();
   const departure = useZombieDeparture();
   const t = useT();
-  const notices = usePvpNotices();
+  const pvpNotices = usePvpNotices(); const groupNotices = useGroupNotices(); const notices = <>{pvpNotices}{groupNotices}</>;
   const { data: serverTime } = useQuery<number>({ queryKey: ["game-heartbeat", userId], enabled: false });
   useEffect(() => {
     if (serverTime === undefined) return;
