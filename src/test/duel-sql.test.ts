@@ -26,7 +26,7 @@ describe("Duel rules in isolated PostgreSQL",()=>{
     await db.exec(readFileSync("drizzle/migrations/0070_pvp_room_private_chat.sql","utf8"));
     await db.exec(readFileSync("drizzle/migrations/0071_pvp_single_fighter_go_handover.sql","utf8"));
 
-    await db.exec(`ALTER TABLE profiles ADD COLUMN completed_placeholder int; ALTER TABLE pvp_battles ADD COLUMN completed_at timestamptz;`);
+    await db.exec(`ALTER TABLE profiles ADD COLUMN completed_placeholder int; ALTER TABLE pvp_battles ADD COLUMN IF NOT EXISTS completed_at timestamptz;`);
     await db.exec(readFileSync("drizzle/migrations/0076_pvp_offline_protection.sql","utf8"));
     await db.exec(readFileSync("drizzle/migrations/0082_profile_duels.sql","utf8"));
     await db.exec(readFileSync("drizzle/migrations/0083_duel_read_only_grants.sql","utf8"));

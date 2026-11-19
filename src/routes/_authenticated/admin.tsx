@@ -53,6 +53,7 @@ function AdminHome() {
       <GameRow icon={a.mob}><Link to="/admin-mobs">Mob əlavə et</Link></GameRow>
       <GameRow icon={a.warrior}><Link to="/admin-players">Oyunçu redaktə et</Link></GameRow>
       <GameRow icon={a.chat}><Link to="/admin-moderation">Çat, forum və məktub nəzarəti</Link></GameRow>
+      <GameRow icon={a.chat}><Link to="/admin-reports">Şikayətlər</Link></GameRow>
     </> : <p className="game-inset">Bu bölmə yalnız administrator üçündür.</p>}
   </GameShell>;
 }

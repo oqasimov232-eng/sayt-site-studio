@@ -741,3 +741,4 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .pvp-attack-btn:disabled{opacity:.6;cursor:default}
 
 .pvp-enter-link { color: #cc0000 !important; font-weight: bold; margin-left: 4px; }
+.game-row-center{justify-content:center;text-align:center}

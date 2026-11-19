@@ -210,6 +210,48 @@ export type Database = {
           },
         ]
       }
+      chat_reports: {
+        Row: {
+          body: string
+          channel: string
+          created_at: string
+          id: string
+          reporter_id: string
+          target_id: string
+        }
+        Insert: {
+          body: string
+          channel: string
+          created_at?: string
+          id?: string
+          reporter_id: string
+          target_id: string
+        }
+        Update: {
+          body?: string
+          channel?: string
+          created_at?: string
+          id?: string
+          reporter_id?: string
+          target_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_reports_target_id_fkey"
+            columns: ["target_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       clan_chat_messages: {
         Row: {
           body: string
@@ -2681,6 +2723,10 @@ export type Database = {
       remove_avatar: { Args: never; Returns: undefined }
       remove_friend: { Args: { _target: string }; Returns: undefined }
       rename_player: { Args: { _login: string }; Returns: undefined }
+      report_chat_message: {
+        Args: { _channel: string; _id: string }
+        Returns: undefined
+      }
       resolve_login: { Args: { _login: string }; Returns: string }
       roll_item_stats: {
         Args: {
@@ -2709,7 +2755,10 @@ export type Database = {
         Returns: Json
       }
       shield_status: { Args: { _target: string }; Returns: Json }
-      start_mob_battle: { Args: { _mob: string }; Returns: string }
+      start_mob_battle: {
+        Args: { _any_level?: boolean; _mob: string }
+        Returns: string
+      }
       unequip_item: { Args: { _id: string }; Returns: undefined }
       update_player_profile: {
         Args: { _about: string; _birth: string; _gender: string; _name: string }

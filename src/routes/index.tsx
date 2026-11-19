@@ -70,6 +70,7 @@ function LoginForm() {
     try {
       const { error } = await supabase.auth.signInWithPassword({ email: await resolveLoginEmail(login), password: pass });
       if (error) throw new Error(t("Loqin və ya parol yanlışdır"));
+      await supabase.rpc("player_heartbeat").then(() => {}, () => {});
       await navigate({ to: "/game" });
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Giriş alınmadı. Yenidən cəhd edin.");
