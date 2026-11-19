@@ -48,4 +48,4 @@
 - Daily quests: daily_quests_read SECURITY DEFINER awards once per Baku day via unique completions; start coordinate stored per day so distance can't be forged.
 - Dragon Castle uses read-only groups and caller/profile-plus-group-locked SQL actions; per-player instruction versions reject replayed shots, shared health is atomic, and box costs and moderated chat stay server-enforced.
 - Dragon Castle boxes open once each only after the group's dragon reaches 0 HP, without spending damage points; DragonAccessGuard confines active members to their own group pages.
-- Group battles wait in group_rooms/group_members with escrowed gold; caller-locked SQL starts them lazily at the 180s deadline as is_group pvp_battles, a status trigger pays the fund, and help invites are refused so rosters stay fixed.
+- Group battles: escrowed waiting rooms start lazily at deadline as is_group PvP; trigger pays fund; no help invites.
