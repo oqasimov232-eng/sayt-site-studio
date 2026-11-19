@@ -1116,6 +1116,111 @@ export type Database = {
         }
         Relationships: []
       }
+      group_members: {
+        Row: {
+          active: boolean
+          joined_at: string
+          paid: number
+          room_id: string
+          team: number
+          user_id: string
+        }
+        Insert: {
+          active?: boolean
+          joined_at?: string
+          paid?: number
+          room_id: string
+          team: number
+          user_id: string
+        }
+        Update: {
+          active?: boolean
+          joined_at?: string
+          paid?: number
+          room_id?: string
+          team?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_members_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "group_rooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      group_rooms: {
+        Row: {
+          battle_id: string | null
+          capacity: number
+          created_at: string
+          gold: number
+          id: string
+          leader_id: string
+          leader_side: string
+          max_level: number | null
+          min_level: number | null
+          mode: string
+          name: string
+          start_at: string
+          status: string
+        }
+        Insert: {
+          battle_id?: string | null
+          capacity: number
+          created_at?: string
+          gold?: number
+          id?: string
+          leader_id: string
+          leader_side: string
+          max_level?: number | null
+          min_level?: number | null
+          mode: string
+          name: string
+          start_at?: string
+          status?: string
+        }
+        Update: {
+          battle_id?: string | null
+          capacity?: number
+          created_at?: string
+          gold?: number
+          id?: string
+          leader_id?: string
+          leader_side?: string
+          max_level?: number | null
+          min_level?: number | null
+          mode?: string
+          name?: string
+          start_at?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_rooms_battle_id_fkey"
+            columns: ["battle_id"]
+            isOneToOne: false
+            referencedRelation: "pvp_battles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_rooms_leader_id_fkey"
+            columns: ["leader_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mail_audit_log: {
         Row: {
           admin_id: string
@@ -1980,6 +2085,7 @@ export type Database = {
           defender_id: string
           id: string
           is_duel: boolean
+          is_group: boolean
           log: Json
           rank_reward: number
           round: number
@@ -1994,6 +2100,7 @@ export type Database = {
           defender_id: string
           id?: string
           is_duel?: boolean
+          is_group?: boolean
           log?: Json
           rank_reward: number
           round?: number
@@ -2008,6 +2115,7 @@ export type Database = {
           defender_id?: string
           id?: string
           is_duel?: boolean
+          is_group?: boolean
           log?: Json
           rank_reward?: number
           round?: number
@@ -2632,6 +2740,24 @@ export type Database = {
       experience_level: { Args: { _exp: number }; Returns: number }
       forge_item: { Args: { _item: string; _stone: string }; Returns: Json }
       format_bonuses: { Args: never; Returns: undefined }
+      group_battle_action: {
+        Args: {
+          _action: string
+          _capacity?: number
+          _gold?: number
+          _login?: string
+          _max?: number
+          _min?: number
+          _mode?: string
+          _name?: string
+          _room?: string
+          _team?: number
+        }
+        Returns: Json
+      }
+      group_battle_read: { Args: { _room?: string }; Returns: Json }
+      group_cancel: { Args: { _room: string }; Returns: undefined }
+      group_try_start: { Args: { _room: string }; Returns: undefined }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

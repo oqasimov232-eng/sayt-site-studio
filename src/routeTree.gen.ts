@@ -45,6 +45,7 @@ import { Route as AuthenticatedEnergyRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedForumRouteImport } from './routes/_authenticated/forum'
 import { Route as AuthenticatedGameRouteImport } from './routes/_authenticated/game'
 import { Route as AuthenticatedGiftsRouteImport } from './routes/_authenticated/gifts'
+import { Route as AuthenticatedGroupsRouteImport } from './routes/_authenticated/groups'
 import { Route as AuthenticatedHelpRouteImport } from './routes/_authenticated/help'
 import { Route as AuthenticatedInformationRouteImport } from './routes/_authenticated/information'
 import { Route as AuthenticatedMailRouteImport } from './routes/_authenticated/mail'
@@ -72,6 +73,8 @@ import { Route as AuthenticatedClanIdRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedClansCreateRouteImport } from './routes/_authenticated/clans_.create'
 import { Route as AuthenticatedConsumableIdRouteImport } from './routes/_authenticated/consumable.$id'
 import { Route as AuthenticatedGiftIdRouteImport } from './routes/_authenticated/gift.$id'
+import { Route as AuthenticatedGroupsIdRouteImport } from './routes/_authenticated/groups_.$id'
+import { Route as AuthenticatedGroupsCreateRouteImport } from './routes/_authenticated/groups_.create'
 import { Route as AuthenticatedItemIdRouteImport } from './routes/_authenticated/item.$id'
 import { Route as AuthenticatedMailIdRouteImport } from './routes/_authenticated/mail_.$id'
 import { Route as AuthenticatedMobIdRouteImport } from './routes/_authenticated/mob.$id'
@@ -288,6 +291,11 @@ const AuthenticatedGiftsRoute = AuthenticatedGiftsRouteImport.update({
   path: '/gifts',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedGroupsRoute = AuthenticatedGroupsRouteImport.update({
+  id: '/groups',
+  path: '/groups',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedHelpRoute = AuthenticatedHelpRouteImport.update({
   id: '/help',
   path: '/help',
@@ -429,6 +437,17 @@ const AuthenticatedGiftIdRoute = AuthenticatedGiftIdRouteImport.update({
   path: '/gift/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedGroupsIdRoute = AuthenticatedGroupsIdRouteImport.update({
+  id: '/groups_/$id',
+  path: '/groups/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedGroupsCreateRoute =
+  AuthenticatedGroupsCreateRouteImport.update({
+    id: '/groups_/create',
+    path: '/groups/create',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedItemIdRoute = AuthenticatedItemIdRouteImport.update({
   id: '/item/$id',
   path: '/item/$id',
@@ -616,6 +635,7 @@ export interface FileRoutesByFullPath {
   '/forum': typeof AuthenticatedForumRoute
   '/game': typeof AuthenticatedGameRoute
   '/gifts': typeof AuthenticatedGiftsRoute
+  '/groups': typeof AuthenticatedGroupsRoute
   '/help': typeof AuthenticatedHelpRoute
   '/information': typeof AuthenticatedInformationRoute
   '/mail': typeof AuthenticatedMailRoute
@@ -643,6 +663,8 @@ export interface FileRoutesByFullPath {
   '/clans/create': typeof AuthenticatedClansCreateRoute
   '/consumable/$id': typeof AuthenticatedConsumableIdRoute
   '/gift/$id': typeof AuthenticatedGiftIdRoute
+  '/groups/$id': typeof AuthenticatedGroupsIdRoute
+  '/groups/create': typeof AuthenticatedGroupsCreateRoute
   '/item/$id': typeof AuthenticatedItemIdRoute
   '/mail/$id': typeof AuthenticatedMailIdRoute
   '/mob/$id': typeof AuthenticatedMobIdRoute
@@ -706,6 +728,7 @@ export interface FileRoutesByTo {
   '/forum': typeof AuthenticatedForumRoute
   '/game': typeof AuthenticatedGameRoute
   '/gifts': typeof AuthenticatedGiftsRoute
+  '/groups': typeof AuthenticatedGroupsRoute
   '/help': typeof AuthenticatedHelpRoute
   '/information': typeof AuthenticatedInformationRoute
   '/mail': typeof AuthenticatedMailRoute
@@ -733,6 +756,8 @@ export interface FileRoutesByTo {
   '/clans/create': typeof AuthenticatedClansCreateRoute
   '/consumable/$id': typeof AuthenticatedConsumableIdRoute
   '/gift/$id': typeof AuthenticatedGiftIdRoute
+  '/groups/$id': typeof AuthenticatedGroupsIdRoute
+  '/groups/create': typeof AuthenticatedGroupsCreateRoute
   '/item/$id': typeof AuthenticatedItemIdRoute
   '/mail/$id': typeof AuthenticatedMailIdRoute
   '/mob/$id': typeof AuthenticatedMobIdRoute
@@ -798,6 +823,7 @@ export interface FileRoutesById {
   '/_authenticated/forum': typeof AuthenticatedForumRoute
   '/_authenticated/game': typeof AuthenticatedGameRoute
   '/_authenticated/gifts': typeof AuthenticatedGiftsRoute
+  '/_authenticated/groups': typeof AuthenticatedGroupsRoute
   '/_authenticated/help': typeof AuthenticatedHelpRoute
   '/_authenticated/information': typeof AuthenticatedInformationRoute
   '/_authenticated/mail': typeof AuthenticatedMailRoute
@@ -825,6 +851,8 @@ export interface FileRoutesById {
   '/_authenticated/clans_/create': typeof AuthenticatedClansCreateRoute
   '/_authenticated/consumable/$id': typeof AuthenticatedConsumableIdRoute
   '/_authenticated/gift/$id': typeof AuthenticatedGiftIdRoute
+  '/_authenticated/groups_/$id': typeof AuthenticatedGroupsIdRoute
+  '/_authenticated/groups_/create': typeof AuthenticatedGroupsCreateRoute
   '/_authenticated/item/$id': typeof AuthenticatedItemIdRoute
   '/_authenticated/mail_/$id': typeof AuthenticatedMailIdRoute
   '/_authenticated/mob/$id': typeof AuthenticatedMobIdRoute
@@ -890,6 +918,7 @@ export interface FileRouteTypes {
     | '/forum'
     | '/game'
     | '/gifts'
+    | '/groups'
     | '/help'
     | '/information'
     | '/mail'
@@ -917,6 +946,8 @@ export interface FileRouteTypes {
     | '/clans/create'
     | '/consumable/$id'
     | '/gift/$id'
+    | '/groups/$id'
+    | '/groups/create'
     | '/item/$id'
     | '/mail/$id'
     | '/mob/$id'
@@ -980,6 +1011,7 @@ export interface FileRouteTypes {
     | '/forum'
     | '/game'
     | '/gifts'
+    | '/groups'
     | '/help'
     | '/information'
     | '/mail'
@@ -1007,6 +1039,8 @@ export interface FileRouteTypes {
     | '/clans/create'
     | '/consumable/$id'
     | '/gift/$id'
+    | '/groups/$id'
+    | '/groups/create'
     | '/item/$id'
     | '/mail/$id'
     | '/mob/$id'
@@ -1071,6 +1105,7 @@ export interface FileRouteTypes {
     | '/_authenticated/forum'
     | '/_authenticated/game'
     | '/_authenticated/gifts'
+    | '/_authenticated/groups'
     | '/_authenticated/help'
     | '/_authenticated/information'
     | '/_authenticated/mail'
@@ -1098,6 +1133,8 @@ export interface FileRouteTypes {
     | '/_authenticated/clans_/create'
     | '/_authenticated/consumable/$id'
     | '/_authenticated/gift/$id'
+    | '/_authenticated/groups_/$id'
+    | '/_authenticated/groups_/create'
     | '/_authenticated/item/$id'
     | '/_authenticated/mail_/$id'
     | '/_authenticated/mob/$id'
@@ -1388,6 +1425,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedGiftsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/groups': {
+      id: '/_authenticated/groups'
+      path: '/groups'
+      fullPath: '/groups'
+      preLoaderRoute: typeof AuthenticatedGroupsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/help': {
       id: '/_authenticated/help'
       path: '/help'
@@ -1575,6 +1619,20 @@ declare module '@tanstack/react-router' {
       path: '/gift/$id'
       fullPath: '/gift/$id'
       preLoaderRoute: typeof AuthenticatedGiftIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/groups_/$id': {
+      id: '/_authenticated/groups_/$id'
+      path: '/groups/$id'
+      fullPath: '/groups/$id'
+      preLoaderRoute: typeof AuthenticatedGroupsIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/groups_/create': {
+      id: '/_authenticated/groups_/create'
+      path: '/groups/create'
+      fullPath: '/groups/create'
+      preLoaderRoute: typeof AuthenticatedGroupsCreateRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/item/$id': {
@@ -1805,6 +1863,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedForumRoute: typeof AuthenticatedForumRoute
   AuthenticatedGameRoute: typeof AuthenticatedGameRoute
   AuthenticatedGiftsRoute: typeof AuthenticatedGiftsRoute
+  AuthenticatedGroupsRoute: typeof AuthenticatedGroupsRoute
   AuthenticatedHelpRoute: typeof AuthenticatedHelpRoute
   AuthenticatedInformationRoute: typeof AuthenticatedInformationRoute
   AuthenticatedMailRoute: typeof AuthenticatedMailRoute
@@ -1831,6 +1890,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedClansCreateRoute: typeof AuthenticatedClansCreateRoute
   AuthenticatedConsumableIdRoute: typeof AuthenticatedConsumableIdRoute
   AuthenticatedGiftIdRoute: typeof AuthenticatedGiftIdRoute
+  AuthenticatedGroupsIdRoute: typeof AuthenticatedGroupsIdRoute
+  AuthenticatedGroupsCreateRoute: typeof AuthenticatedGroupsCreateRoute
   AuthenticatedItemIdRoute: typeof AuthenticatedItemIdRoute
   AuthenticatedMailIdRoute: typeof AuthenticatedMailIdRoute
   AuthenticatedMobIdRoute: typeof AuthenticatedMobIdRoute
@@ -1891,6 +1952,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedForumRoute: AuthenticatedForumRoute,
   AuthenticatedGameRoute: AuthenticatedGameRoute,
   AuthenticatedGiftsRoute: AuthenticatedGiftsRoute,
+  AuthenticatedGroupsRoute: AuthenticatedGroupsRoute,
   AuthenticatedHelpRoute: AuthenticatedHelpRoute,
   AuthenticatedInformationRoute: AuthenticatedInformationRoute,
   AuthenticatedMailRoute: AuthenticatedMailRoute,
@@ -1917,6 +1979,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedClansCreateRoute: AuthenticatedClansCreateRoute,
   AuthenticatedConsumableIdRoute: AuthenticatedConsumableIdRoute,
   AuthenticatedGiftIdRoute: AuthenticatedGiftIdRoute,
+  AuthenticatedGroupsIdRoute: AuthenticatedGroupsIdRoute,
+  AuthenticatedGroupsCreateRoute: AuthenticatedGroupsCreateRoute,
   AuthenticatedItemIdRoute: AuthenticatedItemIdRoute,
   AuthenticatedMailIdRoute: AuthenticatedMailIdRoute,
   AuthenticatedMobIdRoute: AuthenticatedMobIdRoute,
