@@ -9,6 +9,7 @@ import { PlayerName } from "./player-name";
 import { Button } from "./ui/button";
 import { groupsQuery } from "@/lib/group-battles-data";
 import { groupAction, type GroupRoom } from "@/lib/group-battles.functions";
+import { groupLeft } from "./group-access-guard";
 
 const modeLabel = (r: GroupRoom) => r.mode === "mixed" ? "Qarışıq" : "Vampir VS İnsan";
 const lvl = (n: number | null) => n === null ? "Limitsiz" : String(n);
@@ -57,11 +58,10 @@ export function GroupBattles({ userId, mode, roomId }: { userId: string; mode: "
   const secs = Math.max(0, Math.ceil((Date.parse(r.start_at) - Date.parse(data.server_now) - elapsed) / 1000));
   const myTeam = me?.team ?? 0;
   const team = (t: number) => r.members.filter(m => m.team === t);
-  const half = r.capacity / 2;
-  const canJoin = (t: number) => !me && !data.mine && r.status === "waiting" && team(t).length < half;
+  const pending = new Set(r.pending_invites ?? []);
+  const leave = () => { groupLeft.current = true; void run({ action: "leave", room: r.id }, () => { void navigate({ to: "/groups" }); setTimeout(() => { groupLeft.current = false; }, 3000); }); };
   const Team = ({ t }: { t: number }) => <><h2 className="wap-title">{t === myTeam ? "Sizin Qrup" : "Rəqib qrup"}</h2>
-    {team(t).length === 0 ? <p><i>Rəqib Döy yoxdur...</i></p> : team(t).map(m => <div key={m.user_id}><PlayerName id={m.user_id} player={{ login: m.login, side: m.side }}>{m.login} [{m.level}]</PlayerName></div>)}
-    {r.mode === "mixed" && canJoin(t) && <Button variant="ghost" className="game-text-link" disabled={busy} onClick={() => run({ action: "join", room: r.id, team: t })}>[Qoşul]</Button>}</>;
+    {team(t).length === 0 ? <p><i>Rəqib Döy yoxdur...</i></p> : team(t).map(m => <div key={m.user_id}><PlayerName id={m.user_id} player={{ login: m.login, side: m.side }}>{m.login} [{m.level}]</PlayerName></div>)}</>;
   return <GameShell userId={userId}>
     {r.status === "waiting" ? <p className="game-inset">Döyüşün başlanmasına <b>{secs} san</b> qalıb</p> : <p className="game-inset">{r.status === "cancelled" ? "Otaq ləğv olundu. Qızıllar geri qaytarıldı." : "Döyüş başlayıb."}{r.battle_id && me ? <> <Link to="/pvp/$id" params={{ id: r.battle_id }}>Döyüş otağı</Link></> : null}</p>}
     <GameRow><Button variant="ghost" className="game-text-link" onClick={() => cache.invalidateQueries({ queryKey: ["groups"] })}>Səhifəni Yenilə</Button></GameRow>
@@ -72,11 +72,11 @@ export function GroupBattles({ userId, mode, roomId }: { userId: string; mode: "
       <div><b>Minimum mərhələ:</b> {lvl(r.min_level)}</div><div><b>Maksimum mərhələ:</b> {lvl(r.max_level)}</div><div><b>Qrupu Yaradan:</b> {r.leader}</div>
     </div>
     <Team t={myTeam} /><Team t={myTeam === 0 ? 1 : 0} />
-    {r.mode === "vs" && !me && !data.mine && r.status === "waiting" && <GameRow><Button variant="ghost" className="game-text-link" disabled={busy} onClick={() => run({ action: "join", room: r.id })}>[Qoşul]</Button></GameRow>}
+    {!me && !data.mine && r.status === "waiting" && <GameRow><Button variant="ghost" className="game-text-link" disabled={busy} onClick={() => run({ action: "join", room: r.id })}>[Qoşul]</Button></GameRow>}
     {me && r.status === "waiting" && <>
       <GameRow><Button variant="ghost" className="game-text-link group-invite-link" onClick={() => setInviting(v => !v)}>Döyüşçü çağır</Button></GameRow>
-      {inviting && <div className="zombie-invite-list">{online.filter(p => p.profiles && !r.members.some(m => m.user_id === p.user_id)).map(p => <div className="game-online-player" key={p.user_id}><PlayerName player={p.profiles!} /><Button variant="ghost" className="game-text-link" disabled={busy} onClick={() => run({ action: "invite", room: r.id, login: p.profiles!.login }, () => setMsg("Çağırış göndərildi."))}> [Çağır]</Button></div>)}{online.length === 0 && <p>Onlayn oyunçu yoxdur.</p>}</div>}
-      <GameRow><Button variant="ghost" className="game-text-link" disabled={busy} onClick={() => run({ action: "leave", room: r.id }, () => navigate({ to: "/groups" }))}>{me.user_id === r.leader_id ? "Otağı ləğv et" : "Qrupdan çıx"}</Button></GameRow>
+      {inviting && <div className="zombie-invite-list">{online.filter(p => p.profiles && !r.members.some(m => m.user_id === p.user_id)).map(p => <div className="game-online-player" key={p.user_id}><PlayerName player={p.profiles!} />{pending.has(p.user_id) ? <span className="game-text-link" aria-disabled="true"> [Çağırılıb]</span> : <Button variant="ghost" className="game-text-link" disabled={busy} onClick={() => run({ action: "invite", room: r.id, login: p.profiles!.login }, () => setMsg("Çağırış göndərildi."))}> [Çağır]</Button>}</div>)}{online.length === 0 && <p>Onlayn oyunçu yoxdur.</p>}</div>}
+      <GameRow><Button variant="ghost" className="game-text-link" disabled={busy} onClick={leave}>{me.user_id === r.leader_id ? "Otağı ləğv et" : "Qrupdan çıx"}</Button></GameRow>
     </>}
     {err}<GameRow><Link to="/groups">Geri</Link></GameRow>
   </GameShell>;

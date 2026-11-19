@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export type GroupMember = { user_id: string; team: number; login: string; side: string; level: number };
-export type GroupRoom = { id: string; name: string; capacity: number; min_level: number | null; max_level: number | null; gold: number; mode: "vs" | "mixed"; leader_side: string; status: string; battle_id: string | null; start_at: string; leader: string; leader_id: string; fund: number; members: GroupMember[] };
+export type GroupRoom = { id: string; name: string; capacity: number; min_level: number | null; max_level: number | null; gold: number; mode: "vs" | "mixed"; leader_side: string; status: string; battle_id: string | null; start_at: string; leader: string; leader_id: string; fund: number; members: GroupMember[]; pending_invites?: string[] };
 export type GroupData = { server_now: string; mine: string | null; active_battle: string | null; rooms: GroupRoom[] };
 type Rpc = (name: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
 

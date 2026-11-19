@@ -35,6 +35,13 @@ export function PvpAccessGuard({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (active && !allowed) void navigate({ to: state.data?.active_is_duel ? "/pvp/$id/strike" : "/pvp/$id", params: { id: active }, replace: true, ignoreBlocker: true });
   }, [active, allowed, navigate, state.data?.active_is_duel]);
+  // Re-open the finished group battle result once after re-login.
+  useEffect(() => {
+    const id = state.data?.last_finished;
+    if (!id || active) return;
+    try { if (localStorage.getItem(`pvp-seen-${id}`)) return; localStorage.setItem(`pvp-seen-${id}`, "1"); } catch { return; }
+    void navigate({ to: "/pvp/$id", params: { id }, ignoreBlocker: true });
+  }, [state.data?.last_finished, active, navigate]);
   const waiting = user === undefined || (!!user && !state.data && (state.isPending || state.isError));
   async function answer(id: string, accept: boolean) {
     setBusy(true); setError("");

@@ -5,3 +5,4 @@
 - Dragon guard polls lock-free dragon_my_active_group; dragon_read locks profiles only to close expired groups, so site-wide polling never contends on profile rows.
 - Group battles: escrowed waiting rooms start lazily at deadline as is_group PvP; trigger pays fund; no help invites.
 - Group waiting rooms are guarded at the root via lock-free group_my_state; members may only open their own room or pvp pages, and invites are persisted pending rows answered by group_invite_answer which reuses the join action.
+- Mixed group teams alternate automatically (first joiner goes to the rival side); pending invites render as disabled "Çağırılıb"; self leave/cancel sets the groupLeft flag to skip the exit prompt; mail pages stay allowed during battles; pvp_read exposes last_finished so the guard re-opens the finished group result once per login.
