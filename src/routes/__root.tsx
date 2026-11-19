@@ -10,7 +10,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -104,6 +104,25 @@ function RootComponent() {
   const router = useRouter();
   const { pathname } = useLocation();
   const navigating = useRouterState({ select: s => s.status === "pending" || s.isLoading });
+  // Show the blue bar instantly on any in-app link tap, even before the router marks navigation pending.
+  const [linkTapped, setLinkTapped] = useState(false);
+  useEffect(() => {
+    const onDown = (e: Event) => {
+      const a = (e.target as HTMLElement | null)?.closest?.("a[href]");
+      if (!a) return;
+      const href = a.getAttribute("href") || "";
+      if (href.startsWith("http") || href.startsWith("#") || href.startsWith("mailto:")) return;
+      setLinkTapped(true);
+    };
+    document.addEventListener("pointerdown", onDown, true);
+    return () => document.removeEventListener("pointerdown", onDown, true);
+  }, []);
+  useEffect(() => {
+    if (!linkTapped) return;
+    if (navigating) { setLinkTapped(false); return; }
+    const t = setTimeout(() => setLinkTapped(false), 1500);
+    return () => clearTimeout(t);
+  }, [linkTapped, navigating]);
   useEffect(() => {
     const transition = sessionTransitions();
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
@@ -128,7 +147,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {navigating && <div className="nav-progress" role="progressbar" aria-label="Səhifə açılır" />}
+      {(navigating || linkTapped) && <div className="nav-progress" role="progressbar" aria-label="Səhifə açılır" />}
       <PlayerActivityGuard><ZombieAccessGuard><DragonAccessGuard><PvpAccessGuard><Outlet /></PvpAccessGuard></DragonAccessGuard></ZombieAccessGuard></PlayerActivityGuard>
       {(pathname === "/" || pathname === "/index") && <div className="wap-shell"><WapSeoText /><WapFooter /></div>}
       <Toaster />
