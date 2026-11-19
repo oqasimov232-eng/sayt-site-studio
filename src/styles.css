@@ -746,3 +746,10 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .nav-progress { position:fixed; top:0; left:0; right:0; height:3px; z-index:1000; pointer-events:none; overflow:hidden; background:transparent; }
 .nav-progress::after { content:""; position:absolute; top:0; bottom:0; left:-40%; width:40%; background:#1a73e8; animation:nav-progress 1s ease-in-out infinite; }
 @keyframes nav-progress { from { left:-40%; } to { left:100%; } }
+
+.group-create { display:flex; flex-direction:column; align-items:flex-start; padding:4px 0 10px; border-bottom:3px solid var(--wap-gold); }
+.group-create label { display:block; width:100%; font-weight:700; font-size:15px; margin-bottom:12px; }
+.group-create input { display:block; width:160px; height:24px; margin-top:2px; font-weight:400; background:var(--game-input-background); border:1px solid var(--game-input-border); border-radius:3px; }
+.group-create select.game-battle-select { display:block; width:45%; min-width:180px; height:30px; margin-top:4px; font-weight:400; }
+.group-create .group-create-btn, .group-create-back .group-create-btn { width:120px; height:30px; margin:6px 0 0 4px; }
+.group-create-back { padding:4px 0 6px; }

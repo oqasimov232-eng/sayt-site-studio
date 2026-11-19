@@ -36,16 +36,16 @@ export function GroupBattles({ userId, mode, roomId }: { userId: string; mode: "
   </GameShell>;
 
   if (mode === "create") return <GameShell userId={userId}>
-    <form className="zombie-create" onSubmit={e => { e.preventDefault(); void run({ action: "create", name: form.name, capacity: form.capacity, min: form.min ? Number(form.min) : null, max: form.max ? Number(form.max) : null, gold: form.gold, mode: form.mode }, room => room && navigate({ to: "/groups/$id", params: { id: room } })); }}>
+    <form className="group-create" onSubmit={e => { e.preventDefault(); void run({ action: "create", name: form.name, capacity: form.capacity, min: form.min ? Number(form.min) : null, max: form.max ? Number(form.max) : null, gold: form.gold, mode: form.mode }, room => room && navigate({ to: "/groups/$id", params: { id: room } })); }}>
       <label>Otağın Adı<input required maxLength={30} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></label>
       <label>Oyunçu Tutumu<select className="game-battle-select" value={form.capacity} onChange={e => setForm({ ...form, capacity: Number(e.target.value) })}>{[4, 6, 8, 10, 12].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
       <label>Minimum Mərhələ:<select className="game-battle-select" value={form.min} onChange={e => setForm({ ...form, min: e.target.value })}><option value="">Limitsiz</option>{Array.from({ length: 13 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select></label>
       <label>Maksimum Mərhələ:<select className="game-battle-select" value={form.max} onChange={e => setForm({ ...form, max: e.target.value })}><option value="">Limitsiz</option>{Array.from({ length: 14 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select></label>
       <label>Qızıl:<select className="game-battle-select" value={form.gold} onChange={e => setForm({ ...form, gold: Number(e.target.value) })}><option value={0}>Qızılsız</option>{[50, 500, 1000].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
       <label>Döyüş növü:<select className="game-battle-select" value={form.mode} onChange={e => setForm({ ...form, mode: e.target.value as "vs" | "mixed" })}><option value="vs">Vampir VS İnsan</option><option value="mixed">Qarışıq</option></select></label>
-      <Button variant="wap" disabled={busy}>Ok</Button>
+      <Button variant="wap" className="group-create-btn" disabled={busy}>Ok</Button>
     </form>
-    {err}<GameRow><Link to="/groups">Geri</Link></GameRow>
+    {err}<div className="group-create-back"><Button variant="wap" className="group-create-btn" onClick={() => navigate({ to: "/groups" })}>Geri</Button></div>
   </GameShell>;
 
   const r = data.rooms[0];
