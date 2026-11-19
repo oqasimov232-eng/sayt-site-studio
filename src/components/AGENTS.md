@@ -2,3 +2,4 @@
 - Menu guidance is presentation-only and uses existing queries and shared EXP, capacity and bonus helpers; it adds no blocking requests or player-state mutations.
 - Confirmed Zombie Castle attack responses synchronously add the exact battle to the caller's access cache before navigating with ignoreBlocker; this avoids stale departure prompts while keeping outside-page confirmation intact.
 - Duels reuse PvP combat but persist caller-scoped expiring requests; the global PvP guard directs both players straight to strike and disables help/room navigation, so consent cannot become a group battle.
+- Dragon guard polls lock-free dragon_my_active_group; dragon_read locks profiles only to close expired groups, so site-wide polling never contends on profile rows.
