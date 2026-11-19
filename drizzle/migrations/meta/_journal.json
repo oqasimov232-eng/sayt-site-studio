@@ -638,6 +638,13 @@
       "when": 1795120729269,
       "tag": "0090_group_mixed_alternate_invites_result",
       "breakpoints": true
+    },
+    {
+      "idx": 91,
+      "version": "7",
+      "when": 1795121914166,
+      "tag": "0091_group_waiting_combat_guard",
+      "breakpoints": true
     }
   ]
 }
