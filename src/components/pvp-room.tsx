@@ -24,6 +24,7 @@ export function PvpRoom({ id,userId,view="room" }: { id:string;userId:string;vie
   const action=useServerFn(pvpAction); const send=useServerFn(sendPvpChat);
   const [attack,setAttack]=useState(0); const [defend,setDefend]=useState(0); const [busy,setBusy]=useState(false); const [message,setMessage]=useState(""); const [body,setBody]=useState(""); const [elapsed,setElapsed]=useState(0);
   const {data:chat}=useSuspenseQuery(pvpChatQuery(id));
+  useEffect(()=>{setAttack(0);setDefend(0);},[b?.round]); // each round starts from default choices
   useEffect(()=>{setElapsed(0);const timer=setInterval(()=>setElapsed(v=>v+1000),1000);return()=>clearInterval(timer);},[data.server_now]);
   useEffect(()=>{if(b?.status==="finished"){void cache.invalidateQueries({queryKey:["profile",userId]});void cache.invalidateQueries({queryKey:["pvp",userId,"access"]});}},[b?.status,cache,userId]);
   useEffect(()=>{if(b?.status!=="active"||!own)return;

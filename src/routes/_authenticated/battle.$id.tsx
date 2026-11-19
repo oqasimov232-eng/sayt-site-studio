@@ -56,6 +56,7 @@ function Battle() {
     try {
       const { error } = await supabase.rpc("mob_battle_hit", { _id: id, _attack: att, _defend: def });
       if (error) { setMsg(error.message); return; }
+      setAtt(0); setDef(0); // next round starts from the default choices
       await refreshBattle(cache, id, user.id);
     } catch (error) { setMsg(error instanceof Error ? error.message : "Döyüş yenilənmədi."); }
     finally { setBusy(false); }

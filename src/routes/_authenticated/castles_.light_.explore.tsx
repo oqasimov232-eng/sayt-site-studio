@@ -29,8 +29,9 @@ function Explore() {
     setBusy(true); setError("");
     try {
       const result = await action({ data: { action: kind } });
+      // Go straight to the round; updating the castle first flashes the direction links.
+      if (result.battle) { await navigate({ to: "/battle/$id", params: { id: result.battle } }); cache.setQueryData(lightCastleQuery(user.id).queryKey, result); return; }
       cache.setQueryData(lightCastleQuery(user.id).queryKey, result);
-      if (result.battle) await navigate({ to: "/battle/$id", params: { id: result.battle } });
     } catch (e) { setError(e instanceof Error ? e.message : "Yenidən cəhd edin."); }
     finally { setBusy(false); }
   }

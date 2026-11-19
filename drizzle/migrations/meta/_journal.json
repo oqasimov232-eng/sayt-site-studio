@@ -610,6 +610,13 @@
       "when": 1795115220041,
       "tag": "0086_light_global_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1795115429550,
+      "tag": "0087_bag_order_duel_mob_guard",
+      "breakpoints": true
     }
   ]
 }

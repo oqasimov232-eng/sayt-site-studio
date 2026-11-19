@@ -1596,6 +1596,7 @@ export type Database = {
       }
       player_items: {
         Row: {
+          bagged_at: string | null
           bound_to: string | null
           created_at: string
           enhancement_count: number
@@ -1613,6 +1614,7 @@ export type Database = {
           vip_castle_run_id: string | null
         }
         Insert: {
+          bagged_at?: string | null
           bound_to?: string | null
           created_at?: string
           enhancement_count?: number
@@ -1630,6 +1632,7 @@ export type Database = {
           vip_castle_run_id?: string | null
         }
         Update: {
+          bagged_at?: string | null
           bound_to?: string | null
           created_at?: string
           enhancement_count?: number

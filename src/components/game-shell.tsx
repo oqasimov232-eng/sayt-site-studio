@@ -13,6 +13,7 @@ import { levelPercent } from "@/lib/level";
 import { mailUnreadQuery } from "@/lib/mail-data";
 import { VipPlayersProvider } from "./player-name";
 import { useZombieDeparture } from "./zombie-access-guard";
+import { usePvpNotices } from "./pvp-access-guard";
 import { bakuClock } from "@/lib/game-time";
 import { LanguageSwitch, useT } from "@/lib/i18n";
 import { activityKey } from "@/lib/player-activity";
@@ -25,6 +26,7 @@ export function GameShell({ userId, children, locked = false, bare = false }: { 
   const navigate = useNavigate();
   const departure = useZombieDeparture();
   const t = useT();
+  const notices = usePvpNotices();
   const { data: serverTime } = useQuery<number>({ queryKey: ["game-heartbeat", userId], enabled: false });
   useEffect(() => {
     if (serverTime === undefined) return;
@@ -36,8 +38,10 @@ export function GameShell({ userId, children, locked = false, bare = false }: { 
   return <VipPlayersProvider><div className="wap-shell game-shell" onTouchStart={() => {}}>
     {!bare && <>{locked ? <div className="game-logo-link"><WapLogo /></div> : <Link to="/game" aria-label="CLAN.AZ — Menu" className="game-logo-link"><WapLogo /></Link>}
     <div className="wap-divider" />
+    {notices}
      <div className="game-currency"><span><img src={gameAssets.coin} alt="Qızıl" /> {p.gold}</span> <span><img src={gameAssets.diamond} alt="Brilliant" /> {p.brilliant}</span> {locked ? <span><img src={gameAssets.energy} alt="Enerji" /> {p.energy}</span> : <Link to="/energy" className="game-energy-link" aria-label={`Enerji al (${p.energy})`}><img src={gameAssets.energy} alt="Enerji" /> {p.energy}</Link>}{!locked && unread > 0 && <Link to="/messages" className="game-mail-link" aria-label={`Sistem mesajı (${unread})`}><img src={systemIcon.url} alt="" width={16} height={16} /><span className="game-mail-count">+{unread}</span></Link>}{!locked && mailUnread > 0 && <Link to="/mail" className="game-mail-link" aria-label={`Yeni məktub (${mailUnread})`}><img src={letterIcon.url} alt="" width={16} height={16} /><span className="game-mail-count">+{mailUnread}</span></Link>}</div>
     <div className="game-exp"><span>{levelPercent(p.level, p.exp)}%</span><progress aria-label="Təcrübə" value={levelPercent(p.level, p.exp)} max={100} /></div></>}
+    {bare && notices}
     {children}
     {!locked && !bare && <footer className="game-footer">
       <nav aria-label="Oyun keçidləri" className="game-footer-nav"><Link to="/game">{t("[Menu]")}</Link><Link to="/search" search={{}}>{t("[Axtarış]")}</Link><Link to="/forum" search={{}}>{t("[Forum]")}</Link><Link to="/settings" search={{}}>{t("[Qurğular]")}</Link></nav>

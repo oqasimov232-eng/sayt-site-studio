@@ -45,7 +45,7 @@ function Bag() {
     <GameRow><Link to="/warrior" search={{}}>Menim döyüşçüm</Link></GameRow>
   </div>;
   if (msg) return <GameShell userId={user.id}>
-    <div role="status" className="game-flash-ok">✔ {msg}</div>
+    <div role="status" className="game-flash-ok">{msg.split("\n").map((line, i) => <div key={i}>✔ {line}</div>)}</div>
     <Button className="wap-btn" onClick={() => setMsg("")}>Geri</Button>
     {footer}
   </GameShell>;
@@ -79,7 +79,7 @@ function Bag() {
       <div>
         <Link to="/item/$id" params={{ id: o.item.id }} search={{ own: o.id }} className={`game-item-name ${rarityText(o.rarity)}`}>{o.item.name}{enhancementLabel(o.enhancement_pct)}</Link>
         <div>
-          <Button variant="ghost" className="game-text-link" disabled={busy === o.id} onClick={() => act("equip_item", o.id, `Bu ${slotInfo(o.item.slot).label.toLowerCase()} geyindiniz.`)}>Geyin</Button>{" | "}
+          <Button variant="ghost" className="game-text-link" disabled={busy === o.id} onClick={() => act("equip_item", o.id, data.some(x => x.equipped && x.item.slot === o.item.slot) ? "Bu əşyanı geyindiniz.\nÜstünüzdəki əşya çantaya göndərildi." : `Bu ${slotInfo(o.item.slot).label.toLowerCase()} geyindiniz.`)}>Geyin</Button>{" | "}
           <Button variant="ghost" className="game-text-link" disabled={busy === o.id} onClick={() => setSell(o)}>Sat</Button>
         </div>
         {!o.bound_to && <Link className="game-text-link" to="/auction-sell" search={{ kind: "item", id: o.id }}>Auksiona çixart</Link>}

@@ -32,6 +32,7 @@ export function DragonCastle({ userId, mode, groupId }: { userId: string; mode: 
       const result = await action({ data: input });
       if (result.message) setMessage(result.message);
       if (input.action === "chat") setBody("");
+      if (input.action === "shoot") setDirection(0);
       await cache.invalidateQueries({ queryKey: ["dragon", userId] });
       if (input.action === "box") void Promise.all([cache.invalidateQueries({ queryKey: ["profile", userId] }), cache.invalidateQueries({ queryKey: ["owned", userId] }), cache.invalidateQueries({ queryKey: ["consumables-owned", userId] })]);
       if (input.action === "create" || input.action === "join" || input.action === "leave") void cache.invalidateQueries({ queryKey: ["dragon-access"] });
