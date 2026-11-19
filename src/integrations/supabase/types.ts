@@ -2617,6 +2617,7 @@ export type Database = {
         Args: { _at: string; _created: string; _hp: number }
         Returns: boolean
       }
+      dragon_my_active_group: { Args: never; Returns: string }
       dragon_read: { Args: { _group?: string }; Returns: Json }
       drink_potion: { Args: { _id: string }; Returns: undefined }
       duel_action: {

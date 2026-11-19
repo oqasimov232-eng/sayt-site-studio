@@ -32,7 +32,9 @@ export function DragonCastle({ userId, mode, groupId }: { userId: string; mode: 
       const result = await action({ data: input });
       if (result.message) setMessage(result.message);
       if (input.action === "chat") setBody("");
-      await Promise.all([cache.invalidateQueries({ queryKey: ["dragon", userId] }), cache.invalidateQueries({ queryKey: ["profile", userId] }), cache.invalidateQueries({ queryKey: ["owned", userId] }), cache.invalidateQueries({ queryKey: ["consumables-owned", userId] })]);
+      await cache.invalidateQueries({ queryKey: ["dragon", userId] });
+      if (input.action === "box") void Promise.all([cache.invalidateQueries({ queryKey: ["profile", userId] }), cache.invalidateQueries({ queryKey: ["owned", userId] }), cache.invalidateQueries({ queryKey: ["consumables-owned", userId] })]);
+      if (input.action === "create" || input.action === "join" || input.action === "leave") void cache.invalidateQueries({ queryKey: ["dragon-access"] });
       if (result.group) await navigate({ to: "/castles/dragon/room/$id", params: { id: result.group } });
       if (input.action === "leave") { setLeaving(false); await navigate({ to: "/castles/dragon" }); }
     } catch (e) { setMessage(e instanceof Error ? e.message : "Yenidən cəhd edin."); }
