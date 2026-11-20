@@ -755,7 +755,7 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .group-create-back { padding:4px 0 2px; }
 
 .game-text-link.group-invite-link, .game-text-link.group-invite-link:hover { color:var(--destructive); font-weight:bold; }
-.profile-medals { display:flex; flex-wrap:wrap; gap:8px; padding:6px 10px; }
+.profile-medals { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; padding:6px 10px; }
 .profile-medals img { height:50px; width:auto; object-fit:contain; display:block; }
 .medal-detail { display:flex; gap:10px; align-items:flex-start; border:2px solid var(--game-light-panel-border); background:var(--game-light-panel); padding:6px; }
 .medal-detail > img { height:50px; width:auto; max-width:70px; object-fit:contain; flex-shrink:0; }
