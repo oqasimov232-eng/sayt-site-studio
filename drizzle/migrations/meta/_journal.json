@@ -659,6 +659,20 @@
       "when": 1795158803561,
       "tag": "0093_medals_system",
       "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1795159430380,
+      "tag": "0094_automatic_medal_awards",
+      "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1795159541025,
+      "tag": "0095_medals_hidden_presence",
+      "breakpoints": true
     }
   ]
 }

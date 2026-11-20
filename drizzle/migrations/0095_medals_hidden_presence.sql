@@ -1,0 +1,1 @@
+CREATE TRIGGER medals_daily_energy AFTER UPDATE OF energy_at ON public.profiles FOR EACH ROW WHEN ((OLD.energy_at AT TIME ZONE 'Asia/Baku')::date IS DISTINCT FROM (NEW.energy_at AT TIME ZONE 'Asia/Baku')::date) EXECUTE FUNCTION public.medals_on_progress();

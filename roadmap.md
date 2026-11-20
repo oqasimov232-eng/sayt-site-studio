@@ -1,4 +1,5 @@
 # Tasks
+- [x] Activate six automatic medals; existing eligible player awarded, 17 focused tests and six image fetches passed, build OK; signed-in checks prohibited by user. Publication requested.
 - [x] Block external PvP, duel and mob combat for waiting group members; 38 focused SQL tests pass, live guards confirmed; signed-in checks prohibited by user, publication requested.
 - [x] Add profile duels (tests pass); quiet drop/sell mail, search mob any-level attack, instant online on login, chat nickname mention and 5+ lvl reports with admin page.
 - [x] Fix Zombie Castle attack navigation by caching the confirmed battle before bypassing the transition blocker; 17 focused tests passed and build OK. Signed-in verification is prohibited by the user; publication requested.

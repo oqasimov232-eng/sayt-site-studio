@@ -1021,6 +1021,7 @@ export type Database = {
           image_url: string
           name: string
           reason: string
+          rule_key: string | null
           sort_order: number
         }
         Insert: {
@@ -1029,6 +1030,7 @@ export type Database = {
           image_url: string
           name: string
           reason: string
+          rule_key?: string | null
           sort_order?: number
         }
         Update: {
@@ -1037,6 +1039,7 @@ export type Database = {
           image_url?: string
           name?: string
           reason?: string
+          rule_key?: string | null
           sort_order?: number
         }
         Relationships: []
@@ -2787,6 +2790,7 @@ export type Database = {
       }
       auction_settle_expired: { Args: never; Returns: undefined }
       auction_settle_lot: { Args: { _lot: string }; Returns: undefined }
+      award_eligible_medals: { Args: { _user: string }; Returns: undefined }
       bag_item_count: { Args: { _uid: string }; Returns: number }
       bag_upgrade_read: { Args: never; Returns: Json }
       bank_deposit: {
@@ -2849,6 +2853,16 @@ export type Database = {
       duel_action: {
         Args: { _action: string; _request?: string; _target?: string }
         Returns: Json
+      }
+      eligible_medal_rules: {
+        Args: {
+          _at: string
+          _clean: boolean
+          _created: string
+          _exp: number
+          _rank: number
+        }
+        Returns: string[]
       }
       enhanced_stat: { Args: { _base: number; _pct: number }; Returns: number }
       equip_item: { Args: { _id: string }; Returns: undefined }
