@@ -652,6 +652,13 @@
       "when": 1795123543338,
       "tag": "0092_pvp_read_scoped_duel_lock",
       "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "7",
+      "when": 1795158803561,
+      "tag": "0093_medals_system",
+      "breakpoints": true
     }
   ]
 }

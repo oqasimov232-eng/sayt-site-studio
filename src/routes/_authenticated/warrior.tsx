@@ -26,6 +26,7 @@ import { avatarsQuery, giftsQuery } from "@/lib/visual-products-data";
 import { membershipQuery } from "@/lib/clans-data";
 import { useQuery } from "@tanstack/react-query";
 import { violationsQuery } from "@/lib/moderation-data";
+import { playerMedalsQuery } from "@/lib/medals-data";
 import { banScopeLabel, banDurationLabel } from "@/lib/moderation-rules";
 import { ProfileCombatStatus } from "@/components/profile-combat-status";
 
@@ -33,7 +34,7 @@ export const Route = createFileRoute("/_authenticated/warrior")({
   staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { id?: string } => typeof s["id"] === "string" && /^[0-9a-f-]{36}$/i.test(s["id"]) ? { id: s["id"] } : {},
   loaderDeps: ({ search }) => ({ id: search.id }),
-  loader: async ({ context, deps }) => { const id = deps.id ?? context.user.id; await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(profileQuery(id)), context.queryClient.ensureQueryData(ownedItemsQuery(id)), context.queryClient.ensureQueryData(presenceQuery(id)), context.queryClient.ensureQueryData(potionEffectsQuery(id)), context.queryClient.ensureQueryData(avatarsQuery), context.queryClient.ensureQueryData(giftsQuery(id)), context.queryClient.ensureQueryData(violationsQuery(id))]); },
+  loader: async ({ context, deps }) => { const id = deps.id ?? context.user.id; await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(profileQuery(id)), context.queryClient.ensureQueryData(ownedItemsQuery(id)), context.queryClient.ensureQueryData(presenceQuery(id)), context.queryClient.ensureQueryData(potionEffectsQuery(id)), context.queryClient.ensureQueryData(avatarsQuery), context.queryClient.ensureQueryData(giftsQuery(id)), context.queryClient.ensureQueryData(violationsQuery(id)), context.queryClient.ensureQueryData(playerMedalsQuery(id))]); },
   head: () => gameHead("Menim Döyüşçüm", "Döyüşçünün parametrləri, anketi və təchizatı."), component: Warrior,
 });
 function Warrior() {
@@ -43,6 +44,7 @@ function Warrior() {
   const { data: caller } = useSuspenseQuery(profileQuery(user.id));
   const { data: pres } = useSuspenseQuery(presenceQuery(target));
   const { data: violations } = useSuspenseQuery(violationsQuery(target));
+  const { data: medals } = useSuspenseQuery(playerMedalsQuery(target));
   const { data: avatars } = useSuspenseQuery(avatarsQuery); const avatar = avatars.find(a => a.user_id === target);
   const { data: gifts } = useSuspenseQuery(giftsQuery(target));
   const { data: effects } = useSuspenseQuery(potionEffectsQuery(target)); const [now, setNow] = useState(Date.now());
@@ -64,6 +66,7 @@ function Warrior() {
     <div className="game-inset game-profile-lines game-parameters">{stats.map(([icon, label, value, cls, pc]) => <div key={label}><img className="stat-icon" src={String(icon)} alt="" /> <span className={cls === "game-stat" && label !== "Mudafie" ? undefined : String(cls)}>{label}: </span><span className={String(cls)}>{value} | ({pc}%)</span></div>)}
     {active.map(e => { const [n, c] = potionName[e.stat] ?? [e.name, "potion-damage"]; return <div key={e.stat}><b className={c}>{n} +</b><b>{e.boost_pct}</b><span className={c}>%</span> ({new Date(Math.max(0, Date.parse(e.expires_at) - now)).toISOString().slice(11,19)})</div>; })}</div>
     {target !== user.id && <div className="game-inset pvp-attack-box"><ProfileCombatStatus target={target} own={false} attackOnly level={caller.level} opponentLevel={base.level} /></div>}
+    {medals.length > 0 && <><div className="game-section-title">⭐ Medalları</div><div className="profile-medals">{medals.map(m => m.game_medals && <Link key={m.id} to="/medal/$id" params={{ id: m.id }} aria-label={m.game_medals.name}><img src={m.game_medals.image_url} alt={m.game_medals.name} /></Link>)}</div></>}
     <div className="game-section-title">⭐ Anketi</div>
     <div className="game-inset game-profile-lines"><div>Adı: <span className="game-anket-value">{p.name}</span></div><div>Cinsi: <span className="game-anket-value">{p.gender === "xanim" ? "Xanım" : "Kishi"}</span></div><div>Doğum Tarixi: <span className="game-anket-value">{p.birth_date ? p.birth_date.split("-").reverse().join("-") : "00-00-0000"}</span></div><div>Haqqında: <span className="game-anket-value">{p.about}</span></div></div>
     <GameRow icon={a.city}>Şeheri: {p.login} krallığı</GameRow>

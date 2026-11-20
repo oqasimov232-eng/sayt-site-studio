@@ -1014,6 +1014,33 @@ export type Database = {
         }
         Relationships: []
       }
+      game_medals: {
+        Row: {
+          created_at: string
+          id: string
+          image_url: string
+          name: string
+          reason: string
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          image_url: string
+          name: string
+          reason: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_url?: string
+          name?: string
+          reason?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
       game_mobs: {
         Row: {
           anti_crit: number
@@ -1912,6 +1939,42 @@ export type Database = {
           {
             foreignKeyName: "player_mail_sender_id_fkey"
             columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_medals: {
+        Row: {
+          awarded_at: string
+          id: string
+          medal_id: string
+          user_id: string
+        }
+        Insert: {
+          awarded_at?: string
+          id?: string
+          medal_id: string
+          user_id: string
+        }
+        Update: {
+          awarded_at?: string
+          id?: string
+          medal_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_medals_medal_id_fkey"
+            columns: ["medal_id"]
+            isOneToOne: false
+            referencedRelation: "game_medals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_medals_user_id_fkey"
+            columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]

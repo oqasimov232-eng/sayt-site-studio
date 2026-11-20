@@ -19,6 +19,7 @@ import { Route as AuthenticatedAdminAvatarsRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminClansRouteImport } from './routes/_authenticated/admin-clans'
 import { Route as AuthenticatedAdminGiftsRouteImport } from './routes/_authenticated/admin-gifts'
 import { Route as AuthenticatedAdminItemsRouteImport } from './routes/_authenticated/admin-items'
+import { Route as AuthenticatedAdminMedalsRouteImport } from './routes/_authenticated/admin-medals'
 import { Route as AuthenticatedAdminMobsRouteImport } from './routes/_authenticated/admin-mobs'
 import { Route as AuthenticatedAdminModerationRouteImport } from './routes/_authenticated/admin-moderation'
 import { Route as AuthenticatedAdminPlayersRouteImport } from './routes/_authenticated/admin-players'
@@ -77,6 +78,7 @@ import { Route as AuthenticatedGroupsIdRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedGroupsCreateRouteImport } from './routes/_authenticated/groups_.create'
 import { Route as AuthenticatedItemIdRouteImport } from './routes/_authenticated/item.$id'
 import { Route as AuthenticatedMailIdRouteImport } from './routes/_authenticated/mail_.$id'
+import { Route as AuthenticatedMedalIdRouteImport } from './routes/_authenticated/medal.$id'
 import { Route as AuthenticatedMobIdRouteImport } from './routes/_authenticated/mob.$id'
 import { Route as AuthenticatedPlayerGiftsIdRouteImport } from './routes/_authenticated/player-gifts.$id'
 import { Route as AuthenticatedPvpIdRouteImport } from './routes/_authenticated/pvp.$id'
@@ -152,6 +154,12 @@ const AuthenticatedAdminItemsRoute = AuthenticatedAdminItemsRouteImport.update({
   path: '/admin-items',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminMedalsRoute =
+  AuthenticatedAdminMedalsRouteImport.update({
+    id: '/admin-medals',
+    path: '/admin-medals',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminMobsRoute = AuthenticatedAdminMobsRouteImport.update({
   id: '/admin-mobs',
   path: '/admin-mobs',
@@ -458,6 +466,11 @@ const AuthenticatedMailIdRoute = AuthenticatedMailIdRouteImport.update({
   path: '/mail/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMedalIdRoute = AuthenticatedMedalIdRouteImport.update({
+  id: '/medal/$id',
+  path: '/medal/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedMobIdRoute = AuthenticatedMobIdRouteImport.update({
   id: '/mob/$id',
   path: '/mob/$id',
@@ -609,6 +622,7 @@ export interface FileRoutesByFullPath {
   '/admin-clans': typeof AuthenticatedAdminClansRoute
   '/admin-gifts': typeof AuthenticatedAdminGiftsRoute
   '/admin-items': typeof AuthenticatedAdminItemsRoute
+  '/admin-medals': typeof AuthenticatedAdminMedalsRoute
   '/admin-mobs': typeof AuthenticatedAdminMobsRoute
   '/admin-moderation': typeof AuthenticatedAdminModerationRoute
   '/admin-players': typeof AuthenticatedAdminPlayersRoute
@@ -667,6 +681,7 @@ export interface FileRoutesByFullPath {
   '/groups/create': typeof AuthenticatedGroupsCreateRoute
   '/item/$id': typeof AuthenticatedItemIdRoute
   '/mail/$id': typeof AuthenticatedMailIdRoute
+  '/medal/$id': typeof AuthenticatedMedalIdRoute
   '/mob/$id': typeof AuthenticatedMobIdRoute
   '/player-gifts/$id': typeof AuthenticatedPlayerGiftsIdRoute
   '/pvp/$id': typeof AuthenticatedPvpIdRoute
@@ -702,6 +717,7 @@ export interface FileRoutesByTo {
   '/admin-clans': typeof AuthenticatedAdminClansRoute
   '/admin-gifts': typeof AuthenticatedAdminGiftsRoute
   '/admin-items': typeof AuthenticatedAdminItemsRoute
+  '/admin-medals': typeof AuthenticatedAdminMedalsRoute
   '/admin-mobs': typeof AuthenticatedAdminMobsRoute
   '/admin-moderation': typeof AuthenticatedAdminModerationRoute
   '/admin-players': typeof AuthenticatedAdminPlayersRoute
@@ -760,6 +776,7 @@ export interface FileRoutesByTo {
   '/groups/create': typeof AuthenticatedGroupsCreateRoute
   '/item/$id': typeof AuthenticatedItemIdRoute
   '/mail/$id': typeof AuthenticatedMailIdRoute
+  '/medal/$id': typeof AuthenticatedMedalIdRoute
   '/mob/$id': typeof AuthenticatedMobIdRoute
   '/player-gifts/$id': typeof AuthenticatedPlayerGiftsIdRoute
   '/pvp/$id': typeof AuthenticatedPvpIdRoute
@@ -797,6 +814,7 @@ export interface FileRoutesById {
   '/_authenticated/admin-clans': typeof AuthenticatedAdminClansRoute
   '/_authenticated/admin-gifts': typeof AuthenticatedAdminGiftsRoute
   '/_authenticated/admin-items': typeof AuthenticatedAdminItemsRoute
+  '/_authenticated/admin-medals': typeof AuthenticatedAdminMedalsRoute
   '/_authenticated/admin-mobs': typeof AuthenticatedAdminMobsRoute
   '/_authenticated/admin-moderation': typeof AuthenticatedAdminModerationRoute
   '/_authenticated/admin-players': typeof AuthenticatedAdminPlayersRoute
@@ -855,6 +873,7 @@ export interface FileRoutesById {
   '/_authenticated/groups_/create': typeof AuthenticatedGroupsCreateRoute
   '/_authenticated/item/$id': typeof AuthenticatedItemIdRoute
   '/_authenticated/mail_/$id': typeof AuthenticatedMailIdRoute
+  '/_authenticated/medal/$id': typeof AuthenticatedMedalIdRoute
   '/_authenticated/mob/$id': typeof AuthenticatedMobIdRoute
   '/_authenticated/player-gifts/$id': typeof AuthenticatedPlayerGiftsIdRoute
   '/_authenticated/pvp/$id': typeof AuthenticatedPvpIdRoute
@@ -892,6 +911,7 @@ export interface FileRouteTypes {
     | '/admin-clans'
     | '/admin-gifts'
     | '/admin-items'
+    | '/admin-medals'
     | '/admin-mobs'
     | '/admin-moderation'
     | '/admin-players'
@@ -950,6 +970,7 @@ export interface FileRouteTypes {
     | '/groups/create'
     | '/item/$id'
     | '/mail/$id'
+    | '/medal/$id'
     | '/mob/$id'
     | '/player-gifts/$id'
     | '/pvp/$id'
@@ -985,6 +1006,7 @@ export interface FileRouteTypes {
     | '/admin-clans'
     | '/admin-gifts'
     | '/admin-items'
+    | '/admin-medals'
     | '/admin-mobs'
     | '/admin-moderation'
     | '/admin-players'
@@ -1043,6 +1065,7 @@ export interface FileRouteTypes {
     | '/groups/create'
     | '/item/$id'
     | '/mail/$id'
+    | '/medal/$id'
     | '/mob/$id'
     | '/player-gifts/$id'
     | '/pvp/$id'
@@ -1079,6 +1102,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin-clans'
     | '/_authenticated/admin-gifts'
     | '/_authenticated/admin-items'
+    | '/_authenticated/admin-medals'
     | '/_authenticated/admin-mobs'
     | '/_authenticated/admin-moderation'
     | '/_authenticated/admin-players'
@@ -1137,6 +1161,7 @@ export interface FileRouteTypes {
     | '/_authenticated/groups_/create'
     | '/_authenticated/item/$id'
     | '/_authenticated/mail_/$id'
+    | '/_authenticated/medal/$id'
     | '/_authenticated/mob/$id'
     | '/_authenticated/player-gifts/$id'
     | '/_authenticated/pvp/$id'
@@ -1241,6 +1266,13 @@ declare module '@tanstack/react-router' {
       path: '/admin-items'
       fullPath: '/admin-items'
       preLoaderRoute: typeof AuthenticatedAdminItemsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin-medals': {
+      id: '/_authenticated/admin-medals'
+      path: '/admin-medals'
+      fullPath: '/admin-medals'
+      preLoaderRoute: typeof AuthenticatedAdminMedalsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin-mobs': {
@@ -1649,6 +1681,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMailIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/medal/$id': {
+      id: '/_authenticated/medal/$id'
+      path: '/medal/$id'
+      fullPath: '/medal/$id'
+      preLoaderRoute: typeof AuthenticatedMedalIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/mob/$id': {
       id: '/_authenticated/mob/$id'
       path: '/mob/$id'
@@ -1837,6 +1876,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminClansRoute: typeof AuthenticatedAdminClansRoute
   AuthenticatedAdminGiftsRoute: typeof AuthenticatedAdminGiftsRoute
   AuthenticatedAdminItemsRoute: typeof AuthenticatedAdminItemsRoute
+  AuthenticatedAdminMedalsRoute: typeof AuthenticatedAdminMedalsRoute
   AuthenticatedAdminMobsRoute: typeof AuthenticatedAdminMobsRoute
   AuthenticatedAdminModerationRoute: typeof AuthenticatedAdminModerationRoute
   AuthenticatedAdminPlayersRoute: typeof AuthenticatedAdminPlayersRoute
@@ -1894,6 +1934,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedGroupsCreateRoute: typeof AuthenticatedGroupsCreateRoute
   AuthenticatedItemIdRoute: typeof AuthenticatedItemIdRoute
   AuthenticatedMailIdRoute: typeof AuthenticatedMailIdRoute
+  AuthenticatedMedalIdRoute: typeof AuthenticatedMedalIdRoute
   AuthenticatedMobIdRoute: typeof AuthenticatedMobIdRoute
   AuthenticatedPlayerGiftsIdRoute: typeof AuthenticatedPlayerGiftsIdRoute
   AuthenticatedPvpIdRoute: typeof AuthenticatedPvpIdRoute
@@ -1926,6 +1967,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminClansRoute: AuthenticatedAdminClansRoute,
   AuthenticatedAdminGiftsRoute: AuthenticatedAdminGiftsRoute,
   AuthenticatedAdminItemsRoute: AuthenticatedAdminItemsRoute,
+  AuthenticatedAdminMedalsRoute: AuthenticatedAdminMedalsRoute,
   AuthenticatedAdminMobsRoute: AuthenticatedAdminMobsRoute,
   AuthenticatedAdminModerationRoute: AuthenticatedAdminModerationRoute,
   AuthenticatedAdminPlayersRoute: AuthenticatedAdminPlayersRoute,
@@ -1983,6 +2025,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedGroupsCreateRoute: AuthenticatedGroupsCreateRoute,
   AuthenticatedItemIdRoute: AuthenticatedItemIdRoute,
   AuthenticatedMailIdRoute: AuthenticatedMailIdRoute,
+  AuthenticatedMedalIdRoute: AuthenticatedMedalIdRoute,
   AuthenticatedMobIdRoute: AuthenticatedMobIdRoute,
   AuthenticatedPlayerGiftsIdRoute: AuthenticatedPlayerGiftsIdRoute,
   AuthenticatedPvpIdRoute: AuthenticatedPvpIdRoute,
