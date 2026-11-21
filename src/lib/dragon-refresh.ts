@@ -1,6 +1,12 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { DragonData } from "./dragon-rules";
 
+export const dragonManualRefresh = {
+  refetchInterval: false,
+  refetchOnWindowFocus: false,
+  refetchOnReconnect: false,
+} as const;
+
 // Only server-confirmed state updates a shot. Cancel older polls before applying it.
 export async function applyDragonSnapshot(cache: QueryClient, userId: string, groupId: string, snapshot: DragonData) {
   await cache.cancelQueries({ queryKey: ["dragon", userId] });

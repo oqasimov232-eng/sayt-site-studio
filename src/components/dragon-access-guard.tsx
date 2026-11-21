@@ -8,13 +8,14 @@ import { dragonAllowsPath } from "@/lib/dragon-rules";
 import { AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription } from "./ui/alert-dialog";
 import { Button } from "./ui/button";
 import { navigationQuery } from "@/lib/navigation-query";
+import { dragonManualRefresh } from "@/lib/dragon-refresh";
 
 export function DragonAccessGuard({ children }: { children: ReactNode }) {
   const cache = useQueryClient(); const navigate = useNavigate(); const location = useLocation();
   const action = useServerFn(dragonAction);
   const { data: user } = useQuery({ queryKey: ["zombie-guard-session"], queryFn: async () => (await supabase.auth.getSession()).data.session?.user ?? null, retry: false, staleTime: 60_000 });
   const options = { queryKey: ["dragon-access", user?.id], queryFn: async () => { const { data, error } = await supabase.rpc("dragon_my_active_group"); if (error) throw error; return (data as string | null) ?? null; }, staleTime: 5000 };
-  const { data: group } = useQuery({ ...options, enabled: !!user, refetchInterval: (q) => (q.state.data ? 10000 : 30000) });
+  const { data: group } = useQuery({ ...options, ...dragonManualRefresh, enabled: !!user, refetchInterval: (q) => (q.state.data && dragonAllowsPath(q.state.data, location.pathname) ? false : q.state.data ? 10000 : 30000) });
   const [prompt, setPrompt] = useState<string | null>(null); const [busy, setBusy] = useState(false); const [message, setMessage] = useState("");
   const resolve = useRef<((leave: boolean) => void) | null>(null); const showing = useRef(false);
   const allowed = !group || dragonAllowsPath(group, location.pathname);

@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { expect, it, vi } from "vitest";
-import { applyDragonSnapshot } from "../lib/dragon-refresh";
+import { applyDragonSnapshot, dragonManualRefresh } from "../lib/dragon-refresh";
 import type { DragonData } from "../lib/dragon-rules";
 
 const snapshot: DragonData = {
@@ -8,6 +8,12 @@ const snapshot: DragonData = {
   group: { id: "group", name: "Group", leader_id: "player", hp: 499800, status: "active", created_at: "2026-11-21T17:00:00Z" },
   own: { group_id: "group", user_id: "player", hp: 2000, damage: 200, spent: 0, active: true, direction: 2, version: 1 },
 };
+
+it("disables automatic Dragon refresh by timer, window focus and reconnect", () => {
+  expect(dragonManualRefresh.refetchInterval).toBe(false);
+  expect(dragonManualRefresh.refetchOnWindowFocus).toBe(false);
+  expect(dragonManualRefresh.refetchOnReconnect).toBe(false);
+});
 
 it("applies confirmed damage and next instruction without a second fetch or changing another player", async () => {
   const cache = new QueryClient();
