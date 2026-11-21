@@ -4,6 +4,7 @@
 - Confirmed Zombie Castle attack responses synchronously add the exact battle to the caller's access cache before navigating with ignoreBlocker; this avoids stale departure prompts while keeping outside-page confirmation intact.
 - Duels reuse PvP combat but persist caller-scoped expiring requests; the global PvP guard directs both players straight to strike and disables help/room navigation, so consent cannot become a group battle.
 - Dragon guard polls lock-free dragon_my_active_group; dragon_read locks profiles only to close expired groups, so site-wide polling never contends on profile rows.
+- Dragon shots return caller-scoped confirmed snapshots in the same server response; cancel older polls before cache updates and retain single-flight/version guards so network savings never fabricate damage or replay shots.
 - Group battles: escrowed waiting rooms start lazily at deadline as is_group PvP; trigger pays fund; no help invites.
 - Waiting-group combat exclusion uses profile-locked insert guards on PvP battles/members, duel requests and mob battles; only genuine is_group battles bypass it so all entry paths are protected without extra polling.
 - Group waiting rooms are guarded at the root via lock-free group_my_state; members may only open their own room or pvp pages, and invites are persisted pending rows answered by group_invite_answer which reuses the join action.

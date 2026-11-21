@@ -1,4 +1,5 @@
 # Tasks
+- [x] Reduce Dragon shot response/refetch waits using confirmed snapshots, cancel stale polls and reduce inactive PvP/group polling; 44 focused tests and public entry check passed, build OK. Live account timing verification remains blocked by the user's no-sign-in rule.
 - [x] Set Dragon Castle entry and combat window to 21:00–23:00 Baku; live migration applied and time-boundary tests passed.
 - [x] Complete combined IP/browser ban and nickname-release buttons under searched and related players; nine focused SQL tests passed, build OK. Signed-in verification prohibited by the user; publication requested.
 - [ ] Diagnose the reported sign-in failure after the new access safeguards; public entry check passes, stalled remembered entry now offers a retry without clearing auth. Exact account failure remains unverified because agent sign-in is prohibited and the user skipped the symptom question.

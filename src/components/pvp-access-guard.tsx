@@ -17,7 +17,7 @@ export function PvpAccessGuard({ children }: { children: ReactNode }) {
   const cache = useQueryClient(); const navigate = useNavigate(); const location = useLocation();
   const { data: user } = useQuery({ queryKey: ["zombie-guard-session"], queryFn: async () => (await supabase.auth.getSession()).data.session?.user ?? null, retry: false, staleTime: 60000 });
   const options = pvpQuery(user?.id ?? "");
-  const state = useQuery({ ...options, enabled: !!user, refetchInterval: 3000 });
+  const state = useQuery({ ...options, enabled: !!user, refetchInterval: q => q.state.data?.active || q.state.data?.invitations.length || q.state.data?.duel_requests?.length ? 3000 : 10000 });
   const active = state.data?.active;
   const duel = useServerFn(duelAction);
   const [elapsed, setElapsed] = useState(0);

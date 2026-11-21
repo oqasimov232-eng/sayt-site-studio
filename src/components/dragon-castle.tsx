@@ -1,12 +1,13 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { GameShell, GameRow } from "./game-shell";
 import { Button } from "./ui/button";
 import { PlayerName } from "./player-name";
 import { dragonQuery } from "@/lib/dragon-data";
 import { dragonAction } from "@/lib/dragon.functions";
+import { applyDragonSnapshot } from "@/lib/dragon-refresh";
 import { dragonBoxes, dragonPositions, dragonInstructions, dragonCanOpenBox, dragonBoxContents, dragonHealthPercent, DRAGON_HP } from "@/lib/dragon-rules";
 import { onlineQuery } from "@/lib/game-data";
 import dragon from "@/assets/dragon-reference.png.asset.json";
@@ -23,27 +24,34 @@ export function DragonCastle({ userId, mode, groupId }: { userId: string; mode: 
   const { group, own, members } = data;
   const action = useServerFn(dragonAction); const cache = useQueryClient(); const navigate = useNavigate();
   const [busy,setBusy] = useState(false); const [message,setMessage] = useState("");
+  const inFlight = useRef(false);
   const [name,setName] = useState(""); const [body,setBody] = useState(""); const [direction,setDirection] = useState(0);
   const [leaving,setLeaving] = useState(false); const [shown,setShown] = useState<number|null>(null);
   const { data: online = [] } = useQuery({ ...onlineQuery, enabled: mode === "invite" });
   async function run(input: Parameters<typeof action>[0]["data"]) {
-    if (busy) return; setBusy(true); setMessage("");
+    if (inFlight.current) return; inFlight.current = true; setBusy(true); setMessage("");
     try {
+      if (input.action === "shoot") await cache.cancelQueries({ queryKey: ["dragon", userId] });
       const result = await action({ data: input });
       if (result.message) setMessage(result.message);
       if (input.action === "chat") setBody("");
       if (input.action === "shoot") setDirection(0);
-      await cache.invalidateQueries({ queryKey: ["dragon", userId] });
+      if (result.snapshot && input.group) await applyDragonSnapshot(cache, userId, input.group, result.snapshot);
+      else if (input.action === "shoot" && input.group) await cache.invalidateQueries({ queryKey: ["dragon", userId, input.group], exact: true });
+      else await cache.invalidateQueries({ queryKey: ["dragon", userId] });
       if (input.action === "box") void Promise.all([cache.invalidateQueries({ queryKey: ["profile", userId] }), cache.invalidateQueries({ queryKey: ["owned", userId] }), cache.invalidateQueries({ queryKey: ["consumables-owned", userId] })]);
       if (input.action === "create" || input.action === "join" || input.action === "leave") void cache.invalidateQueries({ queryKey: ["dragon-access"] });
       if (result.group) await navigate({ to: "/castles/dragon/room/$id", params: { id: result.group } });
       if (input.action === "leave") { setLeaving(false); await navigate({ to: "/castles/dragon" }); }
-    } catch (e) { setMessage(e instanceof Error ? e.message : "Yenidən cəhd edin."); }
-    finally { setBusy(false); }
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : "Yenidən cəhd edin.");
+      if (input.action === "shoot" && input.group) void cache.invalidateQueries({ queryKey: ["dragon", userId, input.group], exact: true }).catch(() => {});
+    }
+    finally { inFlight.current = false; setBusy(false); }
   }
   return <GameShell userId={userId}><section className="dragon-castle">
     <h1 className="wap-title">Dragon Castle</h1>
-    <p className="dragon-about">Qala Bakı vaxtı ilə 21:00–22:00 açıqdır. Saat 22:00-da əjdahanın canı 30%-dən azdırsa, həmin qrupun döyüşü 23:00-dək davam edə bilər.</p>
+    <p className="dragon-about">Qala Bakı vaxtı ilə 21:00–23:00 açıqdır. Giriş və döyüş saat 23:00-da bağlanır.</p>
     {message && <p className="game-flash" role="status">{message}</p>}
     {mode === "entry" && <>
       <div className="dragon-about"><b>Haqqında:</b> Əjdahaya qarşı maksimum 10 nəfərlik qrupla döyüşün. Hər oyunçu 2000 canla başlayır. Əşyalar və şəxsi parametrlər bu döyüşə təsir etmir. Düzgün mövqedən ox atın; səhv seçim 200 can aparır.</div>

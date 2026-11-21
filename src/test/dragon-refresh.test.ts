@@ -1,0 +1,41 @@
+import { QueryClient } from "@tanstack/react-query";
+import { expect, it, vi } from "vitest";
+import { applyDragonSnapshot } from "../lib/dragon-refresh";
+import type { DragonData } from "../lib/dragon-rules";
+
+const snapshot: DragonData = {
+  is_open: true, groups: [], members: [], chat: [], rewards: [],
+  group: { id: "group", name: "Group", leader_id: "player", hp: 499800, status: "active", created_at: "2026-11-21T17:00:00Z" },
+  own: { group_id: "group", user_id: "player", hp: 2000, damage: 200, spent: 0, active: true, direction: 2, version: 1 },
+};
+
+it("applies confirmed damage and next instruction without a second fetch or changing another player", async () => {
+  const cache = new QueryClient();
+  const read = vi.fn(async () => snapshot);
+  await cache.fetchQuery({ queryKey: ["dragon", "player", "group"], queryFn: read });
+  cache.setQueryData(["dragon", "other", "group"], { marker: 1 });
+  await applyDragonSnapshot(cache, "player", "group", snapshot);
+  expect(read).toHaveBeenCalledTimes(1);
+  expect(cache.getQueryData<DragonData>(["dragon", "player", "group"])?.own).toMatchObject({ damage: 200, version: 1, direction: 2 });
+  expect(cache.getQueryData(["dragon-access", "player"])).toBe("group");
+  expect(cache.getQueryData(["dragon", "other", "group"])).toEqual({ marker: 1 });
+  cache.clear();
+});
+
+it("clears departure membership only after a confirmed finished fight", async () => {
+  const cache = new QueryClient();
+  await applyDragonSnapshot(cache, "player", "group", { ...snapshot, group: snapshot.group ? { ...snapshot.group, hp: 0, status: "won" } : null, own: snapshot.own ? { ...snapshot.own, active: false } : null });
+  expect(cache.getQueryData(["dragon-access", "player"])).toBeNull();
+  cache.clear();
+});
+
+it("prevents a slow pre-shot poll from overwriting the confirmed next version", async () => {
+  const cache = new QueryClient();
+  let finish: ((data: DragonData) => void) | undefined;
+  const stale = cache.fetchQuery({ queryKey: ["dragon", "player", "group"], queryFn: () => new Promise<DragonData>(resolve => { finish = resolve; }) }).catch(() => {});
+  await applyDragonSnapshot(cache, "player", "group", snapshot);
+  finish?.({ ...snapshot, own: snapshot.own ? { ...snapshot.own, version: 0, damage: 0 } : null });
+  await stale;
+  expect(cache.getQueryData<DragonData>(["dragon", "player", "group"])?.own?.version).toBe(1);
+  cache.clear();
+});
