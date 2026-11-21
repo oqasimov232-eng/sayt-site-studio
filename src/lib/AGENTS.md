@@ -1,0 +1,1 @@
+- Image-bearing catalog queries (avatars, emblems, clan badges, smileys, visual products) use long staleTime and no polling because their rows hold data-URL images and polling them saturated the small database instance.
