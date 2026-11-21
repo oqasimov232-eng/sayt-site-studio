@@ -1,4 +1,6 @@
 # Tasks
+- [ ] Diagnose the reported sign-in failure after the new access safeguards; preserve existing access and currency protections.
+- [ ] Require level 2 for all chat and private messages; level-one players may privately message administrators only.
 - [ ] Add reversible admin account/IP/browser bans with server-enforced access checks; shared IPs and resettable browser IDs are not proof of identity.
 - [ ] Delete all existing private player mail and profanity-bearing chat messages, retaining moderation audit records.
 - [x] Offer credit purchase; user cancelled without purchasing.
@@ -103,3 +105,4 @@
 - [x] Əjdaha qutu əşyaları dükandakı səviyyə parametrləri ilə, rəqəmsiz təsvir
 - [x] Add a server-rendered game description block to the index page with richer title, description, canonical and VideoGame JSON-LD; one SEO block and one footer confirmed in the browser, signup page unaffected, no console errors, build OK.
 - [x] Lighten night package: direct castle attack, smooth chat scroll, global navigation bar, per-round default choices, equip replacement notice, newest bag items first, duel notices under logo and pending-duel mob block; build OK, 306 tests pass (one pre-existing login-page test fails). Signed-in checks prohibited by user.
+- [ ] Add one admin button beside each nickname that applies IP/browser ban and releases the nickname (login renamed, messages removed); hard account deletion is avoided because battle/clan history references profiles.

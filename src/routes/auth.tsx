@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { loginEmail } from "@/lib/login-email";
@@ -7,6 +8,8 @@ import { WapShell, WapTitle } from "@/components/wap";
 import { Button } from "@/components/ui/button";
 import swords from "@/assets/swords-exact.png.asset.json";
 import { validateRegistration } from "@/lib/registration";
+import { checkGameEntry } from "@/lib/game-ban.functions";
+import { getGameDeviceId } from "@/lib/access-metadata";
 
 type Mode = "login" | "register";
 
@@ -30,6 +33,7 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
+  const entry = useServerFn(checkGameEntry);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [f, setF] = useState({
@@ -47,6 +51,7 @@ function AuthPage() {
       {
         const validation = validateRegistration(f.login, f.password);
         if (validation) throw new Error(validation);
+        await entry({ data: { deviceId: getGameDeviceId() } });
         const { data: ok, error: availabilityError } = await supabase.rpc("login_available", { _login: f.login.trim() });
         if (availabilityError) throw new Error("Loqini yoxlamaq mümkün olmadı. Yenidən cəhd edin.");
         if (ok === false) throw new Error("Bu loqin artıq tutulub");

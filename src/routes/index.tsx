@@ -1,5 +1,6 @@
 import { ClientOnly, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveLoginEmail } from "@/lib/login-email";
@@ -11,6 +12,9 @@ import forumIcon from "@/assets/forum-exact.png.asset.json";
 import rankingIcon from "@/assets/ranking-exact.png.asset.json";
 import aboutIcon from "@/assets/about-exact.png.asset.json";
 import { EntryPlaceholder, SessionEntry } from "@/components/session-entry";
+import { checkGameEntry } from "@/lib/game-ban.functions";
+import { recordPlayerAccess } from "@/lib/player-access.functions";
+import { getGameDeviceId } from "@/lib/access-metadata";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
@@ -62,14 +66,26 @@ function LoginForm() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const soon = () => toast(t("Tezliklə əlavə olunacaq"));
+  const entry = useServerFn(checkGameEntry);
+  const record = useServerFn(recordPlayerAccess);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("ban") === "1") setMessage("Oyuna girişiniz qadağan edilib.");
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setMessage("");
     try {
+      const deviceId = getGameDeviceId();
+      await entry({ data: { deviceId } });
       const { error } = await supabase.auth.signInWithPassword({ email: await resolveLoginEmail(login), password: pass });
       if (error) throw new Error(t("Loqin və ya parol yanlışdır"));
+      const access = await record({ data: { deviceId } });
+      if (access.blocked) {
+        await supabase.auth.signOut({ scope: "local" });
+        throw new Error("Oyuna girişiniz qadağan edilib.");
+      }
       await supabase.rpc("player_heartbeat").then(() => {}, () => {});
       await navigate({ to: "/game" });
     } catch (error) {

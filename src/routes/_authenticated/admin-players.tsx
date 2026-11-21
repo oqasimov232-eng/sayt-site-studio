@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { readPlayerAccess } from "@/lib/player-access.functions";
 import { adminSetPassword } from "@/lib/admin-password.functions";
 import type { AccessReport } from "@/lib/access-metadata";
+import { adminGameBan, readGameBan } from "@/lib/game-ban.functions";
 
 export const Route = createFileRoute("/_authenticated/admin-players")({
   staticData: { sitemap: false },
@@ -35,6 +36,25 @@ function AdminPlayers() {
   const [pid, setPid] = useState("");
   const [pass, setPassVal] = useState("");
   const [passMsg, setPassMsg] = useState("");
+  const banAction = useServerFn(adminGameBan);
+  const getBan = useServerFn(readGameBan);
+  const [banned, setBanned] = useState(false);
+  const [banReady, setBanReady] = useState(false);
+  const [banIp, setBanIp] = useState(false);
+  const [banDevice, setBanDevice] = useState(true);
+  const [banReason, setBanReason] = useState("");
+  const [banMessage, setBanMessage] = useState("");
+  async function changeBan(revoke: boolean) {
+    if (busy || !banReady) return;
+    if (!revoke && banReason.trim().length < 3) return setBanMessage("Səbəb ən azı 3 simvol olmalıdır");
+    if (!window.confirm(revoke ? `${login} üçün qadağa açılsın?` : `${login} oyundan qadağan edilsin?${banIp ? "\nEyni IP-dəki digər oyunçular da bloklana bilər." : ""}`)) return;
+    setBusy(true); setBanMessage("");
+    try {
+      await banAction({ data: { player: pid, ip: banIp, device: banDevice, reason: banReason.trim() || "Qadağa açılır", revoke } });
+      setBanned(!revoke); setBanMessage(revoke ? "Qadağa açıldı" : "Oyun qadağası tətbiq edildi");
+    } catch (e) { setBanMessage(e instanceof Error ? e.message : "Qadağa dəyişdirilmədi"); }
+    finally { setBusy(false); }
+  }
   async function changePass() {
     setPassMsg("");
     if (pass.length < 6) return setPassMsg("Parol ən azı 6 simvol olmalıdır");
@@ -45,12 +65,15 @@ function AdminPlayers() {
 
   async function find() {
     if (busy) return;
-    setMsg(""); setF(null); setAccess(null); setAccessError(""); setBusy(true);
+    setMsg(""); setF(null); setAccess(null); setAccessError(""); setBusy(true); setBanReady(false); setBanMessage(""); setBanReason("");
     try {
     const { data } = await supabase.from("profiles").select("id,login,gold,brilliant,exp,level").ilike("login", login.trim().replace(/[%_]/g, "\\$&")).maybeSingle();
     if (!data) return setMsg("Oyunçu tapılmadı");
     setPid(data.id); setPassMsg(""); setLogin(data.login); setF({ gold: String(data.gold), brilliant: String(data.brilliant), exp: String(data.exp), level: String(data.level) });
-    try { setAccess(await readAccess({ data: { player: data.id } })); }
+    try {
+      const [report, ban] = await Promise.all([readAccess({ data: { player: data.id } }), getBan({ data: { player: data.id } })]);
+      setAccess(report); setBanned(!!ban); setBanReady(true); setBanReason(ban?.reason ?? "");
+    }
     catch { setAccessError("Giriş məlumatları açılmadı. Yenidən yoxlayın."); }
     } catch { setMsg("Oyunçu məlumatları açılmadı"); }
     finally { setBusy(false); }
@@ -68,6 +91,15 @@ function AdminPlayers() {
     {isAdmin ? <div className="game-inset">
       <p>Ləqəb:<br /><input className="wap-input" value={login} onChange={(e) => setLogin(e.target.value)} /><br /><Button variant="wap" disabled={busy} onClick={find}>Tap</Button></p>
       {f && <>
+        <section aria-label="Oyun qadağası">
+          <GameRow><strong>Oyun qadağası{banned ? " · Aktiv" : ""}</strong></GameRow>
+          <p><label><input type="checkbox" checked={banIp} onChange={e => setBanIp(e.target.checked)} /> IP-ni də qadağan et</label><br />
+          <label><input type="checkbox" checked={banDevice} onChange={e => setBanDevice(e.target.checked)} /> Brauzer qeydini də qadağan et</label></p>
+          <p><label>Səbəb:<br /><input className="wap-input" maxLength={200} value={banReason} onChange={e => setBanReason(e.target.value)} /></label></p>
+          <Button variant="wap" disabled={busy || !banReady} onClick={() => changeBan(false)}>Oyundan ban et</Button>{" "}
+          {banned && <Button variant="wap" disabled={busy || !banReady} onClick={() => changeBan(true)}>Banı aç</Button>}
+          {banMessage && <p role="status">{banMessage}</p>}
+        </section>
         {access && <section aria-label="Giriş və uyğun niklər">
           <GameRow><strong>Son girişlər · 30 gün</strong></GameRow>
           {access.records.length === 0 && <p>Hələ giriş qeydi yoxdur; məlumatlar bu yenilikdən sonrakı girişlərdə toplanır.</p>}

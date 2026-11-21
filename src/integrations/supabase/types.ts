@@ -900,6 +900,47 @@ export type Database = {
           },
         ]
       }
+      game_access_bans: {
+        Row: {
+          created_at: string
+          created_by: string
+          device_ids: string[]
+          id: string
+          ips: unknown[]
+          reason: string
+          revoked_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          device_ids?: string[]
+          id?: string
+          ips?: unknown[]
+          reason: string
+          revoked_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          device_ids?: string[]
+          id?: string
+          ips?: unknown[]
+          reason?: string
+          revoked_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_access_bans_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       game_consumables: {
         Row: {
           affiliation: string
@@ -2738,6 +2779,16 @@ export type Database = {
         }
         Returns: string
       }
+      admin_game_ban: {
+        Args: {
+          _device: boolean
+          _ip: boolean
+          _player: string
+          _reason: string
+        }
+        Returns: string
+      }
+      admin_game_unban: { Args: { _player: string }; Returns: undefined }
       admin_grant_gold: {
         Args: { _amount: number; _login: string }
         Returns: number
@@ -2747,6 +2798,10 @@ export type Database = {
         Returns: undefined
       }
       admin_player_access: { Args: { _player: string }; Returns: Json }
+      admin_release_nickname: {
+        Args: { _new: string; _player: string }
+        Returns: undefined
+      }
       admin_review_mail: { Args: { _player: string }; Returns: Json }
       admin_revoke_communication_ban: {
         Args: { _id: string }
@@ -2773,6 +2828,7 @@ export type Database = {
       }
       apply_level_up: { Args: { _uid: string }; Returns: number }
       are_friends: { Args: { _a: string; _b: string }; Returns: boolean }
+      assert_game_access: { Args: never; Returns: undefined }
       auction_bid: {
         Args: { _amount: number; _lot: string }
         Returns: undefined
@@ -2869,6 +2925,11 @@ export type Database = {
       experience_level: { Args: { _exp: number }; Returns: number }
       forge_item: { Args: { _item: string; _stone: string }; Returns: Json }
       format_bonuses: { Args: never; Returns: undefined }
+      game_account_blocked: { Args: { _user: string }; Returns: boolean }
+      game_entry_blocked: {
+        Args: { _device: string; _ip: unknown; _user?: string }
+        Returns: boolean
+      }
       group_battle_action: {
         Args: {
           _action: string

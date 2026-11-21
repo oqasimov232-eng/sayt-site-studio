@@ -680,6 +680,27 @@
       "when": 1795234139195,
       "tag": "0096_remove_global_pvp_lock_optimize_dragon_shoot",
       "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "7",
+      "when": 1795282973942,
+      "tag": "0097_admin_game_access_bans",
+      "breakpoints": true
+    },
+    {
+      "idx": 98,
+      "version": "7",
+      "when": 1795283070623,
+      "tag": "0098_level_two_messaging",
+      "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "7",
+      "when": 1795283421662,
+      "tag": "0099_admin_release_banned_nickname",
+      "breakpoints": true
     }
   ]
 }

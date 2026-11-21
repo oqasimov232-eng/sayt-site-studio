@@ -15,7 +15,12 @@ export const recordPlayerAccess = createServerFn({ method: "POST" }).middleware(
       _device_id: data.deviceId, _device: describeDevice(agent), _agent: agent,
     });
     if (error) throw new Error("Giriş məlumatı qeydə alınmadı");
-    return { ok: true };
+    const { data: blocked, error: banError } = await supabaseAdmin.rpc("game_entry_blocked", {
+      _user: context.userId, _device: data.deviceId,
+      _ip: trustedClientIp(headers),
+    });
+    if (banError) throw new Error("Giriş yoxlanılmadı");
+    return { ok: !blocked, blocked: !!blocked };
   });
 
 export const readPlayerAccess = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])

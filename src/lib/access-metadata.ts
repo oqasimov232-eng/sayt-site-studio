@@ -2,6 +2,17 @@ import { z } from "zod";
 
 export const accessInput = z.object({ deviceId: z.string().uuid() });
 
+// Browser identifiers are resettable signals, never authentication credentials.
+export function getGameDeviceId(): string {
+  try {
+    const saved = window.localStorage.getItem("clan-device-id");
+    if (saved && accessInput.safeParse({ deviceId: saved }).success) return saved;
+    const id = window.crypto.randomUUID();
+    window.localStorage.setItem("clan-device-id", id);
+    return id;
+  } catch { return window.crypto.randomUUID(); }
+}
+
 export function trustedClientIp(headers: Headers): string | null {
   // Cloudflare overwrites this header at the edge; never trust forwarded-for.
   if (!headers.get("cf-ray")) return null;
