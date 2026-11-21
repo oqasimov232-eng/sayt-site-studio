@@ -12,7 +12,7 @@ export const readDragon = createServerFn({ method: "POST" }).middleware([require
   });
 
 export const dragonAction = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ action: z.enum(["create", "join", "shoot", "leave", "chat", "invite", "box"]), group: z.string().uuid().optional(), name: z.string().trim().min(1).max(40).optional(), direction: z.number().int().min(0).max(3).optional(), version: z.number().int().min(0).optional(), body: z.string().trim().min(1).max(500).optional(), target: z.string().uuid().optional(), box: z.number().int().min(1).max(5).optional() }))
+  .inputValidator(z.object({ action: z.enum(["create", "join", "shoot", "leave", "chat", "invite", "box", "accept", "decline"]), group: z.string().uuid().optional(), name: z.string().trim().min(1).max(40).optional(), direction: z.number().int().min(0).max(3).optional(), version: z.number().int().min(0).optional(), body: z.string().trim().min(1).max(500).optional(), target: z.string().uuid().optional(), box: z.number().int().min(1).max(5).optional() }))
   .handler(async ({ data, context }) => {
     const { data: result, error } = await context.supabase.rpc("dragon_action", { _action: data.action,
       ...(data.group ? { _group: data.group } : {}), ...(data.name ? { _name: data.name } : {}),

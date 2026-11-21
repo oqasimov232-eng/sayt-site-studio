@@ -1,6 +1,6 @@
 export const ZOMBIE_JOIN_SECONDS = 180;
 export const ZOMBIE_HIT_SECONDS = 180;
-export const ZOMBIE_WIN_POINTS = 100;
+export const ZOMBIE_WIN_POINTS = 130;
 export const zombieBoxes = [
   { number: 1, cost: 3000, kind: "item", percent: null, reward: "Səviyyənizə uyğun əşya" },
   { number: 2, cost: 5000, kind: "potion", percent: 10, reward: "10%-lik vaxtlı məcun: Can, Zərbə və ya Müdafiə" },

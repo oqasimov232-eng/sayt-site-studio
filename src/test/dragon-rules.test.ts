@@ -21,6 +21,7 @@ describe("Dragon Castle", () => {
   it("keeps points: 5000 damage opens both 3000 and 5000 boxes", () => { expect(dragonCanOpenBox(5000,1,0,[2])).toBe(true); expect(dragonCanOpenBox(5000,2,0,[1])).toBe(true); });
   it("opens each box only once", () => expect(dragonCanOpenBox(70000,1,0,[1])).toBe(false));
   it("keeps boxes closed while the dragon lives", () => expect(dragonCanOpenBox(70000,5,1,[])).toBe(false));
+  it("allows profile visits without allowing the menu", () => { expect(dragonAllowsPath("g", "/warrior")).toBe(true); expect(dragonAllowsPath("g", "/game")).toBe(false); expect(dragonAllowsPath("g", "/castles/dragon/room/other")).toBe(false); });
   it("allows only own group pages", () => { expect(dragonAllowsPath("g","/castles/dragon/room/g/rewards")).toBe(true); expect(dragonAllowsPath("g","/bag")).toBe(false); });
   it("keeps health between zero and 100", () => { expect(dragonHealthPercent(250000,500000)).toBe(50); expect(dragonHealthPercent(-200,2000)).toBe(0); expect(dragonHealthPercent(2100,2000)).toBe(100); });
 });

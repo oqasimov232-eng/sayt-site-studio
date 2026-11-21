@@ -675,6 +675,55 @@ export type Database = {
           },
         ]
       }
+      dragon_invites: {
+        Row: {
+          created_at: string
+          group_id: string
+          id: string
+          recipient_id: string
+          sender_id: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          group_id: string
+          id?: string
+          recipient_id: string
+          sender_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          group_id?: string
+          id?: string
+          recipient_id?: string
+          sender_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dragon_invites_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "dragon_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dragon_invites_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dragon_invites_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       dragon_members: {
         Row: {
           active: boolean
@@ -2486,6 +2535,7 @@ export type Database = {
         Row: {
           body: string
           created_at: string
+          event_kind: string
           friend_from: string | null
           id: string
           is_read: boolean
@@ -2494,6 +2544,7 @@ export type Database = {
         Insert: {
           body: string
           created_at?: string
+          event_kind?: string
           friend_from?: string | null
           id?: string
           is_read?: boolean
@@ -2502,6 +2553,7 @@ export type Database = {
         Update: {
           body?: string
           created_at?: string
+          event_kind?: string
           friend_from?: string | null
           id?: string
           is_read?: boolean
@@ -2877,6 +2929,10 @@ export type Database = {
         Returns: undefined
       }
       clear_my_mail: { Args: never; Returns: undefined }
+      combat_invites_read: {
+        Args: { _kind: string; _room?: string }
+        Returns: Json
+      }
       communication_ban_message: {
         Args: { _scope: string; _user: string }
         Returns: string
@@ -3082,6 +3138,10 @@ export type Database = {
       shield_status: { Args: { _target: string }; Returns: Json }
       start_mob_battle: {
         Args: { _any_level?: boolean; _mob: string }
+        Returns: string
+      }
+      system_notice_kind: {
+        Args: { _body: string; _friend: string }
         Returns: string
       }
       unequip_item: { Args: { _id: string }; Returns: undefined }

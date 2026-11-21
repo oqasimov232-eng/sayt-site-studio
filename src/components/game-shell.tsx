@@ -17,9 +17,10 @@ import { usePvpNotices } from "./pvp-access-guard";
 import { useGroupNotices } from "./group-access-guard";
 import { bakuClock } from "@/lib/game-time";
 import { LanguageSwitch, useT } from "@/lib/i18n";
+import { DragonInvitations } from "./dragon-invitations";
 import { activityKey } from "@/lib/player-activity";
 
-export function GameShell({ userId, children, locked = false, bare = false }: { userId: string; children: ReactNode; locked?: boolean; bare?: boolean }) {
+export function GameShell({ userId, children, locked = false, bare = false, dragonReturn = null }: { dragonReturn?: string | null; userId: string; children: ReactNode; locked?: boolean; bare?: boolean }) {
   const { data: p } = useSuspenseQuery(profileQuery(userId));
   const { data: unread = 0 } = useQuery(systemUnreadQuery(userId));
   const { data: mailUnread = 0 } = useQuery(mailUnreadQuery(userId));
@@ -27,7 +28,7 @@ export function GameShell({ userId, children, locked = false, bare = false }: { 
   const navigate = useNavigate();
   const departure = useZombieDeparture();
   const t = useT();
-  const pvpNotices = usePvpNotices(); const groupNotices = useGroupNotices(); const notices = <>{pvpNotices}{groupNotices}</>;
+  const pvpNotices = usePvpNotices(); const groupNotices = useGroupNotices(); const notices = <>{pvpNotices}{groupNotices}<DragonInvitations userId={userId} /></>;
   const { data: serverTime } = useQuery<number>({ queryKey: ["game-heartbeat", userId], enabled: false });
   useEffect(() => {
     if (serverTime === undefined) return;
@@ -44,7 +45,8 @@ export function GameShell({ userId, children, locked = false, bare = false }: { 
     <div className="game-exp"><span>{levelPercent(p.level, p.exp)}%</span><progress aria-label="Təcrübə" value={levelPercent(p.level, p.exp)} max={100} /></div></>}
     {bare && notices}
     {children}
-    {!locked && !bare && <footer className="game-footer">
+    {dragonReturn && <GameRow><Link to="/castles/dragon/room/$id" params={{ id: dragonReturn }}>Qalaya qayıt</Link></GameRow>}
+    {!locked && !bare && !dragonReturn && <footer className="game-footer">
       <nav aria-label="Oyun keçidləri" className="game-footer-nav"><Link to="/game">{t("[Menu]")}</Link><Link to="/search" search={{}}>{t("[Axtarış]")}</Link><Link to="/forum" search={{}}>{t("[Forum]")}</Link><Link to="/settings" search={{}}>{t("[Qurğular]")}</Link></nav>
       <div className="game-footer-clock">◷ {time}</div>
       <Button variant="ghost" className="game-exit" onClick={async () => { if (!await departure()) return; await supabase.rpc("player_offline"); await supabase.auth.signOut(); localStorage.removeItem(activityKey(userId)); await navigate({ to: "/" }); }}>{t("Çıxış")} ({p.login})</Button>

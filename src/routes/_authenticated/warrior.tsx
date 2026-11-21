@@ -39,6 +39,7 @@ export const Route = createFileRoute("/_authenticated/warrior")({
 });
 function Warrior() {
   const { user } = Route.useRouteContext(); const { id } = Route.useSearch(); const target = id ?? user.id;
+  const { data: dragonGroup } = useQuery<string | null>({ queryKey: ["dragon-access", user.id], enabled: false });
   const { data: membership } = useQuery(membershipQuery(target));
   const { data: base } = useSuspenseQuery(profileQuery(target)); const { data: owned } = useSuspenseQuery(ownedItemsQuery(target));
   const { data: caller } = useSuspenseQuery(profileQuery(user.id));
@@ -57,7 +58,7 @@ function Warrior() {
    const pct = equippedPct(worn);
    const stats = [ [si.udar, "Zerbe", `${p.damage_min} - ${p.damage_max}`, "game-damage", boost("damage")], [si.can, "Can", p.hp, "game-health", boost("hp")], [si.zashita, "Mudafie", p.defense, "game-stat", boost("defense")], [si.krit, "Krit", p.crit, "game-stat", pct.crit], [si.antikrit, "Anti Krit", p.anti_crit, "game-stat", pct.anti_crit], [si.uvorot, "Uvorot", p.dodge, "game-stat", pct.dodge], [si.antiuvorot, "Anti Uvorot", p.anti_dodge, "game-stat", pct.anti_dodge] ];
    const potionName: Record<string, [string, string]> = { hp: ["Can Mecunu", "potion-hp"], defense: ["Mudafie Mecunu", "potion-defense"], damage: ["Zerbe Mecunu", "potion-damage"] };
-  return <GameShell userId={user.id}>
+  return <GameShell userId={user.id} dragonReturn={dragonGroup ?? null}>
     <div className="game-character"><div>{icons(["helmet", "armor", "sword", "ring"])}</div><CharacterFigure avatar={avatar?.image_url} layers={worn.map(o => ({ key: o.id, ...o.item }))} /><div>{icons(["amulet", "belt", "gloves", "boots"])}</div></div>
     <div className="game-warrior-name"><PlayerName player={base} />{target !== user.id && <Link to="/mail/$id" params={{ id: target }} className="mail-icon-link"><img src={sendIcon.url} alt="" width={20} height={17} />Mesaj</Link>}</div>
     <div className="game-section-title">⭐ Esas Melumatlar</div>
@@ -76,10 +77,10 @@ function Warrior() {
     {gifts.length > 0 && <div className="profile-gift-images">{gifts.map(g => <Link key={g.id} to="/player-gifts/$id" params={{ id: target }} aria-label="Hədiyyələr"><img src={g.image_url} alt="Hədiyyə" width={40} height={40} /></Link>)}</div>}
     <div className="game-equipment-list game-inset">{itemSlots.map(e => { const o = inSlot(e.slot); if (!o) return null; return <div key={e.slot}><strong>•{e.label}: </strong><><Link to="/item/$id" params={{ id: o.item.id }} search={target === user.id ? { own: o.id } : { own: o.id, from: target }} className={`game-item-name ${rarityText(o.rarity)}`}>{o.item.name} [{o.item.level}]</Link> {target === user.id && <Button disabled={busy === o.id} variant="ghost" className="game-text-link" onClick={async () => { setBusy(o.id); setError(""); const { error: err } = await supabase.rpc("unequip_item", { _id: o.id }); if (err) setError(err.message); else await cache.invalidateQueries({ queryKey: ["owned", target] }); setBusy(""); }}>[Çıxart]</Button>}</></div>; })}</div>
     {error && <p role="alert" className="wap-error">{error}</p>}
-    <div className="wap-divider" /><GameRow icon={a.bag}><Link to="/bag">Menim çantam</Link></GameRow><div className="wap-divider" />
+    {!dragonGroup && <><div className="wap-divider" /><GameRow icon={a.bag}><Link to="/bag">Menim çantam</Link></GameRow><div className="wap-divider" /></>}
     <div className="game-inset game-profile-lines"><div>🔰Rank: <span className="game-stat">{base.rank_points}</span></div><div>⬆️ Qelebeler: <span className="game-stat">{p.wins}</span></div><div>⬇️ Meglubiyyetler: <span className="game-stat">{p.losses}</span></div><div>↪️ Heç-heçeler: <span className="game-stat">{p.draws}</span></div><div>❌ Cemi döyüşler: <span className="game-stat">{p.wins + p.losses + p.draws}</span></div></div>
     <div className="wap-divider" /><div className="game-inset game-profile-lines"><ActivityLines pres={pres} createdAt={base.created_at} /></div>
-    <div className="game-profile-bottom"><GameRow icon={a.online}><Link to="/online">Online döyüşçüler</Link></GameRow></div>
+    {!dragonGroup && <div className="game-profile-bottom"><GameRow icon={a.online}><Link to="/online">Online döyüşçüler</Link></GameRow></div>}
   </GameShell>;
 }
 const fmt = (iso: string) => new Date(iso).toLocaleString("az-AZ", { timeZone: "Asia/Baku", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });

@@ -14,6 +14,8 @@ import { ownedConsumablesQuery, potionEffectsQuery } from "@/lib/consumables-dat
 import { consumePotion } from "@/lib/consumables.functions";
 import { useServerFn } from "@tanstack/react-start";
 import { canDrink } from "@/lib/consumable-rules";
+import { GamePagination } from "@/components/game-pagination";
+import { BAG_PAGE_SIZE, newestFirst, paginate } from "@/lib/list-rules";
 import { RarityIcon } from "@/components/rarity-icon";
 
 export const Route = createFileRoute("/_authenticated/bag")({
@@ -24,13 +26,17 @@ function Bag() {
   const { capacity: bagCapacity } = useBagUpgrade(user.id);
   const initial = Route.useSearch().view;
   const [view, setViewState] = useState<"menu" | "items" | "potions">(initial ?? "menu");
+  const [page, setPage] = useState(1);
   const navBag = useNavigate();
-  const setView = (v: "menu" | "items" | "potions") => { setViewState(v); navBag({ to: "/bag", search: v === "menu" ? {} : { view: v }, replace: true }); };
+  const setView = (v: "menu" | "items" | "potions") => { setPage(1); setViewState(v); navBag({ to: "/bag", search: v === "menu" ? {} : { view: v }, replace: true }); };
   const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(""); const [sell, setSell] = useState<(typeof data)[number] | null>(null);
   const { data: consumables } = useSuspenseQuery(ownedConsumablesQuery(user.id)); const { data: effects } = useSuspenseQuery(potionEffectsQuery(user.id)); const drink = useServerFn(consumePotion);
   const [sellStone, setSellStone] = useState<(typeof consumables)[number] | null>(null);
   const stones = consumables.filter(c => c.kind === "stone"); const potions = consumables.filter(c => c.kind === "potion");
   const bag = data.filter((o) => !o.equipped);
+  const combined = newestFirst([...bag.map(item => ({ ...item, type: "item" as const })), ...stones.map(item => ({ ...item, type: "stone" as const }))]);
+  const itemPage = paginate(combined, page, BAG_PAGE_SIZE);
+  const potionPage = paginate(potions, page, BAG_PAGE_SIZE);
   async function act(fn: "equip_item" | "sell_item", id: string, ok: string) {
     setBusy(id);
     const { error } = await supabase.rpc(fn, { _id: id });
@@ -45,7 +51,7 @@ function Bag() {
     <GameRow><Link to="/warrior" search={{}}>Menim döyüşçüm</Link></GameRow>
   </div>;
   if (msg) return <GameShell userId={user.id}>
-    <div role="status" className="game-flash-ok">{msg.split("\n").map((line, i) => <div key={i}>✔ {line}</div>)}</div>
+    <div role="status" className="game-flash-ok">{msg.split("\n").map((line, i) => <div key={i} className={i > 0 ? "wap-error" : undefined}>✔ {line}</div>)}</div>
     <Button className="wap-btn" onClick={() => setMsg("")}>Geri</Button>
     {footer}
   </GameShell>;
@@ -70,11 +76,11 @@ function Bag() {
     </div>
     {footer}
   </GameShell>;
-  if (view === "potions") return <GameShell userId={user.id}><div className="wap-title">Məcunlar</div>{potions.length === 0 && <p className="game-item-block">Məcun yoxdur.</p>}{potions.map(c => <div className="game-bag-box" key={c.id}>{c.item?.icon_url && <img src={c.item.icon_url} alt="" />}<div><Link className="bonus-link" to="/consumable/$id" params={{ id: c.consumable_id }} search={{ own: c.id }}>{c.item?.name}</Link><div><Button variant="ghost" className="game-text-link bonus-link" disabled={!!busy || !canDrink(c.item?.potion_stat ?? "", effects, Date.now())} onClick={async () => { if (busy) return; setBusy(c.id); try { await drink({ data: { id: c.id } }); await Promise.all([cache.invalidateQueries({ queryKey: ["consumables-owned", user.id] }), cache.invalidateQueries({ queryKey: ["potion-effects", user.id] })]); setMsg("Məcun içildi. Təsir müddəti: 3 saat."); } catch (e) { toast(e instanceof Error ? e.message : "Məcun içilmədi"); } finally { setBusy(""); } }}>İç</Button>{" | "}<Link className="game-text-link" to="/auction-sell" search={{ kind: "consumable", id: c.id }}>Auksiona çıxart</Link></div></div></div>)}{footer}</GameShell>;
+  if (view === "potions") return <GameShell userId={user.id}><div className="wap-title">Məcunlar</div>{potions.length === 0 && <p className="game-item-block">Məcun yoxdur.</p>}{potionPage.rows.map(c => <div className="game-bag-box" key={c.id}>{c.item?.icon_url && <img src={c.item.icon_url} alt="" />}<div><Link className="bonus-link" to="/consumable/$id" params={{ id: c.consumable_id }} search={{ own: c.id }}>{c.item?.name}</Link><div><Button variant="ghost" className="game-text-link bonus-link" disabled={!!busy || !canDrink(c.item?.potion_stat ?? "", effects, Date.now())} onClick={async () => { if (busy) return; setBusy(c.id); try { await drink({ data: { id: c.id } }); await Promise.all([cache.invalidateQueries({ queryKey: ["consumables-owned", user.id] }), cache.invalidateQueries({ queryKey: ["potion-effects", user.id] })]); setMsg("Məcun içildi. Təsir müddəti: 3 saat."); } catch (e) { toast(e instanceof Error ? e.message : "Məcun içilmədi"); } finally { setBusy(""); } }}>İç</Button>{" | "}<Link className="game-text-link" to="/auction-sell" search={{ kind: "consumable", id: c.id }}>Auksiona çıxart</Link></div></div></div>)}<GamePagination page={potionPage.page} pages={potionPage.pages} onChange={setPage} />{footer}</GameShell>;
   return <GameShell userId={user.id}>
     <div>Eşyaların sayı: ({bag.length + stones.length}) | Qutunun tutumu: ({bagCapacity})</div>
     {bag.length + stones.length === 0 && <p className="game-inset">Çanta boşdur. <Link to="/shop">Merkez dükan</Link></p>}
-    {bag.map((o) => <div className="game-bag-box" key={o.id}>
+    {itemPage.rows.map(entry => { if (entry.type === "stone") { const c = entry; return <div className="game-bag-box" key={c.id}>{c.item?.icon_url && <img src={c.item.icon_url} alt="" />}<div><Link className="game-item-name" to="/consumable/$id" params={{ id: c.consumable_id }} search={{ own: c.id }}>{c.item?.name}</Link><div><Button variant="ghost" className="game-text-link" onClick={() => setSellStone(c)}>Sat</Button>{" | "}<Link className="game-text-link" to="/auction-sell" search={{ kind: "consumable", id: c.id }}>Auksiona çıxart</Link></div></div></div>; } const o = entry; return <div className="game-bag-box" key={o.id}>
       {o.item.icon_url ? <span className={`rarity-frame ${rarityClass(o.rarity)}`}><RarityIcon src={o.item.icon_url} rarity={o.rarity} alt="" /></span> : null}
       <div>
         <Link to="/item/$id" params={{ id: o.item.id }} search={{ own: o.id }} className={`game-item-name ${rarityText(o.rarity)}`}>{o.item.name}{enhancementLabel(o.enhancement_pct)}</Link>
@@ -84,8 +90,8 @@ function Bag() {
         </div>
         {!o.bound_to && <Link className="game-text-link" to="/auction-sell" search={{ kind: "item", id: o.id }}>Auksiona çixart</Link>}
       </div>
-    </div>)}
-    {stones.map(c => <div className="game-bag-box" key={c.id}>{c.item?.icon_url && <img src={c.item.icon_url} alt="" />}<div><Link className="game-item-name" to="/consumable/$id" params={{ id: c.consumable_id }} search={{ own: c.id }}>{c.item?.name}</Link><div><Button variant="ghost" className="game-text-link" onClick={() => setSellStone(c)}>Sat</Button>{" | "}<Link className="game-text-link" to="/auction-sell" search={{ kind: "consumable", id: c.id }}>Auksiona çıxart</Link></div></div></div>)}
+    </div>; })}
+    <GamePagination page={itemPage.page} pages={itemPage.pages} onChange={setPage} />
     {footer}
   </GameShell>;
 }

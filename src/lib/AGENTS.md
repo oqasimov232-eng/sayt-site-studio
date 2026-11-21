@@ -1,1 +1,6 @@
 - Image-bearing catalog queries (avatars, emblems, clan badges, smileys, visual products) use long staleTime and no polling because their rows hold data-URL images and polling them saturated the small database instance.
+- Shared list helpers page chat at the database boundary and date-sort combined inventory before paging, so stones never trail an unbounded equipment list.
+- Intent preloading stays disabled and progress follows actual router navigation, so scrolling over links never starts speculative requests.
+- Combat invitations use caller-scoped SQL with persistent pending/accepted/declined status and shared single-flight controls, so only refusal permits re-inviting.
+- System notifications are classified and filtered at insertion and read; combat invitations use separate consent notices and moderation retains its audit tables, so suppressing notifications cannot bypass enforcement.
+- VIP leaderboard contributions derive from one-time expedition claim records on the Baku claim day, so display totals never re-award wins or manufacture battles.

@@ -5,6 +5,8 @@ import { useRef, useState } from "react";
 import { GameShell, GameRow } from "./game-shell";
 import { Button } from "./ui/button";
 import { PlayerName } from "./player-name";
+import { CombatInviteButton } from "./combat-invite-button";
+import { combatInvitesQuery } from "@/lib/combat-invites";
 import { dragonQuery } from "@/lib/dragon-data";
 import { dragonAction } from "@/lib/dragon.functions";
 import { applyDragonSnapshot } from "@/lib/dragon-refresh";
@@ -28,8 +30,9 @@ export function DragonCastle({ userId, mode, groupId }: { userId: string; mode: 
   const [name,setName] = useState(""); const [body,setBody] = useState(""); const [direction,setDirection] = useState(0);
   const [leaving,setLeaving] = useState(false); const [shown,setShown] = useState<number|null>(null);
   const { data: online = [] } = useQuery({ ...onlineQuery, enabled: mode === "invite" });
+  const { data: sentInvites = [] } = useQuery({ ...combatInvitesQuery(userId, "dragon", groupId), enabled: mode === "invite" && !!groupId });
   async function run(input: Parameters<typeof action>[0]["data"]) {
-    if (inFlight.current) return; inFlight.current = true; setBusy(true); setMessage("");
+    if (inFlight.current) return false; inFlight.current = true; setBusy(true); setMessage("");
     try {
       if (input.action === "shoot") await cache.cancelQueries({ queryKey: ["dragon", userId] });
       const result = await action({ data: input });
@@ -43,15 +46,18 @@ export function DragonCastle({ userId, mode, groupId }: { userId: string; mode: 
       if (input.action === "create" || input.action === "join" || input.action === "leave") void cache.invalidateQueries({ queryKey: ["dragon-access"] });
       if (result.group) await navigate({ to: "/castles/dragon/room/$id", params: { id: result.group } });
       if (input.action === "leave") { setLeaving(false); await navigate({ to: "/castles/dragon" }); }
+      if (input.action === "invite") void cache.invalidateQueries({ queryKey: ["combat-invites", userId] });
+      return !result.message?.includes("vaxtı bitib");
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Yenidən cəhd edin.");
       if (input.action === "shoot" && input.group) void cache.invalidateQueries({ queryKey: ["dragon", userId, input.group], exact: true }).catch(() => {});
+      return false;
     }
     finally { inFlight.current = false; setBusy(false); }
   }
   return <GameShell userId={userId}><section className="dragon-castle">
     <h1 className="wap-title">Dragon Castle</h1>
-    <p className="dragon-about">Qala Bakı vaxtı ilə 21:00–23:00 açıqdır. Giriş və döyüş saat 23:00-da bağlanır.</p>
+    {(mode === "entry" || mode === "rewards") && <p className="dragon-about">Qala Bakı vaxtı ilə 21:00–23:00 açıqdır. Giriş və döyüş saat 23:00-da bağlanır.</p>}
     {message && <p className="game-flash" role="status">{message}</p>}
     {mode === "entry" && <>
       <div className="dragon-about"><b>Haqqında:</b> Əjdahaya qarşı maksimum 10 nəfərlik qrupla döyüşün. Hər oyunçu 2000 canla başlayır. Əşyalar və şəxsi parametrlər bu döyüşə təsir etmir. Düzgün mövqedən ox atın; səhv seçim 200 can aparır.</div>
@@ -75,7 +81,7 @@ export function DragonCastle({ userId, mode, groupId }: { userId: string; mode: 
         <GameRow><Button variant="ghost" className="game-text-link" disabled={busy} onClick={() => cache.refetchQueries({ queryKey: ["dragon",userId] })}>Səhifəni Yenilə</Button></GameRow>
         <GameRow><Link to="/castles/dragon/room/$id/rewards" params={{ id: group.id }}>Hədiyyələr</Link></GameRow>
         {own.active && <GameRow><Link to="/castles/dragon/room/$id/invite" params={{ id: group.id }}>Döyüşçü çağır</Link></GameRow>}
-        <h2 className="wap-title">Qrupda Olanlar</h2><div className="zombie-members">{members.map(m => <div key={m.id}><PlayerName player={m} /> ({m.damage}){!m.active && " — Döyüşü bitib"}</div>)}</div>
+        <h2 className="wap-title">Qrupda Olanlar</h2><div className="zombie-members">{members.map(m => <div key={m.id}><Link to="/warrior" search={{ id: m.id }}><PlayerName player={m} /></Link> ({m.damage}){!m.active && " — Döyüşü bitib"}</div>)}</div>
         {own.active && <form className="game-chat-form zombie-chat-form" onSubmit={e => { e.preventDefault(); void run({ action: "chat",group:group.id,body }); }}><input aria-label="Qrup söhbəti" maxLength={500} value={body} onChange={e => setBody(e.target.value)} /><Button variant="wap" disabled={busy || !body.trim()}>Göndər</Button></form>}
         <div className="game-chat-messages">{data.chat.map(c => <div key={c.id}><PlayerName player={{ id:c.user_id,login:c.login,level:c.level,side:c.side }} /> » <span className="zombie-chat-body">{c.body}</span></div>)}</div>
         {own.active && (leaving ? <div className="dragon-leave" role="alert"><p>Qrupu tərk etmək istəyirsiniz?</p><Button variant="wap" disabled={busy} onClick={() => run({ action:"leave",group:group.id })}>Hə</Button><Button variant="wap" disabled={busy} onClick={() => setLeaving(false)}>Yox</Button></div> : <GameRow><Button variant="ghost" className="game-text-link" onClick={() => setLeaving(true)}>Qrupu tərk et</Button></GameRow>)}
@@ -90,7 +96,7 @@ export function DragonCastle({ userId, mode, groupId }: { userId: string; mode: 
         <p className="dragon-about">Zərbə xalı silinmir: hər qutu bir dəfə açılır.</p>
         {data.rewards.length > 0 && <><h2 className="wap-title">Aldığım hədiyyələr</h2>{data.rewards.map((r,i) => <GameRow key={`${r.created_at}-${i}`}>{r.box}-ci qutu: {r.reward_name}</GameRow>)}</>}
       </>}
-      {mode === "invite" && <div className="zombie-invite-list">{online.filter(p => !members.some(m => m.id === p.user_id && m.active)).map(p => <div className="game-online-player" key={p.user_id}><PlayerName player={p.profiles} /><Button variant="ghost" className="game-text-link" disabled={busy || !own.active} onClick={() => run({ action:"invite",group:group.id,target:p.user_id })}>[Çağır]</Button></div>)}{online.length === 0 && <p>Onlayn oyunçu yoxdur.</p>}</div>}
+      {mode === "invite" && <div className="zombie-invite-list">{online.filter(p => !members.some(m => m.id === p.user_id && m.active)).map(p => <div className="game-online-player" key={p.user_id}><PlayerName player={p.profiles} /><CombatInviteButton status={sentInvites.find(i => i.recipient_id === p.user_id)?.status} disabled={!own.active} onInvite={() => run({ action:"invite",group:group.id,target:p.user_id })} /></div>)}{online.length === 0 && <p>Onlayn oyunçu yoxdur.</p>}</div>}
       {mode !== "room" && <GameRow><Link to="/castles/dragon/room/$id" params={{ id:group.id }}>Dragon Castle — Qrupa qayıt</Link></GameRow>}
     </>)}
     {mode !== "entry" && <GameRow><Link to="/castles/dragon">Dragon Castle</Link></GameRow>}

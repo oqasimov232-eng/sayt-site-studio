@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { activityTime, rankingKinds, rankings, rankingValue } from "@/lib/ranking-rules";
 
 describe("real leaderboard rules", () => {
-  it("includes only the six requested metrics", () => {
-    expect(rankingKinds).toEqual(["wins", "rank", "gold", "mobs", "active", "brilliant"]);
+  it("includes the requested metrics with enemies directly before mobs", () => {
+    expect(rankingKinds).toEqual(["wins", "rank", "gold", "enemies", "mobs", "active", "brilliant"]);
   });
   it("limits victories to 30 players", () => expect(rankings.wins.limit).toBe(30));
   it("limits the other rankings to 20 players", () => {

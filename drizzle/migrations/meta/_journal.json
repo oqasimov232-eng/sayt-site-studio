@@ -722,6 +722,13 @@
       "when": 1795291354422,
       "tag": "0102_drop_redundant_mob_battle_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 103,
+      "version": "7",
+      "when": 1795294393320,
+      "tag": "0103_game_lists_invites_rewards",
+      "breakpoints": true
     }
   ]
 }

@@ -3,7 +3,7 @@ import { zombieBoxes, zombieCanBuy, zombieSeconds, ZOMBIE_JOIN_SECONDS, ZOMBIE_H
 describe("Zombie Castle rules", () => {
   it("allows 180 seconds for joining", () => expect(ZOMBIE_JOIN_SECONDS).toBe(180));
   it("allows 180 seconds for each hit", () => expect(ZOMBIE_HIT_SECONDS).toBe(180));
-  it("awards 100 points per win", () => expect(ZOMBIE_WIN_POINTS).toBe(100));
+  it("awards 130 points per win", () => expect(ZOMBIE_WIN_POINTS).toBe(130));
   it("requires 3000 points for an item", () => expect(zombieBoxes[0]).toMatchObject({ cost: 3000, kind: "item" }));
   it("requires 5000 for one 10% potion", () => expect(zombieBoxes[1]).toMatchObject({ cost: 5000, kind: "potion", percent: 10 }));
   it("requires 10000 for one 20% potion", () => expect(zombieBoxes[2]).toMatchObject({ cost: 10000, kind: "potion", percent: 20 }));

@@ -26,6 +26,12 @@ beforeAll(async () => {
   if (start < 0) throw new Error("Missing Dragon action fixture");
   await db.exec(previous.slice(start));
   await db.exec(readFileSync("drizzle/migrations/0101_dragon_immediate_versioned_shots.sql", "utf8"));
+  const updates = readFileSync("drizzle/migrations/0103_game_lists_invites_rewards.sql", "utf8");
+  await db.exec(updates.slice(updates.indexOf("CREATE TABLE public.dragon_invites"), updates.indexOf("ALTER TABLE public.system_messages")));
+  const dragonPatch = updates.indexOf(" SELECT pg_get_functiondef('public.dragon_action");
+  const patchEnd = updates.indexOf("END $migration$;", dragonPatch);
+  await db.exec(`DO $migration$ DECLARE def text; changed text; BEGIN ${updates.slice(dragonPatch, patchEnd)} END $migration$;`);
+  await db.exec("CREATE TABLE player_consumables(user_id uuid,consumable_id uuid,kind text);");
 }, 30000);
 
 beforeEach(async () => {
@@ -63,4 +69,31 @@ it("returns the wrong-position health loss in the same response", async () => {
 it("denies anonymous shots", async () => {
   await db.exec("SELECT set_config('test.user','',false)");
   await expect(db.query("SELECT dragon_action('shoot',_group=>$1,_direction=>0,_version=>0)", [group])).rejects.toThrow("Giriş tələb olunur");
+});
+
+it("keeps one pending Dragon invitation until the recipient refuses it", async () => {
+  const target = "10000000-0000-4000-8000-000000000002";
+  await db.exec(`INSERT INTO profiles VALUES('${target}','Recipient',5,'vampir');`);
+  await db.query("SELECT dragon_action('invite',_group=>$1,_target=>$2)", [group, target]);
+  const first = (await db.query("SELECT id,created_at,status FROM dragon_invites")).rows;
+  await db.query("SELECT dragon_action('invite',_group=>$1,_target=>$2)", [group, target]);
+  expect((await db.query("SELECT id,created_at,status FROM dragon_invites")).rows).toEqual(first);
+  await db.exec(`SELECT set_config('test.user','${target}',false)`);
+  await db.query("SELECT dragon_action('decline',_group=>$1)", [group]);
+  expect((await db.query<{ status: string }>("SELECT status FROM dragon_invites")).rows[0]?.status).toBe("declined");
+  await db.exec(`SELECT set_config('test.user','${player}',false)`);
+  await db.query("SELECT dragon_action('invite',_group=>$1,_target=>$2)", [group, target]);
+  expect((await db.query<{ status: string }>("SELECT status FROM dragon_invites")).rows[0]?.status).toBe("pending");
+});
+
+it("excludes equipment from the 70000-damage box and gives a strong consumable", async () => {
+  await db.exec(`TRUNCATE game_items,game_consumables,player_consumables;
+    INSERT INTO game_items VALUES('30000000-0000-4000-8000-000000000001','Sword',5,100);
+    INSERT INTO game_consumables VALUES('30000000-0000-4000-8000-000000000002','Potion','potion',40);
+    UPDATE dragon_groups SET hp=0,status='won'; UPDATE dragon_members SET damage=70000,active=false;`);
+  const definition = (await db.query<{ definition: string }>("SELECT pg_get_functiondef('dragon_action(text,uuid,text,integer,integer,text,uuid,integer)'::regprocedure) definition")).rows[0]?.definition;
+  expect(definition).toContain("FROM game_items WHERE level=lvl AND _box<>5");
+  await db.query("SELECT dragon_action('box',_group=>$1,_box=>5)", [group]);
+  expect((await db.query<{ kind: string }>("SELECT kind FROM player_consumables")).rows[0]?.kind).toBe("potion");
+  await expect(db.query("SELECT dragon_action('box',_group=>$1,_box=>5)", [group])).rejects.toThrow("Bu qutunu artıq açmısınız");
 });

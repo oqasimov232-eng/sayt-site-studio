@@ -9,6 +9,8 @@ import { zombieQuery, zombieChatQuery } from "@/lib/zombie-data";
 import { zombieAction } from "@/lib/zombie.functions";
 import { zombieBoxes, zombieDifficulties, zombieSeconds } from "@/lib/zombie-rules";
 import { rememberZombieBattle, type ZombieAccess } from "@/lib/zombie-access";
+import { CombatInviteButton } from "./combat-invite-button";
+import { combatInvitesQuery } from "@/lib/combat-invites";
 import { onlineQuery } from "@/lib/game-data";
 import fence from "@/assets/zombie/fence.png.asset.json";
 import warrior from "@/assets/zombie/warrior.png.asset.json";
@@ -48,9 +50,10 @@ export function ZombieCastle({ userId, mode, roomId }: { userId: string; mode: M
   const arena = mode === "room" && room?.status === "active" && own?.active;
   const { data: chat = [] } = useQuery({ ...zombieChatQuery(room?.id ?? ""), enabled: !!room && !!own && (mode === "room") });
   const { data: online = [] } = useQuery({ ...onlineQuery, enabled: mode === "invite" });
+  const { data: sentInvites = [] } = useQuery({ ...combatInvitesQuery(userId, "zombie", roomId), enabled: mode === "invite" && !!roomId });
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer); }, []);
   async function run(input: Parameters<typeof action>[0]["data"]) {
-    if (busy) return;
+    if (busy) return false;
     setBusy(true); setMessage("");
     try {
       const result = await action({ data: input });
@@ -63,11 +66,13 @@ export function ZombieCastle({ userId, mode, roomId }: { userId: string; mode: M
         cache.setQueryData<ZombieAccess>(["zombie-access", userId], current => rememberZombieBattle(current, battleRoom, battle));
         void cache.invalidateQueries({ queryKey: ["zombie", userId] });
         await navigate({ to: "/battle/$id", params: { id: battle }, ignoreBlocker: true });
-        return;
+        return true;
       }
       await Promise.all([cache.invalidateQueries({ queryKey: ["zombie", userId] }), cache.invalidateQueries({ queryKey: ["zombie-chat"] })]);
       if (result.room && ["create", "join", "accept"].includes(input.action)) await navigate({ to: "/castles/zombie/room/$id", params: { id: result.room } });
-    } catch (e) { setMessage(e instanceof Error ? e.message : "Yenidən cəhd edin."); }
+      if (input.action === "invite") void cache.invalidateQueries({ queryKey: ["combat-invites", userId] });
+      return true;
+    } catch (e) { setMessage(e instanceof Error ? e.message : "Yenidən cəhd edin."); return false; }
     finally { setBusy(false); }
   }
   const chatForm = <><form className={`game-chat-form zombie-chat-form${arena ? " zombie-chat-centered" : ""}`} onSubmit={e => { e.preventDefault(); if (room) void run({ action: "chat", room: room.id, body }); }}><input aria-label="Qrup söhbəti" value={body} maxLength={500} onChange={e => setBody(e.target.value)} /><Button variant="wap" disabled={busy || !body.trim()}>Gönder</Button></form><div className="game-chat-messages zombie-chat-messages">{chat.map(c => <div key={c.id}><PlayerName player={c.profiles} /> <span className="zombie-chat-body">» {c.body}</span><Button variant="ghost" className="game-text-link" aria-label={`${c.profiles?.login} oyunçusuna yaz`} onClick={() => setBody(`${c.profiles?.login ?? ""}, `)}> [x]</Button></div>)}</div></>;
@@ -86,9 +91,9 @@ export function ZombieCastle({ userId, mode, roomId }: { userId: string; mode: M
       <label className="zombie-difficulty">Oyunun Gerginliyi:<select className="wap-select" value={difficulty} onChange={e => { const v = e.target.value; if (v === "weak" || v === "simple" || v === "strong") setDifficulty(v); }}>{zombieDifficulties.map(d => <option key={d.value} value={d.value}>{d.label}</option>)}</select></label>
       <Button variant="wap" disabled={busy}>Ok</Button>
     </form>}
-    {mode === "history" && <><div className="zombie-history-copy">Qrup yaradıldıqdan sonra 180 saniyə ərzində ikinci döyüşçü qoşulmasa otaq ləğv olunur. Hər qələbə 100 xal verir. Enerji olmadıqda döyüşmək mümkün deyil.</div>{data.rooms.filter(r => new Date(r.created_at).toLocaleDateString("en-CA", { timeZone: "Asia/Baku" }) === new Date(now).toLocaleDateString("en-CA", { timeZone: "Asia/Baku" })).map(r => <div className="zombie-group-row" key={r.id}>{r.name} ({r.status === "closed" ? "Bitib" : r.status === "active" ? "Döyüşdə" : "Gözləmə"})</div>)}</>}
+    {mode === "history" && <><div className="zombie-history-copy">Qrup yaradıldıqdan sonra 180 saniyə ərzində ikinci döyüşçü qoşulmasa otaq ləğv olunur. Hər qələbə 130 xal verir. Enerji olmadıqda döyüşmək mümkün deyil.</div>{data.rooms.filter(r => new Date(r.created_at).toLocaleDateString("en-CA", { timeZone: "Asia/Baku" }) === new Date(now).toLocaleDateString("en-CA", { timeZone: "Asia/Baku" })).map(r => <div className="zombie-group-row" key={r.id}>{r.name} ({r.status === "closed" ? "Bitib" : r.status === "active" ? "Döyüşdə" : "Gözləmə"})</div>)}</>}
     {(mode === "room" || mode === "info" || mode === "invite") && (!room ? <p className="game-flash">Otaq tapılmadı.</p> : <>
-      {mode === "invite" ? <div className="zombie-invite-list">{online.filter(p => p.user_id !== userId && !activeMembers.some(m => m.user_id === p.user_id)).map(p => <div className="game-online-player" key={p.user_id}><PlayerName player={p.profiles} /><Button variant="ghost" className="game-text-link" disabled={busy} onClick={() => run({ action: "invite", room: room.id, target: p.user_id })}> [Çağır]</Button></div>)}<Link to="/castles/zombie/room/$id" params={{ id: room.id }}>Geri</Link></div> : <>
+      {mode === "invite" ? <div className="zombie-invite-list">{online.filter(p => p.user_id !== userId && !activeMembers.some(m => m.user_id === p.user_id)).map(p => <div className="game-online-player" key={p.user_id}><PlayerName player={p.profiles} /><CombatInviteButton status={sentInvites.find(i => i.recipient_id === p.user_id)?.status} onInvite={() => run({ action: "invite", room: room.id, target: p.user_id })} /></div>)}<Link to="/castles/zombie/room/$id" params={{ id: room.id }}>Geri</Link></div> : <>
         {arena ? <>
           <div className="zombie-arena-heading"><div><b>Qalanın adı-</b>Zombie Castle</div><div>Zerbe atmaq üçün {zombieSeconds(own?.deadline ?? null, now)} san. vaxtınız var!</div><div>Etab:{room.stage} | Zombi:{room.remaining} | Xal:{own?.points ?? 0}</div><Link to="/castles/zombie/room/$id/info" params={{ id: room.id }}>Qrup melumatları</Link></div>
           <ZombieArena allies={activeMembers.length - 1} busy={busy} onAttack={() => run({ action: "attack", room: room.id })} />{chatForm}
