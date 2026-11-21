@@ -673,6 +673,13 @@
       "when": 1795159541025,
       "tag": "0095_medals_hidden_presence",
       "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "7",
+      "when": 1795234139195,
+      "tag": "0096_remove_global_pvp_lock_optimize_dragon_shoot",
+      "breakpoints": true
     }
   ]
 }
