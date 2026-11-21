@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { expect, it, vi } from "vitest";
-import { applyDragonSnapshot, dragonManualRefresh } from "../lib/dragon-refresh";
+import { applyDragonSnapshot, dragonBackgroundInterval, dragonManualRefresh } from "../lib/dragon-refresh";
 import type { DragonData } from "../lib/dragon-rules";
 
 const snapshot: DragonData = {
@@ -10,9 +10,19 @@ const snapshot: DragonData = {
 };
 
 it("disables automatic Dragon refresh by timer, window focus and reconnect", () => {
+  expect(dragonManualRefresh.staleTime).toBe(Infinity);
+  expect(dragonManualRefresh.refetchOnMount).toBe(false);
   expect(dragonManualRefresh.refetchInterval).toBe(false);
   expect(dragonManualRefresh.refetchOnWindowFocus).toBe(false);
   expect(dragonManualRefresh.refetchOnReconnect).toBe(false);
+});
+
+it("stops unrelated combat polling inside Dragon rooms without changing other pages", () => {
+  for (const interval of [3000, 5000, 10000, 15000, 30000]) {
+    expect(dragonBackgroundInterval("/castles/dragon/room/group", interval)).toBe(false);
+    expect(dragonBackgroundInterval("/castles/dragon/room/group/invite", interval)).toBe(false);
+    expect(dragonBackgroundInterval("/game", interval)).toBe(interval);
+  }
 });
 
 it("applies confirmed damage and next instruction without a second fetch or changing another player", async () => {

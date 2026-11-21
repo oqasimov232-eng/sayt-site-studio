@@ -8,6 +8,7 @@ import { zombieAllowsPath, type ZombieAccess } from "@/lib/zombie-access";
 import { AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription } from "./ui/alert-dialog";
 import { Button } from "./ui/button";
 import { navigationQuery } from "@/lib/navigation-query";
+import { dragonBackgroundInterval } from "@/lib/dragon-refresh";
 
 const Departure = createContext<() => Promise<boolean>>(async () => false);
 export const useZombieDeparture = () => useContext(Departure);
@@ -25,7 +26,7 @@ export function ZombieAccessGuard({ children }: { children: ReactNode }) {
     }, retry: false, staleTime: 60_000,
   });
   const options = { queryKey: ["zombie-access", user?.id], queryFn: () => read(), staleTime: 5000 };
-  const { data: access, isPending, error } = useQuery({ ...options, enabled: !!user, refetchInterval: (q) => (q.state.data ? 5000 : 30000), retry: 2 });
+  const { data: access, isPending, error } = useQuery({ ...options, enabled: !!user, refetchInterval: (q) => dragonBackgroundInterval(location.pathname, q.state.data ? 5000 : 30000), retry: 2 });
   const [prompt, setPrompt] = useState<ZombieAccess>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");

@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { groupAction } from "@/lib/group-battles.functions";
 import { navigationQuery } from "@/lib/navigation-query";
+import { dragonBackgroundInterval } from "@/lib/dragon-refresh";
 import { AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription } from "./ui/alert-dialog";
 import { Button } from "./ui/button";
 
@@ -21,7 +22,7 @@ export function GroupAccessGuard({ children }: { children: ReactNode }) {
   const act = useServerFn(groupAction);
   const { data: user } = useQuery({ queryKey: ["zombie-guard-session"], queryFn: async () => (await supabase.auth.getSession()).data.session?.user ?? null, retry: false, staleTime: 60_000 });
   const options = { queryKey: ["group-access", user?.id], queryFn: async () => { const { data, error } = await supabase.rpc("group_my_state" as never); if (error) throw error; return data as unknown as GroupState; }, staleTime: 3000 };
-  const { data } = useQuery({ ...options, enabled: !!user, refetchInterval: q => q.state.data?.room || q.state.data?.invites.length ? 5000 : 15000 });
+  const { data } = useQuery({ ...options, enabled: !!user, refetchInterval: q => dragonBackgroundInterval(location.pathname, q.state.data?.room || q.state.data?.invites.length ? 5000 : 15000) });
   const room = data?.room ?? null;
   const [prompt, setPrompt] = useState<string | null>(null); const [busy, setBusy] = useState(false); const [message, setMessage] = useState("");
   const resolve = useRef<((leave: boolean) => void) | null>(null); const showing = useRef(false);

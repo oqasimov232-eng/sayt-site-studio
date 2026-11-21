@@ -708,6 +708,13 @@
       "when": 1795284093566,
       "tag": "0100_dragon_closes_at_2300",
       "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "7",
+      "when": 1795285762463,
+      "tag": "0101_dragon_immediate_versioned_shots",
+      "breakpoints": true
     }
   ]
 }

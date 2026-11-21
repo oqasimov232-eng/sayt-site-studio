@@ -1,0 +1,66 @@
+import { PGlite } from "@electric-sql/pglite";
+import { readFileSync } from "node:fs";
+import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
+
+const db = new PGlite();
+const player = "10000000-0000-4000-8000-000000000001";
+const group = "20000000-0000-4000-8000-000000000001";
+
+beforeAll(async () => {
+  await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
+    CREATE SCHEMA auth;
+    CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT nullif(current_setting('test.user',true),'')::uuid $$;
+    CREATE TABLE profiles(id uuid PRIMARY KEY, login text, level integer, side text);
+    CREATE TABLE game_items(id uuid, name text, level integer, price_gold integer);
+    CREATE TABLE game_consumables(id uuid, name text, kind text, boost_pct integer);
+    CREATE FUNCTION guard_communication_ban() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$;
+    CREATE FUNCTION moderate_chat_insert() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$;
+    CREATE FUNCTION assert_game_access() RETURNS void LANGUAGE sql AS $$ SELECT $$;
+    CREATE FUNCTION dragon_expire_caller() RETURNS void LANGUAGE sql AS $$ SELECT $$;
+    CREATE FUNCTION dragon_entry_open(timestamptz) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
+    CREATE FUNCTION dragon_fight_open(timestamptz,integer,timestamptz) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;`);
+  const base = readFileSync("drizzle/migrations/0059_dragon_castle_always_open.sql", "utf8");
+  await db.exec(base.slice(0, base.indexOf("CREATE FUNCTION public.dragon_action")));
+  const previous = readFileSync("drizzle/migrations/0096_remove_global_pvp_lock_optimize_dragon_shoot.sql", "utf8");
+  const start = previous.indexOf("CREATE OR REPLACE FUNCTION public.dragon_action");
+  if (start < 0) throw new Error("Missing Dragon action fixture");
+  await db.exec(previous.slice(start));
+  await db.exec(readFileSync("drizzle/migrations/0101_dragon_immediate_versioned_shots.sql", "utf8"));
+}, 30000);
+
+beforeEach(async () => {
+  await db.exec(`TRUNCATE dragon_rewards,dragon_chat,dragon_members,dragon_groups,profiles CASCADE;
+    INSERT INTO profiles VALUES('${player}','Test',5,'insan');
+    INSERT INTO dragon_groups(id,name,leader_id) VALUES('${group}','Test','${player}');
+    INSERT INTO dragon_members(group_id,user_id,direction,last_shot) VALUES('${group}','${player}',0,clock_timestamp()+interval '1 minute');
+    SELECT set_config('test.user','${player}',false);`);
+});
+afterAll(async () => db.close());
+
+it("accepts a shot without waiting 800ms and returns its confirmed health and next version", async () => {
+  const result = await db.query<{ result: { snapshot: { group: { hp: number }; own: { damage: number; version: number } } } }>(
+    "SELECT dragon_action('shoot',_group=>$1,_direction=>0,_version=>0) result", [group]);
+  const snapshot = result.rows[0]?.result.snapshot;
+  expect(snapshot?.own.version).toBe(1);
+  expect(snapshot?.own.damage).toBeGreaterThanOrEqual(111);
+  expect(snapshot?.group.hp).toBe(500000 - (snapshot?.own.damage ?? 0));
+});
+
+it("rejects replayed instruction versions without awarding another hit", async () => {
+  await db.query("SELECT dragon_action('shoot',_group=>$1,_direction=>0,_version=>0)", [group]);
+  const before = await db.query("SELECT hp FROM dragon_groups");
+  await expect(db.query("SELECT dragon_action('shoot',_group=>$1,_direction=>0,_version=>0)", [group])).rejects.toThrow("Səhifəni yeniləyin");
+  expect((await db.query("SELECT hp FROM dragon_groups")).rows).toEqual(before.rows);
+});
+
+it("returns the wrong-position health loss in the same response", async () => {
+  const result = await db.query<{ result: { snapshot: { own: { hp: number; version: number; damage: number }; group: { hp: number } } } }>(
+    "SELECT dragon_action('shoot',_group=>$1,_direction=>1,_version=>0) result", [group]);
+  expect(result.rows[0]?.result.snapshot.own).toMatchObject({ hp: 1800, version: 1, damage: 0 });
+  expect(result.rows[0]?.result.snapshot.group.hp).toBe(500000);
+});
+
+it("denies anonymous shots", async () => {
+  await db.exec("SELECT set_config('test.user','',false)");
+  await expect(db.query("SELECT dragon_action('shoot',_group=>$1,_direction=>0,_version=>0)", [group])).rejects.toThrow("Giriş tələb olunur");
+});

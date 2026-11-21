@@ -1,4 +1,5 @@
 # Tasks
+- [x] Remove Dragon's fixed shot cooldown with caller-only replay lock and single-RPC snapshots; stop unrelated battle polls and room mount refreshes, retain navigation checks. 25 focused tests passed and live SQL verified; signed-in checks prohibited by user. Publication requested.
 - [x] Stop Dragon view auto-refresh and own-group membership polling; confirmed shot snapshots, manual refresh and fresh departure checks retained. Four focused tests passed, build OK; signed-in verification prohibited by the user.
 - [x] Reduce Dragon shot response/refetch waits using confirmed snapshots, cancel stale polls and reduce inactive PvP/group polling; 44 focused tests and public entry check passed, build OK. Live account timing verification remains blocked by the user's no-sign-in rule.
 - [x] Set Dragon Castle entry and combat window to 21:00–23:00 Baku; live migration applied and time-boundary tests passed.

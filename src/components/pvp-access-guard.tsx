@@ -12,16 +12,17 @@ import { pvpAllowsPath } from "@/lib/pvp-rules";
 import { Button } from "./ui/button";
 import { useServerFn } from "@tanstack/react-start";
 import { navigationQuery } from "@/lib/navigation-query";
+import { dragonBackgroundInterval } from "@/lib/dragon-refresh";
 
 export function PvpAccessGuard({ children }: { children: ReactNode }) {
   const cache = useQueryClient(); const navigate = useNavigate(); const location = useLocation();
   const { data: user } = useQuery({ queryKey: ["zombie-guard-session"], queryFn: async () => (await supabase.auth.getSession()).data.session?.user ?? null, retry: false, staleTime: 60000 });
   const options = pvpQuery(user?.id ?? "");
-  const state = useQuery({ ...options, enabled: !!user, refetchInterval: q => q.state.data?.active || q.state.data?.invitations.length || q.state.data?.duel_requests?.length ? 3000 : 10000 });
+  const state = useQuery({ ...options, enabled: !!user, refetchInterval: q => dragonBackgroundInterval(location.pathname, q.state.data?.active || q.state.data?.invitations.length || q.state.data?.duel_requests?.length ? 3000 : 10000) });
   const active = state.data?.active;
   const duel = useServerFn(duelAction);
   const [elapsed, setElapsed] = useState(0);
-  useEffect(() => { setElapsed(0); const timer = setInterval(() => setElapsed(v => v+1000),1000); return () => clearInterval(timer); }, [state.data?.server_now]);
+  useEffect(() => { setElapsed(0); if (!state.data?.duel_requests?.length) return; const timer = setInterval(() => setElapsed(v => v+1000),1000); return () => clearInterval(timer); }, [state.data?.server_now, state.data?.duel_requests?.length]);
   const now = Date.parse(state.data?.server_now ?? "") + elapsed;
   const allows = (id: string, path: string, isDuel?: boolean) => isDuel ? path === `/pvp/${id}/strike` : pvpAllowsPath(id,path);
   const [error, setError] = useState(""); const [busy, setBusy] = useState(false);

@@ -15,7 +15,7 @@ export function DragonAccessGuard({ children }: { children: ReactNode }) {
   const action = useServerFn(dragonAction);
   const { data: user } = useQuery({ queryKey: ["zombie-guard-session"], queryFn: async () => (await supabase.auth.getSession()).data.session?.user ?? null, retry: false, staleTime: 60_000 });
   const options = { queryKey: ["dragon-access", user?.id], queryFn: async () => { const { data, error } = await supabase.rpc("dragon_my_active_group"); if (error) throw error; return (data as string | null) ?? null; }, staleTime: 5000 };
-  const { data: group } = useQuery({ ...options, ...dragonManualRefresh, enabled: !!user, refetchInterval: (q) => (q.state.data && dragonAllowsPath(q.state.data, location.pathname) ? false : q.state.data ? 10000 : 30000) });
+  const { data: group } = useQuery({ ...dragonManualRefresh, ...options, refetchOnMount: true, enabled: !!user, refetchInterval: (q) => (q.state.data && dragonAllowsPath(q.state.data, location.pathname) ? false : q.state.data ? 10000 : 30000) });
   const [prompt, setPrompt] = useState<string | null>(null); const [busy, setBusy] = useState(false); const [message, setMessage] = useState("");
   const resolve = useRef<((leave: boolean) => void) | null>(null); const showing = useRef(false);
   const allowed = !group || dragonAllowsPath(group, location.pathname);

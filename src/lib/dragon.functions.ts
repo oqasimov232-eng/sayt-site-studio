@@ -20,7 +20,7 @@ export const dragonAction = createServerFn({ method: "POST" }).middleware([requi
       ...(data.body ? { _body: data.body } : {}), ...(data.target ? { _target: data.target } : {}), ...(data.box ? { _box: data.box } : {}) });
     if (error) throw new Error(error.message);
     const response = result as { group?: string; message?: string; snapshot?: DragonData };
-    if (data.action === "shoot" && data.group) {
+    if (data.action === "shoot" && data.group && !response.snapshot) {
       const { data: snapshot, error: readError } = await context.supabase.rpc("dragon_read", { _group: data.group });
       // A successful shot must not be retried if the subsequent read fails.
       if (!readError && snapshot) response.snapshot = snapshot as unknown as DragonData;
