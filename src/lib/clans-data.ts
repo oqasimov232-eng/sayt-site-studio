@@ -25,12 +25,12 @@ export const clanRequestsQuery = (id: string) => queryOptions({ queryKey: ["clan
   if (error) throw error;
   return data;
 } });
-export const clanEmblemsQuery = queryOptions({ queryKey: ["clan-emblems"], queryFn: async () => {
+export const clanEmblemsQuery = queryOptions({ queryKey: ["clan-emblems"], staleTime: 600_000, queryFn: async () => {
   const { data, error } = await supabase.from("clan_emblems").select("*").order("created_at");
   if (error) throw error;
   return data;
 } });
-export const clanBadgesQuery = queryOptions({ queryKey: ["clan-badges"], refetchInterval: 30000, queryFn: async () => {
+export const clanBadgesQuery = queryOptions({ queryKey: ["clan-badges"], staleTime: 120_000, queryFn: async () => {
   const { data, error } = await supabase.rpc("player_clan_badges");
   if (error) throw error;
   return data;

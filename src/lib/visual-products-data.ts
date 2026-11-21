@@ -1,12 +1,12 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-export const visualProductsQuery = queryOptions({ queryKey: ["visual-products"], queryFn: async () => {
+export const visualProductsQuery = queryOptions({ queryKey: ["visual-products"], staleTime: 600_000, queryFn: async () => {
   const { data, error } = await supabase.from("game_visual_products").select("*").order("created_at");
   if (error) throw error;
   return data;
 } });
-export const avatarsQuery = queryOptions({ queryKey: ["player-avatars"], queryFn: async () => {
+export const avatarsQuery = queryOptions({ queryKey: ["player-avatars"], staleTime: 300_000, queryFn: async () => {
   const { data, error } = await supabase.from("player_avatars").select("*");
   if (error) throw error;
   return data;

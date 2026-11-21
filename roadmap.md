@@ -111,3 +111,4 @@
 - [x] Add a server-rendered game description block to the index page with richer title, description, canonical and VideoGame JSON-LD; one SEO block and one footer confirmed in the browser, signup page unaffected, no console errors, build OK.
 - [x] Lighten night package: direct castle attack, smooth chat scroll, global navigation bar, per-round default choices, equip replacement notice, newest bag items first, duel notices under logo and pending-duel mob block; build OK, 306 tests pass (one pre-existing login-page test fails). Signed-in checks prohibited by user.
 - [ ] Add one admin button beside each nickname that applies IP/browser ban and releases the nickname (login renamed, messages removed); hard account deletion is avoided because battle/clan history references profiles.
+- [x] Cut database load from repeatedly polled image catalogs; dropped two duplicate indexes. Instance size (Tiny) remains the underlying limit; upgrade is the user's decision.

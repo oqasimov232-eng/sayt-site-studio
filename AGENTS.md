@@ -48,3 +48,4 @@
 - Daily quests: daily_quests_read SECURITY DEFINER awards once per Baku day via unique completions; start coordinate stored per day so distance can't be forged.
 - Dragon uses read-only groups, caller-only shot locks and versions, atomic HP and confirmed snapshots without fixed cooldowns; guards pause room polling but retain navigation checks; boxes/chat remain server-enforced.
 - Dragon Castle boxes open once each only after the group's dragon reaches 0 HP, without spending damage points; DragonAccessGuard confines active members to their own group pages.
+- Image-bearing catalog queries (avatars, emblems, clan badges, smileys, visual products) use long staleTime and no polling because their rows hold data-URL images and polling them saturated the small database instance.
