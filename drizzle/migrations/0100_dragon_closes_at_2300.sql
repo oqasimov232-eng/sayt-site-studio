@@ -1,0 +1,5 @@
+CREATE OR REPLACE FUNCTION public.dragon_entry_open(_at timestamptz) RETURNS boolean LANGUAGE sql IMMUTABLE SET search_path=public AS $$ SELECT (_at AT TIME ZONE 'Asia/Baku')::time >= time '21:00' AND (_at AT TIME ZONE 'Asia/Baku')::time < time '23:00' $$;
+CREATE OR REPLACE FUNCTION public.dragon_fight_open(_created timestamptz, _hp integer, _at timestamptz) RETURNS boolean LANGUAGE sql IMMUTABLE SET search_path=public AS $$ SELECT _hp>0 AND (_created AT TIME ZONE 'Asia/Baku')::date=(_at AT TIME ZONE 'Asia/Baku')::date AND public.dragon_entry_open(_created) AND public.dragon_entry_open(_at) $$;
+DO $$ DECLARE def text; BEGIN SELECT pg_get_functiondef('public.dragon_action(text,uuid,text,integer,integer,text,uuid,integer)'::regprocedure) INTO def; def:=replace(def,'21:00–22:00','21:00–23:00'); EXECUTE def; END $$;
+REVOKE ALL ON FUNCTION public.dragon_entry_open(timestamptz),public.dragon_fight_open(timestamptz,integer,timestamptz) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.dragon_entry_open(timestamptz),public.dragon_fight_open(timestamptz,integer,timestamptz) TO authenticated,service_role;

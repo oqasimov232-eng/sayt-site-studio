@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { DRAGON_HP, DRAGON_PLAYER_HP, DRAGON_GROUP_LIMIT, DRAGON_MISTAKE_DAMAGE, dragonBoxes, dragonCanOpenBox, dragonAllowsPath, dragonHealthPercent, dragonIsOpen, dragonCanContinue } from "@/lib/dragon-rules";
 describe("Dragon Castle", () => {
-  it("opens only from 21:00 until 22:00 Baku", () => {
-    for (const [time, open] of [["16:59:59",false],["17:00:00",true],["17:59:59",true],["18:00:00",false]] as const) expect(dragonIsOpen(new Date(`2026-11-12T${time}Z`))).toBe(open);
+  it("opens only from 21:00 until 23:00 Baku", () => {
+    for (const [time, open] of [["16:59:59",false],["17:00:00",true],["17:59:59",true],["18:00:00",true],["18:59:59",true],["19:00:00",false]] as const) expect(dragonIsOpen(new Date(`2026-11-12T${time}Z`))).toBe(open);
   });
-  it("extends only below 30 percent until 23:00", () => {
+  it("allows all living dragons until 23:00 without a health threshold", () => {
     const created = new Date("2026-11-12T17:00:00Z");
     expect(dragonCanContinue(new Date("2026-11-12T18:00:00Z"),149999,created)).toBe(true);
-    expect(dragonCanContinue(new Date("2026-11-12T18:00:00Z"),150000,created)).toBe(false);
+    expect(dragonCanContinue(new Date("2026-11-12T18:00:00Z"),500000,created)).toBe(true);
+    expect(dragonCanContinue(new Date("2026-11-12T18:40:00Z"),500000,new Date("2026-11-12T18:15:00Z"))).toBe(true);
     expect(dragonCanContinue(new Date("2026-11-12T18:59:59Z"),1,created)).toBe(true);
     expect(dragonCanContinue(new Date("2026-11-12T19:00:00Z"),1,created)).toBe(false);
     expect(dragonCanContinue(new Date("2026-11-13T17:30:00Z"),1,created)).toBe(false);

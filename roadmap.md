@@ -1,6 +1,7 @@
 # Tasks
+- [x] Set Dragon Castle entry and combat window to 21:00–23:00 Baku; live migration applied and time-boundary tests passed.
 - [x] Complete combined IP/browser ban and nickname-release buttons under searched and related players; nine focused SQL tests passed, build OK. Signed-in verification prohibited by the user; publication requested.
-- [ ] Diagnose the reported sign-in failure after the new access safeguards; preserve existing access and currency protections.
+- [ ] Diagnose the reported sign-in failure after the new access safeguards; public entry check passes, stalled remembered entry now offers a retry without clearing auth. Exact account failure remains unverified because agent sign-in is prohibited and the user skipped the symptom question.
 - [ ] Require level 2 for all chat and private messages; level-one players may privately message administrators only.
 - [ ] Add reversible admin account/IP/browser bans with server-enforced access checks; shared IPs and resettable browser IDs are not proof of identity.
 - [ ] Delete all existing private player mail and profanity-bearing chat messages, retaining moderation audit records.
