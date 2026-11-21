@@ -44,8 +44,8 @@ export const adminBanAndRelease = createServerFn({ method: "POST" }).middleware(
       const bytes = crypto.getRandomValues(new Uint8Array(3));
       const name = `Silinib_${Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("")}`;
       const released = await context.supabase.rpc("admin_release_nickname", { _player: data.player, _new: name });
-      if (!released.error) return { ok: true };
-      if (released.error.code !== "23505") throw new Error(released.error.message);
+      if (!released.error) return { ok: true, login: name };
+      if (released.error.code !== "23505") throw new Error("Qadağa tətbiq edildi, amma ləqəb silinmədi. Yenidən cəhd edin.");
     }
-    throw new Error("Ləqəb azad edilmədi");
+    throw new Error("Qadağa tətbiq edildi, amma ləqəb silinmədi. Yenidən cəhd edin.");
   });

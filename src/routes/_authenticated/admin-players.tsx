@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { readPlayerAccess } from "@/lib/player-access.functions";
 import { adminSetPassword } from "@/lib/admin-password.functions";
 import type { AccessReport } from "@/lib/access-metadata";
-import { adminGameBan, readGameBan } from "@/lib/game-ban.functions";
+import { adminGameBan, adminBanAndRelease, readGameBan } from "@/lib/game-ban.functions";
 
 export const Route = createFileRoute("/_authenticated/admin-players")({
   staticData: { sitemap: false },
@@ -37,6 +37,7 @@ function AdminPlayers() {
   const [pass, setPassVal] = useState("");
   const [passMsg, setPassMsg] = useState("");
   const banAction = useServerFn(adminGameBan);
+  const banAndRelease = useServerFn(adminBanAndRelease);
   const getBan = useServerFn(readGameBan);
   const [banned, setBanned] = useState(false);
   const [banReady, setBanReady] = useState(false);
@@ -44,6 +45,19 @@ function AdminPlayers() {
   const [banDevice, setBanDevice] = useState(true);
   const [banReason, setBanReason] = useState("");
   const [banMessage, setBanMessage] = useState("");
+  async function banAndDelete(player: string, nickname: string) {
+    if (busy) return;
+    if (!window.confirm(`${nickname} IP/brauzer üzrə ban edilsin və ləqəbi silinsin?\nEyni IP-dəki digər oyunçular da bloklana bilər. Ləqəb başqa hesab üçün açılacaq; ban açılanda köhnə ad bərpa olunmur.`)) return;
+    setBusy(true); setBanMessage("");
+    try {
+      const result = await banAndRelease({ data: { player } });
+      if (player === pid) { setBanned(true); setLogin(result.login); }
+      setAccess(current => current ? { ...current, matches: current.matches.map(match => match.id === player ? { ...match, login: result.login } : match) } : current);
+      setBanMessage(`${nickname}: IP/brauzer qadağası tətbiq edildi, ləqəb silindi.`);
+      void qc.invalidateQueries({ queryKey: ["profile", player] });
+    } catch (e) { setBanMessage(e instanceof Error ? e.message : "Əməliyyat tamamlanmadı"); }
+    finally { setBusy(false); }
+  }
   async function changeBan(revoke: boolean) {
     if (busy || !banReady) return;
     if (!revoke && banReason.trim().length < 3) return setBanMessage("Səbəb ən azı 3 simvol olmalıdır");
@@ -91,6 +105,7 @@ function AdminPlayers() {
     {isAdmin ? <div className="game-inset">
       <p>Ləqəb:<br /><input className="wap-input" value={login} onChange={(e) => setLogin(e.target.value)} /><br /><Button variant="wap" disabled={busy} onClick={find}>Tap</Button></p>
       {f && <>
+        <GameRow><strong>{login}</strong><br /><Button variant="wap" disabled={busy || !banReady} onClick={() => banAndDelete(pid, login)}>IP/brauzerdən ban et və ləqəbi sil</Button></GameRow>
         <section aria-label="Oyun qadağası">
           <GameRow><strong>Oyun qadağası{banned ? " · Aktiv" : ""}</strong></GameRow>
           <p><label><input type="checkbox" checked={banIp} onChange={e => setBanIp(e.target.checked)} /> IP-ni də qadağan et</label><br />
@@ -112,6 +127,7 @@ function AdminPlayers() {
           {access.matches.length === 0 && <p>Uyğun nik tapılmadı.</p>}
           {access.matches.map(match => <div className="game-row" key={match.id}>
             <Link to="/warrior" search={{ id: match.id }}>{match.login}</Link>
+            <div><Button variant="wap" disabled={busy || !banReady} onClick={() => banAndDelete(match.id, match.login)}>IP/brauzerdən ban et və ləqəbi sil</Button></div>
             <div>{[match.same_device && "Eyni brauzer qeydi", match.same_ip && "Eyni IP"].filter(Boolean).join(" · ")}</div>
             <div>Son: {date(match.last_seen)}</div>
           </div>)}

@@ -1,4 +1,5 @@
 # Tasks
+- [x] Complete combined IP/browser ban and nickname-release buttons under searched and related players; nine focused SQL tests passed, build OK. Signed-in verification prohibited by the user; publication requested.
 - [ ] Diagnose the reported sign-in failure after the new access safeguards; preserve existing access and currency protections.
 - [ ] Require level 2 for all chat and private messages; level-one players may privately message administrators only.
 - [ ] Add reversible admin account/IP/browser bans with server-enforced access checks; shared IPs and resettable browser IDs are not proof of identity.

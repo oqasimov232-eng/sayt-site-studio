@@ -89,4 +89,6 @@ it("frees a nickname only for banned non-administrators and only with the genera
   await expect(db.exec(`SELECT admin_release_nickname('${admin}','Silinib_abc123')`)).rejects.toThrow("Administrator qadağan edilə bilməz");
   await db.exec(`SELECT admin_release_nickname('${player}','Silinib_abc123')`);
   expect((await db.query("SELECT login,auth_alias FROM profiles WHERE id=$1", [player])).rows).toEqual([{ login: "Silinib_abc123", auth_alias: "Silinib_abc123" }]);
+  expect((await db.query<{ blocked: boolean }>(`SELECT game_account_blocked('${player}') AS blocked`)).rows[0]?.blocked).toBe(true);
+  expect((await db.query<{ blocked: boolean }>(`SELECT game_entry_blocked('192.0.2.1','${device}') AS blocked`)).rows[0]?.blocked).toBe(true);
 });
