@@ -1,4 +1,5 @@
 # Tasks
+- [x] Replace Kahin Morqor with the uploaded welcome portrait and reference text; level-one-only visibility tested. Signed-in visual verification prohibited by user; publication requested.
 - [x] Keep approved signup permits separate from refreshable codes; reproduced the invalid-code failure, 13 isolated tests pass, live schema/grants and public mobile refresh verified, build OK. Full real signup/sign-in remains prohibited by user; publication requested.
 - [x] Count only committed profile registrations toward the two-per-hour IP/device limit; confirmed failed attempt removed, one used slot remains. Twelve isolated tests pass and build OK; real signup/sign-in prohibited by user. Publication requested.
 - [x] Fix registration-code refresh so every renewal produces different four digits; retain quota and server verification, add busy-icon feedback without game-wide changes.

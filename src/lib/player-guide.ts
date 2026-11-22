@@ -1,5 +1,7 @@
 import { levelTotalExp } from "./level";
 
+export function showPlayerGuide(level: number) { return level === 1; }
+
 export type GuideState = { level: number; exp: number; freeBonus: number; bagCount?: number | undefined; bagCapacity: number };
 /** Presentation only; never changes rewards or player state. */
 export function playerGuide(s: GuideState) {

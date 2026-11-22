@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { playerGuide } from "../lib/player-guide";
+import { playerGuide, showPlayerGuide } from "../lib/player-guide";
 const state = { level: 1, exp: 0, freeBonus: 0, bagCapacity: 24 };
 describe("live player guide", () => {
+  it("shows the welcome guide for level one", () => { expect(showPlayerGuide(1)).toBe(true); });
+  it("removes the welcome guide starting at level two", () => {
+    expect(showPlayerGuide(2)).toBe(false);
+    expect(showPlayerGuide(3)).toBe(false);
+    expect(showPlayerGuide(20)).toBe(false);
+  });
   it("uses cumulative EXP for the next level", () => {
     expect(playerGuide(state).remainingExp).toBe(512);
     expect(playerGuide({ ...state, level: 2, exp: 1280 })).toMatchObject({ nextLevel: 3, remainingExp: 768 });
