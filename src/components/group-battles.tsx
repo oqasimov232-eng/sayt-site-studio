@@ -75,7 +75,7 @@ export function GroupBattles({ userId, mode, roomId }: { userId: string; mode: "
     {err}<div className="group-details-back"><Button variant="wap" onClick={() => navigate({ to: "/groups" })}>Geri</Button></div>
   </div></GameShell>;
   return <GameShell userId={userId}><div className="group-reference group-waiting">
-    {r.status === "waiting" ? <div className="group-waiting-countdown"><Button variant="wap" disabled={busy} onClick={leave}>Geri</Button><span>Döyüşün başlanmasına <b>{secs} san</b> qalıb</span></div> : <p className="game-inset">{r.status === "cancelled" ? "Otaq ləğv olundu. Qızıllar geri qaytarıldı." : "Döyüş başlayıb."}{r.battle_id && me ? <> <Link to="/pvp/$id" params={{ id: r.battle_id }}>Döyüş otağı</Link></> : null}</p>}
+    {r.status === "waiting" ? <div className="group-waiting-countdown"><span>Döyüşün başlanmasına <b>{secs} san</b> qalıb</span></div> : <p className="game-inset">{r.status === "cancelled" ? "Otaq ləğv olundu. Qızıllar geri qaytarıldı." : "Döyüş başlayıb."}{r.battle_id && me ? <> <Link to="/pvp/$id" params={{ id: r.battle_id }}>Döyüş otağı</Link></> : null}</p>}
     <GameRow><Button variant="ghost" className="game-text-link" onClick={() => cache.invalidateQueries({ queryKey: ["groups"] })}>Səhifəni Yenilə</Button></GameRow>
     <h2 className="wap-title">Döyüş Məlumatları</h2>
     <div className="group-waiting-info">
