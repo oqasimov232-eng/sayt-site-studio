@@ -1,4 +1,5 @@
 # Tasks
+- [x] Separate auction lot routing from the list while preserving public URLs and account protection; signed-in reproduction prohibited by user.
 - [x] Prepare six main page code chunks sequentially and touched internal links without speculative game reads; preserve cached refresh and access guards. Focused checks/build and public mobile entry verified; signed-in timing prohibited by user. Publication requested.
 - [x] Enable shared cached-page background refresh without weakening combat guards; 13 focused cache/access tests and build passed, public page opens without runtime errors. Signed-in timing checks prohibited by user; publication requested.
 - [x] Reduce menu payloads with image-free inventory counts and pause four unrelated Dragon timers; 11 focused checks and build passed, existing battle indexes confirmed. Signed-in timing verification prohibited by user; publication requested.

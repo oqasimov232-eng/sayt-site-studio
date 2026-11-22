@@ -7,6 +7,20 @@ import { routeTree } from "@/routeTree.gen";
 // Match routes without running loaders or rendering: loaders may need a server or
 // network the test run lacks, and jsdom never loads the stylesheets React waits on.
 describe("App routing", () => {
+  it.each([
+    ["/auction", "/_authenticated/auction"],
+    ["/auction/123", "/_authenticated/auction_/$id"],
+    ["/auction-sell", "/_authenticated/auction-sell"],
+  ])("matches %s without nesting lot pages inside the auction list", (path, routeId) => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const matches = router.matchRoutes(path);
+    expect(matches.some(match => match.routeId === "/_authenticated")).toBe(true);
+    expect(matches.at(-1)?.routeId).toBe(routeId);
+    if (path === "/auction/123") {
+      expect(matches.some(match => match.routeId === "/_authenticated/auction")).toBe(false);
+      expect(matches.at(-1)?.params).toMatchObject({ id: "123" });
+    }
+  });
   it("matches a page for / instead of falling back to not found", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 

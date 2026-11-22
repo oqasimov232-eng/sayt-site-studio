@@ -1,4 +1,4 @@
-import { createFileRoute, Link, Outlet, useMatchRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -25,8 +25,6 @@ export const Route = createFileRoute("/_authenticated/auction")({
 });
 
 function Auction() {
-  const match = useMatchRoute();
-  if (match({ to: "/auction/$id", fuzzy: true })) return <Outlet />;
   return <List />;
 }
 

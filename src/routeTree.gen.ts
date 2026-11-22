@@ -63,7 +63,7 @@ import { Route as AuthenticatedSmileysRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedStaffRouteImport } from './routes/_authenticated/staff'
 import { Route as AuthenticatedVipRouteImport } from './routes/_authenticated/vip'
 import { Route as AuthenticatedWarriorRouteImport } from './routes/_authenticated/warrior'
-import { Route as AuthenticatedAuctionIdRouteImport } from './routes/_authenticated/auction.$id'
+import { Route as AuthenticatedAuctionIdRouteImport } from './routes/_authenticated/auction_.$id'
 import { Route as AuthenticatedBattleIdRouteImport } from './routes/_authenticated/battle.$id'
 import { Route as AuthenticatedCastlesBigRouteImport } from './routes/_authenticated/castles_.big'
 import { Route as AuthenticatedCastlesDragonRouteImport } from './routes/_authenticated/castles_.dragon'
@@ -386,9 +386,9 @@ const AuthenticatedWarriorRoute = AuthenticatedWarriorRouteImport.update({
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedAuctionIdRoute = AuthenticatedAuctionIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => AuthenticatedAuctionRoute,
+  id: '/auction_/$id',
+  path: '/auction/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedBattleIdRoute = AuthenticatedBattleIdRouteImport.update({
   id: '/battle/$id',
@@ -631,7 +631,7 @@ export interface FileRoutesByFullPath {
   '/admin-smileys': typeof AuthenticatedAdminSmileysRoute
   '/admin-stones': typeof AuthenticatedAdminStonesRoute
   '/arena': typeof AuthenticatedArenaRoute
-  '/auction': typeof AuthenticatedAuctionRouteWithChildren
+  '/auction': typeof AuthenticatedAuctionRoute
   '/auction-sell': typeof AuthenticatedAuctionSellRoute
   '/avatars': typeof AuthenticatedAvatarsRoute
   '/bag': typeof AuthenticatedBagRoute
@@ -726,7 +726,7 @@ export interface FileRoutesByTo {
   '/admin-smileys': typeof AuthenticatedAdminSmileysRoute
   '/admin-stones': typeof AuthenticatedAdminStonesRoute
   '/arena': typeof AuthenticatedArenaRoute
-  '/auction': typeof AuthenticatedAuctionRouteWithChildren
+  '/auction': typeof AuthenticatedAuctionRoute
   '/auction-sell': typeof AuthenticatedAuctionSellRoute
   '/avatars': typeof AuthenticatedAvatarsRoute
   '/bag': typeof AuthenticatedBagRoute
@@ -823,7 +823,7 @@ export interface FileRoutesById {
   '/_authenticated/admin-smileys': typeof AuthenticatedAdminSmileysRoute
   '/_authenticated/admin-stones': typeof AuthenticatedAdminStonesRoute
   '/_authenticated/arena': typeof AuthenticatedArenaRoute
-  '/_authenticated/auction': typeof AuthenticatedAuctionRouteWithChildren
+  '/_authenticated/auction': typeof AuthenticatedAuctionRoute
   '/_authenticated/auction-sell': typeof AuthenticatedAuctionSellRoute
   '/_authenticated/avatars': typeof AuthenticatedAvatarsRoute
   '/_authenticated/bag': typeof AuthenticatedBagRoute
@@ -858,7 +858,7 @@ export interface FileRoutesById {
   '/_authenticated/staff': typeof AuthenticatedStaffRoute
   '/_authenticated/vip': typeof AuthenticatedVipRoute
   '/_authenticated/warrior': typeof AuthenticatedWarriorRoute
-  '/_authenticated/auction/$id': typeof AuthenticatedAuctionIdRoute
+  '/_authenticated/auction_/$id': typeof AuthenticatedAuctionIdRoute
   '/_authenticated/battle/$id': typeof AuthenticatedBattleIdRoute
   '/_authenticated/castles_/big': typeof AuthenticatedCastlesBigRoute
   '/_authenticated/castles_/dragon': typeof AuthenticatedCastlesDragonRoute
@@ -1146,7 +1146,7 @@ export interface FileRouteTypes {
     | '/_authenticated/staff'
     | '/_authenticated/vip'
     | '/_authenticated/warrior'
-    | '/_authenticated/auction/$id'
+    | '/_authenticated/auction_/$id'
     | '/_authenticated/battle/$id'
     | '/_authenticated/castles_/big'
     | '/_authenticated/castles_/dragon'
@@ -1576,12 +1576,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWarriorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/auction/$id': {
-      id: '/_authenticated/auction/$id'
-      path: '/$id'
+    '/_authenticated/auction_/$id': {
+      id: '/_authenticated/auction_/$id'
+      path: '/auction/$id'
       fullPath: '/auction/$id'
       preLoaderRoute: typeof AuthenticatedAuctionIdRouteImport
-      parentRoute: typeof AuthenticatedAuctionRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/battle/$id': {
       id: '/_authenticated/battle/$id'
@@ -1859,17 +1859,6 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface AuthenticatedAuctionRouteChildren {
-  AuthenticatedAuctionIdRoute: typeof AuthenticatedAuctionIdRoute
-}
-
-const AuthenticatedAuctionRouteChildren: AuthenticatedAuctionRouteChildren = {
-  AuthenticatedAuctionIdRoute: AuthenticatedAuctionIdRoute,
-}
-
-const AuthenticatedAuctionRouteWithChildren =
-  AuthenticatedAuctionRoute._addFileChildren(AuthenticatedAuctionRouteChildren)
-
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedAdminAvatarsRoute: typeof AuthenticatedAdminAvatarsRoute
@@ -1885,7 +1874,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminSmileysRoute: typeof AuthenticatedAdminSmileysRoute
   AuthenticatedAdminStonesRoute: typeof AuthenticatedAdminStonesRoute
   AuthenticatedArenaRoute: typeof AuthenticatedArenaRoute
-  AuthenticatedAuctionRoute: typeof AuthenticatedAuctionRouteWithChildren
+  AuthenticatedAuctionRoute: typeof AuthenticatedAuctionRoute
   AuthenticatedAuctionSellRoute: typeof AuthenticatedAuctionSellRoute
   AuthenticatedAvatarsRoute: typeof AuthenticatedAvatarsRoute
   AuthenticatedBagRoute: typeof AuthenticatedBagRoute
@@ -1920,6 +1909,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedStaffRoute: typeof AuthenticatedStaffRoute
   AuthenticatedVipRoute: typeof AuthenticatedVipRoute
   AuthenticatedWarriorRoute: typeof AuthenticatedWarriorRoute
+  AuthenticatedAuctionIdRoute: typeof AuthenticatedAuctionIdRoute
   AuthenticatedBattleIdRoute: typeof AuthenticatedBattleIdRoute
   AuthenticatedCastlesBigRoute: typeof AuthenticatedCastlesBigRoute
   AuthenticatedCastlesDragonRoute: typeof AuthenticatedCastlesDragonRoute
@@ -1976,7 +1966,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminSmileysRoute: AuthenticatedAdminSmileysRoute,
   AuthenticatedAdminStonesRoute: AuthenticatedAdminStonesRoute,
   AuthenticatedArenaRoute: AuthenticatedArenaRoute,
-  AuthenticatedAuctionRoute: AuthenticatedAuctionRouteWithChildren,
+  AuthenticatedAuctionRoute: AuthenticatedAuctionRoute,
   AuthenticatedAuctionSellRoute: AuthenticatedAuctionSellRoute,
   AuthenticatedAvatarsRoute: AuthenticatedAvatarsRoute,
   AuthenticatedBagRoute: AuthenticatedBagRoute,
@@ -2011,6 +2001,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedStaffRoute: AuthenticatedStaffRoute,
   AuthenticatedVipRoute: AuthenticatedVipRoute,
   AuthenticatedWarriorRoute: AuthenticatedWarriorRoute,
+  AuthenticatedAuctionIdRoute: AuthenticatedAuctionIdRoute,
   AuthenticatedBattleIdRoute: AuthenticatedBattleIdRoute,
   AuthenticatedCastlesBigRoute: AuthenticatedCastlesBigRoute,
   AuthenticatedCastlesDragonRoute: AuthenticatedCastlesDragonRoute,
