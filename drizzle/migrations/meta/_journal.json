@@ -792,6 +792,13 @@
       "when": 1795353263485,
       "tag": "0112_admin_battle_messages_read",
       "breakpoints": true
+    },
+    {
+      "idx": 113,
+      "version": "7",
+      "when": 1795359603674,
+      "tag": "0113_big_castle_fast_white_stone",
+      "breakpoints": true
     }
   ]
 }

@@ -12,8 +12,8 @@ const tileUrl = (tile: string) => Object.entries(icons).find(([path]) => path.en
 const names: Record<string, string> = { "1": "Qala", "3": "Məbəd", "6": "Sığınacaq", "7": "Arena", "8": "Abidə", "11": "Su hövzəsi", "12": "Meşə", "16": "Təpə", "17": "Şəlalə", "18": "Mədən", "20": "Dağ", "21": "Çadır" };
 export type MapAction = "up" | "down" | "left" | "right" | "search_up" | "search_down" | "search_left" | "search_right";
 
-export function BigCastleMap({ tiles, layers, avatar, busy, encounter, onAction }: {
-  tiles: (string | null)[][]; layers: Layer[]; avatar?: string | undefined; busy: boolean; encounter: boolean;
+export function BigCastleMap({ tiles, layers, avatar, pressed, encounter, onAction }: {
+  tiles: (string | null)[][]; layers: Layer[]; avatar?: string | undefined; pressed: string | null; encounter: boolean;
   onAction: (action: MapAction) => void;
 }) {
   const directions = [
@@ -31,14 +31,14 @@ export function BigCastleMap({ tiles, layers, avatar, busy, encounter, onAction 
         const shown = tile ?? (inner === null ? "empty" : "16");
         const image = shown !== "empty" ? <img className="big-tile" src={tileUrl(shown)} alt={names[shown] ?? "Maneə"} /> : null;
         return <div key={`${rx}-${ry}`} className="big-castle-tile">
-          {searchable && direction ? <Button variant="ghost" className="big-castle-object" disabled={busy || encounter} aria-label={`${names[tile] ?? "Maneə"} axtar`} onClick={() => onAction(`search_${direction.action}` as MapAction)}>{image}</Button> : image}
+          {searchable && direction ? <Button variant="ghost" className="big-castle-object" disabled={encounter} data-pressed={pressed === `search_${direction.action}` || undefined} aria-label={`${names[tile] ?? "Maneə"} axtar`} onClick={() => onAction(`search_${direction.action}` as MapAction)}>{image}</Button> : image}
         </div>;
       }))}
     </div>
     <img className="big-castle-player" src={warrior.url} alt="Döyüşçü" width={30} height={30} />
     {directions.map(({ action, label, rx, ry }) => {
       const tile = tiles[ry]?.[rx];
-      return tile === "empty" && !encounter ? <Button key={action} variant="ghost" className={`big-castle-arrow big-castle-arrow-${action}`} disabled={busy} aria-label={label} title={label} onClick={() => onAction(action)}><img src={arrowIcons[action]} alt="" width={40} height={40} /></Button> : null;
+      return tile === "empty" && !encounter ? <Button key={action} variant="ghost" className={`big-castle-arrow big-castle-arrow-${action}`} data-pressed={pressed === action || undefined} aria-label={label} title={label} onClick={() => onAction(action)}><img src={arrowIcons[action]} alt="" width={40} height={40} /></Button> : null;
     })}
   </div>;
 }

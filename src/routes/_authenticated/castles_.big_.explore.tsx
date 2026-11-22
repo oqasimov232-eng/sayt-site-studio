@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { GameShell } from "@/components/game-shell";
 import { Button } from "@/components/ui/button";
 import { gameHead, profileQuery } from "@/lib/game-data";
@@ -28,27 +28,27 @@ function Explore() {
   const { data: mob } = useQuery({ ...mobQuery(c.mob ?? ""), enabled: Boolean(c.mob) });
   const action = useServerFn(bigCastleAction);
   const cache = useQueryClient(); const navigate = useNavigate();
-  const [busy, setBusy] = useState(false); const [error, setError] = useState("");
+  const [busy, setBusy] = useState<Act | null>(null); const [error, setError] = useState(""); const lock = useRef(false);
   async function run(kind: Act) {
-    if (busy) return;
-    setBusy(true); setError("");
+    if (lock.current) return;
+    lock.current = true; setBusy(kind); setError("");
     try {
       const r = await action({ data: { action: kind } });
       if (r.battle) { await navigate({ to: "/battle/$id", params: { id: r.battle } }); return; }
     } catch (e) { setError(e instanceof Error ? e.message : "Yenidən cəhd edin."); }
-    finally { await cache.refetchQueries({ queryKey: bigCastleQuery(user.id).queryKey }); setBusy(false); }
+    finally { try { await cache.refetchQueries({ queryKey: bigCastleQuery(user.id).queryKey }); } finally { lock.current = false; setBusy(null); } }
   }
   return <GameShell userId={user.id}><div className="castle-explore">
     <div><b>Qalanın adı-</b>Big Castle</div>
     <div><b>Kordinat:</b>X{c.x} , Y{c.y}</div>
     {c.chest && <div><b>Sandıq:</b> {c.chest} nömrəli sandıq (açarı axtarılır)</div>}
-    <BigCastleMap tiles={c.tiles} layers={owned.filter(o => o.equipped).map(o => ({ key: o.id, ...o.item }))} avatar={avatar?.image_url} busy={busy} encounter={Boolean(c.mob)} onAction={run} />
+    <BigCastleMap tiles={c.tiles} layers={owned.filter(o => o.equipped).map(o => ({ key: o.id, ...o.item }))} avatar={avatar?.image_url} pressed={busy} encounter={Boolean(c.mob)} onAction={run} />
     {c.message && <p role="status" className="game-flash">{c.message}</p>}
     {c.mob ? <div className="castle-encounter">
       {mob?.image_url && <img className="castle-mob-image" src={mob.image_url} alt={mob.name} width={44 * (mob.image_scale ?? 100) / 100} height={44 * (mob.image_scale ?? 100) / 100} />}
       {mob && <div><Link to="/mob/$id" params={{ id: mob.id }}>{mob.name}</Link><b>[{mob.level}]</b> sizin qarşınızı kəsdi.</div>}
-      <Button className="game-mob-attack" disabled={busy || !mob} onClick={() => run("attack")}>Hucum et</Button>
-      <Button variant="ghost" className="game-text-link castle-change" disabled={busy} onClick={() => run("change")}>Semtini Dəyiş</Button>
+      <Button className="game-mob-attack" disabled={!mob} data-pressed={busy === "attack" || undefined} onClick={() => run("attack")}>Hucum et</Button>
+      <Button variant="ghost" className="game-text-link castle-change" data-pressed={busy === "change" || undefined} onClick={() => run("change")}>Semtini Dəyiş</Button>
     </div> : null}
     {error && <p role="status" className="game-flash">{error}</p>}
   </div></GameShell>;
