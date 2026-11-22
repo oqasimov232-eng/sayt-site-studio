@@ -7,10 +7,10 @@ import { reportLovableError } from "@/lib/lovable-error-reporting";
 export function NavigationError({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   const kind = navigationFailure(error);
-  const [waiting, setWaiting] = useState(kind !== null);
+  const [waiting, setWaiting] = useState(true);
   useEffect(() => {
     reportLovableError(error, { boundary: "navigation_error" });
-    if (!kind || !claimRecovery(sessionStorage, window.location.href, Date.now())) { setWaiting(false); return; }
+    if (!claimRecovery(sessionStorage, window.location.href, Date.now())) { setWaiting(false); return; }
     if (kind === "chunk") { window.location.reload(); return; }
     // Retry route reads only, never replay purchases, attacks or other writes.
     void router.invalidate().then(() => reset()).catch(() => setWaiting(false));
