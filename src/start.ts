@@ -1,6 +1,7 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
+import { floodKey, serverFloodHit } from "./lib/server-flood";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
@@ -25,7 +26,15 @@ const csrfMiddleware = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === "serverFn",
 });
 
+// Per-player in-memory brake for direct server-function floods; no database work per request.
+const floodMiddleware = createMiddleware().server(async ({ next, request, handlerType }) => {
+  if (handlerType === "serverFn" && serverFloodHit(floodKey(request.headers), Date.now()) !== "ok") {
+    return new Response("Çox tez-tez sorğu. 5 saniyə gözləyin.", { status: 429 });
+  }
+  return next();
+});
+
 export const startInstance = createStart(() => ({
   functionMiddleware: [attachSupabaseAuth],
-  requestMiddleware: [errorMiddleware, csrfMiddleware],
+  requestMiddleware: [errorMiddleware, csrfMiddleware, floodMiddleware],
 }));
