@@ -1,6 +1,19 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { DragonData } from "./dragon-rules";
 
+// One player's manual refresh and action must never overlap.
+export function createDragonInteractionGate() {
+  let active = false;
+  return {
+    begin() {
+      if (active) return false;
+      active = true;
+      return true;
+    },
+    end() { active = false; },
+  };
+}
+
 export const dragonManualRefresh = {
   staleTime: Infinity,
   refetchOnMount: false,

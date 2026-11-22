@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { expect, it, vi } from "vitest";
-import { applyDragonSnapshot, dragonBackgroundInterval, dragonManualRefresh } from "../lib/dragon-refresh";
+import { applyDragonSnapshot, createDragonInteractionGate, dragonBackgroundInterval, dragonManualRefresh } from "../lib/dragon-refresh";
 import type { DragonData } from "../lib/dragon-rules";
 
 const snapshot: DragonData = {
@@ -8,6 +8,22 @@ const snapshot: DragonData = {
   group: { id: "group", name: "Group", leader_id: "player", hp: 499800, status: "active", created_at: "2026-11-21T17:00:00Z" },
   own: { group_id: "group", user_id: "player", hp: 2000, damage: 200, spent: 0, active: true, direction: 2, version: 1 },
 };
+
+it("blocks refresh and duplicate shots while a player's shot is pending", () => {
+  const gate = createDragonInteractionGate();
+  expect(gate.begin()).toBe(true);
+  expect(gate.begin()).toBe(false);
+  expect(gate.begin()).toBe(false);
+  gate.end();
+  expect(gate.begin()).toBe(true);
+});
+
+it("allows another player to act without waiting for this player's interaction", () => {
+  const first = createDragonInteractionGate();
+  const second = createDragonInteractionGate();
+  expect(first.begin()).toBe(true);
+  expect(second.begin()).toBe(true);
+});
 
 it("disables automatic Dragon refresh by timer, window focus and reconnect", () => {
   expect(dragonManualRefresh.staleTime).toBe(Infinity);

@@ -9,7 +9,7 @@ import { CombatInviteButton } from "./combat-invite-button";
 import { combatInvitesQuery } from "@/lib/combat-invites";
 import { dragonQuery } from "@/lib/dragon-data";
 import { dragonAction } from "@/lib/dragon.functions";
-import { applyDragonSnapshot } from "@/lib/dragon-refresh";
+import { applyDragonSnapshot, createDragonInteractionGate } from "@/lib/dragon-refresh";
 import { dragonBoxes, dragonPositions, dragonInstructions, dragonCanOpenBox, dragonBoxContents, dragonHealthPercent, DRAGON_HP } from "@/lib/dragon-rules";
 import { onlineQuery } from "@/lib/game-data";
 import dragon from "@/assets/dragon-reference.png.asset.json";
@@ -26,19 +26,21 @@ export function DragonCastle({ userId, mode, groupId }: { userId: string; mode: 
   const { group, own, members } = data;
   const action = useServerFn(dragonAction); const cache = useQueryClient(); const navigate = useNavigate();
   const [busy,setBusy] = useState(false); const [message,setMessage] = useState("");
-  const inFlight = useRef(false);
+  const inFlight = useRef(createDragonInteractionGate());
+  const [shooting, setShooting] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [name,setName] = useState(""); const [body,setBody] = useState(""); const [direction,setDirection] = useState(0);
   const [leaving,setLeaving] = useState(false); const [shown,setShown] = useState<number|null>(null);
   const { data: online = [] } = useQuery({ ...onlineQuery, enabled: mode === "invite" });
   const { data: sentInvites = [] } = useQuery({ ...combatInvitesQuery(userId, "dragon", groupId), enabled: mode === "invite" && !!groupId });
   async function run(input: Parameters<typeof action>[0]["data"]) {
-    if (inFlight.current) return false; inFlight.current = true; setBusy(true); setMessage("");
+    if (!inFlight.current.begin()) return false;
+    setBusy(true); setShooting(input.action === "shoot"); setMessage("");
     try {
       if (input.action === "shoot") await cache.cancelQueries({ queryKey: ["dragon", userId] });
       const result = await action({ data: input });
       if (result.message) setMessage(result.message);
       if (input.action === "chat") setBody("");
-      if (input.action === "shoot") setDirection(0);
       if (result.snapshot && input.group) await applyDragonSnapshot(cache, userId, input.group, result.snapshot);
       else if (input.action === "shoot" && input.group) await cache.invalidateQueries({ queryKey: ["dragon", userId, input.group], exact: true });
       else await cache.invalidateQueries({ queryKey: ["dragon", userId] });
@@ -53,7 +55,18 @@ export function DragonCastle({ userId, mode, groupId }: { userId: string; mode: 
       if (input.action === "shoot" && input.group) void cache.invalidateQueries({ queryKey: ["dragon", userId, input.group], exact: true }).catch(() => {});
       return false;
     }
-    finally { inFlight.current = false; setBusy(false); }
+    finally { inFlight.current.end(); setBusy(false); setShooting(false); }
+  }
+  async function refreshRoom() {
+    if (!inFlight.current.begin()) return;
+    setRefreshing(true);
+    try {
+      await cache.refetchQueries({ queryKey: ["dragon", userId], type: "active" }, { throwOnError: true });
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : "Yenidən cəhd edin.");
+    } finally {
+      inFlight.current.end(); setRefreshing(false);
+    }
   }
   return <GameShell userId={userId}><section className="dragon-castle">
     <h1 className="wap-title">Dragon Castle</h1>
@@ -74,11 +87,11 @@ export function DragonCastle({ userId, mode, groupId }: { userId: string; mode: 
         <div className="dragon-stats"><div className="dragon-damage">✊ Cəmi vurduğum Zərbə: {own.damage}</div><div>♥ Mənim canım: {own.hp}</div><div>♥ Əjdahanın Canı: {group.hp}</div></div>
         {group.status === "active" && own.active ? <>
           <p className="dragon-instruction">{dragonInstructions[own.direction]}</p>
-          <form className="dragon-shot" aria-busy={busy} onSubmit={e => { e.preventDefault(); void run({ action: "shoot", group: group.id, direction, version: own.version }); }}><label>Mövqe:<select className="wap-select" value={direction} onChange={e => setDirection(Number(e.target.value))}>{dragonPositions.map((p,i) => <option key={p} value={i}>{p}</option>)}</select></label><Button variant="wap" disabled={busy}>Ox At</Button></form>
+          <form className="dragon-shot" aria-busy={shooting} onSubmit={e => { e.preventDefault(); void run({ action: "shoot", group: group.id, direction, version: own.version }); }}><label>Mövqe:<select className="wap-select" value={direction} onChange={e => setDirection(Number(e.target.value))}>{dragonPositions.map((p,i) => <option key={p} value={i}>{p}</option>)}</select></label><Button variant="wap" disabled={busy || refreshing}>{shooting ? "Ox atılır..." : "Ox At"}</Button></form>
         </> : <p className="dragon-instruction">{group.status === "won" ? "Qələbə! Əjdaha məğlub edildi." : own.hp === 0 ? "Canınız bitdi. Döyüşünüz sona çatdı." : "Qrupda döyüşünüz bitib."}</p>}
         <div className="dragon-health"><span>{dragonHealthPercent(group.hp,DRAGON_HP)}%</span><progress aria-label="Əjdahanın canı" max={DRAGON_HP} value={group.hp} /></div>
         <img className="dragon-figure" src={dragon.url} width={291} height={164} alt="Əjdaha" />
-        <GameRow><Button variant="ghost" className="game-text-link" disabled={busy} onClick={() => cache.refetchQueries({ queryKey: ["dragon",userId] })}>Səhifəni Yenilə</Button></GameRow>
+        <GameRow><Button variant="ghost" className="game-text-link" aria-disabled={busy || refreshing} onClick={() => void refreshRoom()}>{refreshing ? "Yenilənir..." : "Səhifəni Yenilə"}</Button></GameRow>
         <GameRow><Link to="/castles/dragon/room/$id/rewards" params={{ id: group.id }}>Hədiyyələr</Link></GameRow>
         {own.active && <GameRow><Link to="/castles/dragon/room/$id/invite" params={{ id: group.id }}>Döyüşçü çağır</Link></GameRow>}
         <h2 className="wap-title">Qrupda Olanlar</h2><div className="zombie-members">{members.map(m => <div key={m.id}><Link to="/warrior" search={{ id: m.id }}><PlayerName player={m} /></Link> ({m.damage}){!m.active && " — Döyüşü bitib"}</div>)}</div>
