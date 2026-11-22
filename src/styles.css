@@ -359,8 +359,8 @@
 .game-sysmsg { margin:4px 0; }
 .game-sysmsg button.game-text-link { padding:0; height:auto; text-decoration:none; }
 .game-menu-group + .game-menu-group > .wap-divider { margin-top:8px; }
-.game-guide { display:flow-root; padding:0; background:var(--game-guide-background); color:var(--foreground); font:13px/15px Arial,Verdana,sans-serif; text-align:justify; }
-.game-guide-portrait { float:left; width:80px; height:74px; margin:0 10px 3px 0; object-fit:contain; }
+.game-guide { display:flow-root; padding:0; background:var(--game-guide-background); color:var(--foreground); font:11px/13px Arial,Verdana,sans-serif; text-align:justify; }
+.game-guide-portrait { float:left; width:62px; height:58px; margin:0 6px 2px 0; object-fit:contain; }
 .game-guide p { margin:0; }
 .game-guide a { color:inherit; font-weight:bold; text-decoration:none; }
 .game-bag-footer .game-row { border-bottom:0; margin-top:10px; }
