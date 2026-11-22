@@ -20,6 +20,7 @@ import { LanguageSwitch, useT } from "@/lib/i18n";
 import { DragonInvitations } from "./dragon-invitations";
 import { activityKey } from "@/lib/player-activity";
 import { dragonBackgroundInterval } from "@/lib/dragon-refresh";
+import { GameRouteWarmup } from "./game-route-warmup";
 
 export function GameShell({ userId, children, locked = false, bare = false, dragonReturn = null }: { dragonReturn?: string | null; userId: string; children: ReactNode; locked?: boolean; bare?: boolean }) {
   const { data: p } = useSuspenseQuery(profileQuery(userId));
@@ -41,7 +42,7 @@ export function GameShell({ userId, children, locked = false, bare = false, drag
     tick(); const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
   }, [serverTime]);
-  return <VipPlayersProvider><div className="wap-shell game-shell" onTouchStart={() => {}}>
+  return <VipPlayersProvider><GameRouteWarmup enabled={!locked && !bare && !dragonReturn && !pathname.startsWith("/castles/dragon/room/")} /><div className="wap-shell game-shell">
     {!bare && <>{locked ? <div className="game-logo-link"><WapLogo /></div> : <Link to="/game" aria-label="CLAN.AZ — Menu" className="game-logo-link"><WapLogo /></Link>}
     <div className="wap-divider" />
     {notices}
