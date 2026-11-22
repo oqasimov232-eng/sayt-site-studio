@@ -24,6 +24,12 @@ export function FloodGuard() {
       if (until > Date.now()) {
         save(until);
         setNotice({ text: "Çox tez-tez sorğu göndərmisiniz. Gözləmə müddəti hələ bitməyib.", until });
+        const checkUser = userId;
+        void supabase.rpc("game_account_blocked", { _user: checkUser }).then(({ data, error }) => {
+          if (error || data !== false || checkUser !== userId) return;
+          try { localStorage.removeItem(`clan-flood-${checkUser}`); } catch { /* Optional local persistence. */ }
+          limiter.reset(); expires = 0; setNotice(null);
+        }, () => { /* Keep local cooldown on network failure. */ });
       }
     });
     const onClick = (e: MouseEvent) => {
