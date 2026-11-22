@@ -32,6 +32,7 @@ beforeAll(async () => {
   const patchEnd = updates.indexOf("END $migration$;", dragonPatch);
   await db.exec(`DO $migration$ DECLARE def text; changed text; BEGIN ${updates.slice(dragonPatch, patchEnd)} END $migration$;`);
   await db.exec("CREATE TABLE player_consumables(user_id uuid,consumable_id uuid,kind text);");
+  await db.exec(readFileSync("drizzle/migrations/0116_dragon_shot_release_lock.sql", "utf8"));
 }, 30000);
 
 beforeEach(async () => {
@@ -43,13 +44,14 @@ beforeEach(async () => {
 });
 afterAll(async () => db.close());
 
-it("accepts a shot without waiting 800ms and returns its confirmed health and next version", async () => {
-  const result = await db.query<{ result: { snapshot: { group: { hp: number }; own: { damage: number; version: number } } } }>(
+it("accepts a shot without waiting and without reading the whole room inside the lock", async () => {
+  const result = await db.query<{ result: Record<string, unknown> }>(
     "SELECT dragon_action('shoot',_group=>$1,_direction=>0,_version=>0) result", [group]);
-  const snapshot = result.rows[0]?.result.snapshot;
-  expect(snapshot?.own.version).toBe(1);
-  expect(snapshot?.own.damage).toBeGreaterThanOrEqual(111);
-  expect(snapshot?.group.hp).toBe(500000 - (snapshot?.own.damage ?? 0));
+  expect(result.rows[0]?.result["snapshot"]).toBeUndefined();
+  const own = (await db.query<{ version: number; damage: number }>("SELECT version,damage FROM dragon_members")).rows[0];
+  expect(own?.version).toBe(1);
+  expect(own?.damage).toBeGreaterThanOrEqual(111);
+  expect((await db.query<{ hp: number }>("SELECT hp FROM dragon_groups")).rows[0]?.hp).toBe(500000 - (own?.damage ?? 0));
 });
 
 it("rejects replayed instruction versions without awarding another hit", async () => {
@@ -59,11 +61,12 @@ it("rejects replayed instruction versions without awarding another hit", async (
   expect((await db.query("SELECT hp FROM dragon_groups")).rows).toEqual(before.rows);
 });
 
-it("returns the wrong-position health loss in the same response", async () => {
-  const result = await db.query<{ result: { snapshot: { own: { hp: number; version: number; damage: number }; group: { hp: number } } } }>(
+it("a wrong position still costs exactly 200 health", async () => {
+  const result = await db.query<{ result: { message: string } }>(
     "SELECT dragon_action('shoot',_group=>$1,_direction=>1,_version=>0) result", [group]);
-  expect(result.rows[0]?.result.snapshot.own).toMatchObject({ hp: 1800, version: 1, damage: 0 });
-  expect(result.rows[0]?.result.snapshot.group.hp).toBe(500000);
+  expect(result.rows[0]?.result.message).toBe("Səhv mövqe: 200 can itirdiniz.");
+  expect((await db.query("SELECT hp,version,damage FROM dragon_members")).rows[0]).toMatchObject({ hp: 1800, version: 1, damage: 0 });
+  expect((await db.query<{ hp: number }>("SELECT hp FROM dragon_groups")).rows[0]?.hp).toBe(500000);
 });
 
 it("denies anonymous shots", async () => {
