@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import letterIcon from "@/assets/mektub_1.png.asset.json";
@@ -19,11 +19,15 @@ import { bakuClock } from "@/lib/game-time";
 import { LanguageSwitch, useT } from "@/lib/i18n";
 import { DragonInvitations } from "./dragon-invitations";
 import { activityKey } from "@/lib/player-activity";
+import { dragonBackgroundInterval } from "@/lib/dragon-refresh";
 
 export function GameShell({ userId, children, locked = false, bare = false, dragonReturn = null }: { dragonReturn?: string | null; userId: string; children: ReactNode; locked?: boolean; bare?: boolean }) {
   const { data: p } = useSuspenseQuery(profileQuery(userId));
-  const { data: unread = 0 } = useQuery(systemUnreadQuery(userId));
-  const { data: mailUnread = 0 } = useQuery(mailUnreadQuery(userId));
+  const { pathname } = useLocation();
+  const systemOptions = systemUnreadQuery(userId);
+  const mailOptions = mailUnreadQuery(userId);
+  const { data: unread = 0 } = useQuery({ ...systemOptions, refetchInterval: dragonBackgroundInterval(pathname, 30_000) });
+  const { data: mailUnread = 0 } = useQuery({ ...mailOptions, refetchInterval: dragonBackgroundInterval(pathname, 20_000) });
   const [time, setTime] = useState("");
   const navigate = useNavigate();
   const departure = useZombieDeparture();

@@ -1,22 +1,25 @@
 import { createContext, useContext, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useLocation, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { isVip } from "@/lib/vip-rules";
 import { clanBadgesQuery } from "@/lib/clans-data";
 import { positionClass } from "@/lib/player-position";
+import { dragonBackgroundInterval } from "@/lib/dragon-refresh";
 
 const VipPlayers = createContext<Map<string, string | null>>(new Map());
 const ClanBadges = createContext<Map<string, { clan_id: string; clan_name: string; image_url: string | null }>>(new Map());
 const NeutralPlayers = createContext<Set<string>>(new Set());
 export function VipPlayersProvider({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  const refetchInterval = dragonBackgroundInterval(pathname, 30_000);
   const { data: badges } = useQuery(clanBadgesQuery);
-  const { data: neutral } = useQuery({ queryKey: ["neutral-players"], refetchInterval: 30000, queryFn: async () => {
+  const { data: neutral } = useQuery({ queryKey: ["neutral-players"], refetchInterval, queryFn: async () => {
     const { data, error } = await supabase.from("profiles").select("id").eq("side", "neytral");
     if (error) throw error;
     return data;
   } });
-  const { data } = useQuery({ queryKey: ["vip-players"], refetchInterval: 30000, queryFn: async () => {
+  const { data } = useQuery({ queryKey: ["vip-players"], refetchInterval, queryFn: async () => {
     const { data, error } = await supabase.from("profiles").select("id,vip_until").gt("vip_until", new Date().toISOString());
     if (error) throw error;
     return data;
