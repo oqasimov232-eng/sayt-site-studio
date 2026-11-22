@@ -7,7 +7,7 @@ type Msg = { id: number; body: string; profiles: { login: string } | null };
 // Waiting-room chat; refreshed with the room page and after sending.
 export function GroupChat({ room }: { room: string }) {
   const cache = useQueryClient(); const key = ["group-chat", room];
-  const { data = [] } = useQuery({ queryKey: key, queryFn: async () => { const { data, error } = await supabase.from("group_chat" as never).select("id,body,profiles(login)").eq("room_id", room).order("created_at", { ascending: false }).limit(30); if (error) throw error; return data as unknown as Msg[]; }, refetchInterval: 5000 });
+  const { data = [] } = useQuery({ queryKey: key, queryFn: async () => { const { data, error } = await supabase.from("group_chat" as never).select("id,body,profiles(login)").eq("room_id", room).order("created_at", { ascending: false }).limit(30); if (error) throw error; return data as unknown as Msg[]; } });
   const [text, setText] = useState(""); const [busy, setBusy] = useState(false);
   async function send(e: React.FormEvent) {
     e.preventDefault(); const body = text.trim(); if (!body || busy) return; setBusy(true);
