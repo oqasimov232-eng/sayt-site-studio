@@ -1,6 +1,7 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { navigationQuery } from "@/lib/navigation-query";
+import { consumeBattleEntry } from "@/lib/battle-entry";
 
 export const Route = createFileRoute("/_authenticated")({
   staticData: { sitemap: "exclude-subtree" },
@@ -21,9 +22,10 @@ export const Route = createFileRoute("/_authenticated")({
     } };
     // A battle screen must always check completion before leaving it.
     const cached = context.queryClient.getQueryData<{ id: string } | null>(options.queryKey);
-    const active = location.pathname.startsWith("/battle/") || (cached && location.pathname !== `/battle/${cached.id}`)
+    const confirmed = consumeBattleEntry(context.queryClient, user.id, location.pathname);
+    const active = confirmed ?? (location.pathname.startsWith("/battle/") || (cached && location.pathname !== `/battle/${cached.id}`)
       ? await context.queryClient.fetchQuery({ ...options, staleTime: 0 })
-      : await navigationQuery(context.queryClient, options);
+      : await navigationQuery(context.queryClient, options));
     if (active && location.pathname !== `/battle/${active.id}`) throw redirect({ to: "/battle/$id", params: { id: active.id } });
     return { user: data.user };
   },

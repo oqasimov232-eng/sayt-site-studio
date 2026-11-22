@@ -9,6 +9,7 @@ import { lightCastleQuery } from "@/lib/castles-data";
 import { lightCastleAction } from "@/lib/castles.functions";
 import { castleDirections, LIGHT_CASTLE } from "@/lib/castle-rules";
 import { mobQuery } from "@/lib/mobs-data";
+import { rememberBattleEntry } from "@/lib/battle-entry";
 
 export const Route = createFileRoute("/_authenticated/castles_/light_/explore")({
   staticData: { sitemap: false },
@@ -30,7 +31,7 @@ function Explore() {
     try {
       const result = await action({ data: { action: kind } });
       // Go straight to the round; updating the castle first flashes the direction links.
-      if (result.battle) { await navigate({ to: "/battle/$id", params: { id: result.battle } }); cache.setQueryData(lightCastleQuery(user.id).queryKey, result); return; }
+      if (result.battle) { rememberBattleEntry(cache, user.id, result.battle); await navigate({ to: "/battle/$id", params: { id: result.battle } }); cache.setQueryData(lightCastleQuery(user.id).queryKey, result); return; }
       cache.setQueryData(lightCastleQuery(user.id).queryKey, result);
     } catch (e) { setError(e instanceof Error ? e.message : "Yenidən cəhd edin."); }
     finally { setBusy(false); }

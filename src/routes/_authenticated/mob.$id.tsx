@@ -1,6 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { rememberBattleEntry } from "@/lib/battle-entry";
 import { toast } from "sonner";
 import { GameShell } from "@/components/game-shell";
 import { gameHead, profileQuery } from "@/lib/game-data";
@@ -18,11 +21,26 @@ function MobPage() {
   const { id } = Route.useParams(); const { any } = Route.useSearch();
   const { data: m } = useSuspenseQuery(mobQuery(id));
   const navigate = useNavigate();
+  const cache = useQueryClient();
+  const inFlight = useRef(false);
+  const [busy, setBusy] = useState(false);
+  async function attack() {
+    if (!m || inFlight.current) return;
+    inFlight.current = true; setBusy(true);
+    try {
+      const { data, error } = await supabase.rpc("start_mob_battle", { _mob: m.id, _any_level: any === 1 });
+      if (error) { toast(error.message); return; }
+      if (!data) return;
+      if (any === 1) rememberBattleEntry(cache, user.id, data);
+      await navigate({ to: "/battle/$id", params: { id: data } });
+    } catch (error) { toast(error instanceof Error ? error.message : "Yenidən cəhd edin."); }
+    finally { inFlight.current = false; setBusy(false); }
+  }
   return <GameShell userId={user.id}>
     {!m ? <p className="game-inset">Mob tapılmadı.</p> : <div className="game-mob-detail">
       <div className={`game-mob-name ${mobNameClass(m.name)}`}>{m.name} [{m.level}]</div>
       {m.image_url && <img className="game-mob-photo" src={m.image_url} alt={m.name} style={{ width: 48 * (m.image_scale ?? 100) / 100, height: 48 * (m.image_scale ?? 100) / 100 }} />}
-      <button type="button" className="game-mob-attack" onClick={async () => { const { data, error } = await supabase.rpc("start_mob_battle", { _mob: m.id, _any_level: any === 1 }); if (error) { toast(error.message); return; } await navigate({ to: "/battle/$id", params: { id: data } }); }}>Hucum et</button>
+      <Button variant="wap" type="button" className="game-mob-attack" disabled={busy} aria-busy={busy} onClick={attack}>Hucum et</Button>
       <div>» <b>Merhele:</b> {m.level}</div>
       <div>» <b>Canı:</b> {m.hp}</div>
       <div>» <b>Müdafiesi:</b> {m.defense}</div>
