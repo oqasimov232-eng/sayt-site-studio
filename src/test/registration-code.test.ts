@@ -8,6 +8,7 @@ const device = "30000000-0000-4000-8000-000000000001";
 beforeAll(async () => {
   await db.exec("CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;");
   await db.exec(readFileSync("drizzle/migrations/0107_registration_verification_code.sql", "utf8"));
+  await db.exec(readFileSync("drizzle/migrations/0108_registration_code_refresh.sql", "utf8"));
 }, 30000);
 afterAll(async () => db.close());
 
@@ -26,6 +27,20 @@ it("requires exactly four matching digits including leading zeroes", () => {
     expect(matchesRegistrationCode(input, "0123")).toBe(false);
   }
   expect(registrationCodeInput.safeParse({ deviceId: device, challengeId: device, code: "123" }).success).toBe(false);
+});
+it("changes the four-digit code on every refresh without using registration quota", async () => {
+  const dev = "30000000-0000-4000-8000-000000000005";
+  const before = (await db.query<{ n: number }>("SELECT count(*)::integer n FROM registration_attempts")).rows[0]?.n;
+  let previous = await issue(dev);
+  for (let i = 0; i < 20; i++) {
+    const next = await issue(dev);
+    expect(next.code).toMatch(/^\d{4}$/);
+    expect(next.code).not.toBe(previous.code);
+    expect(next.id).not.toBe(previous.id);
+    expect(await reserve(previous.id, previous.code, dev)).toBe("expired");
+    previous = next;
+  }
+  expect((await db.query<{ n: number }>("SELECT count(*)::integer n FROM registration_attempts")).rows[0]?.n).toBe(before);
 });
 it("creates four digits, rejects a wrong code without using the hourly quota, and accepts the right code once", async () => {
   const c = await issue();

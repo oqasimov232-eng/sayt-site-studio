@@ -757,6 +757,13 @@
       "when": 1795338697140,
       "tag": "0107_registration_verification_code",
       "breakpoints": true
+    },
+    {
+      "idx": 108,
+      "version": "7",
+      "when": 1795339397259,
+      "tag": "0108_registration_code_refresh",
+      "breakpoints": true
     }
   ]
 }

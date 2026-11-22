@@ -51,6 +51,7 @@ function AuthPage() {
     setF({ ...f, [k]: e.target.value });
 
   async function refreshCode() {
+    if (busy || codeBusy) return;
     setCodeBusy(true);
     try {
       setChallenge(await issueCode({ data: { deviceId: getGameDeviceId() } }));
@@ -146,7 +147,7 @@ function AuthPage() {
         <input id="register-code" className="wap-input" inputMode="numeric" autoComplete="off" required pattern="[0-9]{4}" maxLength={4} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 4))} />
         <div className="flex items-center gap-2">
           <output aria-label="Yoxlama kodu" className="wap-verification-code">{challenge?.code ?? "— — — —"}</output>
-          <Button type="button" variant="ghost" size="icon" title="Kodu yenilə" aria-label="Kodu yenilə" disabled={busy || codeBusy} onClick={refreshCode}><RotateCw className="size-4" /></Button>
+          <Button type="button" variant="ghost" size="icon" title="Kodu yenilə" aria-label="Kodu yenilə" aria-busy={codeBusy} disabled={busy || codeBusy} onClick={refreshCode}><RotateCw className={codeBusy ? "size-4 animate-spin motion-reduce:animate-none" : "size-4"} /></Button>
         </div>
         {message && <p role="alert" className="wap-error">{message}</p>}
         <Button type="submit" variant="wap" className="wap-register-submit" disabled={busy || !challenge || codeBusy}>{busy ? "Gözləyin..." : "Qeyd OL"}</Button>

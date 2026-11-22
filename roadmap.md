@@ -1,4 +1,5 @@
 # Tasks
+- [x] Fix registration-code refresh so every renewal produces different four digits; retain quota and server verification, add busy-icon feedback without game-wide changes.
 - [x] Add four-digit registration verification and activate the missing hourly-limit check; nine tests and public desktop/mobile wrong-code checks passed, build OK. No account created or signed in; full successful signup verification prohibited by user. Publication requested.
 - [x] Speed up search-mob and Light Castle attack entry, match mob-only search reference, and recover transient navigation errors without disabling cache; 20 focused tests and build passed, public phone/desktop entry checked. Signed-in timing and appearance verification prohibited by user; publication requested.
 - [x] Separate auction lot routing from the list while preserving public URLs and account protection; signed-in reproduction prohibited by user.
