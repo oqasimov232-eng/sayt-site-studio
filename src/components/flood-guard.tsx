@@ -8,6 +8,22 @@ export function FloodGuard() {
   const [notice, setNotice] = useState<Notice>(null);
   useEffect(() => {
     const limiter = createClickLimiter();
+    let userId: string | null = null;
+    let expires = 0;
+    const save = (until: number) => {
+      expires = until;
+      limiter.blockUntil(performance.now() + Math.max(0, until - Date.now()));
+      if (userId) { try { localStorage.setItem(`clan-flood-${userId}`, String(until)); } catch { /* Storage may be unavailable. */ } }
+    };
+    const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
+      userId = session?.user.id ?? null;
+      let until = 0;
+      if (userId) { try { until = Number(localStorage.getItem(`clan-flood-${userId}`)) || 0; } catch { /* Optional local persistence. */ } }
+      if (until > Date.now()) {
+        save(until);
+        setNotice({ text: "Çox tez-tez sorğu göndərmisiniz. Gözləmə müddəti hələ bitməyib.", until });
+      }
+    });
     const onClick = (e: MouseEvent) => {
       const target = e.target instanceof Element ? e.target.closest("a,button,input[type=submit],[role=button]") : null;
       if (!target) return;
@@ -17,14 +33,20 @@ export function FloodGuard() {
       e.stopPropagation();
       e.stopImmediatePropagation();
       if (verdict === "blocked") return;
-      setNotice({ text: "Çox tez-tez sorğu göndərirsiniz! 5 saniyə gözləyin.", until: Date.now() + 5000 });
+      save(Date.now() + 5000);
+      setNotice({ text: "Çox tez-tez sorğu göndərirsiniz! 5 saniyə gözləyin.", until: expires });
+      const reportingUser = userId;
       void supabase.rpc("report_flood").then(({ data }) => {
+        if (reportingUser !== userId) return;
         const r = data as { level?: number; until?: string } | null;
-        if (r?.level === 2) setNotice({ text: "Təkrar pozuntuya görə 30 dəqiqə gözləməlisiniz.", until: r.until ? new Date(r.until).getTime() : Date.now() + 30 * 60_000 });
-      });
+        if (r?.level === 2) {
+          save(r.until ? new Date(r.until).getTime() : Date.now() + 30 * 60_000);
+          setNotice({ text: "Təkrar pozuntuya görə 30 dəqiqə gözləməlisiniz.", until: expires });
+        }
+      }).catch(() => { /* Local cooldown remains active during network failure. */ });
     };
     document.addEventListener("click", onClick, true);
-    return () => document.removeEventListener("click", onClick, true);
+    return () => { subscription.subscription.unsubscribe(); document.removeEventListener("click", onClick, true); };
   }, []);
   useEffect(() => {
     if (!notice) return;

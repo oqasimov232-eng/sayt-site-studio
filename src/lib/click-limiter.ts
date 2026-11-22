@@ -19,5 +19,6 @@ export function createClickLimiter(limit = CLICK_LIMIT, windowMs = CLICK_WINDOW_
       return "trip";
     },
     remaining(now: number) { return Math.max(0, until - now); },
+    blockUntil(value: number) { until = Math.max(until, value); },
   };
 }
