@@ -2559,6 +2559,57 @@ export type Database = {
           },
         ]
       }
+      registration_attempts: {
+        Row: {
+          created_at: string
+          device_id: string | null
+          id: number
+          ip: unknown
+        }
+        Insert: {
+          created_at?: string
+          device_id?: string | null
+          id?: number
+          ip?: unknown
+        }
+        Update: {
+          created_at?: string
+          device_id?: string | null
+          id?: number
+          ip?: unknown
+        }
+        Relationships: []
+      }
+      registration_codes: {
+        Row: {
+          challenge_id: string
+          code: string
+          consumed: boolean
+          device_id: string
+          expires_at: string
+          failures: number
+          ip: unknown
+        }
+        Insert: {
+          challenge_id?: string
+          code: string
+          consumed?: boolean
+          device_id: string
+          expires_at: string
+          failures?: number
+          ip?: unknown
+        }
+        Update: {
+          challenge_id?: string
+          code?: string
+          consumed?: boolean
+          device_id?: string
+          expires_at?: string
+          failures?: number
+          ip?: unknown
+        }
+        Relationships: []
+      }
       side_swap_requests: {
         Row: {
           created_at: string
@@ -3165,6 +3216,19 @@ export type Database = {
         Returns: undefined
       }
       regen_energy: { Args: { _uid: string }; Returns: undefined }
+      registration_code_issue: {
+        Args: { _device: string; _ip: unknown }
+        Returns: Json
+      }
+      registration_code_reserve: {
+        Args: {
+          _challenge: string
+          _code: string
+          _device: string
+          _ip: unknown
+        }
+        Returns: string
+      }
       remove_avatar: { Args: never; Returns: undefined }
       remove_friend: { Args: { _target: string }; Returns: undefined }
       rename_player: { Args: { _login: string }; Returns: undefined }
@@ -3173,6 +3237,10 @@ export type Database = {
         Returns: undefined
       }
       report_flood: { Args: never; Returns: Json }
+      reserve_registration: {
+        Args: { _device: string; _ip: unknown }
+        Returns: boolean
+      }
       resolve_login: { Args: { _login: string }; Returns: string }
       roll_item_stats: {
         Args: {

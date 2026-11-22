@@ -3,6 +3,7 @@ import { getRequest, setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { accessInput, trustedClientIp } from "./access-metadata";
+import { registrationCodeInput } from "./registration-code";
 
 export const checkGameEntry = createServerFn({ method: "POST" })
   .inputValidator(accessInput).handler(async ({ data }) => {
@@ -50,15 +51,33 @@ export const adminBanAndRelease = createServerFn({ method: "POST" }).middleware(
     throw new Error("Qadağa tətbiq edildi, amma ləqəb silinmədi. Yenidən cəhd edin.");
   });
 
-export const reserveRegistration = createServerFn({ method: "POST" })
+export const issueRegistrationCode = createServerFn({ method: "POST" })
   .inputValidator(accessInput).handler(async ({ data }) => {
     setResponseHeader("Cache-Control", "no-store");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: ok, error } = await supabaseAdmin.rpc("reserve_registration" as never, {
+    const { data: result, error } = await supabaseAdmin.rpc("registration_code_issue", {
       _ip: trustedClientIp(getRequest().headers),
       _device: data.deviceId,
-    } as never);
+    });
+    const parsed = z.object({ id: z.string().uuid(), code: z.string().regex(/^\d{4}$/) }).safeParse(result);
+    if (error || !parsed.success) throw new Error("Yoxlama kodu açılmadı. Yenidən cəhd edin.");
+    return parsed.data;
+  });
+
+export const reserveRegistration = createServerFn({ method: "POST" })
+  .inputValidator(registrationCodeInput).handler(async ({ data }) => {
+    setResponseHeader("Cache-Control", "no-store");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: result, error } = await supabaseAdmin.rpc("registration_code_reserve", {
+      _ip: trustedClientIp(getRequest().headers),
+      _device: data.deviceId,
+      _challenge: data.challengeId,
+      _code: data.code,
+    });
     if (error) throw new Error("Qeydiyyat yoxlanılmadı. Yenidən cəhd edin.");
-    if (ok === false) throw new Error("Bu cihazdan 1 saatda ən çox 2 qeydiyyat olar. Sonra cəhd edin.");
+    if (result === "wrong") throw new Error("Kod düzgün deyil. Aşağıdakı 4 rəqəmi daxil edin.");
+    if (result === "expired") throw new Error("Kod etibarsızdır. Vaxtı bitibsə yeniləyin; 5 səhv cəhddən sonra 10 dəqiqə gözləyin.");
+    if (result === "limited") throw new Error("Bu IP və ya cihazdan 1 saatda ən çox 2 qeydiyyat olar. Sonra cəhd edin.");
+    if (result !== "ok") throw new Error("Qeydiyyat yoxlanılmadı. Yenidən cəhd edin.");
     return { ok: true };
   });

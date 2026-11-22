@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,8 +8,10 @@ import { WapShell, WapTitle } from "@/components/wap";
 import { Button } from "@/components/ui/button";
 import swords from "@/assets/swords-exact.png.asset.json";
 import { validateRegistration } from "@/lib/registration";
-import { checkGameEntry, reserveRegistration } from "@/lib/game-ban.functions";
+import { checkGameEntry, issueRegistrationCode, reserveRegistration } from "@/lib/game-ban.functions";
 import { getGameDeviceId } from "@/lib/access-metadata";
+import { matchesRegistrationCode } from "@/lib/registration-code";
+import { RotateCw } from "lucide-react";
 
 type Mode = "login" | "register";
 
@@ -35,6 +37,10 @@ function AuthPage() {
   const navigate = useNavigate();
   const entry = useServerFn(checkGameEntry);
   const reserve = useServerFn(reserveRegistration);
+  const issueCode = useServerFn(issueRegistrationCode);
+  const [challenge, setChallenge] = useState<{ id: string; code: string } | null>(null);
+  const [code, setCode] = useState("");
+  const [codeBusy, setCodeBusy] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [f, setF] = useState({
@@ -44,19 +50,43 @@ function AuthPage() {
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setF({ ...f, [k]: e.target.value });
 
+  async function refreshCode() {
+    setCodeBusy(true);
+    try {
+      setChallenge(await issueCode({ data: { deviceId: getGameDeviceId() } }));
+      setCode("");
+      setMessage("");
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Yoxlama kodu açılmadı.");
+    } finally { setCodeBusy(false); }
+  }
+
+  useEffect(() => {
+    let active = true;
+    issueCode({ data: { deviceId: getGameDeviceId() } })
+      .then((value) => { if (active) setChallenge(value); })
+      .catch((err: unknown) => { if (active) setMessage(err instanceof Error ? err.message : "Yoxlama kodu açılmadı."); });
+    return () => { active = false; };
+  }, [issueCode]);
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
     setMessage("");
+    let reserved = false;
     try {
       {
         const validation = validateRegistration(f.login, f.password);
         if (validation) throw new Error(validation);
+        if (!challenge) throw new Error("Yoxlama kodunu yeniləyin.");
+        if (!matchesRegistrationCode(code, challenge.code)) throw new Error("Kod düzgün deyil. Aşağıdakı 4 rəqəmi daxil edin.");
         await entry({ data: { deviceId: getGameDeviceId() } });
         const { data: ok, error: availabilityError } = await supabase.rpc("login_available", { _login: f.login.trim() });
         if (availabilityError) throw new Error("Loqini yoxlamaq mümkün olmadı. Yenidən cəhd edin.");
         if (ok === false) throw new Error("Bu loqin artıq tutulub");
-        await reserve({ data: { deviceId: getGameDeviceId() } });
+        await reserve({ data: { deviceId: getGameDeviceId(), challengeId: challenge.id, code } });
+        reserved = true;
         const { data, error } = await supabase.auth.signUp({
           email: loginEmail(f.login),
           password: f.password,
@@ -73,6 +103,12 @@ function AuthPage() {
         await navigate({ to: "/game" });
       }
     } catch (err) {
+      if (reserved) {
+        try {
+          setChallenge(await issueCode({ data: { deviceId: getGameDeviceId() } }));
+          setCode("");
+        } catch { setChallenge(null); }
+      }
       const text = err instanceof Error ? err.message : "Xəta baş verdi";
       setMessage(text);
       toast.error(text);
@@ -106,8 +142,14 @@ function AuthPage() {
         <select id="register-side" className="wap-select" value={f.side} onChange={(e) => setF({ ...f, side: e.target.value as "insan" | "vampir" })}>
           <option value="insan">İnsan</option><option value="vampir">Vampir</option>
         </select>
+        <label htmlFor="register-code" className="mt-3">Kodu daxil edin:</label>
+        <input id="register-code" className="wap-input" inputMode="numeric" autoComplete="off" required pattern="[0-9]{4}" maxLength={4} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 4))} />
+        <div className="flex items-center gap-2">
+          <output aria-label="Yoxlama kodu" className="wap-verification-code">{challenge?.code ?? "— — — —"}</output>
+          <Button type="button" variant="ghost" size="icon" title="Kodu yenilə" aria-label="Kodu yenilə" disabled={busy || codeBusy} onClick={refreshCode}><RotateCw className="size-4" /></Button>
+        </div>
         {message && <p role="alert" className="wap-error">{message}</p>}
-        <Button type="submit" variant="wap" className="wap-register-submit" disabled={busy}>{busy ? "Gözləyin..." : "Qeyd OL"}</Button>
+        <Button type="submit" variant="wap" className="wap-register-submit" disabled={busy || !challenge || codeBusy}>{busy ? "Gözləyin..." : "Qeyd OL"}</Button>
       </form>
       <div className="wap-back"><Link to="/">CLAN.AZ</Link></div>
     </WapShell>

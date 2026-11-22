@@ -1,4 +1,5 @@
 # Tasks
+- [x] Add four-digit registration verification and activate the missing hourly-limit check; nine tests and public desktop/mobile wrong-code checks passed, build OK. No account created or signed in; full successful signup verification prohibited by user. Publication requested.
 - [x] Speed up search-mob and Light Castle attack entry, match mob-only search reference, and recover transient navigation errors without disabling cache; 20 focused tests and build passed, public phone/desktop entry checked. Signed-in timing and appearance verification prohibited by user; publication requested.
 - [x] Separate auction lot routing from the list while preserving public URLs and account protection; signed-in reproduction prohibited by user.
 - [x] Prepare six main page code chunks sequentially and touched internal links without speculative game reads; preserve cached refresh and access guards. Focused checks/build and public mobile entry verified; signed-in timing prohibited by user. Publication requested.

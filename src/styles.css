@@ -151,6 +151,7 @@
 .wap-referrer { margin-top:18px; }
 .wap-note { font-size:11px; line-height:16px; color:var(--wap-note); }
 .wap-register-submit { margin-top:20px; }
+.wap-verification-code { display:inline-block; min-width:90px; padding:6px 12px; margin-top:3px; border:1px solid var(--wap-title-border); border-radius:4px; background:var(--wap-pill); color:var(--foreground); font:bold 24px monospace; letter-spacing:0; text-align:center; }
 .wap-error { margin:5px 8px; color:var(--primary); }
 .wap-back { border-top:1px solid var(--wap-rule); padding:14px 6px; }
 .wap-back a { color:var(--primary); font-weight:bold; text-decoration:none; }
