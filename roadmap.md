@@ -1,4 +1,5 @@
 # Tasks
+- [x] Stop automatic game-data polling globally and remove presence/access network timers; manual reads and navigation checks retained, focused tests/build verified. Signed-in checks prohibited by user; publication requested.
 - [x] Add admin-only paginated reading of group and attack battle messages; retain participant access and combat rules. Signed-in checks prohibited by user.
 - [x] Match group list, creation, waiting/details, active room and strike/history views to uploaded references without changing combat rules or requests; 52 existing rule tests passed. Signed-in appearance/flow checks prohibited by user; exact visual match remains unverified.
 - [x] Replace Kahin Morqor with the uploaded welcome portrait and reference text; level-one-only visibility tested. Signed-in visual verification prohibited by user; publication requested.

@@ -7,3 +7,4 @@
 - Server functions pass an in-memory per-token/IP flood brake in src/start.ts so direct bot calls get 429 without database cost.
 - Menu bag counts use image-free HEAD queries under inventory invalidation prefixes so purchases, sales and equipment changes invalidate both counts and lists.
 - Registration quota is recorded atomically by the profile-creation trigger using a server-verified, single-use permit independent of the refreshable code; failed signup transactions never spend quota.
+- PageQueryClient overrides interval, focus, reconnect and cached-mount refresh globally; navigation loaders and explicit actions retain reads, while presence/access recording has no network timers, eliminating idle polling without weakening server permissions.

@@ -1,7 +1,50 @@
+import { QueryObserver } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 import { PageQueryClient } from "../lib/page-query-client";
 
 describe("cached page navigation", () => {
+  it("disables every automatic refresh override while retaining explicit reads", async () => {
+    const cache = new PageQueryClient();
+    const queryFn = vi.fn(async () => ({ gold: 100 }));
+    const options = { queryKey: ["manual-online"], queryFn, refetchInterval: 3000, refetchOnWindowFocus: true, refetchOnReconnect: true, refetchOnMount: "always" as const };
+    const defaults = cache.defaultQueryOptions(options);
+    expect(defaults.refetchInterval).toBe(false);
+    expect(defaults.refetchOnWindowFocus).toBe(false);
+    expect(defaults.refetchOnReconnect).toBe(false);
+    expect(defaults.refetchOnMount).toBe(false);
+    expect(cache.defaultQueryOptions({ ...options, refetchInterval: () => 5000 }).refetchInterval).toBe(false);
+    const observer = new QueryObserver(cache, options);
+    await observer.refetch();
+    expect(queryFn).toHaveBeenCalledTimes(1);
+    await observer.refetch();
+    expect(queryFn).toHaveBeenCalledTimes(2);
+    expect(cache.getQueryData(options.queryKey)).toEqual({ gold: 100 });
+    observer.destroy();
+    cache.clear();
+  });
+
+  it("makes zero timer requests during a minute of idle time", async () => {
+    vi.useFakeTimers();
+    const cache = new PageQueryClient();
+    const queryFn = vi.fn(async () => 1);
+    const queryKey = ["idle-chat"];
+    cache.setQueryData(queryKey, 0);
+    const observer = new QueryObserver(cache, { queryKey, queryFn, staleTime: 0, refetchInterval: 3000, refetchOnMount: "always" });
+    const unsubscribe = observer.subscribe(() => {});
+    try {
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(queryFn).toHaveBeenCalledTimes(0);
+      await observer.refetch();
+      expect(queryFn).toHaveBeenCalledTimes(1);
+      expect(cache.getQueryData(queryKey)).toBe(1);
+    } finally {
+      unsubscribe();
+      observer.destroy();
+      cache.clear();
+      vi.useRealTimers();
+    }
+  });
+
   it("opens a cached page before the background response arrives", async () => {
     const cache = new PageQueryClient();
     const queryKey = ["profile", "player-a"];

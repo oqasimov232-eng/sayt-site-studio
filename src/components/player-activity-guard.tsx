@@ -16,12 +16,14 @@ export function PlayerActivityGuard({ children }: { children: ReactNode }) {
     if (!userId) return;
     let stopped = false;
     let sending = false;
+    let lastSent = 0;
     // Inactivity pauses presence only: retain the session and current game page.
     const activity = watchPlayerActivity(userId, () => {}, window.localStorage, () => { void beat(); });
     const beat = async () => {
       const idleMs = activity.idleMs();
-      if (stopped || sending || idleMs >= ONLINE_WINDOW_MS || document.visibilityState !== "visible") return;
+      if (stopped || sending || Date.now() - lastSent < 30_000 || idleMs >= ONLINE_WINDOW_MS || document.visibilityState !== "visible") return;
       sending = true;
+      lastSent = Date.now();
       try {
         const now = await heartbeat({ data: { idleMs: Math.floor(idleMs) } });
         if (stopped) return;
@@ -32,11 +34,11 @@ export function PlayerActivityGuard({ children }: { children: ReactNode }) {
       } catch { /* A network failure does not count as activity. */ }
       finally { sending = false; }
     };
-    const resume = () => { if (document.visibilityState === "visible") void beat(); };
-    document.addEventListener("visibilitychange", resume);
+    const onActivity = (event: Event) => { if (event.isTrusted) void beat(); };
+    const events = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"];
+    events.forEach(name => document.addEventListener(name, onActivity, { passive: true, capture: true }));
     void beat();
-    const timer = window.setInterval(beat, 30_000);
-    return () => { stopped = true; activity.stop(); clearInterval(timer); document.removeEventListener("visibilitychange", resume); };
+    return () => { stopped = true; activity.stop(); events.forEach(name => document.removeEventListener(name, onActivity, true)); };
   }, [cache, heartbeat, userId]);
   return <>{userId && <PlayerAccessRecorder key={userId} userId={userId} />}{children}</>;
 }

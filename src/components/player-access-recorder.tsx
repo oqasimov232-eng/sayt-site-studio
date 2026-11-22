@@ -23,8 +23,6 @@ export function PlayerAccessRecorder({ userId }: { userId: string }) {
       finally { sending = false; }
     };
     void send();
-    const timer = window.setInterval(send, 300_000);
-    return () => window.clearInterval(timer);
   }, [record, userId]);
   return null;
 }
