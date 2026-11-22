@@ -57,3 +57,18 @@ export const reviewMail = createServerFn({ method: "POST" }).middleware([require
     if (error) throw new Error(error.message);
     return result as unknown as { id: string; body: string; created_at: string; sender: string; recipient: string }[];
   });
+
+export const readBattleMessages = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ group: z.boolean(), page: z.number().int().min(0).max(100000) }))
+  .handler(async ({ data, context }) => {
+    const db = context.supabase;
+    const { data: admin, error: roleError } = await db.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (roleError || !admin) throw new Error("Yalnız administrator");
+    const { data: rows, error } = await db.from("pvp_chat_messages")
+      .select("id,user_id,battle_id,body,created_at,pvp_battles!inner(is_group)")
+      .eq("pvp_battles.is_group", data.group)
+      .order("created_at", { ascending: false }).order("id", { ascending: false })
+      .range(data.page * 30, data.page * 30 + 30);
+    if (error) throw new Error("Döyüş mesajları açılmadı");
+    return { rows: (rows ?? []).slice(0, 30), hasMore: (rows?.length ?? 0) > 30 };
+  });

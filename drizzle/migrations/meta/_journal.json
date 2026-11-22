@@ -785,6 +785,13 @@
       "when": 1795347627972,
       "tag": "0111_item_transfers",
       "breakpoints": true
+    },
+    {
+      "idx": 112,
+      "version": "7",
+      "when": 1795353263485,
+      "tag": "0112_admin_battle_messages_read",
+      "breakpoints": true
     }
   ]
 }
