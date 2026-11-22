@@ -736,6 +736,13 @@
       "when": 1795317904657,
       "tag": "0104_daily_enemy_ranking_dragon_conditional_extension",
       "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "7",
+      "when": 1795325108167,
+      "tag": "0105_click_flood_brake",
+      "breakpoints": true
     }
   ]
 }

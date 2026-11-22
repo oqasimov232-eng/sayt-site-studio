@@ -872,6 +872,41 @@ export type Database = {
           },
         ]
       }
+      flood_violations: {
+        Row: {
+          blocked_until: string | null
+          created_at: string
+          id: string
+          ip: unknown
+          level: number
+          user_id: string
+        }
+        Insert: {
+          blocked_until?: string | null
+          created_at?: string
+          id?: string
+          ip?: unknown
+          level: number
+          user_id: string
+        }
+        Update: {
+          blocked_until?: string | null
+          created_at?: string
+          id?: string
+          ip?: unknown
+          level?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "flood_violations_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       forum_replies: {
         Row: {
           body: string
@@ -1811,6 +1846,35 @@ export type Database = {
             foreignKeyName: "player_equipment_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_flood_blocks: {
+        Row: {
+          blocked_until: string | null
+          last_strike_at: string
+          strikes: number
+          user_id: string
+        }
+        Insert: {
+          blocked_until?: string | null
+          last_strike_at?: string
+          strikes?: number
+          user_id: string
+        }
+        Update: {
+          blocked_until?: string | null
+          last_strike_at?: string
+          strikes?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_flood_blocks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -3108,6 +3172,7 @@ export type Database = {
         Args: { _channel: string; _id: string }
         Returns: undefined
       }
+      report_flood: { Args: never; Returns: Json }
       resolve_login: { Args: { _login: string }; Returns: string }
       roll_item_stats: {
         Args: {
