@@ -24,7 +24,7 @@ export function FloodGuard() {
       if (until > Date.now()) {
         save(until);
         setNotice({ text: "Çox tez-tez sorğu göndərmisiniz. Gözləmə müddəti hələ bitməyib.", until });
-        const checkUser = userId;
+        const checkUser: string = userId;
         void supabase.rpc("game_account_blocked", { _user: checkUser }).then(({ data, error }) => {
           if (error || data !== false || checkUser !== userId) return;
           try { localStorage.removeItem(`clan-flood-${checkUser}`); } catch { /* Optional local persistence. */ }
