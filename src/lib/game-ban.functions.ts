@@ -49,3 +49,16 @@ export const adminBanAndRelease = createServerFn({ method: "POST" }).middleware(
     }
     throw new Error("Qadağa tətbiq edildi, amma ləqəb silinmədi. Yenidən cəhd edin.");
   });
+
+export const reserveRegistration = createServerFn({ method: "POST" })
+  .inputValidator(accessInput).handler(async ({ data }) => {
+    setResponseHeader("Cache-Control", "no-store");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: ok, error } = await supabaseAdmin.rpc("reserve_registration" as never, {
+      _ip: trustedClientIp(getRequest().headers),
+      _device: data.deviceId,
+    } as never);
+    if (error) throw new Error("Qeydiyyat yoxlanılmadı. Yenidən cəhd edin.");
+    if (ok === false) throw new Error("Bu cihazdan 1 saatda ən çox 2 qeydiyyat olar. Sonra cəhd edin.");
+    return { ok: true };
+  });
