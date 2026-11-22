@@ -115,4 +115,4 @@
 - [ ] Add one admin button beside each nickname that applies IP/browser ban and releases the nickname (login renamed, messages removed); hard account deletion is avoided because battle/clan history references profiles.
 - [x] Cut database load from repeatedly polled image catalogs; dropped two duplicate indexes. Instance size (Tiny) remains the underlying limit; upgrade is the user's decision.
 
-- [ ] Finish click flood brake: >8 clicks/s → 5s cooldown, second violation → 30 min block; admin nick/IP/time records. This is browser click protection, not a server request-rate limiter. Signed-in verification prohibited by user.
+- [x] Finish click flood brake: >8 clicks/s → 5s cooldown, second violation → 30 min block; admin nick/IP/time records. This is browser click protection, not a server request-rate limiter. Signed-in verification prohibited by user.

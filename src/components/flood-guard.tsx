@@ -16,7 +16,9 @@ export function FloodGuard() {
       if (userId) { try { localStorage.setItem(`clan-flood-${userId}`, String(until)); } catch { /* Storage may be unavailable. */ } }
     };
     const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
-      userId = session?.user.id ?? null;
+      const nextUser = session?.user.id ?? null;
+      if (nextUser !== userId) { limiter.reset(); expires = 0; setNotice(null); }
+      userId = nextUser;
       let until = 0;
       if (userId) { try { until = Number(localStorage.getItem(`clan-flood-${userId}`)) || 0; } catch { /* Optional local persistence. */ } }
       if (until > Date.now()) {
