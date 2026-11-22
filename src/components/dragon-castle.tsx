@@ -74,7 +74,7 @@ export function DragonCastle({ userId, mode, groupId }: { userId: string; mode: 
         <div className="dragon-stats"><div className="dragon-damage">✊ Cəmi vurduğum Zərbə: {own.damage}</div><div>♥ Mənim canım: {own.hp}</div><div>♥ Əjdahanın Canı: {group.hp}</div></div>
         {group.status === "active" && own.active ? <>
           <p className="dragon-instruction">{dragonInstructions[own.direction]}</p>
-          <form className="dragon-shot" aria-busy={busy} onSubmit={e => { e.preventDefault(); void run({ action: "shoot", group: group.id, direction, version: own.version }); }}><label>Mövqe:<select className="wap-select" value={direction} onChange={e => setDirection(Number(e.target.value))}>{dragonPositions.map((p,i) => <option key={p} value={i}>{p}</option>)}</select></label><Button variant="wap">Ox At</Button></form>
+          <form className="dragon-shot" aria-busy={busy} onSubmit={e => { e.preventDefault(); void run({ action: "shoot", group: group.id, direction, version: own.version }); }}><label>Mövqe:<select className="wap-select" value={direction} onChange={e => setDirection(Number(e.target.value))}>{dragonPositions.map((p,i) => <option key={p} value={i}>{p}</option>)}</select></label><Button variant="wap" disabled={busy}>Ox At</Button></form>
         </> : <p className="dragon-instruction">{group.status === "won" ? "Qələbə! Əjdaha məğlub edildi." : own.hp === 0 ? "Canınız bitdi. Döyüşünüz sona çatdı." : "Qrupda döyüşünüz bitib."}</p>}
         <div className="dragon-health"><span>{dragonHealthPercent(group.hp,DRAGON_HP)}%</span><progress aria-label="Əjdahanın canı" max={DRAGON_HP} value={group.hp} /></div>
         <img className="dragon-figure" src={dragon.url} width={291} height={164} alt="Əjdaha" />
