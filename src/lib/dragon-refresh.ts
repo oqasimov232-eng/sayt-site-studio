@@ -1,6 +1,10 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { DragonData } from "./dragon-rules";
 
+export function dragonSelectionAfter(action: string, selected: number): number {
+  return action === "shoot" || action === "refresh" ? 0 : selected;
+}
+
 // One player's manual refresh and action must never overlap.
 export function createDragonInteractionGate() {
   let active = false;

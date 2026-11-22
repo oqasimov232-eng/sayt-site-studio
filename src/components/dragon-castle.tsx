@@ -9,7 +9,7 @@ import { CombatInviteButton } from "./combat-invite-button";
 import { combatInvitesQuery } from "@/lib/combat-invites";
 import { dragonQuery } from "@/lib/dragon-data";
 import { dragonAction } from "@/lib/dragon.functions";
-import { applyDragonSnapshot, createDragonInteractionGate } from "@/lib/dragon-refresh";
+import { applyDragonSnapshot, createDragonInteractionGate, dragonSelectionAfter } from "@/lib/dragon-refresh";
 import { dragonBoxes, dragonPositions, dragonInstructions, dragonCanOpenBox, dragonBoxContents, dragonHealthPercent, DRAGON_HP } from "@/lib/dragon-rules";
 import { onlineQuery } from "@/lib/game-data";
 import dragon from "@/assets/dragon-reference.png.asset.json";
@@ -44,6 +44,7 @@ export function DragonCastle({ userId, mode, groupId }: { userId: string; mode: 
       if (result.snapshot && input.group) await applyDragonSnapshot(cache, userId, input.group, result.snapshot);
       else if (input.action === "shoot" && input.group) await cache.invalidateQueries({ queryKey: ["dragon", userId, input.group], exact: true });
       else await cache.invalidateQueries({ queryKey: ["dragon", userId] });
+      setDirection(selected => dragonSelectionAfter(input.action, selected));
       if (input.action === "box") void Promise.all([cache.invalidateQueries({ queryKey: ["profile", userId] }), cache.invalidateQueries({ queryKey: ["owned", userId] }), cache.invalidateQueries({ queryKey: ["consumables-owned", userId] })]);
       if (input.action === "create" || input.action === "join" || input.action === "leave") void cache.invalidateQueries({ queryKey: ["dragon-access"] });
       if (result.group) await navigate({ to: "/castles/dragon/room/$id", params: { id: result.group } });
@@ -62,6 +63,7 @@ export function DragonCastle({ userId, mode, groupId }: { userId: string; mode: 
     setRefreshing(true);
     try {
       await cache.refetchQueries({ queryKey: ["dragon", userId], type: "active" }, { throwOnError: true });
+      setDirection(selected => dragonSelectionAfter("refresh", selected));
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Yenidən cəhd edin.");
     } finally {
@@ -87,7 +89,7 @@ export function DragonCastle({ userId, mode, groupId }: { userId: string; mode: 
         <div className="dragon-stats"><div className="dragon-damage">✊ Cəmi vurduğum Zərbə: {own.damage}</div><div>♥ Mənim canım: {own.hp}</div><div>♥ Əjdahanın Canı: {group.hp}</div></div>
         {group.status === "active" && own.active ? <>
           <p className="dragon-instruction">{dragonInstructions[own.direction]}</p>
-          <form className="dragon-shot" aria-busy={shooting} onSubmit={e => { e.preventDefault(); void run({ action: "shoot", group: group.id, direction, version: own.version }); }}><label>Mövqe:<select className="wap-select" value={direction} onChange={e => setDirection(Number(e.target.value))}>{dragonPositions.map((p,i) => <option key={p} value={i}>{p}</option>)}</select></label><Button variant="wap" disabled={busy || refreshing}>{shooting ? "Ox atılır..." : "Ox At"}</Button></form>
+          <form className="dragon-shot" aria-busy={shooting} onSubmit={e => { e.preventDefault(); void run({ action: "shoot", group: group.id, direction, version: own.version }); }}><label>Mövqe:<select className="wap-select" value={direction} onChange={e => setDirection(Number(e.target.value))}>{dragonPositions.map((p,i) => <option key={p} value={i}>{p}</option>)}</select></label><Button variant="wap" disabled={busy}>{shooting ? "Ox atılır..." : "Ox At"}</Button></form>
         </> : <p className="dragon-instruction">{group.status === "won" ? "Qələbə! Əjdaha məğlub edildi." : own.hp === 0 ? "Canınız bitdi. Döyüşünüz sona çatdı." : "Qrupda döyüşünüz bitib."}</p>}
         <div className="dragon-health"><span>{dragonHealthPercent(group.hp,DRAGON_HP)}%</span><progress aria-label="Əjdahanın canı" max={DRAGON_HP} value={group.hp} /></div>
         <img className="dragon-figure" src={dragon.url} width={291} height={164} alt="Əjdaha" />

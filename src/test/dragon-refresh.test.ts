@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { expect, it, vi } from "vitest";
-import { applyDragonSnapshot, createDragonInteractionGate, dragonBackgroundInterval, dragonManualRefresh } from "../lib/dragon-refresh";
+import { applyDragonSnapshot, createDragonInteractionGate, dragonBackgroundInterval, dragonManualRefresh, dragonSelectionAfter } from "../lib/dragon-refresh";
 import type { DragonData } from "../lib/dragon-rules";
 
 const snapshot: DragonData = {
@@ -8,6 +8,17 @@ const snapshot: DragonData = {
   group: { id: "group", name: "Group", leader_id: "player", hp: 499800, status: "active", created_at: "2026-11-21T17:00:00Z" },
   own: { group_id: "group", user_id: "player", hp: 2000, damage: 200, spent: 0, active: true, direction: 2, version: 1 },
 };
+
+it("returns to the first position after a confirmed shot", () => {
+  for (const selected of [0, 1, 2, 3]) expect(dragonSelectionAfter("shoot", selected)).toBe(0);
+});
+
+it("returns to the first position after a manual refresh without resetting on chat", () => {
+  for (const selected of [1, 2, 3]) {
+    expect(dragonSelectionAfter("refresh", selected)).toBe(0);
+    expect(dragonSelectionAfter("chat", selected)).toBe(selected);
+  }
+});
 
 it("blocks refresh and duplicate shots while a player's shot is pending", () => {
   const gate = createDragonInteractionGate();

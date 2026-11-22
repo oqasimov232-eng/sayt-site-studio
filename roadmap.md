@@ -1,4 +1,5 @@
 # Tasks
+- [x] Restore the first Dragon position after confirmed shots/manual refresh; refresh no longer visually disables the shot button, player-local overlap prevention retained. 32 tests passed, build OK; signed-in verification prohibited by user; publication requested.
 - [x] Separate Dragon shot/refresh feedback, retain selected position and prevent overlapping manual requests with a player-local gate; signed-in verification prohibited by user.
 - [x] Stop automatic game-data polling globally and remove presence/access network timers; manual reads and navigation checks retained, focused tests/build verified. Signed-in checks prohibited by user; publication requested.
 - [x] Add admin-only paginated reading of group and attack battle messages; retain participant access and combat rules. Signed-in checks prohibited by user.
