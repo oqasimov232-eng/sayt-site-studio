@@ -2613,6 +2613,30 @@ export type Database = {
         }
         Relationships: []
       }
+      registration_permits: {
+        Row: {
+          challenge_id: string
+          completed_at: string | null
+          device_id: string
+          expires_at: string
+          ip: unknown
+        }
+        Insert: {
+          challenge_id: string
+          completed_at?: string | null
+          device_id: string
+          expires_at: string
+          ip?: unknown
+        }
+        Update: {
+          challenge_id?: string
+          completed_at?: string | null
+          device_id?: string
+          expires_at?: string
+          ip?: unknown
+        }
+        Relationships: []
+      }
       side_swap_requests: {
         Row: {
           created_at: string

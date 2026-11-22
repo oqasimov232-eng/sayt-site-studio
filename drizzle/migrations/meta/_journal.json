@@ -771,6 +771,13 @@
       "when": 1795340358913,
       "tag": "0109_registration_completed_quota",
       "breakpoints": true
+    },
+    {
+      "idx": 110,
+      "version": "7",
+      "when": 1795340777898,
+      "tag": "0110_registration_approved_permits",
+      "breakpoints": true
     }
   ]
 }

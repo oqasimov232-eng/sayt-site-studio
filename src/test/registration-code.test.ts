@@ -10,6 +10,7 @@ beforeAll(async () => {
   await db.exec(readFileSync("drizzle/migrations/0107_registration_verification_code.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0108_registration_code_refresh.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0109_registration_completed_quota.sql", "utf8"));
+  await db.exec(readFileSync("drizzle/migrations/0110_registration_approved_permits.sql", "utf8"));
   await db.exec(`
     CREATE TABLE profiles(id uuid PRIMARY KEY,login text UNIQUE,name text CHECK(name <> 'fail'),gender text,about text,side text,referrer text);
     CREATE TABLE signup_fixture(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),email text,raw_user_meta_data jsonb);
@@ -17,7 +18,7 @@ beforeAll(async () => {
   `);
 }, 30000);
 beforeEach(async () => {
-  await db.exec("DELETE FROM signup_fixture; DELETE FROM profiles; DELETE FROM registration_attempts; DELETE FROM registration_codes;");
+  await db.exec("DELETE FROM signup_fixture; DELETE FROM profiles; DELETE FROM registration_attempts; DELETE FROM registration_codes; DELETE FROM registration_permits;");
 });
 afterAll(async () => db.close());
 
@@ -88,6 +89,34 @@ it("does not spend quota when profile creation fails and allows a fresh retry", 
   expect(await reserve(retry.id, retry.code)).toBe("ok");
   await signup(retry.id);
   expect(await count()).toBe(1);
+});
+it("keeps an approved signup valid when its displayed code is refreshed", async () => {
+  const approved = await issue();
+  expect(await reserve(approved.id, approved.code)).toBe("ok");
+  const refreshed = await issue();
+  expect(refreshed.id).not.toBe(approved.id);
+  await signup(approved.id);
+  expect(await count()).toBe(1);
+  await expect(signup(approved.id, device, "replay")).rejects.toThrow();
+  expect(await count()).toBe(1);
+});
+it("gives an approved code its own ten-minute signup lifetime", async () => {
+  const c = await issue();
+  expect(await reserve(c.id, c.code)).toBe("ok");
+  await db.exec("UPDATE registration_codes SET expires_at=now()-interval '1 second'");
+  const lifetime = (await db.query<{ seconds: number }>("SELECT extract(epoch FROM expires_at-now())::integer seconds FROM registration_permits")).rows[0];
+  expect(lifetime?.seconds).toBeGreaterThanOrEqual(590);
+  expect(lifetime?.seconds).toBeLessThanOrEqual(600);
+  await signup(c.id);
+  expect(await count()).toBe(1);
+});
+it("rejects expired permits and permits supplied by another device", async () => {
+  const c = await issue();
+  expect(await reserve(c.id, c.code)).toBe("ok");
+  await expect(signup(c.id, "30000000-0000-4000-8000-000000000009")).rejects.toThrow();
+  await db.exec("UPDATE registration_permits SET expires_at=now()-interval '1 second'");
+  await expect(signup(c.id)).rejects.toThrow();
+  expect(await count()).toBe(0);
 });
 it("blocks challenge replay and bypassing server verification without spending quota", async () => {
   const c = await issue();
