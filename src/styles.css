@@ -670,7 +670,7 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .dragon-shot { padding:16px 0; }
 .dragon-shot label { display:block; font-weight:bold; }
 .dragon-shot select { display:block; width:150px; max-width:100%; }
-.dragon-shot .wap-btn { margin-top:15px; min-width:62px; }
+.dragon-shot .wap-btn { margin-top:24px; width:112px; height:24px; min-width:62px; font-size:12px; }
 .dragon-health { display:flex; align-items:stretch; height:15px; border:1px solid var(--wap-rule); }
 .dragon-health span { flex:0 0 36px; border-right:1px solid var(--wap-rule); background:var(--background); text-align:center; font-weight:bold; font-size:11px; line-height:13px; }
 .dragon-health progress { flex:1; min-width:0; width:0; height:13px; border:0; border-radius:0; appearance:none; background:var(--wap-pill); }
