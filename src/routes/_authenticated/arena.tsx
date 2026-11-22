@@ -21,8 +21,8 @@ function Arena() {
     {duels.map(b=><div key={b.id} className="game-battle-box">{[0,1].map(team=><span key={team}>{team===1 && <> vs </>}{b.members.filter(p=>p.team===team).map((p,i)=><span key={p.user_id}>{i>0 && ", "}<Link to="/warrior" search={{ id:p.user_id }}><PlayerName id={p.user_id} player={p}>{p.login}</PlayerName></Link> [{p.level}]({p.hp}/{p.max_hp})</span>)}</span>)}</div>)}
     {list.length === 0 && duels.length === 0 && <p className="game-inset">Hazırda arenada heç kim yoxdur.</p>}
     {list.map((b) => {
-      const p = b.profiles as { login: string; level: number; side: string } | null; const m = b.game_mobs as { name: string; level: number } | null;
-      return <div key={b.id} className="game-battle-box"><PlayerName id={b.user_id} player={p}>{p?.login}</PlayerName> [{p?.level}]({b.player_hp}/{b.player_max}) vs <b className={mobNameClass(m?.name)}>{m?.name} [{m?.level}]</b>({b.mob_hp}/{b.mob_max})</div>;
+      const p = b.profiles as { login: string; level: number; side: string } | null; const m = b.game_mobs as { id: string; name: string; level: number } | null;
+      return <div key={b.id} className="game-battle-box"><Link to="/warrior" search={{ id: b.user_id }}><PlayerName id={b.user_id} player={p}>{p?.login}</PlayerName></Link> [{p?.level}]({b.player_hp}/{b.player_max}) vs {m ? <Link to="/mob/$id" params={{ id: m.id }} search={{ any: 1 }}><b className={mobNameClass(m.name)}>{m.name} [{m.level}]</b></Link> : null}({b.mob_hp}/{b.mob_max})</div>;
     })}
   </GameShell>;
 }

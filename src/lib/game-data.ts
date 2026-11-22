@@ -74,7 +74,7 @@ export const presenceQuery = (id: string) => queryOptions({
 export const arenaQuery = queryOptions({
   queryKey: ["arena"], refetchInterval: 10000,
   queryFn: async () => {
-    const { data, error } = await supabase.from("mob_battles").select("id,user_id,player_hp,player_max,mob_hp,mob_max,profiles(login,level,side),game_mobs(name,level)").eq("status", "active").order("created_at", { ascending: false });
+    const { data, error } = await supabase.from("mob_battles").select("id,user_id,player_hp,player_max,mob_hp,mob_max,profiles(login,level,side),game_mobs(id,name,level)").eq("status", "active").order("created_at", { ascending: false });
     if (error) throw error;
     return data;
   },

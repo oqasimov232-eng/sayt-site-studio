@@ -820,6 +820,13 @@
       "when": 1795400000001,
       "tag": "0116_dragon_shot_release_lock",
       "breakpoints": true
+    },
+    {
+      "idx": 117,
+      "version": "7",
+      "when": 1795400000002,
+      "tag": "0117_group_waiting_chat",
+      "breakpoints": true
     }
   ]
 }

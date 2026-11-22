@@ -1,0 +1,6 @@
+CREATE TABLE public.group_chat(id bigserial PRIMARY KEY, room_id uuid NOT NULL REFERENCES public.group_rooms(id), user_id uuid NOT NULL REFERENCES public.profiles(id), body text NOT NULL CHECK (length(body) BETWEEN 1 AND 300), created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX group_chat_room_idx ON public.group_chat(room_id, created_at DESC);
+GRANT SELECT, INSERT ON public.group_chat TO authenticated; GRANT USAGE ON SEQUENCE public.group_chat_id_seq TO authenticated; GRANT ALL ON public.group_chat TO service_role;
+ALTER TABLE public.group_chat ENABLE ROW LEVEL SECURITY;
+CREATE POLICY group_chat_read ON public.group_chat FOR SELECT TO authenticated USING (EXISTS(SELECT 1 FROM public.group_members m WHERE m.room_id=group_chat.room_id AND m.user_id=auth.uid() AND m.active) OR public.has_role(auth.uid(),'admin'));
+CREATE POLICY group_chat_send ON public.group_chat FOR INSERT TO authenticated WITH CHECK (user_id=auth.uid() AND EXISTS(SELECT 1 FROM public.group_members m WHERE m.room_id=group_chat.room_id AND m.user_id=auth.uid() AND m.active));
