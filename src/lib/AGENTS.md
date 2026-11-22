@@ -6,3 +6,4 @@
 - VIP leaderboard contributions derive from one-time expedition claim records on the Baku claim day, so display totals never re-award wins or manufacture battles.
 - Server functions pass an in-memory per-token/IP flood brake in src/start.ts so direct bot calls get 429 without database cost.
 - Menu bag counts use image-free HEAD queries under inventory invalidation prefixes so purchases, sales and equipment changes invalidate both counts and lists.
+- Registration quota is recorded atomically by the profile-creation trigger using a server-verified, single-use challenge; failed signup transactions never spend quota.

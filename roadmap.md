@@ -1,4 +1,5 @@
 # Tasks
+- [x] Count only committed profile registrations toward the two-per-hour IP/device limit; confirmed failed attempt removed, one used slot remains. Twelve isolated tests pass and build OK; real signup/sign-in prohibited by user. Publication requested.
 - [x] Fix registration-code refresh so every renewal produces different four digits; retain quota and server verification, add busy-icon feedback without game-wide changes.
 - [x] Add four-digit registration verification and activate the missing hourly-limit check; nine tests and public desktop/mobile wrong-code checks passed, build OK. No account created or signed in; full successful signup verification prohibited by user. Publication requested.
 - [x] Speed up search-mob and Light Castle attack entry, match mob-only search reference, and recover transient navigation errors without disabling cache; 20 focused tests and build passed, public phone/desktop entry checked. Signed-in timing and appearance verification prohibited by user; publication requested.

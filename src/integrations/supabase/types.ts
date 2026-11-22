@@ -2589,6 +2589,7 @@ export type Database = {
           expires_at: string
           failures: number
           ip: unknown
+          registered_challenge_id: string | null
         }
         Insert: {
           challenge_id?: string
@@ -2598,6 +2599,7 @@ export type Database = {
           expires_at: string
           failures?: number
           ip?: unknown
+          registered_challenge_id?: string | null
         }
         Update: {
           challenge_id?: string
@@ -2607,6 +2609,7 @@ export type Database = {
           expires_at?: string
           failures?: number
           ip?: unknown
+          registered_challenge_id?: string | null
         }
         Relationships: []
       }
@@ -3051,6 +3054,10 @@ export type Database = {
       communication_ban_message: {
         Args: { _scope: string; _user: string }
         Returns: string
+      }
+      complete_registration: {
+        Args: { _challenge: string; _device: string }
+        Returns: undefined
       }
       daily_quests_read: { Args: never; Returns: Json }
       delete_my_gift: { Args: { _id: string }; Returns: undefined }

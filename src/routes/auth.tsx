@@ -93,7 +93,7 @@ function AuthPage() {
           password: f.password,
           options: {
             emailRedirectTo: `${window.location.origin}/game`,
-            data: { login: f.login.trim(), name: f.name, gender: f.gender, about: f.about, side: f.side, referrer: f.referrer },
+            data: { login: f.login.trim(), name: f.name, gender: f.gender, about: f.about, side: f.side, referrer: f.referrer, registration_device: getGameDeviceId(), registration_challenge: challenge.id },
           },
         });
         if (error) throw error;
