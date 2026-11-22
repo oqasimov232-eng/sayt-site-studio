@@ -56,7 +56,7 @@ export function GroupAccessGuard({ children }: { children: ReactNode }) {
     finally { setBusy(false); }
   }
   const back = room && location.pathname !== `/groups/${room}` ? <div className="game-inset"><a href={`/groups/${room}`} onClick={e => { e.preventDefault(); void navigate({ to: "/groups/$id", params: { id: room }, ignoreBlocker: true }); }}>Qrupa qayıt</a></div> : null;
-  const notices = back ?? (!room && data?.invites.length ? <>{data.invites.map(i => <div className="game-inset" key={i.id} role="status"><b>{i.login}</b> sizi «{i.room}» qrup döyüşünə çağırır.<div><Button variant="wap" disabled={busy} onClick={() => reply(i.id, true)}>Qəbul et</Button> <Button variant="wap" disabled={busy} onClick={() => reply(i.id, false)}>İmtina et</Button></div></div>)}{!prompt && message && <p role="alert" className="wap-error">{message}</p>}</> : null;
+  const notices = back ?? (!room && data?.invites.length ? <>{data.invites.map(i => <div className="game-inset" key={i.id} role="status"><b>{i.login}</b> sizi «{i.room}» qrup döyüşünə çağırır.<div><Button variant="wap" disabled={busy} onClick={() => reply(i.id, true)}>Qəbul et</Button> <Button variant="wap" disabled={busy} onClick={() => reply(i.id, false)}>İmtina et</Button></div></div>)}{!prompt && message && <p role="alert" className="wap-error">{message}</p>}</> : null);
   return <Notices.Provider value={notices}>
     {allowed ? children : <div className="wap-shell" />}
     <AlertDialog open={!!prompt}>
