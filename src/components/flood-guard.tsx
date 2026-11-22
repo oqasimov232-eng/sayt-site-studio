@@ -43,7 +43,7 @@ export function FloodGuard() {
           save(r.until ? new Date(r.until).getTime() : Date.now() + 30 * 60_000);
           setNotice({ text: "Təkrar pozuntuya görə 30 dəqiqə gözləməlisiniz.", until: expires });
         }
-      }).catch(() => { /* Local cooldown remains active during network failure. */ });
+      }, () => { /* Local cooldown remains active during network failure. */ });
     };
     document.addEventListener("click", onClick, true);
     return () => { subscription.subscription.unsubscribe(); document.removeEventListener("click", onClick, true); };
