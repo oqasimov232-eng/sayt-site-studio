@@ -76,6 +76,7 @@ import { Route as AuthenticatedConsumableIdRouteImport } from './routes/_authent
 import { Route as AuthenticatedGiftIdRouteImport } from './routes/_authenticated/gift.$id'
 import { Route as AuthenticatedGroupsIdRouteImport } from './routes/_authenticated/groups_.$id'
 import { Route as AuthenticatedGroupsCreateRouteImport } from './routes/_authenticated/groups_.create'
+import { Route as AuthenticatedItemSendIdRouteImport } from './routes/_authenticated/item-send.$id'
 import { Route as AuthenticatedItemIdRouteImport } from './routes/_authenticated/item.$id'
 import { Route as AuthenticatedMailIdRouteImport } from './routes/_authenticated/mail_.$id'
 import { Route as AuthenticatedMedalIdRouteImport } from './routes/_authenticated/medal.$id'
@@ -456,6 +457,11 @@ const AuthenticatedGroupsCreateRoute =
     path: '/groups/create',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedItemSendIdRoute = AuthenticatedItemSendIdRouteImport.update({
+  id: '/item-send/$id',
+  path: '/item-send/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedItemIdRoute = AuthenticatedItemIdRouteImport.update({
   id: '/item/$id',
   path: '/item/$id',
@@ -679,6 +685,7 @@ export interface FileRoutesByFullPath {
   '/gift/$id': typeof AuthenticatedGiftIdRoute
   '/groups/$id': typeof AuthenticatedGroupsIdRoute
   '/groups/create': typeof AuthenticatedGroupsCreateRoute
+  '/item-send/$id': typeof AuthenticatedItemSendIdRoute
   '/item/$id': typeof AuthenticatedItemIdRoute
   '/mail/$id': typeof AuthenticatedMailIdRoute
   '/medal/$id': typeof AuthenticatedMedalIdRoute
@@ -774,6 +781,7 @@ export interface FileRoutesByTo {
   '/gift/$id': typeof AuthenticatedGiftIdRoute
   '/groups/$id': typeof AuthenticatedGroupsIdRoute
   '/groups/create': typeof AuthenticatedGroupsCreateRoute
+  '/item-send/$id': typeof AuthenticatedItemSendIdRoute
   '/item/$id': typeof AuthenticatedItemIdRoute
   '/mail/$id': typeof AuthenticatedMailIdRoute
   '/medal/$id': typeof AuthenticatedMedalIdRoute
@@ -871,6 +879,7 @@ export interface FileRoutesById {
   '/_authenticated/gift/$id': typeof AuthenticatedGiftIdRoute
   '/_authenticated/groups_/$id': typeof AuthenticatedGroupsIdRoute
   '/_authenticated/groups_/create': typeof AuthenticatedGroupsCreateRoute
+  '/_authenticated/item-send/$id': typeof AuthenticatedItemSendIdRoute
   '/_authenticated/item/$id': typeof AuthenticatedItemIdRoute
   '/_authenticated/mail_/$id': typeof AuthenticatedMailIdRoute
   '/_authenticated/medal/$id': typeof AuthenticatedMedalIdRoute
@@ -968,6 +977,7 @@ export interface FileRouteTypes {
     | '/gift/$id'
     | '/groups/$id'
     | '/groups/create'
+    | '/item-send/$id'
     | '/item/$id'
     | '/mail/$id'
     | '/medal/$id'
@@ -1063,6 +1073,7 @@ export interface FileRouteTypes {
     | '/gift/$id'
     | '/groups/$id'
     | '/groups/create'
+    | '/item-send/$id'
     | '/item/$id'
     | '/mail/$id'
     | '/medal/$id'
@@ -1159,6 +1170,7 @@ export interface FileRouteTypes {
     | '/_authenticated/gift/$id'
     | '/_authenticated/groups_/$id'
     | '/_authenticated/groups_/create'
+    | '/_authenticated/item-send/$id'
     | '/_authenticated/item/$id'
     | '/_authenticated/mail_/$id'
     | '/_authenticated/medal/$id'
@@ -1667,6 +1679,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedGroupsCreateRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/item-send/$id': {
+      id: '/_authenticated/item-send/$id'
+      path: '/item-send/$id'
+      fullPath: '/item-send/$id'
+      preLoaderRoute: typeof AuthenticatedItemSendIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/item/$id': {
       id: '/_authenticated/item/$id'
       path: '/item/$id'
@@ -1922,6 +1941,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedGiftIdRoute: typeof AuthenticatedGiftIdRoute
   AuthenticatedGroupsIdRoute: typeof AuthenticatedGroupsIdRoute
   AuthenticatedGroupsCreateRoute: typeof AuthenticatedGroupsCreateRoute
+  AuthenticatedItemSendIdRoute: typeof AuthenticatedItemSendIdRoute
   AuthenticatedItemIdRoute: typeof AuthenticatedItemIdRoute
   AuthenticatedMailIdRoute: typeof AuthenticatedMailIdRoute
   AuthenticatedMedalIdRoute: typeof AuthenticatedMedalIdRoute
@@ -2014,6 +2034,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedGiftIdRoute: AuthenticatedGiftIdRoute,
   AuthenticatedGroupsIdRoute: AuthenticatedGroupsIdRoute,
   AuthenticatedGroupsCreateRoute: AuthenticatedGroupsCreateRoute,
+  AuthenticatedItemSendIdRoute: AuthenticatedItemSendIdRoute,
   AuthenticatedItemIdRoute: AuthenticatedItemIdRoute,
   AuthenticatedMailIdRoute: AuthenticatedMailIdRoute,
   AuthenticatedMedalIdRoute: AuthenticatedMedalIdRoute,

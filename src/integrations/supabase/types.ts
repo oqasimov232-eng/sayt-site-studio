@@ -1428,6 +1428,69 @@ export type Database = {
           },
         ]
       }
+      item_transfers: {
+        Row: {
+          bound: boolean
+          created_at: string
+          expires_at: string
+          icon_url: string
+          id: string
+          name: string
+          owned_id: string
+          price: number
+          rarity: string
+          recipient_id: string
+          sender_id: string
+          sender_paid: boolean
+          status: string
+        }
+        Insert: {
+          bound?: boolean
+          created_at?: string
+          expires_at?: string
+          icon_url: string
+          id?: string
+          name: string
+          owned_id: string
+          price?: number
+          rarity: string
+          recipient_id: string
+          sender_id: string
+          sender_paid?: boolean
+          status?: string
+        }
+        Update: {
+          bound?: boolean
+          created_at?: string
+          expires_at?: string
+          icon_url?: string
+          id?: string
+          name?: string
+          owned_id?: string
+          price?: number
+          rarity?: string
+          recipient_id?: string
+          sender_id?: string
+          sender_paid?: boolean
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "item_transfers_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "item_transfers_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mail_audit_log: {
         Row: {
           admin_id: string
@@ -3164,6 +3227,24 @@ export type Database = {
       }
       ignore_player: { Args: { _target: string }; Returns: undefined }
       is_vip: { Args: { _uid: string }; Returns: boolean }
+      item_transfer_action: {
+        Args: {
+          _action: string
+          _id?: string
+          _owned?: string
+          _price?: number
+          _target?: string
+          _unbind?: boolean
+        }
+        Returns: undefined
+      }
+      item_transfer_close: {
+        Args: {
+          _status: string
+          _t: Database["public"]["Tables"]["item_transfers"]["Row"]
+        }
+        Returns: undefined
+      }
       level_bonus_total: { Args: { _lvl: number }; Returns: number }
       login_available: { Args: { _login: string }; Returns: boolean }
       mail_block_reason: { Args: { _recipient: string }; Returns: string }

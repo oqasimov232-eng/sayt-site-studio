@@ -768,3 +768,12 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .medal-detail > img { height:50px; width:auto; max-width:70px; object-fit:contain; flex-shrink:0; }
 .medal-detail-lines { display:flex; flex-direction:column; gap:2px; overflow-wrap:anywhere; }
 .medal-detail-back { margin-top:6px; }
+
+.item-transfer-box { background: var(--wap-panel, #fcf6d4); border: 1px solid #bcb6a0; padding: 4px 6px; margin: 4px 0; font-size: 12px; }
+.item-transfer + .item-transfer { border-top: 1px solid #bcb6a0; margin-top: 4px; padding-top: 4px; }
+.item-transfer-head, .item-send-name { display: flex; align-items: center; gap: 4px; }
+.item-transfer-link { display: block; color: #c00000; padding: 0; height: auto; background: none; border: 0; }
+.item-send-note { font-size: 12px; margin: 4px 0; }
+.item-send-row { padding: 4px 0; border-bottom: 1px solid #bcb6a0; font-size: 12px; display: flex; flex-direction: column; gap: 3px; }
+.item-send-row input[inputmode] { width: 90px; display: block; }
+.item-send-back { display: inline-block; margin-top: 6px; }
