@@ -777,3 +777,49 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .item-send-row { padding: 4px 0; border-bottom: 1px solid #bcb6a0; font-size: 12px; display: flex; flex-direction: column; gap: 3px; }
 .item-send-row input[inputmode] { width: 90px; display: block; }
 .item-send-back { display: inline-block; margin-top: 6px; }
+
+/* Group reference layout: presentation only; all combat actions remain shared. */
+.group-reference { font:13px/16px Arial,Verdana,sans-serif; overflow-wrap:anywhere; }
+.group-list-title { margin:0; font-size:13px; font-weight:bold; }
+.group-list-room { display:flex; align-items:center; gap:5px; padding:20px 6px 15px; color:var(--primary); font-weight:bold; }
+.group-list-room img { width:16px; height:16px; object-fit:contain; flex:none; }
+.group-list-empty { margin:20px 3px; }
+.group-list-action { border-top:1px solid var(--wap-rule); border-bottom:1px solid var(--wap-rule); padding:8px 0; margin-bottom:7px; color:var(--primary); }
+.group-details { padding-top:2px; }
+.group-details-join { margin-top:8px; padding:8px 0; border-top:1px solid var(--wap-rule); border-bottom:1px solid var(--wap-rule); }
+.group-details-back { padding-top:24px; }
+.group-details-back .wap-btn, .group-waiting-countdown .wap-btn { width:98px; height:25px; margin:0 3px 0 0; flex:none; }
+.group-waiting-countdown { display:flex; align-items:flex-start; gap:0; padding:4px 0 24px; border-bottom:1px solid var(--wap-rule); }
+.group-waiting-countdown span { padding-top:3px; min-width:0; }
+.group-waiting > .game-row { font-weight:normal; border:0; padding:8px 0 2px; }
+.group-waiting .wap-title { margin:2px 8px 18px; padding:4px 3px; }
+.group-waiting-info { padding:0; line-height:16px; }
+.group-waiting-members { padding:0 0 2px; line-height:16px; }
+.group-waiting > .group-waiting-members + .game-row { border-top:1px solid var(--wap-rule); padding-top:24px; }
+.group-waiting .game-text-link.group-invite-link { color:var(--primary); font-weight:normal; }
+.group-combat .pvp-timer { padding:2px 0 0; font-size:12px; line-height:16px; min-height:16px; }
+.group-combat .pvp-enter-link { color:var(--primary) !important; font-weight:normal; margin-left:0; }
+.group-combat .pvp-group-title { margin:34px 8px 20px; padding:4px 3px; }
+.group-combat .group-combat-members { margin:0 3px; padding:3px 28px; border:1px solid var(--game-light-panel-border); background:var(--game-light-panel) var(--game-texture) repeat; }
+.group-combat .pvp-room-member { display:flex; flex-wrap:wrap; justify-content:flex-start; gap:2px; padding:0; margin:0; line-height:16px; }
+.group-combat .pvp-room-member a { font-weight:normal; }
+.group-combat .pvp-room-member .game-text-link { order:0; }
+.group-combat .pvp-fighting-mark, .group-combat .pvp-captain-mark { font-size:15px; line-height:16px; }
+.group-combat .pvp-room-links { padding:18px 0 0; line-height:16px; }
+.group-combat .pvp-room-form { margin-bottom:7px; }
+.group-combat .pvp-room-form .wap-btn { margin:3px 0 0 3px; }
+.group-feedback { margin:2px 8px 0; padding:4px 5px; border-radius:24px; background:var(--wap-dark); font-weight:bold; line-height:18px; }
+.group-feedback-success { color:var(--game-player); }
+.group-feedback-cooldown { color:var(--game-vampire); }
+.group-combat .pvp-strike { padding:0; font-size:13px; line-height:16px; }
+.group-combat .pvp-strike-title, .group-strike-helpers { display:block; align-self:stretch; padding:6px 0; margin:0; text-align:center; color:var(--primary); font-size:13px; font-weight:bold; border-bottom:1px dotted var(--wap-menu-border); }
+.group-combat .pvp-strike .game-battle-round { margin:30px 0 2px; font-size:12px; }
+.group-combat .pvp-strike-member { margin:0 3px; padding:4px 3px; border:1px solid var(--game-light-panel-border); background:var(--game-light-panel) var(--game-texture) repeat; }
+.group-combat .pvp-strike-member a { color:var(--primary); }
+.group-combat .pvp-hp { width:104px; height:13px; }
+.group-combat .game-battle-vs { margin:2px 0 3px; }
+.group-combat .pvp-round { margin-top:20px; }
+.group-combat .pvp-strike .game-battle-select { width:45%; min-width:0; max-width:100%; height:24px; padding:2px 6px; font-size:13px; }
+.group-combat .pvp-strike .wap-btn { width:129px; height:25px; margin:3px 0 0 3px; }
+.group-combat .pvp-hint { margin:18px 0 0; font-size:12px; }
+.group-combat-strike > .game-row { padding:4px 0; border:0; font-weight:normal; }
