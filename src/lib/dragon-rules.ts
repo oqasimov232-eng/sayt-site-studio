@@ -15,12 +15,13 @@ export const dragonBoxContents = [
   "Yaşıl Almaz, Qara Almaz, 40%-lik Can, Zərbə və ya Müdafiə məcunu.",
 ] as const;
 export function dragonAllowsPath(groupId: string, pathname: string) { const base = `/castles/dragon/room/${groupId}`; return pathname.replace(/\/$/, "") === "/warrior" || [base, `${base}/rewards`, `${base}/invite`].includes(pathname.replace(/\/$/, "")); }
-export function dragonIsOpen(date: Date) { const hour = (date.getUTCHours() + 4) % 24; return hour >= 21 && hour < 23; }
+export function dragonIsOpen(date: Date) { const hour = (date.getUTCHours() + 4) % 24; return hour >= 21 && hour < 22; }
 export function dragonCanContinue(date: Date, hp: number, createdAt: Date) {
   const local = new Date(date.getTime() + 4 * 3600000);
   const created = new Date(createdAt.getTime() + 4 * 3600000);
   if (local.toISOString().slice(0,10) !== created.toISOString().slice(0,10) || !dragonIsOpen(createdAt) || hp <= 0) return false;
-  return dragonIsOpen(date);
+  const hour = local.getUTCHours();
+  return dragonIsOpen(date) || (hour === 22 && hp < DRAGON_HP * 0.3);
 }
 export type DragonGroup = { id: string; name: string; leader_id: string; hp: number; status: "active" | "won" | "closed"; created_at: string; count?: number };
 export type DragonOwn = { group_id: string; user_id: string; hp: number; damage: number; spent: number; active: boolean; direction: number; version: number };

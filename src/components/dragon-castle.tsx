@@ -57,7 +57,7 @@ export function DragonCastle({ userId, mode, groupId }: { userId: string; mode: 
   }
   return <GameShell userId={userId}><section className="dragon-castle">
     <h1 className="wap-title">Dragon Castle</h1>
-    {(mode === "entry" || mode === "rewards") && <p className="dragon-about">Qala Bakı vaxtı ilə 21:00–23:00 açıqdır. Giriş və döyüş saat 23:00-da bağlanır.</p>}
+    {(mode === "entry" || mode === "rewards") && <p className="dragon-about">Qalaya giriş Bakı vaxtı ilə 21:00–22:00 arasındadır. Saat 22:00-da əjdahanın canı 30%-dən aşağıdırsa, döyüş 23:00-dək uzanır.</p>}
     {message && <p className="game-flash" role="status">{message}</p>}
     {mode === "entry" && <>
       <div className="dragon-about"><b>Haqqında:</b> Əjdahaya qarşı maksimum 10 nəfərlik qrupla döyüşün. Hər oyunçu 2000 canla başlayır. Əşyalar və şəxsi parametrlər bu döyüşə təsir etmir. Düzgün mövqedən ox atın; səhv seçim 200 can aparır.</div>
