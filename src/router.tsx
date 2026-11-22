@@ -1,9 +1,9 @@
-import { QueryClient } from "@tanstack/react-query";
+import { PageQueryClient } from "@/lib/page-query-client";
 import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 
 export const getRouter = () => {
-  const queryClient = new QueryClient({
+  const queryClient = new PageQueryClient({
     defaultOptions: { queries: { staleTime: 20_000, gcTime: 10 * 60_000, refetchOnWindowFocus: false, retry: 1 } },
   });
 
