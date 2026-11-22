@@ -3036,6 +3036,7 @@ export type Database = {
         }
         Returns: string
       }
+      admin_flood_unblock: { Args: { _player: string }; Returns: undefined }
       admin_game_ban: {
         Args: {
           _device: boolean

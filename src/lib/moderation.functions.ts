@@ -9,6 +9,12 @@ export const giveCommunicationBan = createServerFn({ method: "POST" }).middlewar
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+export const unblockFlood = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ player: z.string().uuid() })).handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc("admin_flood_unblock", { _player: data.player });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
 export const revokeCommunicationBan = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator(z.object({ id: z.string().uuid() })).handler(async ({ data, context }) => {
     const { error } = await context.supabase.rpc("admin_revoke_communication_ban", { _id: data.id });
