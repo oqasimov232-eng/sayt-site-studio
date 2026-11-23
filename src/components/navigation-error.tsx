@@ -14,7 +14,7 @@ export function NavigationError({ error, reset }: ErrorComponentProps) {
     if (kind === "chunk") { window.location.reload(); return; }
     // Retry route reads only, never replay purchases, attacks or other writes.
     void router.invalidate().then(() => reset()).catch(() => setWaiting(false));
-    const timer = window.setTimeout(() => setWaiting(false), 3000);
+    const timer = window.setTimeout(() => setWaiting(false), 8000);
     return () => window.clearTimeout(timer);
   }, [error, kind, reset, router]);
   if (waiting) return <div className="wap-shell" aria-busy="true" />;
