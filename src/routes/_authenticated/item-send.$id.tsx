@@ -52,12 +52,6 @@ function Send() {
     <p className="item-send-note">Diqqət: Qiymət 0 yazıldıqda qarşı tərəfə eşya hədiyyə olaraq göndərilir</p>
     {err && <div role="alert" className="game-flash">{err}</div>}
     {ok && <div role="status" className="game-flash-ok">✔ Eşya göndərildi.</div>}
-    {id === user.id ? <p className="game-inset">Özünüzə eşya göndərə bilməzsiniz.</p> : list.length === 0 ? <p className="game-inset">Çantanızda eşya yoxdur.</p> : list.map((o) => <div key={o.id} className="item-send-row">
-      <div className="item-send-name"><span className={`rarity-frame ${rarityClass(o.rarity)}`}><RarityIcon src={o.item.icon_url} rarity={o.rarity} alt="" /></span><Link to="/item/$id" params={{ id: o.item.id }} search={{ own: o.id }} className={rarityText(o.rarity)}>{o.item.name}{enhancementLabel(o.enhancement_pct)}</Link></div>
-      <label>Təklif edəcəyiniz qiymət<input inputMode="numeric" value={price[o.id] ?? "0"} onFocus={(e) => e.currentTarget.select()} onChange={(e) => setPrice({ ...price, [o.id]: digits(e.target.value) })} /></label>
-      {o.bound_to && <label className="item-send-unbind"><input type="checkbox" checked={!!unbind[o.id]} onChange={(e) => setUnbind({ ...unbind, [o.id]: e.target.checked })} /> Məxsusluğu silib göndər (10 Brilliant)</label>}
-      <Button className="wap-btn" disabled={busy} onClick={() => send(o.id)}>OK</Button>
-    </div>)}
     {id !== user.id && <>
       <h2 className="wap-title">Çantamdakı Almazlar</h2>
       {stones.length === 0 && <p className="game-inset">Çantanızda almaz yoxdur.</p>}
@@ -68,6 +62,12 @@ function Send() {
         <Button variant="wap" disabled={busy || Number(quantity[o.consumable_id] ?? "1") < 1 || Number(quantity[o.consumable_id] ?? "1") > count} onClick={() => void sendStone(o.consumable_id)}>OK</Button>
       </div>; })}
     </>}
+    {id === user.id ? <p className="game-inset">Özünüzə eşya göndərə bilməzsiniz.</p> : list.length === 0 ? <p className="game-inset">Çantanızda eşya yoxdur.</p> : list.map((o) => <div key={o.id} className="item-send-row">
+      <div className="item-send-name"><span className={`rarity-frame ${rarityClass(o.rarity)}`}><RarityIcon src={o.item.icon_url} rarity={o.rarity} alt="" /></span><Link to="/item/$id" params={{ id: o.item.id }} search={{ own: o.id }} className={rarityText(o.rarity)}>{o.item.name}{enhancementLabel(o.enhancement_pct)}</Link></div>
+      <label>Təklif edəcəyiniz qiymət<input inputMode="numeric" value={price[o.id] ?? "0"} onFocus={(e) => e.currentTarget.select()} onChange={(e) => setPrice({ ...price, [o.id]: digits(e.target.value) })} /></label>
+      {o.bound_to && <label className="item-send-unbind"><input type="checkbox" checked={!!unbind[o.id]} onChange={(e) => setUnbind({ ...unbind, [o.id]: e.target.checked })} /> Məxsusluğu silib göndər (10 Brilliant)</label>}
+      <Button className="wap-btn" disabled={busy} onClick={() => send(o.id)}>OK</Button>
+    </div>)}
     <Link to="/warrior" search={{ id }} className="wap-btn item-send-back">Geri</Link>
   </GameShell>;
 }

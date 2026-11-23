@@ -146,3 +146,11 @@ it("rollback preserves accepted stones, balances and opened boxes", async () => 
   const before = await snapshot();
   await withRollback(async () => { expect(await snapshot()).toEqual(before); });
 });
+it("send page lists stones above items", () => {
+  const page = readFileSync("src/routes/_authenticated/item-send.$id.tsx", "utf8");
+  const stones = page.indexOf('    {id !== user.id && <>\n      <h2 className="wap-title">Çantamdakı Almazlar</h2>');
+  const items = page.indexOf('    {id === user.id ? <p className="game-inset">Özünüzə eşya göndərə bilməzsiniz.</p>');
+  expect(stones).toBeGreaterThan(-1);
+  expect(items).toBeGreaterThan(-1);
+  expect(stones).toBeLessThan(items);
+});
