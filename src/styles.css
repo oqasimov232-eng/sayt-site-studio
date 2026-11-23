@@ -129,7 +129,7 @@
 .wap-home-logo { height:44px; text-align:center; }
 .wap-title { padding:3px; margin:2px 8px; border:1px solid var(--wap-title-border); border-radius:32px; background:var(--wap-pill) var(--wap-pill-image) repeat; font-size:13px; font-weight:bold; text-align:center; }
 .wap-login-form { text-align:center; display:flex; flex-direction:column; align-items:center; margin-top:6px; padding-bottom:6px; }
-.wap-home-logo { display:block; margin:4px auto 2px; width:120px; height:auto; max-width:55%; }
+.wap-home-logo { display:block; margin:0 auto 14px; width:120px; height:auto; max-width:55%; }
 .wap-input { background:var(--wap-input); border:1px solid var(--wap-gold); border-radius:7px; font-family:Verdana,Arial,sans-serif; color:var(--foreground); margin:2px 0 3px; padding:2px 1px 3px; width:71%; height:23px; font-size:13px; line-height:16px; }
 .wap-input:focus { outline:1px solid var(--wap-gold); outline-offset:1px; }
 .wap-btn { background:var(--primary) var(--wap-button-image) no-repeat center; background-size:100% 100%; color:var(--primary-foreground); border:0; border-radius:0; box-shadow:none; display:inline-flex; height:26px; width:129px; max-width:100%; padding:0; font:normal 13px Arial,sans-serif; margin:2px 0 0; }
