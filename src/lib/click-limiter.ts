@@ -1,10 +1,10 @@
-export const CLICK_LIMIT = 8;
+export const CLICK_LIMIT = 15;
 export const CLICK_WINDOW_MS = 1000;
 export const CLICK_COOLDOWN_MS = 5000;
 
 export type ClickVerdict = "ok" | "blocked" | "trip";
 
-// More than 8 clicks inside one second trips a 5-second cooldown; clicks during it are dropped.
+// More than 15 clicks inside one second trips a 5-second cooldown; clicks during it are dropped.
 export function createClickLimiter(limit = CLICK_LIMIT, windowMs = CLICK_WINDOW_MS, cooldownMs = CLICK_COOLDOWN_MS) {
   let times: number[] = [];
   let until = 0;

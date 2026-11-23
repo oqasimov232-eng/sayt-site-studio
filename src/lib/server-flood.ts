@@ -1,7 +1,7 @@
 import { createClickLimiter } from "./click-limiter";
 
-// Server functions: one page can fire several calls at once, so the cap is wider than the click cap.
-export const SERVER_LIMIT = 20;
+// Server requests and browser clicks each allow 15 actions per second.
+export const SERVER_LIMIT = 15;
 const limiters = new Map<string, ReturnType<typeof createClickLimiter>>();
 
 export function serverFloodHit(key: string, now: number) {
