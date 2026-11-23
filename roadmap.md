@@ -1,4 +1,5 @@
 # Tasks
+- [x] Share compact chat pagination with auction/item sending; add previous/next to chat without changing requests or other bag pagination. Four focused tests passed, build OK; signed-in UI verification prohibited by user.
 - [x] Sweep rollback: read menu, five Dragon screens, send/receive UI, Dragon read/action and transfer send/accept/cancel/decline/expiry functions; removed leftover entry summary reads and blocked new stone sends. Live definitions verified; 53 focused tests passed, build OK. Settled records and permissions unchanged; signed-in checks prohibited by user.
 - [x] Undo the latest Dragon box and stone sending screens at the user's request; restore the previous screens without deleting player data or applied migrations. 50 focused tests passed; signed-in verification prohibited by user.
 - [x] Restore the first Dragon position after confirmed shots/manual refresh; refresh no longer visually disables the shot button, player-local overlap prevention retained. 32 tests passed, build OK; signed-in verification prohibited by user; publication requested.
