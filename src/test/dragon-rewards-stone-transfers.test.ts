@@ -113,3 +113,36 @@ it("rejects anonymous calls and grants no player writes on transfers", async () 
   await asUser(""); await expect(send()).rejects.toThrow("Daxil olun");
   expect((await db.query("select has_function_privilege('anon','stone_transfer_send(uuid,uuid,integer,integer)','EXECUTE') allowed, has_table_privilege('authenticated','item_transfers','UPDATE') writable")).rows[0]).toEqual({ allowed: false, writable: false });
 });
+
+async function withRollback(check: () => Promise<void>) {
+  await db.exec("BEGIN");
+  try {
+    await db.exec(readFileSync("drizzle/migrations/0120_restore_previous_dragon_and_stone_behavior.sql", "utf8"));
+    await check();
+  } finally { await db.exec("ROLLBACK"); }
+}
+it("rollback removes cross-group box reads from both entry and room results", async () => {
+  await withRollback(async () => {
+    expect((await db.query("select dragon_read() result")).rows[0]).toEqual({ result: { is_open: true } });
+    expect((await db.query("select dragon_read($1) result", [first])).rows[0]).toEqual({ result: { is_open: true } });
+  });
+});
+it("rollback prevents new stone transfers without locking ownership", async () => {
+  await withRollback(async () => {
+    await expect(send()).rejects.toThrow("Almaz göndərmə geri götürülüb");
+  });
+  expect((await db.query<{ n: number }>("select count(*)::int n from player_consumables where on_auction")).rows[0]?.n).toBe(0);
+  expect((await db.query<{ n: number }>("select count(*)::int n from item_transfers")).rows[0]?.n).toBe(0);
+});
+it("rollback preserves accepted stones, balances and opened boxes", async () => {
+  await send(2,10000); await asUser(b); await answer("accept");
+  await db.query("insert into dragon_rewards(group_id,user_id,box,reward_name) values($1,$2,1,'Reward')", [first,a]);
+  const snapshot = async () => ({
+    transfers: (await db.query("select * from item_transfers order by id")).rows,
+    ownership: (await db.query("select * from player_consumables order by id")).rows,
+    profiles: (await db.query("select * from profiles order by id")).rows,
+    rewards: (await db.query("select * from dragon_rewards order by box")).rows,
+  });
+  const before = await snapshot();
+  await withRollback(async () => { expect(await snapshot()).toEqual(before); });
+});

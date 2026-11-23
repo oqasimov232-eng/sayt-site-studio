@@ -841,6 +841,13 @@
       "when": 1795458001096,
       "tag": "0119_dragon_rewards_entry_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 120,
+      "version": "7",
+      "when": 1795458481693,
+      "tag": "0120_restore_previous_dragon_and_stone_behavior",
+      "breakpoints": true
     }
   ]
 }
