@@ -1,6 +1,5 @@
 # Tasks
-- [x] Show earned Dragon boxes in finished rooms and all unclaimed winning groups in menu/entry after return/login, without polling or extra shot reads; tests/build passed. Signed-in UI verification prohibited by user.
-- [x] Add quantity-based stone gifts/trades to item sending with atomic ownership, capacity and gold checks; live migrations/RLS checked, 58 focused tests passed. Signed-in UI verification prohibited by user.
+- [x] Undo the latest Dragon box and stone sending screens at the user's request; restore the previous screens without deleting player data or applied migrations. 50 focused tests passed; signed-in verification prohibited by user.
 - [x] Restore the first Dragon position after confirmed shots/manual refresh; refresh no longer visually disables the shot button, player-local overlap prevention retained. 32 tests passed, build OK; signed-in verification prohibited by user; publication requested.
 - [x] Separate Dragon shot/refresh feedback, retain selected position and prevent overlapping manual requests with a player-local gate; signed-in verification prohibited by user.
 - [x] Stop automatic game-data polling globally and remove presence/access network timers; manual reads and navigation checks retained, focused tests/build verified. Signed-in checks prohibited by user; publication requested.

@@ -48,5 +48,5 @@
 - Dragon uses read-only groups, caller-only shot locks and versions, atomic HP and confirmed snapshots without fixed cooldowns; guards pause room polling but retain navigation checks; boxes/chat remain server-enforced.
 - Dragon Castle boxes open once each only after the group's dragon reaches 0 HP, without spending damage points; DragonAccessGuard confines active members to their own group pages.
 
-- Dragon pending boxes share persisted caller-only reads across won groups and screens, without polling or extra shot reads.
-- Stone transfers reuse item_transfers with locked batches and atomic accept/return RPCs to protect ownership, capacity and gold.
+- Restored Dragon screens omit cross-group boxes; retain applied reward SQL to preserve migration history.
+- Restored sending screens omit stones; retain locked-batch SQL and ownership records to avoid data loss.

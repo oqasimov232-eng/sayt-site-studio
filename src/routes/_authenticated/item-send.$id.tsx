@@ -1,8 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
-import { ownedConsumablesQuery } from "@/lib/consumables-data";
-import { sendStones } from "@/lib/stone-transfers.functions";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { GameShell } from "@/components/game-shell";
@@ -14,8 +11,8 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/item-send/$id")({
   staticData: { sitemap: false },
-  loader: async ({ context, params }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(params.id)), context.queryClient.ensureQueryData(ownedItemsQuery(context.user.id)), context.queryClient.ensureQueryData(ownedConsumablesQuery(context.user.id))]); },
-  head: () => gameHead("Eşya göndər", "Başqa oyunçuya eşya və almaz hədiyyə et və ya Qızıl qarşılığında göndər."), component: Send,
+  loader: async ({ context, params }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(params.id)), context.queryClient.ensureQueryData(ownedItemsQuery(context.user.id))]); },
+  head: () => gameHead("Eşya göndər", "Başqa oyunçuya eşya göndər."), component: Send,
 });
 
 const digits = (v: string) => v.replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 9);
@@ -23,9 +20,6 @@ const digits = (v: string) => v.replace(/\D/g, "").replace(/^0+(?=\d)/, "").slic
 function Send() {
   const { user } = Route.useRouteContext(); const { id } = Route.useParams(); const cache = useQueryClient();
   const { data: target } = useSuspenseQuery(profileQuery(id)); const { data: items } = useSuspenseQuery(ownedItemsQuery(user.id));
-  const { data: consumables } = useSuspenseQuery(ownedConsumablesQuery(user.id));
-  const stoneAction = useServerFn(sendStones);
-  const [quantity, setQuantity] = useState<Record<string, string>>({});
   const [price, setPrice] = useState<Record<string, string>>({}); const [unbind, setUnbind] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [ok, setOk] = useState(false);
   async function send(owned: string) {
@@ -35,16 +29,6 @@ function Send() {
     await Promise.all([cache.invalidateQueries({ queryKey: ["owned", user.id] }), cache.invalidateQueries({ queryKey: ["item-transfers", user.id] }), cache.invalidateQueries({ queryKey: ["profile", user.id] })]);
     setBusy(false);
   }
-  async function sendStone(catalog: string) {
-    if (busy) return; setBusy(true); setErr(""); setOk(false);
-    try {
-      await stoneAction({ data: { target: id, catalog, quantity: Number(quantity[catalog] ?? "1"), price: Number(price[catalog] ?? "0") } });
-      setOk(true);
-      await Promise.all([cache.invalidateQueries({ queryKey: ["consumables-owned", user.id] }), cache.invalidateQueries({ queryKey: ["item-transfers", user.id] })]);
-    } catch (e) { setErr(e instanceof Error ? e.message : "Yenidən cəhd edin."); }
-    finally { setBusy(false); }
-  }
-  const stones = Array.from(new Map(consumables.filter(o => o.kind === "stone" && o.item).map(o => [o.consumable_id, o])).values());
   const list = items.filter((o) => !o.equipped);
   return <GameShell userId={user.id}>
     <ItemTransfers userId={user.id} />
@@ -58,16 +42,6 @@ function Send() {
       {o.bound_to && <label className="item-send-unbind"><input type="checkbox" checked={!!unbind[o.id]} onChange={(e) => setUnbind({ ...unbind, [o.id]: e.target.checked })} /> Məxsusluğu silib göndər (10 Brilliant)</label>}
       <Button className="wap-btn" disabled={busy} onClick={() => send(o.id)}>OK</Button>
     </div>)}
-    {id !== user.id && <>
-      <h2 className="wap-title">Çantamdakı Almazlar</h2>
-      {stones.length === 0 && <p className="game-inset">Çantanızda almaz yoxdur.</p>}
-      {stones.map(o => { const count = consumables.filter(c => c.consumable_id === o.consumable_id).length; return <div key={o.consumable_id} className="item-send-row">
-        <div className="item-send-name"><img src={o.item?.icon_url} alt="" width={40} height={40} /><span>{o.item?.name} ({count} ədəd)</span></div>
-        <label>Say<input type="number" min={1} max={count} value={quantity[o.consumable_id] ?? "1"} onChange={e => setQuantity({ ...quantity, [o.consumable_id]: digits(e.target.value) })} /></label>
-        <label>Ümumi qiymət (Qızıl)<input inputMode="numeric" value={price[o.consumable_id] ?? "0"} onFocus={e => e.currentTarget.select()} onChange={e => setPrice({ ...price, [o.consumable_id]: digits(e.target.value) })} /></label>
-        <Button variant="wap" disabled={busy || Number(quantity[o.consumable_id] ?? "1") < 1 || Number(quantity[o.consumable_id] ?? "1") > count} onClick={() => void sendStone(o.consumable_id)}>OK</Button>
-      </div>; })}
-    </>}
     <Link to="/warrior" search={{ id }} className="wap-btn item-send-back">Geri</Link>
   </GameShell>;
 }
