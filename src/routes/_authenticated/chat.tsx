@@ -59,7 +59,7 @@ function Chat() {
       {error && <p role="alert" className="wap-error">{error}</p>}
     </form>
     <ChatItemProvider messages={shown} userId={user.id}><div className="game-chat-messages">{shown.map(m => <ChatLine key={m.id} m={m} level={p.level} isAdmin={!!isAdmin} busy={busy} channel={channel} setError={setError} setBody={setBody} input={input} moderate={moderate} cache={cache} />)}</div></ChatItemProvider>
-    <GamePagination compact page={page} pages={chatPage.pages} onChange={setPage} />
+    <GamePagination classic page={page} pages={chatPage.pages} onChange={setPage} />
   </GameShell>;
 }
 // Shared formatters and memoized rows keep long chat scrolling smooth on phones.
