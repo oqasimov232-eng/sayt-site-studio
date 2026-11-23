@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { ListPager, pageSlice } from "@/components/list-pager";
 import { Button } from "@/components/ui/button";
 import { GameShell, GameRow } from "@/components/game-shell";
 import { gameHead, profileQuery } from "@/lib/game-data";
@@ -31,6 +32,7 @@ function Auction() {
 function List() {
   const { user } = Route.useRouteContext(); const sp = Route.useSearch(); const nav = useNavigate();
   const [cat, setCat] = useState(sp.cat ?? ""); const [lvl, setLvl] = useState(sp.lvl ?? 0);
+  const [page, setPage] = useState(0);
   const { data } = useSuspenseQuery(auctionLotsQuery(sp.cat ?? "", sp.lvl ?? 0, sp.mine ? user.id : ""));
   const search = () => nav({ to: "/auction", search: { ...(cat ? { cat } : {}), ...(lvl ? { lvl } : {}), ...(sp.mine ? { mine: true } : {}) } });
   return <GameShell userId={user.id}>
@@ -43,7 +45,7 @@ function List() {
       <div><Button className="wap-btn" onClick={search}>Axtar</Button></div>
     </div>
     {data.length === 0 && <div className="wap-title auction-empty">Hal Hazırda Auksiona bu növde eşya çıxartılmayıb</div>}
-    {data.map((l) => <div className="game-bag-box" key={l.id}>
+    {pageSlice(data, page).map((l) => <div className="game-bag-box" key={l.id}>
       {l.kind === "item" ? <span className={`rarity-frame ${rarityClass(l.rarity)}`}><RarityIcon src={l.icon_url} rarity={l.rarity} alt="" /></span> : l.icon_url ? <img src={l.icon_url} alt="" /> : null}
       <div>
         <Link to="/auction/$id" params={{ id: l.id }} className={`game-item-name ${rarityText(l.rarity)}`}>{l.name}{enhancementLabel(l.enhancement_pct)}</Link>
@@ -51,6 +53,7 @@ function List() {
         <div>Qalıb: {timeLeft(l.expires_at)}</div>
       </div>
     </div>)}
+    <ListPager total={data.length} page={page} onPage={setPage} />
     <div className="auction-links">
       {sp.mine && <GameRow icon={a.auction}><Link to="/auction">Auksion</Link></GameRow>}
       {!sp.mine && <GameRow icon={a.auction}><Link to="/auction" search={{ mine: true }}>Menim Auksionum</Link></GameRow>}

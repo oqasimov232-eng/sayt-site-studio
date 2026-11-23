@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import letterIcon from "@/assets/mektub_1.png.asset.json";
 import systemIcon from "@/assets/mektub-blue.png.asset.json";
 import { Button } from "@/components/ui/button";
@@ -29,6 +29,13 @@ export function GameShell({ userId, children, locked = false, bare = false, drag
   const mailOptions = mailUnreadQuery(userId);
   const { data: unread = 0 } = useQuery({ ...systemOptions, refetchInterval: dragonBackgroundInterval(pathname, 30_000) });
   const { data: mailUnread = 0 } = useQuery({ ...mailOptions, refetchInterval: dragonBackgroundInterval(pathname, 20_000) });
+  const qc = useQueryClient();
+  useEffect(() => {
+    if (pathname.startsWith("/castles/dragon/room/")) return;
+    void qc.invalidateQueries({ queryKey: ["profile", userId] });
+    void qc.invalidateQueries({ queryKey: ["owned", userId, "count"] });
+    void qc.invalidateQueries({ queryKey: ["consumables-owned", userId, "stones-count"] });
+  }, [pathname, userId, qc]);
   const [time, setTime] = useState("");
   const navigate = useNavigate();
   const departure = useZombieDeparture();

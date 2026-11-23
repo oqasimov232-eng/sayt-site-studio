@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { ownedConsumablesQuery } from "@/lib/consumables-data";
 import { sendStones } from "@/lib/stone-transfers.functions";
 import { useState } from "react";
+import { ListPager, pageSlice } from "@/components/list-pager";
 import { Button } from "@/components/ui/button";
 import { GameShell } from "@/components/game-shell";
 import { gameHead, profileQuery } from "@/lib/game-data";
@@ -27,7 +28,7 @@ function Send() {
   const stoneAction = useServerFn(sendStones);
   const [quantity, setQuantity] = useState<Record<string, string>>({});
   const [price, setPrice] = useState<Record<string, string>>({}); const [unbind, setUnbind] = useState<Record<string, boolean>>({});
-  const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [ok, setOk] = useState(false);
+  const [page, setPage] = useState(0); const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [ok, setOk] = useState(false);
   async function send(owned: string) {
     if (busy) return; setBusy(true); setErr("");
     const { error } = await supabase.rpc("item_transfer_action", { _action: "send", _target: id, _owned: owned, _price: Number(price[owned] ?? "0"), _unbind: !!unbind[owned] });
@@ -62,12 +63,13 @@ function Send() {
         <Button variant="wap" disabled={busy || Number(quantity[o.consumable_id] ?? "1") < 1 || Number(quantity[o.consumable_id] ?? "1") > count} onClick={() => void sendStone(o.consumable_id)}>OK</Button>
       </div>; })}
     </>}
-    {id === user.id ? <p className="game-inset">Özünüzə eşya göndərə bilməzsiniz.</p> : list.length === 0 ? <p className="game-inset">Çantanızda eşya yoxdur.</p> : list.map((o) => <div key={o.id} className="item-send-row">
+    {id === user.id ? <p className="game-inset">Özünüzə eşya göndərə bilməzsiniz.</p> : list.length === 0 ? <p className="game-inset">Çantanızda eşya yoxdur.</p> : pageSlice(list, page).map((o) => <div key={o.id} className="item-send-row">
       <div className="item-send-name"><span className={`rarity-frame ${rarityClass(o.rarity)}`}><RarityIcon src={o.item.icon_url} rarity={o.rarity} alt="" /></span><Link to="/item/$id" params={{ id: o.item.id }} search={{ own: o.id }} className={rarityText(o.rarity)}>{o.item.name}{enhancementLabel(o.enhancement_pct)}</Link></div>
       <label>Təklif edəcəyiniz qiymət<input inputMode="numeric" value={price[o.id] ?? "0"} onFocus={(e) => e.currentTarget.select()} onChange={(e) => setPrice({ ...price, [o.id]: digits(e.target.value) })} /></label>
       {o.bound_to && <label className="item-send-unbind"><input type="checkbox" checked={!!unbind[o.id]} onChange={(e) => setUnbind({ ...unbind, [o.id]: e.target.checked })} /> Məxsusluğu silib göndər (10 Brilliant)</label>}
       <Button className="wap-btn" disabled={busy} onClick={() => send(o.id)}>OK</Button>
     </div>)}
+    {id !== user.id && <ListPager total={list.length} page={page} onPage={setPage} />}
     <Link to="/warrior" search={{ id }} className="wap-btn item-send-back">Geri</Link>
   </GameShell>;
 }
