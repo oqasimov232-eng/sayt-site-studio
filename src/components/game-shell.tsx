@@ -35,9 +35,9 @@ export function GameShell({ userId, children, locked = false, bare = false, drag
     const w = window as unknown as { __shellRefresh?: number }; const now = Date.now();
     if (w.__shellRefresh && now - w.__shellRefresh < 15_000) return; w.__shellRefresh = now;
     const o = { cancelRefetch: false } as const;
-    void qc.invalidateQueries({ queryKey: ["profile", userId] }), o).catch(() => {});
-    void qc.invalidateQueries({ queryKey: ["owned", userId, "count"] }), o).catch(() => {});
-    void qc.invalidateQueries({ queryKey: ["consumables-owned", userId, "stones-count"] }), o).catch(() => {});
+    void qc.invalidateQueries({ queryKey: ["profile", userId] }, o).catch(() => {});
+    void qc.invalidateQueries({ queryKey: ["owned", userId, "count"] }, o).catch(() => {});
+    void qc.invalidateQueries({ queryKey: ["consumables-owned", userId, "stones-count"] }, o).catch(() => {});
   }, [pathname, userId, qc]);
   const [time, setTime] = useState("");
   const navigate = useNavigate();
