@@ -827,6 +827,20 @@
       "when": 1795400000002,
       "tag": "0117_group_waiting_chat",
       "breakpoints": true
+    },
+    {
+      "idx": 118,
+      "version": "7",
+      "when": 1795457899218,
+      "tag": "0118_dragon_rewards_and_stone_transfers",
+      "breakpoints": true
+    },
+    {
+      "idx": 119,
+      "version": "7",
+      "when": 1795458001096,
+      "tag": "0119_dragon_rewards_entry_reads",
+      "breakpoints": true
     }
   ]
 }

@@ -26,4 +26,9 @@ export function dragonCanContinue(date: Date, hp: number, createdAt: Date) {
 export type DragonGroup = { id: string; name: string; leader_id: string; hp: number; status: "active" | "won" | "closed"; created_at: string; count?: number };
 export type DragonOwn = { group_id: string; user_id: string; hp: number; damage: number; spent: number; active: boolean; direction: number; version: number };
 export type DragonPlayer = { id: string; login: string; level: number; side: string; hp: number; damage: number; active: boolean };
-export type DragonData = { is_open: boolean; groups: DragonGroup[]; group: DragonGroup | null; own: DragonOwn | null; members: DragonPlayer[]; chat: { id: string; body: string; user_id: string; login: string; level: number; side: string; created_at: string }[]; rewards: { box: number; reward_name: string; created_at: string }[] };
+export type DragonReward = { box: number; reward_name: string; created_at: string };
+export type DragonPendingGroup = { id: string; name: string; hp: number; damage: number; created_at: string; rewards: DragonReward[] };
+export function dragonUnopenedBoxes(damage: number, hp: number, rewards: DragonReward[]) {
+  return dragonBoxes.flatMap((_, i) => dragonCanOpenBox(damage, i + 1, hp, rewards.map(r => r.box)) ? [i + 1] : []);
+}
+export type DragonData = { is_open: boolean; groups: DragonGroup[]; group: DragonGroup | null; own: DragonOwn | null; members: DragonPlayer[]; chat: { id: string; body: string; user_id: string; login: string; level: number; side: string; created_at: string }[]; rewards: DragonReward[]; pending_rewards?: DragonPendingGroup[] };

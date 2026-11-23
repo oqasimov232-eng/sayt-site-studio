@@ -1474,9 +1474,12 @@ export type Database = {
           expires_at: string
           icon_url: string
           id: string
+          kind: string
           name: string
           owned_id: string
+          owned_ids: string[]
           price: number
+          quantity: number
           rarity: string
           recipient_id: string
           sender_id: string
@@ -1489,9 +1492,12 @@ export type Database = {
           expires_at?: string
           icon_url: string
           id?: string
+          kind?: string
           name: string
           owned_id: string
+          owned_ids?: string[]
           price?: number
+          quantity?: number
           rarity: string
           recipient_id: string
           sender_id: string
@@ -1504,9 +1510,12 @@ export type Database = {
           expires_at?: string
           icon_url?: string
           id?: string
+          kind?: string
           name?: string
           owned_id?: string
+          owned_ids?: string[]
           price?: number
+          quantity?: number
           rarity?: string
           recipient_id?: string
           sender_id?: string
@@ -3210,6 +3219,7 @@ export type Database = {
         Returns: boolean
       }
       dragon_my_active_group: { Args: never; Returns: string }
+      dragon_pending_rewards: { Args: never; Returns: Json }
       dragon_read: { Args: { _group?: string }; Returns: Json }
       drink_potion: { Args: { _id: string }; Returns: undefined }
       duel_action: {
@@ -3425,6 +3435,15 @@ export type Database = {
       start_mob_battle: {
         Args: { _any_level?: boolean; _mob: string }
         Returns: string
+      }
+      stone_transfer_send: {
+        Args: {
+          _catalog: string
+          _price?: number
+          _quantity: number
+          _target: string
+        }
+        Returns: undefined
       }
       system_notice_kind: {
         Args: { _body: string; _friend: string }

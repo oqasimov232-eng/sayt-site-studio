@@ -1,7 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import type { DragonData } from "./dragon-rules";
+import type { DragonData, DragonPendingGroup } from "./dragon-rules";
+
+export const readDragonPendingRewards = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<DragonPendingGroup[]> => {
+    const { data, error } = await context.supabase.rpc("dragon_pending_rewards");
+    if (error) throw new Error("Qutular açılmadı. Yenidən cəhd edin.");
+    return data as unknown as DragonPendingGroup[];
+  });
 
 export const readDragon = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator(z.object({ group: z.string().uuid().optional() }))
