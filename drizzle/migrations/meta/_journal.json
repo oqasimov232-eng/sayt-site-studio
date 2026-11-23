@@ -855,6 +855,13 @@
       "when": 1795459185712,
       "tag": "0121_reenable_stone_transfers",
       "breakpoints": true
+    },
+    {
+      "idx": 122,
+      "version": "7",
+      "when": 1795464517745,
+      "tag": "0122_chat_item_references",
+      "breakpoints": true
     }
   ]
 }

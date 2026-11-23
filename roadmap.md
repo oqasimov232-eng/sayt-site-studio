@@ -1,4 +1,6 @@
 # Tasks
+- [x] Prepare corrected chat pagination and item/diamond/potion references for publication at the user's explicit request; 15 tests passed, build OK.
+- [x] Remove previous/next from chat; retain identical compact auction/send pagination and add owner-shared numeric item/stone/potion references with live details and unchanged private inventory policies. Migration applied; 15 parsing/paging/SQL checks passed, build OK. Signed-in UI verification prohibited by user.
 - [x] Share compact chat pagination with auction/item sending; add previous/next to chat without changing requests or other bag pagination. Four focused tests passed, build OK; signed-in UI verification prohibited by user.
 - [x] Sweep rollback: read menu, five Dragon screens, send/receive UI, Dragon read/action and transfer send/accept/cancel/decline/expiry functions; removed leftover entry summary reads and blocked new stone sends. Live definitions verified; 53 focused tests passed, build OK. Settled records and permissions unchanged; signed-in checks prohibited by user.
 - [x] Undo the latest Dragon box and stone sending screens at the user's request; restore the previous screens without deleting player data or applied migrations. 50 focused tests passed; signed-in verification prohibited by user.

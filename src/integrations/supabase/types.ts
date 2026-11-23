@@ -3172,6 +3172,10 @@ export type Database = {
       can_receive_mail: { Args: { _recipient: string }; Returns: boolean }
       castle_big_action: { Args: { _action: string }; Returns: Json }
       castle_light_action: { Args: { _action: string }; Returns: Json }
+      chat_item_references: {
+        Args: { _detail?: number; _messages: string[] }
+        Returns: Json
+      }
       chat_violation_reason: { Args: { _body: string }; Returns: string }
       clan_action: {
         Args: {
