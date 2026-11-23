@@ -15,7 +15,6 @@ import appCss from "../styles.css?url";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
 import { NavigationError } from "@/components/navigation-error";
-import logo from "@/assets/klan-logo.png.asset.json";
 import { ZombieAccessGuard } from "@/components/zombie-access-guard";
 import { DragonAccessGuard } from "@/components/dragon-access-guard";
 import { PvpAccessGuard } from "@/components/pvp-access-guard";
@@ -52,7 +51,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: logo.url, type: "image/png" },
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
   }),
   shellComponent: RootShell,

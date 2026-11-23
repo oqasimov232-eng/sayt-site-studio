@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { loginEmail } from "@/lib/login-email";
 import { WapShell, WapTitle } from "@/components/wap";
 import { Button } from "@/components/ui/button";
-import swords from "@/assets/swords-exact.png.asset.json";
+import swords from "@/assets/logo-1.png.asset.json";
 import { validateRegistration } from "@/lib/registration";
 import { checkGameEntry, issueRegistrationCode, reserveRegistration } from "@/lib/game-ban.functions";
 import { getGameDeviceId } from "@/lib/access-metadata";
