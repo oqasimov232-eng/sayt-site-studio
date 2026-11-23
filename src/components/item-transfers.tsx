@@ -2,6 +2,7 @@ import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { rarityClass, rarityText } from "@/lib/items-data";
+import { Button } from "./ui/button";
 import { RarityIcon } from "@/components/rarity-icon";
 
 export const transfersQuery = (uid: string) => queryOptions({
@@ -28,24 +29,24 @@ export function ItemTransfers({ userId }: { userId: string }) {
     if (busy) return; setBusy(id); setErr("");
     const { error } = await supabase.rpc("item_transfer_action", { _action: action, _id: id });
     if (error) setErr(error.message);
-    await Promise.all([cache.invalidateQueries({ queryKey: ["item-transfers", userId] }), cache.invalidateQueries({ queryKey: ["owned", userId] }), cache.invalidateQueries({ queryKey: ["profile", userId] })]);
+    await Promise.all([cache.invalidateQueries({ queryKey: ["item-transfers", userId] }), cache.invalidateQueries({ queryKey: ["owned", userId] }), cache.invalidateQueries({ queryKey: ["profile", userId] }), cache.invalidateQueries({ queryKey: ["consumables-owned", userId] })]);
     setBusy("");
   }
   const refresh = () => cache.invalidateQueries({ queryKey: ["item-transfers", userId] });
   return <div className="item-transfer-box">
     {err && <div role="alert" className="game-flash">{err}</div>}
-    {data.map((t) => { const mine = t.sender_id === userId; const icon = <span className={`rarity-frame ${rarityClass(t.rarity)}`}><RarityIcon src={t.icon_url} rarity={t.rarity} alt="" /></span>;
+    {data.map((t) => { const mine = t.sender_id === userId; const icon = t.kind === "stone" ? <img src={t.icon_url} alt="" width={40} height={40} /> : <span className={`rarity-frame ${rarityClass(t.rarity)}`}><RarityIcon src={t.icon_url} rarity={t.rarity} alt="" /></span>;
       return <div key={t.id} className="item-transfer">
-        <div className="item-transfer-head">{icon}<span className={rarityText(t.rarity)}>{t.name}</span></div>
+        <div className="item-transfer-head">{icon}<span className={rarityText(t.rarity)}>{t.name}{t.kind === "stone" && ` (${t.quantity} ədəd)`}</span></div>
         {mine ? <>
           <div>Qarşı tərəfin {t.price > 0 ? "təklifinizi" : "hədiyyənizi"} qəbul etməsini gözləyin (<Left until={t.expires_at} /> san)</div>
-          <button type="button" className="game-text-link item-transfer-link" onClick={refresh}>Səhifəni yenilə</button>
-          <button type="button" disabled={busy === t.id} className="game-text-link item-transfer-link" onClick={() => act("cancel", t.id)}>Əməliyyatdan imtina et</button>
+          <Button variant="ghost" type="button" className="game-text-link item-transfer-link" onClick={refresh}>Səhifəni yenilə</Button>
+          <Button variant="ghost" type="button" disabled={busy === t.id} className="game-text-link item-transfer-link" onClick={() => act("cancel", t.id)}>Əməliyyatdan imtina et</Button>
         </> : <>
-          <div>{t.sender?.login} {t.price > 0 ? <>sizə {t.price} qızıla eşya təklif edir</> : "sizə eşya hədiyyə etdi"} (<Left until={t.expires_at} /> san)</div>
+          <div>{t.sender?.login} {t.price > 0 ? <>sizə {t.price} qızıla {t.kind === "stone" ? "almaz" : "eşya"} təklif edir</> : `sizə ${t.kind === "stone" ? "almaz" : "eşya"} hədiyyə etdi`} (<Left until={t.expires_at} /> san)</div>
           {t.bound && !t.sender_paid && <div>Eşya məxsusdur: qəbul etdikdə məxsusluğu silmək üçün 10 Brilliant çıxılacaq.</div>}
-          <button type="button" disabled={busy === t.id} className="game-text-link item-transfer-link" onClick={() => act("accept", t.id)}>Qəbul et</button>
-          <button type="button" disabled={busy === t.id} className="game-text-link item-transfer-link" onClick={() => act("decline", t.id)}>İmtina et</button>
+          <Button variant="ghost" type="button" disabled={busy === t.id} className="game-text-link item-transfer-link" onClick={() => act("accept", t.id)}>Qəbul et</Button>
+          <Button variant="ghost" type="button" disabled={busy === t.id} className="game-text-link item-transfer-link" onClick={() => act("decline", t.id)}>İmtina et</Button>
         </>}
       </div>; })}
   </div>;

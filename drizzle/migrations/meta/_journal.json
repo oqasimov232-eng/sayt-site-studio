@@ -848,6 +848,13 @@
       "when": 1795458481693,
       "tag": "0120_restore_previous_dragon_and_stone_behavior",
       "breakpoints": true
+    },
+    {
+      "idx": 121,
+      "version": "7",
+      "when": 1795459185712,
+      "tag": "0121_reenable_stone_transfers",
+      "breakpoints": true
     }
   ]
 }
