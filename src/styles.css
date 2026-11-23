@@ -770,6 +770,7 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .game-pagination-classic > div { display:block; }
 .game-pagination-classic > div + div { margin-top:2px; }
 .game-pagination-classic button { display:inline-block; height:auto; min-width:0; padding:0 1px; background:none; border:0; font-size:12px; line-height:1.5; color:#1a1a1a; }
+.game-pagination-classic button:disabled { opacity:1; }
 .game-pagination-classic button:hover { background:none; text-decoration:none; }
 .game-pagination-classic span { font-size:12px; color:#1a1a1a; }
 .game-pagination-classic [aria-current="page"] { color:#c00000; }
