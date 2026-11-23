@@ -11,6 +11,7 @@ import registerIcon from "@/assets/register-exact.png.asset.json";
 import forumIcon from "@/assets/forum-exact.png.asset.json";
 import rankingIcon from "@/assets/ranking-exact.png.asset.json";
 import aboutIcon from "@/assets/about-exact.png.asset.json";
+import homeLogo from "@/assets/logo-1.png.asset.json";
 import { EntryPlaceholder, SessionEntry } from "@/components/session-entry";
 import { checkGameEntry } from "@/lib/game-ban.functions";
 import { recordPlayerAccess } from "@/lib/player-access.functions";
@@ -98,6 +99,7 @@ function LoginForm() {
   return (
     <>
       <LanguageSwitch className="wap-language" />
+      <img src={homeLogo.url} alt="CLAN.AZ" className="wap-home-logo" width="120" height="80" />
       <WapTitle>[QANLI EFSANE]</WapTitle>
       <form onSubmit={submit} className="wap-login-form">
         <label htmlFor="login">{t("Login:")}</label>
