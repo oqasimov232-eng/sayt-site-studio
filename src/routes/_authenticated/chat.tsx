@@ -22,7 +22,7 @@ import { GamePagination } from "@/components/game-pagination";
 import { adminBanAndRelease } from "@/lib/game-ban.functions";
 
 export const Route = createFileRoute("/_authenticated/chat")({
-  staticData: { sitemap: false }, loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(chatPageQuery()), context.queryClient.ensureQueryData(smileysQuery)]); }, head: () => gameHead("Çat Söhbət", "CLAN.AZ döyüşçülərinin ümumi söhbəti."), component: Chat });
+  staticData: { sitemap: false }, loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(chatPageQuery())]); void context.queryClient.prefetchQuery(smileysQuery); }, head: () => gameHead("Çat Söhbət", "CLAN.AZ döyüşçülərinin ümumi söhbəti."), component: Chat });
 function Chat() {
   const { user } = Route.useRouteContext();
   const { data: p } = useSuspenseQuery(profileQuery(user.id));
