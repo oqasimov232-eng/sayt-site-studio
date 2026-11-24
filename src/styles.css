@@ -206,7 +206,8 @@
 .game-menu-button:hover { background:transparent; color:var(--primary); }
 .game-footer { background:var(--wap-dark) var(--game-footer-image) repeat; text-align:center; color:var(--wap-footer-text); padding:8px 4px; font-size:11px; line-height:14px; }
 .game-footer a { color:inherit; font-weight:bold; text-decoration:none; }
-.game-footer-clock { margin-top:15px; }
+.game-footer-clock { margin-top:15px; display:flex; align-items:center; justify-content:center; gap:4px; }
+.game-footer-clock-icon { flex:none; color:#b8860b; }
 .game-exit { display:block; margin:0 auto; padding:0; height:auto; color:var(--wap-footer-text); font-size:11px; line-height:14px; border-radius:0; font-weight:bold; }
 .game-footer-language { margin-top:16px; margin-bottom:4px; font-weight:bold; }
 .game-player-name { color:var(--game-player); }
