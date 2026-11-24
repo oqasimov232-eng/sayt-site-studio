@@ -2984,6 +2984,7 @@ export type Database = {
           active: boolean
           deadline: string | null
           joined_at: string
+          opened_boxes: number[]
           points: number
           room_id: string
           user_id: string
@@ -2992,6 +2993,7 @@ export type Database = {
           active?: boolean
           deadline?: string | null
           joined_at?: string
+          opened_boxes?: number[]
           points?: number
           room_id: string
           user_id: string
@@ -3000,6 +3002,7 @@ export type Database = {
           active?: boolean
           deadline?: string | null
           joined_at?: string
+          opened_boxes?: number[]
           points?: number
           room_id?: string
           user_id?: string
