@@ -14,6 +14,7 @@ import type { PvpMember } from "@/lib/pvp-rules";
 import { pvpFighters, pvpSwitchSeconds } from "@/lib/pvp-rules";
 import swordIcon from "@/assets/group-fighting-sword.png.asset.json";
 
+const seenFighting=new Map<string,boolean>();
 export function PvpStrikeLine({ line }: { line:string }) {
   const match=line.match(/\d+\(krit\)/); if(!match || match.index===undefined) return <>{line}</>;
   return <>{line.slice(0,match.index)}<b className="game-battle-crit">{match[0]}</b>{line.slice(match.index+match[0].length)}</>;
@@ -25,7 +26,7 @@ function Member({ player:p, go, disabled, captain, reference }: { player:PvpMemb
 }
 export function PvpRoom({ id,userId,view="room" }: { id:string;userId:string;view?:"room"|"strike"|"history"|"help" }) {
   const {data}=useSuspenseQuery(pvpQuery(userId,id)); const b=data.battle; const own=data.members.find(m=>m.user_id===userId); const cache=useQueryClient();
-  const navigate=useNavigate(); const previousFighting=useRef<boolean|undefined>(undefined);
+  const navigate=useNavigate(); const previousFighting=useRef<boolean|undefined>(seenFighting.get(id));
   const action=useServerFn(pvpAction); const send=useServerFn(sendPvpChat);
   const [attack,setAttack]=useState(0); const [defend,setDefend]=useState(0); const [busy,setBusy]=useState(false); const [message,setMessage]=useState(""); const [body,setBody]=useState(""); const [elapsed,setElapsed]=useState(0);
   const {data:chat}=useSuspenseQuery(pvpChatQuery(id));
@@ -37,7 +38,7 @@ export function PvpRoom({ id,userId,view="room" }: { id:string;userId:string;vie
     if(view==="strike"&&!own.fighting)void navigate({to:"/pvp/$id",params:{id},replace:true});
     else if(view!=="strike"&&b.is_duel)void navigate({to:"/pvp/$id/strike",params:{id},replace:true,ignoreBlocker:true});
     else if(view==="room"&&own.fighting&&previousFighting.current!==true)void navigate({to:"/pvp/$id/strike",params:{id}});
-    previousFighting.current=own.fighting;
+    previousFighting.current=own.fighting; seenFighting.set(id,own.fighting);
   },[b?.status,b?.is_duel,own?.fighting,id,view,navigate]);
   async function handover(target:string){setBusy(true);setMessage("");try{await action({data:{battle:id,action:"go",target}});await cache.invalidateQueries({queryKey:["pvp"]});setMessage("Qeyd etdiyiniz şəxs döyüşə göndərildi.");}catch(e){setMessage(e instanceof Error?e.message:"Növbə dəyişmədi.");}finally{setBusy(false);}}
   async function run(target?:string){if(!b||busy)return false;setBusy(true);setMessage("");try{await action({data:{battle:id,action:target?"invite":"hit",...(target?{target}:{attack,defend,round:b.round})}});await cache.invalidateQueries({queryKey:["pvp"]});if(target){setMessage("Kömək çağırışı göndərildi.");void cache.invalidateQueries({queryKey:["combat-invites",userId]});}return true;}catch(e){setMessage(e instanceof Error?e.message:"Əməliyyat alınmadı.");return false;}finally{setBusy(false);}}
