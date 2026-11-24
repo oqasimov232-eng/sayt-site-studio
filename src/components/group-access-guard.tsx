@@ -12,7 +12,7 @@ import { Button } from "./ui/button";
 type GroupState = { room: string | null; invites: { id: string; login: string; room: string }[] };
 const Notices = createContext<ReactNode>(null);
 export const useGroupNotices = () => useContext(Notices);
-const allows = (room: string, path: string) => path === `/groups/${room}` || path.startsWith("/pvp/") || path === "/mail" || path.startsWith("/mail/");
+const allows = (room: string, path: string) => path === `/groups/${room}` || path.startsWith("/pvp/") || path === "/warrior" || path === "/mail" || path.startsWith("/mail/");
 // Set while the member leaves/cancels the room themselves, so no exit prompt appears.
 export const groupLeft = { current: false };
 
@@ -31,7 +31,7 @@ export function GroupAccessGuard({ children }: { children: ReactNode }) {
   useBlocker({ enableBeforeUnload: false, shouldBlockFn: async ({ next }) => {
     if (!user) return false;
     if (groupLeft.current) return false;
-    try { const s = await navigationQuery(cache, options); if (!s?.room || allows(s.room, next.pathname)) return false; return !(await ask(s.room)); } catch { return false; }
+    try { const s = await navigationQuery(cache, options); if (!s?.room || allows(s.room, next.pathname)) return false; if (location.pathname !== `/groups/${s.room}`) { void navigate({ to: "/groups/$id", params: { id: s.room }, ignoreBlocker: true }); return true; } return !(await ask(s.room)); } catch { return false; }
   } });
   useEffect(() => { if (room && !allowed && !showing.current) void navigate({ to: "/groups/$id", params: { id: room }, replace: true, ignoreBlocker: true }); }, [room, allowed, navigate]);
   async function answer(leave: boolean) {
