@@ -58,7 +58,7 @@ function Chat() {
       <Button variant="wap" type="submit" disabled={busy || sending.isPending}>Göndər</Button>
       {error && <p role="alert" className="wap-error">{error}</p>}
     </form>
-    <ChatItemProvider messages={shown} userId={user.id}><div className="game-chat-messages">{chatPage ? shown.map(m => <ChatLine key={m.id} m={m} level={p.level} isAdmin={!!isAdmin} busy={busy} channel={channel} setError={setError} setBody={setBody} input={input} moderate={moderate} cache={cache} />) : <p className="wap-note">Mesajlar yüklənir...</p>}</div></ChatItemProvider>
+    <ChatItemProvider messages={shown} userId={user.id}><div className="game-chat-messages">{chatPage ? shown.map(m => <ChatLine key={m.id} m={m} level={p.level} isAdmin={!!isAdmin} busy={busy} channel={channel} setError={setError} setBody={setBody} input={input} moderate={moderate} cache={cache} />) : null}</div></ChatItemProvider>
     {chatPage && <GamePagination classic page={page} pages={chatPage.pages} onChange={setPage} />}
   </GameShell>;
 }

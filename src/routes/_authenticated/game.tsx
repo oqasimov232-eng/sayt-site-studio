@@ -20,7 +20,7 @@ const a = { ...gameAssets, transparentDiamond };
 
 export const Route = createFileRoute("/_authenticated/game")({
   staticData: { sitemap: false },
-  loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(onlineQuery), context.queryClient.ensureQueryData(bagUpgradeQuery(context.user.id)), context.queryClient.ensureQueryData(bagItemCountQuery(context.user.id)), context.queryClient.ensureQueryData(bagStoneCountQuery(context.user.id))]); },
+  loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(onlineQuery), context.queryClient.ensureQueryData(bagUpgradeQuery(context.user.id)), context.queryClient.ensureQueryData(bagItemCountQuery(context.user.id)), context.queryClient.ensureQueryData(bagStoneCountQuery(context.user.id)), context.queryClient.ensureQueryData(arenaQuery), context.queryClient.ensureQueryData(auctionCountQuery)]); },
   head: () => gameHead("Oyun menyusu", "CLAN.AZ döyüşçü menyusu, çat və onlayn oyunçular."), component: Game,
 });
 function Game() {
