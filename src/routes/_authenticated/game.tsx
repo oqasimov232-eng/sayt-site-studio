@@ -20,7 +20,7 @@ const a = { ...gameAssets, transparentDiamond };
 
 export const Route = createFileRoute("/_authenticated/game")({
   staticData: { sitemap: false },
-  loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(onlineQuery), context.queryClient.ensureQueryData(bagUpgradeQuery(context.user.id))]); },
+  loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(onlineQuery), context.queryClient.ensureQueryData(bagUpgradeQuery(context.user.id)), context.queryClient.ensureQueryData(bagItemCountQuery(context.user.id)), context.queryClient.ensureQueryData(bagStoneCountQuery(context.user.id))]); },
   head: () => gameHead("Oyun menyusu", "CLAN.AZ döyüşçü menyusu, çat və onlayn oyunçular."), component: Game,
 });
 function Game() {
@@ -28,8 +28,8 @@ function Game() {
   const { data: p } = useSuspenseQuery(profileQuery(user.id));
   const { data: online } = useSuspenseQuery(onlineQuery);
   const { capacity: bagCapacity } = useBagUpgrade(user.id);
-  const { data: itemCount = 0 } = useQuery(bagItemCountQuery(user.id));
-  const { data: stoneCount = 0 } = useQuery(bagStoneCountQuery(user.id));
+  const { data: itemCount = 0 } = useSuspenseQuery(bagItemCountQuery(user.id));
+  const { data: stoneCount = 0 } = useSuspenseQuery(bagStoneCountQuery(user.id));
   const bagCount = itemCount + stoneCount;
   const { data: arena = [] } = useQuery(arenaQuery);
   const { data: lots = 0 } = useQuery(auctionCountQuery);

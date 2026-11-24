@@ -10,6 +10,8 @@ export const bagItemCountQuery = (userId: string) => queryOptions({
     if (error) throw error;
     return count ?? 0;
   },
+  // Bag counts must always reflect the latest sale/purchase, never a cached number.
+  staleTime: 0,
 });
 
 export const bagStoneCountQuery = (userId: string) => queryOptions({
@@ -20,4 +22,5 @@ export const bagStoneCountQuery = (userId: string) => queryOptions({
     if (error) throw error;
     return count ?? 0;
   },
+  staleTime: 0,
 });
