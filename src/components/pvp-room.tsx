@@ -36,7 +36,7 @@ export function PvpRoom({ id,userId,view="room" }: { id:string;userId:string;vie
   useEffect(()=>{if(b?.status!=="active"||!own)return;
     if(view==="strike"&&!own.fighting)void navigate({to:"/pvp/$id",params:{id},replace:true});
     else if(view!=="strike"&&b.is_duel)void navigate({to:"/pvp/$id/strike",params:{id},replace:true,ignoreBlocker:true});
-    else if(view==="room"&&own.fighting&&previousFighting.current===false)void navigate({to:"/pvp/$id/strike",params:{id}});
+    else if(view==="room"&&own.fighting&&previousFighting.current!==true)void navigate({to:"/pvp/$id/strike",params:{id}});
     previousFighting.current=own.fighting;
   },[b?.status,b?.is_duel,own?.fighting,id,view,navigate]);
   async function handover(target:string){setBusy(true);setMessage("");try{await action({data:{battle:id,action:"go",target}});await cache.invalidateQueries({queryKey:["pvp"]});setMessage("Qeyd etdiyiniz şəxs döyüşə göndərildi.");}catch(e){setMessage(e instanceof Error?e.message:"Növbə dəyişmədi.");}finally{setBusy(false);}}
