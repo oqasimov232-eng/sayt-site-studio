@@ -890,6 +890,13 @@
       "when": 1795547673791,
       "tag": "0126_potion_transfers",
       "breakpoints": true
+    },
+    {
+      "idx": 127,
+      "version": "7",
+      "when": 1795552147544,
+      "tag": "0127_potion_transfer_accept",
+      "breakpoints": true
     }
   ]
 }
