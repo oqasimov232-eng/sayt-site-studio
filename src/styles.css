@@ -840,3 +840,6 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .group-combat .pvp-strike .wap-btn { width:129px; height:25px; margin:3px 0 0 3px; }
 .group-combat .pvp-hint { margin:18px 0 0; font-size:12px; }
 .group-combat-strike > .game-row { padding:4px 0; border:0; font-weight:normal; }
+
+.group-combat .pvp-dead { text-decoration:line-through; }
+.group-combat .pvp-fighting-icon { width:16px; height:16px; align-self:center; }

@@ -862,6 +862,13 @@
       "when": 1795464517745,
       "tag": "0122_chat_item_references",
       "breakpoints": true
+    },
+    {
+      "idx": 123,
+      "version": "7",
+      "when": 1795545208150,
+      "tag": "0123_group_round_60s",
+      "breakpoints": true
     }
   ]
 }
