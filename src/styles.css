@@ -841,7 +841,7 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .group-combat .pvp-hint { margin:18px 0 0; font-size:12px; }
 .group-combat-strike > .game-row { padding:4px 0; border:0; font-weight:normal; }
 
-.group-combat .pvp-dead { text-decoration:line-through; }
+.group-combat .pvp-dead, .group-combat .pvp-dead * { text-decoration:line-through !important; color:#000 !important; text-shadow:none !important; }
 .group-combat .pvp-fighting-icon { width:16px; height:16px; align-self:center; }
 
 .group-chat input { background: #fff; color: #000; border: 1px solid #999; }

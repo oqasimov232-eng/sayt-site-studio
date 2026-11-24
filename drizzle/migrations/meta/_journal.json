@@ -883,6 +883,13 @@
       "when": 1795546716069,
       "tag": "0125_mob_dodge_accuracy_rule",
       "breakpoints": true
+    },
+    {
+      "idx": 126,
+      "version": "7",
+      "when": 1795547673791,
+      "tag": "0126_potion_transfers",
+      "breakpoints": true
     }
   ]
 }
