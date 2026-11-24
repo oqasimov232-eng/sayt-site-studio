@@ -247,7 +247,7 @@
 .game-footer-nav { display:flex; justify-content:center; align-items:center; }
 .game-footer-nav a { display:inline-flex; align-items:center; justify-content:center; min-height:32px; padding:0 3px; touch-action:manipulation; }
 .wap-shell a, .wap-shell button { -webkit-tap-highlight-color:transparent; }
-@media (pointer:fine) {
+@media all {
 .game-shell a:active, .wap-shell a:active, .wap-menu-link:active, .game-text-link:active, .game-menu-button:active { color:var(--game-link-pressed) !important; background:transparent !important; }
 }
 .game-text-link, .game-shell a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
