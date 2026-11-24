@@ -1,5 +1,6 @@
 - Keep activity tracking above game access guards and report elapsed real-input time through caller-scoped presence SQL; pause idle heartbeats without clearing auth or navigating, and resume them on genuine input so remembered sessions survive inactivity without altering battle/castle membership.
 - Menu welcome guidance is presentation-only and uses the existing profile level without extra queries; inventory counts remain independent and nonblocking.
+- GameShell does not invalidate profile/counts on mounting; route reads and confirmed actions own freshness, and secondary warrior sections suspend independently so gifts/history cannot delay real core stats.
 - GameShell warms route code only, sequentially after entry and on pointer-down/focus; never preload loaders or bypass guards, skip bulk warming on constrained connections and in locked/Dragon screens to avoid speculative database traffic.
 - Dragon rooms pause mail/system count and nickname-status timers, retaining cached display and initial reads so unrelated traffic does not compete with shots.
 - Stalled remembered entry offers a reload without clearing authentication or bypassing access guards, so temporary failures do not discard accounts.

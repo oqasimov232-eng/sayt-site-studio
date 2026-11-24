@@ -65,8 +65,7 @@ export const systemMessagesQuery = (id: string, page = 1) => queryOptions({
 export const presenceQuery = (id: string) => queryOptions({
   queryKey: ["presence", id], refetchInterval: 30000,
   queryFn: async () => {
-    const now = await readGameTime();
-    const { data, error } = await supabase.from("player_presence").select("last_seen,today_date,today_seconds").eq("user_id", id).maybeSingle();
+    const [now, { data, error }] = await Promise.all([readGameTime(), supabase.from("player_presence").select("last_seen,today_date,today_seconds").eq("user_id", id).maybeSingle()]);
     if (error) throw error;
     return data ? { ...data, online: playerIsOnline(data.last_seen, now), server_day: bakuDate(now) } : null;
   },

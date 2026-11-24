@@ -78,6 +78,15 @@ export const ownedItemsQuery = (userId: string) => queryOptions({
     return (data ?? []).filter((r) => r.item) as unknown as OwnedItem[];
   },
 });
+// Character views need only the eight worn rows, never the private bag or auction settlement.
+export const equippedItemsQuery = (userId: string) => queryOptions({
+  queryKey: ["owned", userId, "equipped"],
+  queryFn: async () => {
+    const { data, error } = await supabase.from("player_items").select("id,equipped,bound_to,price_paid,rarity,stats,enhancement_pct,enhancement_count,item:game_items(*)").eq("user_id", userId).eq("equipped", true).eq("on_auction", false);
+    if (error) throw error;
+    return (data ?? []).filter(r => r.item) as unknown as OwnedItem[];
+  },
+});
 export const isAdminQuery = (userId: string) => queryOptions({
   queryKey: ["is-admin", userId],
   queryFn: async () => {

@@ -45,19 +45,22 @@ describe("cached page navigation", () => {
     }
   });
 
-  it("opens a cached page before the background response arrives", async () => {
+  it("waits for expired game data and deduplicates concurrent navigation reads", async () => {
     const cache = new PageQueryClient();
     const queryKey = ["profile", "player-a"];
     cache.setQueryData(queryKey, { gold: 100 }, { updatedAt: 1 });
     let finish: ((data: { gold: number }) => void) | undefined;
     const queryFn = vi.fn(() => new Promise<{ gold: number }>(resolve => { finish = resolve; }));
     const options = { queryKey, queryFn, staleTime: 20_000 };
-    expect(await cache.ensureQueryData(options)).toEqual({ gold: 100 });
-    expect(await cache.ensureQueryData(options)).toEqual({ gold: 100 });
+    let completed = false;
+    const first = cache.ensureQueryData(options).then(data => { completed = true; return data; });
+    const second = cache.ensureQueryData(options);
+    await Promise.resolve();
+    expect(completed).toBe(false);
     expect(queryFn).toHaveBeenCalledTimes(1);
-    const refreshed = cache.fetchQuery(options);
     finish?.({ gold: 150 });
-    await refreshed;
+    expect(await first).toEqual({ gold: 150 });
+    expect(await second).toEqual({ gold: 150 });
     expect(cache.getQueryData(queryKey)).toEqual({ gold: 150 });
     cache.clear();
   });

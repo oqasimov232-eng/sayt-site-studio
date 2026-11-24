@@ -9,22 +9,24 @@ import { bigCastleQuery } from "@/lib/castles-data";
 import { bigCastleAction } from "@/lib/castles.functions";
 import { mobQuery } from "@/lib/mobs-data";
 import { BigCastleMap } from "@/components/big-castle-map";
-import { ownedItemsQuery } from "@/lib/items-data";
-import { avatarsQuery } from "@/lib/visual-products-data";
+import { equippedItemsQuery } from "@/lib/items-data";
+import { playerAvatarQuery } from "@/lib/visual-products-data";
+import { NavigationError } from "@/components/navigation-error";
 type Act = "up" | "down" | "left" | "right" | "search_up" | "search_down" | "search_left" | "search_right" | "change" | "attack";
 
 export const Route = createFileRoute("/_authenticated/castles_/big_/explore")({
   staticData: { sitemap: false },
-  loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(bigCastleQuery(context.user.id)), context.queryClient.ensureQueryData(ownedItemsQuery(context.user.id)), context.queryClient.ensureQueryData(avatarsQuery)]); },
+  loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(bigCastleQuery(context.user.id)), context.queryClient.ensureQueryData(equippedItemsQuery(context.user.id)), context.queryClient.ensureQueryData(playerAvatarQuery(context.user.id))]); },
   head: () => gameHead("Big Castle — Xəritə", "CLAN.AZ Big Castle xəritəsində hərəkət, maneələrdə axtarış, sandıq və açarlar."),
   component: Explore,
+  errorComponent: NavigationError,
+  notFoundComponent: () => <div role="alert">Qala tapılmadı.</div>,
 });
 function Explore() {
   const { user } = Route.useRouteContext();
   const { data: c } = useSuspenseQuery(bigCastleQuery(user.id));
-  const { data: owned } = useSuspenseQuery(ownedItemsQuery(user.id));
-  const { data: avatars } = useSuspenseQuery(avatarsQuery);
-  const avatar = avatars.find(a => a.user_id === user.id);
+  const { data: owned } = useSuspenseQuery(equippedItemsQuery(user.id));
+  const { data: avatar } = useSuspenseQuery(playerAvatarQuery(user.id));
   const { data: mob } = useQuery({ ...mobQuery(c.mob ?? ""), enabled: Boolean(c.mob) });
   const action = useServerFn(bigCastleAction);
   const cache = useQueryClient(); const navigate = useNavigate();

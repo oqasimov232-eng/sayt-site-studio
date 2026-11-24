@@ -1,4 +1,5 @@
 # Tasks
+- [x] Optimize shared page reads and shell traffic, narrow warrior/map equipment and avatars, defer secondary profile sections, and cache the consumable catalog; focused query/cache tests and public desktop/mobile checks pass. Signed-in timing and action flow checks remain prohibited by the user.
 - [x] Prepare corrected chat pagination and item/diamond/potion references for publication at the user's explicit request; 15 tests passed, build OK.
 - [x] Remove previous/next from chat; retain identical compact auction/send pagination and add owner-shared numeric item/stone/potion references with live details and unchanged private inventory policies. Migration applied; 15 parsing/paging/SQL checks passed, build OK. Signed-in UI verification prohibited by user.
 - [x] Share compact chat pagination with auction/item sending; add previous/next to chat without changing requests or other bag pagination. Four focused tests passed, build OK; signed-in UI verification prohibited by user.

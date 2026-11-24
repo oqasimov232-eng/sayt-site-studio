@@ -1,6 +1,6 @@
 import { QueryClient, type DefaultError, type EnsureQueryDataOptions, type QueryKey, type QueryObserverOptions, type DefaultedQueryObserverOptions } from "@tanstack/react-query";
 
-// Route loaders share stale-while-revalidate reads; access checks still use fetchQuery.
+// Route reads reuse fresh data and await stale/invalidated data; access checks remain explicit.
 export class PageQueryClient extends QueryClient {
   // Enforce manual refresh even when a page retains an older polling option.
   override defaultQueryOptions<
@@ -26,11 +26,8 @@ export class PageQueryClient extends QueryClient {
     TData = TQueryFnData,
     TQueryKey extends QueryKey = QueryKey,
   >(options: EnsureQueryDataOptions<TQueryFnData, TError, TData, TQueryKey>): Promise<TData> {
-    // Explicit invalidation represents a confirmed game action. Never show the
-    // pre-action inventory/balance while its replacement is still being read.
-    if (this.getQueryState(options.queryKey)?.isInvalidated) {
-      return this.fetchQuery(options);
-    }
-    return super.ensureQueryData({ revalidateIfStale: true, ...options });
+    // fetchQuery deduplicates parallel reads and reuses fresh cache entries.
+    // Never render an expired balance/inventory first and replace it later.
+    return this.fetchQuery(options);
   }
 }
