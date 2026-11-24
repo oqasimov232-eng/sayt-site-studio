@@ -304,7 +304,7 @@
 .game-figure-frame { position:relative; width:100px; height:160px; flex:none; overflow:hidden; background:var(--background); }
 .game-figure-base { position:absolute; inset:0; width:140px; height:280px; z-index:1; }
 .game-figure-layer { position:absolute; height:auto; max-width:none; pointer-events:none; }
-.game-active-avatar { display:block; width:100%; height:100%; object-fit:contain; object-position:center bottom; mix-blend-mode:multiply; }
+.game-active-avatar { display:block; width:100%; height:100%; object-fit:cover; object-position:center bottom; mix-blend-mode:multiply; }
 .game-energy-link { display:inline-flex; align-items:center; gap:3px; color:inherit; }
 .shop-service-content { padding-top:0; }
 .service-title { color:var(--game-player); margin:18px 8px; }
