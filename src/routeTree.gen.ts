@@ -84,6 +84,7 @@ import { Route as AuthenticatedMobIdRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedPlayerGiftsIdRouteImport } from './routes/_authenticated/player-gifts.$id'
 import { Route as AuthenticatedPvpIdRouteImport } from './routes/_authenticated/pvp.$id'
 import { Route as AuthenticatedRankingKindRouteImport } from './routes/_authenticated/ranking_.$kind'
+import { Route as ApiPublicGameBatchRouteImport } from './routes/api/public/game-batch'
 import { Route as AuthenticatedCastlesBigExploreRouteImport } from './routes/_authenticated/castles_.big_.explore'
 import { Route as AuthenticatedCastlesDragonCreateRouteImport } from './routes/_authenticated/castles_.dragon_.create'
 import { Route as AuthenticatedCastlesLightExploreRouteImport } from './routes/_authenticated/castles_.light_.explore'
@@ -499,6 +500,11 @@ const AuthenticatedRankingKindRoute =
     path: '/ranking/$kind',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicGameBatchRoute = ApiPublicGameBatchRouteImport.update({
+  id: '/api/public/game-batch',
+  path: '/api/public/game-batch',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedCastlesBigExploreRoute =
   AuthenticatedCastlesBigExploreRouteImport.update({
     id: '/castles_/big_/explore',
@@ -693,6 +699,7 @@ export interface FileRoutesByFullPath {
   '/player-gifts/$id': typeof AuthenticatedPlayerGiftsIdRoute
   '/pvp/$id': typeof AuthenticatedPvpIdRoute
   '/ranking/$kind': typeof AuthenticatedRankingKindRoute
+  '/api/public/game-batch': typeof ApiPublicGameBatchRoute
   '/castles/big/explore': typeof AuthenticatedCastlesBigExploreRoute
   '/castles/dragon/create': typeof AuthenticatedCastlesDragonCreateRoute
   '/castles/light/explore': typeof AuthenticatedCastlesLightExploreRoute
@@ -789,6 +796,7 @@ export interface FileRoutesByTo {
   '/player-gifts/$id': typeof AuthenticatedPlayerGiftsIdRoute
   '/pvp/$id': typeof AuthenticatedPvpIdRoute
   '/ranking/$kind': typeof AuthenticatedRankingKindRoute
+  '/api/public/game-batch': typeof ApiPublicGameBatchRoute
   '/castles/big/explore': typeof AuthenticatedCastlesBigExploreRoute
   '/castles/dragon/create': typeof AuthenticatedCastlesDragonCreateRoute
   '/castles/light/explore': typeof AuthenticatedCastlesLightExploreRoute
@@ -887,6 +895,7 @@ export interface FileRoutesById {
   '/_authenticated/player-gifts/$id': typeof AuthenticatedPlayerGiftsIdRoute
   '/_authenticated/pvp/$id': typeof AuthenticatedPvpIdRoute
   '/_authenticated/ranking_/$kind': typeof AuthenticatedRankingKindRoute
+  '/api/public/game-batch': typeof ApiPublicGameBatchRoute
   '/_authenticated/castles_/big_/explore': typeof AuthenticatedCastlesBigExploreRoute
   '/_authenticated/castles_/dragon_/create': typeof AuthenticatedCastlesDragonCreateRoute
   '/_authenticated/castles_/light_/explore': typeof AuthenticatedCastlesLightExploreRoute
@@ -985,6 +994,7 @@ export interface FileRouteTypes {
     | '/player-gifts/$id'
     | '/pvp/$id'
     | '/ranking/$kind'
+    | '/api/public/game-batch'
     | '/castles/big/explore'
     | '/castles/dragon/create'
     | '/castles/light/explore'
@@ -1081,6 +1091,7 @@ export interface FileRouteTypes {
     | '/player-gifts/$id'
     | '/pvp/$id'
     | '/ranking/$kind'
+    | '/api/public/game-batch'
     | '/castles/big/explore'
     | '/castles/dragon/create'
     | '/castles/light/explore'
@@ -1178,6 +1189,7 @@ export interface FileRouteTypes {
     | '/_authenticated/player-gifts/$id'
     | '/_authenticated/pvp/$id'
     | '/_authenticated/ranking_/$kind'
+    | '/api/public/game-batch'
     | '/_authenticated/castles_/big_/explore'
     | '/_authenticated/castles_/dragon_/create'
     | '/_authenticated/castles_/light_/explore'
@@ -1206,6 +1218,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   Char91indexChar93Route: typeof Char91indexChar93Route
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ApiPublicGameBatchRoute: typeof ApiPublicGameBatchRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1735,6 +1748,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRankingKindRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/game-batch': {
+      id: '/api/public/game-batch'
+      path: '/api/public/game-batch'
+      fullPath: '/api/public/game-batch'
+      preLoaderRoute: typeof ApiPublicGameBatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/castles_/big_/explore': {
       id: '/_authenticated/castles_/big_/explore'
       path: '/castles/big/explore'
@@ -2078,6 +2098,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   Char91indexChar93Route: Char91indexChar93Route,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ApiPublicGameBatchRoute: ApiPublicGameBatchRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,4 +1,5 @@
 - Image-bearing catalog queries (avatars, emblems, clan badges, smileys, visual products) use long staleTime and no polling because their rows hold data-URL images and polling them saturated the small database instance.
+- All authenticated browser PostgREST reads/RPCs and JSON server-function calls share the bounded, token-isolated streaming game-batch transport; auth, uploads and table writes bypass it, local function dispatch retains middleware, and transport never retries committed operations.
 - Shared list helpers page chat at the database boundary and date-sort combined inventory before paging, so stones never trail an unbounded equipment list.
 - Intent preloading stays disabled and progress follows actual router navigation, so scrolling over links never starts speculative requests.
 - Combat invitations use caller-scoped SQL with persistent pending/accepted/declined status and shared single-flight controls, so only refusal permits re-inviting.
