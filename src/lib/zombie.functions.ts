@@ -32,7 +32,7 @@ export const readZombie = createServerFn({ method: "POST" }).middleware([require
   if (expiryError) throw new Error(expiryError.message);
   const [rooms, members, invites] = await Promise.all([
     db.from("zombie_rooms").select("*").order("created_at", { ascending: false }).limit(100),
-    db.from("zombie_members").select("*,profiles(id,login,level,side)").order("joined_at"),
+    db.from("zombie_members").select("*,profiles(id,login,level,side,vip_until)").order("joined_at"),
     db.from("zombie_invites").select("*,profiles!zombie_invites_sender_id_fkey(id,login,level,side)").eq("recipient_id", context.userId).eq("status", "pending"),
   ]);
   if (rooms.error || members.error || invites.error) throw new Error("Qrup məlumatları açılmadı.");
@@ -41,7 +41,7 @@ export const readZombie = createServerFn({ method: "POST" }).middleware([require
 
 export const readZombieChat = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth])
   .inputValidator(z.object({ room: z.string().uuid() })).handler(async ({ data, context }) => {
-    const { data: rows, error } = await context.supabase.from("zombie_chat").select("*,profiles(id,login,level,side)").eq("room_id", data.room).order("created_at", { ascending: false }).limit(50);
+    const { data: rows, error } = await context.supabase.from("zombie_chat").select("*,profiles(id,login,level,side,vip_until)").eq("room_id", data.room).order("created_at", { ascending: false }).limit(50);
     if (error) throw new Error("Söhbət açılmadı.");
     return rows;
   });

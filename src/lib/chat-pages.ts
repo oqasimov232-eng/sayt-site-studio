@@ -7,7 +7,7 @@ export const chatPageQuery = (page = 1, clan?: string) => queryOptions({
   refetchInterval: false,
   placeholderData: keepPreviousData,
   queryFn: async () => {
-    const columns = "id,user_id,body,message_color,created_at,profiles(id,login,level,side)" as const;
+    const columns = "id,user_id,body,message_color,created_at,profiles(id,login,level,side,vip_until)" as const;
     const query = clan
       ? supabase.from("clan_chat_messages").select(columns, { count: "planned" }).eq("clan_id", clan)
       : supabase.from("chat_messages").select(columns, { count: "planned" });

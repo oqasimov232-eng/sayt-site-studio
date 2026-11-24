@@ -11,7 +11,7 @@ export const clanQuery = (id: string) => queryOptions({ queryKey: ["clan", id], 
   return data;
 } });
 export const clanMembersQuery = (id: string) => queryOptions({ queryKey: ["clan-members", id], queryFn: async () => {
-  const { data, error } = await supabase.from("clan_members").select("*,profiles(id,login,level,side)").eq("clan_id", id).order("joined_at");
+  const { data, error } = await supabase.from("clan_members").select("*,profiles(id,login,level,side,vip_until)").eq("clan_id", id).order("joined_at");
   if (error) throw error;
   return data;
 } });
@@ -21,7 +21,7 @@ export const membershipQuery = (id: string) => queryOptions({ queryKey: ["member
   return data;
 } });
 export const clanRequestsQuery = (id: string) => queryOptions({ queryKey: ["clan-requests", id], queryFn: async () => {
-  const { data, error } = await supabase.from("clan_requests").select("*,profiles(id,login,level,side)").eq("clan_id", id).order("created_at");
+  const { data, error } = await supabase.from("clan_requests").select("*,profiles(id,login,level,side,vip_until)").eq("clan_id", id).order("created_at");
   if (error) throw error;
   return data;
 } });
@@ -37,7 +37,7 @@ export const clanBadgesQuery = queryOptions({ queryKey: ["clan-badges"], staleTi
 } });
 export const clanChatQuery = (id?: string) => queryOptions({ queryKey: ["clan-chat", id], enabled: !!id, refetchInterval: 5000, queryFn: async () => {
   if (!id) return [];
-  const { data, error } = await supabase.from("clan_chat_messages").select("id,user_id,body,message_color,created_at,profiles(id,login,level,side)").eq("clan_id", id).order("created_at", { ascending: false }).limit(50);
+  const { data, error } = await supabase.from("clan_chat_messages").select("id,user_id,body,message_color,created_at,profiles(id,login,level,side,vip_until)").eq("clan_id", id).order("created_at", { ascending: false }).limit(50);
   if (error) throw error;
   return data;
 } });
