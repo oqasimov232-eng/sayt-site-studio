@@ -911,6 +911,13 @@
       "when": 1795580692095,
       "tag": "0129_lottery_explicit_readonly_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 130,
+      "version": "7",
+      "when": 1795616703684,
+      "tag": "0130_remove_auto_admin_nick",
+      "breakpoints": true
     }
   ]
 }
