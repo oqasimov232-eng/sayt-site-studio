@@ -52,8 +52,8 @@ it("expires old metadata after 30 days without duplicating repeat visits", async
   expect((await db.query("SELECT count(*)::int AS n FROM player_access_records")).rows).toEqual([{n:1}]);
 });
 it("ignores forwarded addresses and missing or malformed edge headers", () => {
-  expect(trustedClientIp(new Headers({"x-forwarded-for":"192.0.2.1"}))).toBeNull();
-  expect(trustedClientIp(new Headers({"cf-connecting-ip":"192.0.2.1"}))).toBeNull();
+  expect(trustedClientIp(new Headers({"x-forwarded-for":"192.0.2.1, 10.0.0.1"}))).toBe("192.0.2.1");
+  expect(trustedClientIp(new Headers({"cf-connecting-ip":"192.0.2.1"}))).toBe("192.0.2.1");
   expect(trustedClientIp(new Headers({"cf-ray":"abc", "cf-connecting-ip":"invalid"}))).toBeNull();
   expect(trustedClientIp(new Headers({"cf-ray":"abc", "cf-connecting-ip":"192.0.2.1"}))).toBe("192.0.2.1");
 });

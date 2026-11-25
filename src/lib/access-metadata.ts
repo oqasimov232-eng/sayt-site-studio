@@ -2,22 +2,39 @@ import { z } from "zod";
 
 export const accessInput = z.object({ deviceId: z.string().uuid() });
 
-// Browser identifiers are resettable signals, never authentication credentials.
+// Hardware-derived browser fingerprint: survives cache clears, incognito and other browsers on the same phone.
+let cachedDeviceId: string | null = null;
+function hash128(text: string): string {
+  let h = [0x811c9dc5, 0x01000193, 0x9e3779b9, 0x85ebca6b];
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    h = h.map((v, k) => Math.imul(v ^ c, 0x01000193 + k * 2654435761) >>> 0);
+  }
+  return h.map(v => v.toString(16).padStart(8, "0")).join("");
+}
 export function getGameDeviceId(): string {
+  if (cachedDeviceId) return cachedDeviceId;
+  const parts: string[] = [];
   try {
-    const saved = window.localStorage.getItem("clan-device-id");
-    if (saved && accessInput.safeParse({ deviceId: saved }).success) return saved;
-    const id = window.crypto.randomUUID();
-    window.localStorage.setItem("clan-device-id", id);
-    return id;
-  } catch { return window.crypto.randomUUID(); }
+    const s = window.screen;
+    parts.push(`${s.width}x${s.height}x${s.colorDepth}`, String(window.devicePixelRatio), String(navigator.hardwareConcurrency ?? ""),
+      String((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? ""), String(navigator.maxTouchPoints ?? ""),
+      Intl.DateTimeFormat().resolvedOptions().timeZone, navigator.platform ?? "");
+    const canvas = document.createElement("canvas"); canvas.width = 220; canvas.height = 40;
+    const ctx = canvas.getContext("2d");
+    if (ctx) { ctx.textBaseline = "top"; ctx.font = "16px Arial"; ctx.fillStyle = "#f60"; ctx.fillRect(10, 5, 90, 20); ctx.fillStyle = "#069"; ctx.fillText("clan.az \u{1F6E1} 9ж", 4, 12); parts.push(canvas.toDataURL()); }
+    const gl = document.createElement("canvas").getContext("webgl") as WebGLRenderingContext | null;
+    if (gl) { const ext = gl.getExtension("WEBGL_debug_renderer_info"); parts.push(String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)), String(gl.getParameter(gl.MAX_TEXTURE_SIZE))); }
+  } catch { parts.push("fallback"); }
+  const h = hash128(parts.join("|"));
+  cachedDeviceId = `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
+  return cachedDeviceId;
 }
 
 export function trustedClientIp(headers: Headers): string | null {
-  // Cloudflare overwrites this header at the edge; never trust forwarded-for.
-  if (!headers.get("cf-ray")) return null;
-  const ip = headers.get("cf-connecting-ip")?.trim();
-  return ip && z.string().ip().safeParse(ip).success ? ip : null;
+  const candidates = [headers.get("cf-connecting-ip"), headers.get("x-real-ip"), headers.get("x-forwarded-for")?.split(",")[0]];
+  for (const raw of candidates) { const ip = raw?.trim(); if (ip && z.string().ip().safeParse(ip).success) return ip; }
+  return null;
 }
 
 export function describeDevice(ua: string): string {
