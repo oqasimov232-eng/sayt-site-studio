@@ -47,9 +47,19 @@ export function equippedPct(equipped: OwnedItem[]): Record<TacticalKey, number> 
   for (const o of equipped) for (const k of tacticalKeys) { const v = statPctOf(o.stats, k); if (v > 0) out[k] += v; }
   return out;
 }
+export function bonusHealthOf(stats: Record<string, unknown> | null): number {
+  const value = stats?.["bonus_health"];
+  return typeof value === "number" && value > 0 ? value : 0;
+}
+export function applyTacticalPercent(flat: number, pct: number): number {
+  return Math.round(flat * (1 + Math.max(0, pct) / 100));
+}
 export function totalStats<T extends Record<(typeof statKeys)[number], number>>(base: T, equipped: OwnedItem[]) {
   const out = { ...base };
   for (const o of equipped) for (const k of statKeys) out[k] = (out[k] as number) + ownedStat(o, k);
+  out.hp += equipped.reduce((sum, o) => sum + bonusHealthOf(o.stats), 0);
+  const pct = equippedPct(equipped);
+  for (const k of tacticalKeys) out[k] = applyTacticalPercent(out[k], pct[k]);
   return out;
 }
 

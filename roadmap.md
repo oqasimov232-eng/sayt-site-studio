@@ -142,3 +142,4 @@
 - [x] Cut database load from repeatedly polled image catalogs; dropped two duplicate indexes. Instance size (Tiny) remains the underlying limit; upgrade is the user's decision.
 
 - [x] Finish click flood brake: >8 clicks/s → 5s cooldown, second violation → 30 min block; admin nick/IP/time records. This is browser click protection, not a server request-rate limiter. Signed-in verification prohibited by user.
+- [x] Apply revised mob drops: primary +5/+10%, shared tactical flats +50/+90%, 10–16/10–24% with 30/55/15% slot distribution, rare high rolls and bonus HP with a zero tactical stat; live 500-roll sample and 14 focused tests passed. Signed-in UI verification prohibited by user; publication requested.

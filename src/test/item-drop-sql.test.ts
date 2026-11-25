@@ -1,0 +1,94 @@
+import { PGlite } from "@electric-sql/pglite";
+import { readFileSync } from "node:fs";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+const db = new PGlite();
+const player = "10000000-0000-4000-8000-000000000001";
+const item = "20000000-0000-4000-8000-000000000001";
+type Stats = Record<string, number> & { pct: Record<string, number> };
+
+beforeAll(async () => {
+  await db.exec(`
+    CREATE TABLE game_items(id uuid PRIMARY KEY,damage_min int,damage_max int,hp int,defense int,crit int,anti_crit int,dodge int,anti_dodge int);
+    CREATE TABLE profiles(id uuid PRIMARY KEY,damage_min int,damage_max int,hp int,defense int,crit int,anti_crit int,dodge int,anti_dodge int);
+    CREATE TABLE player_items(user_id uuid,item_id uuid,equipped boolean,stats jsonb,enhancement_pct int DEFAULT 0);
+    CREATE TABLE player_potion_effects(user_id uuid,stat text,boost_pct int,expires_at timestamptz);
+    CREATE FUNCTION enhanced_stat(base int,pct int) RETURNS int LANGUAGE sql AS $$ SELECT base+floor(base*pct/100.0)::int $$;
+  `);
+  await db.exec(readFileSync("drizzle/migrations/0132_item_drop_primary_pct_bonus_health.sql", "utf8"));
+  await db.query("INSERT INTO game_items VALUES($1,10,20,100,40,100,100,100,100)", [item]);
+  await db.exec("SELECT setseed(0.42)");
+  await db.exec(`
+    CREATE TABLE blue_rolls AS SELECT roll_item_stats(game_items,'blue') s FROM game_items CROSS JOIN generate_series(1,1000);
+    CREATE TABLE green_rolls AS SELECT roll_item_stats(game_items,'green') s FROM game_items CROSS JOIN generate_series(1,1000);
+  `);
+}, 30000);
+afterAll(async () => db.close());
+
+async function rolls(table: "blue_rolls" | "green_rolls") {
+  return (await db.query<{ s: Stats }>(`SELECT s FROM ${table}`)).rows.map(row => row.s);
+}
+
+describe("isolated item drop SQL", () => {
+  it("caps blue primary stats at +5% and green primary stats at +10%", async () => {
+    const r = await db.query<{ blue_hp: number; green_hp: number; blue_def: number; green_def: number }>(`SELECT
+      (SELECT max((s->>'hp')::int) FROM blue_rolls) blue_hp,
+      (SELECT max((s->>'hp')::int) FROM green_rolls) green_hp,
+      (SELECT max((s->>'defense')::int) FROM blue_rolls) blue_def,
+      (SELECT max((s->>'defense')::int) FROM green_rolls) green_def`);
+    expect(r.rows[0]).toEqual({ blue_hp: 105, green_hp: 110, blue_def: 42, green_def: 44 });
+  });
+
+  it("caps shared tactical flats at +50% blue and +90% green", async () => {
+    for (const [table, cap] of [["blue_rolls", 150], ["green_rolls", 190]] as const) {
+      const values = await rolls(table);
+      for (const s of values) {
+        const active = [s["crit"], s["anti_crit"], s["dodge"], s["anti_dodge"]].filter(v => (v ?? 0) > 0);
+        expect(new Set(active).size).toBeLessThanOrEqual(1);
+        for (const v of active) { expect(v).toBeGreaterThanOrEqual(100); expect(v).toBeLessThanOrEqual(cap); }
+      }
+    }
+  });
+
+  it("rolls blue percentages from 10 to 16 and green from 10 to 24", async () => {
+    for (const [table, cap] of [["blue_rolls", 16], ["green_rolls", 24]] as const) {
+      for (const s of await rolls(table)) for (const v of Object.values(s.pct)) {
+        expect(v).toBeGreaterThanOrEqual(10); expect(v).toBeLessThanOrEqual(cap);
+      }
+    }
+  });
+
+  it("uses approximately 30% zero, 55% one and 15% two percentage slots", async () => {
+    const r = await db.query<{ zero: number; one: number; two: number }>(`SELECT
+      count(*) FILTER(WHERE (SELECT count(*) FROM jsonb_object_keys(s->'pct'))=0)::int zero,
+      count(*) FILTER(WHERE (SELECT count(*) FROM jsonb_object_keys(s->'pct'))=1)::int one,
+      count(*) FILTER(WHERE (SELECT count(*) FROM jsonb_object_keys(s->'pct'))=2)::int two
+      FROM blue_rolls WHERE (s->>'bonus_health')::int=0`);
+    const total = (r.rows[0]?.zero ?? 0) + (r.rows[0]?.one ?? 0) + (r.rows[0]?.two ?? 0);
+    expect((r.rows[0]?.zero ?? 0) / total).toBeGreaterThan(0.24);
+    expect((r.rows[0]?.zero ?? 0) / total).toBeLessThan(0.36);
+    expect((r.rows[0]?.one ?? 0) / total).toBeGreaterThan(0.49);
+    expect((r.rows[0]?.one ?? 0) / total).toBeLessThan(0.61);
+    expect((r.rows[0]?.two ?? 0) / total).toBeGreaterThan(0.09);
+    expect((r.rows[0]?.two ?? 0) / total).toBeLessThan(0.21);
+  });
+
+  it("keeps bonus HP within 50/90 and forces one tactical stat to zero", async () => {
+    for (const [table, cap] of [["blue_rolls", 50], ["green_rolls", 90]] as const) {
+      for (const s of await rolls(table)) {
+        expect(s["bonus_health"]).toBeGreaterThanOrEqual(0); expect(s["bonus_health"]).toBeLessThanOrEqual(cap);
+        if ((s["bonus_health"] ?? 0) > 0) {
+          const entirelyZero = ["crit", "anti_crit", "dodge", "anti_dodge"].filter(k => s[k] === 0 && !s.pct[k]);
+          expect(entirelyZero.length).toBeGreaterThanOrEqual(1);
+        }
+      }
+    }
+  });
+
+  it("uses 60% tactically and adds 25 bonus HP in real battle stats", async () => {
+    await db.query("INSERT INTO profiles VALUES($1,0,0,50,0,900,0,0,0)", [player]);
+    await db.query("INSERT INTO player_items VALUES($1,$2,true,$3,0)", [player, item, JSON.stringify({ hp: 50, bonus_health: 25, crit: 100, anti_crit: 0, dodge: 0, anti_dodge: 0, pct: { crit: 60 } })]);
+    const r = await db.query<{ hp: number; crit: number }>("SELECT hp,crit FROM player_battle_stats($1)", [player]);
+    expect(r.rows[0]).toEqual({ hp: 125, crit: 1600 });
+  });
+});

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { GameShell, GameRow } from "@/components/game-shell";
 import { gameHead } from "@/lib/game-data";
 import { gameAssets as a } from "@/lib/game-assets";
-import { slotInfo, rarityClass, rarityText, statPctOf, tacticalKeys, type TacticalKey } from "@/lib/items-data";
+import { slotInfo, rarityClass, rarityText, statPctOf, tacticalKeys, bonusHealthOf, type TacticalKey } from "@/lib/items-data";
 import { supabase } from "@/integrations/supabase/client";
 import { RarityIcon } from "@/components/rarity-icon";
 import { enhancedStat } from "@/lib/consumable-rules";
@@ -85,6 +85,7 @@ function ItemPage() {
     <div className="game-item-block">
       <div><b>Zərbə:</b> {primary("damage_max") > 0 ? `${primary("damage_min")}-${primary("damage_max")}` : "+0"}</div>
       <div><b>Can:</b> {sign(primary("hp"))}</div>
+      <div><b>Əlavə Can:</b> {sign(bonusHealthOf(rs))}</div>
       <div><b>Müdafie:</b> {sign(primary("defense"))}</div>
       {tacticalKeys.map((k) => <div key={k}><b>{tacticalLabels[k]}:</b> {sign(st(k))}<span className="game-stat"> | ({pct(k)}%)</span></div>)}
     </div>
