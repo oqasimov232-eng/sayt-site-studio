@@ -37,13 +37,14 @@ describe("authenticated local batch dispatch", () => {
   });
 
   it("dispatches functions locally with original caller authorization and trusted origin", async () => {
-    const response = await dispatchBatch(request([operation], { cookie: "app-session=synthetic", "cf-connecting-ip": "192.0.2.1" }));
+    const response = await dispatchBatch(request([operation], { cookie: "app-session=synthetic", "cf-connecting-ip": "192.0.2.1", "user-agent": "Mozilla/5.0 (Linux; Android 13; SM-A525F Build/TP1) Chrome/130.0" }));
     const line = JSON.parse((await response.text()).trim()) as { status: number; body: string };
     const child = mocks.entry.mock.calls[0]?.[0] as Request | undefined;
     expect(child?.url).toBe(origin + "/_serverFn/readWarrior");
     expect(child?.headers.get("authorization")).toBe(token);
     expect(child?.headers.get("origin")).toBe(origin);
     expect(child?.headers.get("cf-connecting-ip")).toBe("192.0.2.1");
+    expect(child?.headers.get("user-agent")).toBe("Mozilla/5.0 (Linux; Android 13; SM-A525F Build/TP1) Chrome/130.0");
     expect(child?.headers.get("x-tsr-serverfn")).toBe("true");
     expect(line.status).toBe(200);
     expect(new TextDecoder().decode(decodeBatchBody(line.body))).toBe("confirmed");

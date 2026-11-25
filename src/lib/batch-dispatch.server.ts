@@ -59,8 +59,8 @@ export async function dispatchBatch(request: Request) {
           headers.set("x-tsr-serverfn", "true");
           headers.set("origin", origin);
           headers.set("sec-fetch-site", "same-origin");
-          // Trusted IP/cookies remain scoped to this app and the original caller.
-          for (const name of ["cookie", "cf-connecting-ip", "x-forwarded-for"]) {
+          // Trusted IP/cookies/device header remain scoped to this app and the original caller.
+          for (const name of ["cookie", "cf-connecting-ip", "x-forwarded-for", "user-agent"]) {
             const value = request.headers.get(name);
             if (value) headers.set(name, value);
           }
