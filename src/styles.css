@@ -846,3 +846,27 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .group-combat .pvp-fighting-icon { width:16px; height:16px; align-self:center; }
 
 .group-chat input { background: #fff; color: #000; border: 1px solid #999; }
+
+.lottery-cover { display:block; width:100%; max-width:400px; height:auto; aspect-ratio:2; margin:6px auto; object-fit:contain; }
+.lottery-toolbar { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:6px; }
+.lottery-refresh { display:inline-flex; align-items:center; gap:4px; }
+.lottery-summary, .lottery-own { padding:6px; line-height:21px; overflow-wrap:anywhere; }
+.lottery-summary p { margin:3px 0; }
+.lottery-gold { color:var(--game-anket); }
+.lottery-clock { color:var(--primary); font-weight:bold; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.lottery-buy { padding:6px 6px 14px; line-height:20px; }
+.lottery-buy label { display:block; font-weight:bold; }
+.lottery-buy .wap-select { display:block; width:230px; max-width:100%; }
+.lottery-buy .wap-btn { width:115px; height:26px; }
+.lottery-buy p { margin:4px 0; }
+.lottery-actions { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+.lottery-success { padding:4px 6px; color:var(--game-player); font-weight:bold; }
+.lottery-player { display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding:7px 6px; border-bottom:1px dotted var(--wap-menu-border); flex-wrap:wrap; }
+.lottery-player a { overflow-wrap:anywhere; min-width:0; }
+.lottery-player > span { white-space:nowrap; }
+.lottery-history { padding:8px 6px; border-bottom:1px dotted var(--wap-menu-border); line-height:19px; overflow-wrap:anywhere; }
+.lottery-history a, .lottery-pages a { color:var(--primary); }
+.lottery-pages { display:flex; gap:12px; padding:8px 6px; }
+.lottery-empty { margin:10px 6px; }
+.lottery-rules { padding:8px 8px 12px 22px; margin:0; list-style:disc; line-height:18px; }
+.lottery-rules li + li { margin-top:5px; }

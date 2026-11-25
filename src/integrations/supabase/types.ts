@@ -1539,6 +1539,107 @@ export type Database = {
           },
         ]
       }
+      lottery_rounds: {
+        Row: {
+          burned: number
+          closes_at: string
+          fee_pct: number
+          finished_at: string | null
+          fund: number
+          id: string
+          number: number
+          participants: number
+          prize: number
+          started_at: string
+          status: string
+          ticket_count: number
+          winner_id: string | null
+          winning_ticket: number | null
+        }
+        Insert: {
+          burned?: number
+          closes_at?: string
+          fee_pct?: number
+          finished_at?: string | null
+          fund?: number
+          id?: string
+          number?: never
+          participants?: number
+          prize?: number
+          started_at?: string
+          status?: string
+          ticket_count?: number
+          winner_id?: string | null
+          winning_ticket?: number | null
+        }
+        Update: {
+          burned?: number
+          closes_at?: string
+          fee_pct?: number
+          finished_at?: string | null
+          fund?: number
+          id?: string
+          number?: never
+          participants?: number
+          prize?: number
+          started_at?: string
+          status?: string
+          ticket_count?: number
+          winner_id?: string | null
+          winning_ticket?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lottery_rounds_winner_id_fkey"
+            columns: ["winner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lottery_tickets: {
+        Row: {
+          created_at: string
+          id: string
+          purchase_id: string
+          round_id: string
+          ticket_no: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          purchase_id: string
+          round_id: string
+          ticket_no: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          purchase_id?: string
+          round_id?: string
+          ticket_no?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lottery_tickets_round_id_fkey"
+            columns: ["round_id"]
+            isOneToOne: false
+            referencedRelation: "lottery_rounds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lottery_tickets_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mail_audit_log: {
         Row: {
           admin_id: string
@@ -3305,6 +3406,14 @@ export type Database = {
       }
       level_bonus_total: { Args: { _lvl: number }; Returns: number }
       login_available: { Args: { _login: string }; Returns: boolean }
+      lottery_buy: {
+        Args: { _quantity: number; _request: string; _round: string }
+        Returns: undefined
+      }
+      lottery_fee: { Args: { _participants: number }; Returns: number }
+      lottery_random_index: { Args: { _total: number }; Returns: number }
+      lottery_read: { Args: { _page?: number }; Returns: Json }
+      lottery_settle: { Args: never; Returns: undefined }
       mail_block_reason: { Args: { _recipient: string }; Returns: string }
       mark_mail_read: { Args: { _from: string }; Returns: undefined }
       mark_system_read: { Args: never; Returns: undefined }

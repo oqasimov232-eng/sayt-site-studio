@@ -897,6 +897,20 @@
       "when": 1795552147544,
       "tag": "0127_potion_transfer_accept",
       "breakpoints": true
+    },
+    {
+      "idx": 128,
+      "version": "7",
+      "when": 1795580508748,
+      "tag": "0128_gold_lottery",
+      "breakpoints": true
+    },
+    {
+      "idx": 129,
+      "version": "7",
+      "when": 1795580692095,
+      "tag": "0129_lottery_explicit_readonly_grants",
+      "breakpoints": true
     }
   ]
 }
