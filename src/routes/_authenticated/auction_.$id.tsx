@@ -65,7 +65,7 @@ function Lot() {
       <div><b>Zərbə:</b> {prim("damage_max") > 0 ? `${prim("damage_min")}-${prim("damage_max")}` : "+0"}</div>
       <div><b>Can:</b> +{prim("hp")}</div>
       <div><b>Müdafie:</b> +{prim("defense")}</div>
-      {tacticalKeys.map((k) => <div key={k}><b>{labels[k]}:</b> +{tac(k)}{rs && statPctOf(rs, k) > 0 && <span className="game-stat"> | ({statPctOf(rs, k)}%)</span>}</div>)}
+      {tacticalKeys.map((k) => <div key={k}><b>{labels[k]}:</b> +{tac(k)}<span className="game-stat"> | ({rs ? statPctOf(rs, k) : 0}%)</span></div>)}
     </div><div className="wap-divider" /></>}
     {consumable && <><div className="game-item-block"><div><b>Haqqında:</b> {consumable.description}</div><div><b>Artırma:</b> {consumable.boost_pct}%</div>{consumable.kind === "stone" ? <div><b>Uğur şansı:</b> {consumable.success_pct}%</div> : <div><b>Müddət:</b> 3 saat</div>}</div><div className="wap-divider" /></>}
     <div className="game-item-block">

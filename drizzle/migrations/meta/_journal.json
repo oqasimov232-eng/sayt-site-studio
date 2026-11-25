@@ -918,6 +918,13 @@
       "when": 1795616703684,
       "tag": "0130_remove_auto_admin_nick",
       "breakpoints": true
+    },
+    {
+      "idx": 131,
+      "version": "7",
+      "when": 1795634432861,
+      "tag": "0131_item_pct_max_two",
+      "breakpoints": true
     }
   ]
 }
