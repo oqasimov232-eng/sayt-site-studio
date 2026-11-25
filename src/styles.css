@@ -773,11 +773,12 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .game-pagination-classic { display:block; text-align:left; padding:6px 0; }
 .game-pagination-classic > div { display:block; }
 .game-pagination-classic > div + div { margin-top:2px; }
-.game-pagination-classic button { display:inline-block; height:auto; min-width:0; padding:0 1px; background:none; border:0; font-size:12px; line-height:1.5; color:#1a1a1a; }
+.game-pagination-classic button { display:inline-block; height:auto; min-width:0; padding:0 1px; background:none; border:0; font-size:12px; line-height:1.5; color:#c00000; text-decoration:none; }
 .game-pagination-classic button:disabled { opacity:1; }
 .game-pagination-classic button:hover { background:none; text-decoration:none; }
 .game-pagination-classic span { font-size:12px; color:#1a1a1a; }
-.game-pagination-classic [aria-current="page"] { color:#c00000; }
+.game-pagination-classic [aria-current="page"] { color:#1a1a1a; font-weight:700; }
+.chat-mention { color:#000; font-weight:700; }
 .game-pagination-classic > div:first-child button { color:#c00000; }
 .mail-message-time { display:inline; font-size:11px; color:var(--muted-foreground); white-space:nowrap; }
 .profile-medals img { height:50px; width:auto; object-fit:contain; display:block; }

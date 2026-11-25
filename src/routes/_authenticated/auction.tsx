@@ -10,13 +10,14 @@ import { rarityClass, rarityText, enhancementLabel } from "@/lib/items-data";
 import { RarityIcon } from "@/components/rarity-icon";
 import { gameAssets as a } from "@/lib/game-assets";
 
-type S = { cat?: string; lvl?: number; mine?: boolean };
+type S = { cat?: string; lvl?: number; mine?: boolean; page?: number };
 export const Route = createFileRoute("/_authenticated/auction")({
   staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): S => {
     const o: S = {};
     if (typeof s["cat"] === "string" && auctionCategories.some((c) => c.key === s["cat"])) o.cat = s["cat"];
     const l = Number(s["lvl"]); if (Number.isInteger(l) && l >= 1 && l <= 20) o.lvl = l;
+    const pg = Number(s["page"]); if (Number.isInteger(pg) && pg > 0) o.page = pg;
     if (s["mine"] === true || s["mine"] === "1" || s["mine"] === 1) o.mine = true;
     return o;
   },
@@ -32,7 +33,7 @@ function Auction() {
 function List() {
   const { user } = Route.useRouteContext(); const sp = Route.useSearch(); const nav = useNavigate();
   const [cat, setCat] = useState(sp.cat ?? ""); const [lvl, setLvl] = useState(sp.lvl ?? 0);
-  const [page, setPage] = useState(0);
+  const page = sp.page ?? 0; const setPage = (n: number) => nav({ to: "/auction", search: { ...(sp.cat ? { cat: sp.cat } : {}), ...(sp.lvl ? { lvl: sp.lvl } : {}), ...(sp.mine ? { mine: true } : {}), ...(n > 0 ? { page: n } : {}) } });
   const { data } = useSuspenseQuery(auctionLotsQuery(sp.cat ?? "", sp.lvl ?? 0, sp.mine ? user.id : ""));
   const search = () => nav({ to: "/auction", search: { ...(cat ? { cat } : {}), ...(lvl ? { lvl } : {}), ...(sp.mine ? { mine: true } : {}) } });
   return <GameShell userId={user.id}>

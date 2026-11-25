@@ -19,16 +19,17 @@ import { BAG_PAGE_SIZE, newestFirst, paginate } from "@/lib/list-rules";
 import { RarityIcon } from "@/components/rarity-icon";
 
 export const Route = createFileRoute("/_authenticated/bag")({
-  staticData: { sitemap: false }, validateSearch: (s: Record<string, unknown>): { view?: "items" | "potions" } => s["view"] === "items" || s["view"] === "potions" ? { view: s["view"] } : {}, loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(ownedItemsQuery(context.user.id)), context.queryClient.ensureQueryData(ownedConsumablesQuery(context.user.id)), context.queryClient.ensureQueryData(potionEffectsQuery(context.user.id)), context.queryClient.ensureQueryData(bagUpgradeQuery(context.user.id))]); }, head: () => gameHead("Eşya Çantası", "Döyüşçünün əşyaları və təchizatı."), component: Bag });
+  staticData: { sitemap: false }, validateSearch: (s: Record<string, unknown>): { view?: "items" | "potions"; page?: number } => { const o: { view?: "items" | "potions"; page?: number } = {}; if (s["view"] === "items" || s["view"] === "potions") o.view = s["view"]; const n = Number(s["page"]); if (Number.isInteger(n) && n > 1) o.page = n; return o; }, loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(ownedItemsQuery(context.user.id)), context.queryClient.ensureQueryData(ownedConsumablesQuery(context.user.id)), context.queryClient.ensureQueryData(potionEffectsQuery(context.user.id)), context.queryClient.ensureQueryData(bagUpgradeQuery(context.user.id))]); }, head: () => gameHead("Eşya Çantası", "Döyüşçünün əşyaları və təchizatı."), component: Bag });
 
 function Bag() {
   const { user } = Route.useRouteContext(); const { data } = useSuspenseQuery(ownedItemsQuery(user.id)); const cache = useQueryClient();
   const { capacity: bagCapacity } = useBagUpgrade(user.id);
   const initial = Route.useSearch().view;
   const [view, setViewState] = useState<"menu" | "items" | "potions">(initial ?? "menu");
-  const [page, setPage] = useState(1);
   const navBag = useNavigate();
-  const setView = (v: "menu" | "items" | "potions") => { setPage(1); setViewState(v); navBag({ to: "/bag", search: v === "menu" ? {} : { view: v }, replace: true }); };
+  const page = Route.useSearch().page ?? 1;
+  const setPage = (n: number) => navBag({ to: "/bag", search: { ...(view === "menu" ? {} : { view }), ...(n > 1 ? { page: n } : {}) } });
+  const setView = (v: "menu" | "items" | "potions") => { setViewState(v); navBag({ to: "/bag", search: v === "menu" ? {} : { view: v }, replace: true }); };
   const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(""); const [sell, setSell] = useState<(typeof data)[number] | null>(null);
   const { data: consumables } = useSuspenseQuery(ownedConsumablesQuery(user.id)); const { data: effects } = useSuspenseQuery(potionEffectsQuery(user.id)); const drink = useServerFn(consumePotion);
   const [sellStone, setSellStone] = useState<(typeof consumables)[number] | null>(null);
