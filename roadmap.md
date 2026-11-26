@@ -1,4 +1,5 @@
 # Tasks
+- [x] Align chat/private-mail item finder fallback with profile/bag/shop item details: starter Force, purchased Mərkəz dükan, original finder preserved. Live SQL verified and 18 tests passed; records/permissions unchanged, signed-in UI checks prohibited by user.
 - [x] Build gold lottery: 20,000 gold tickets, five per active round, 20/35/50% fees, Baku midnight daily draw, carryover, transparent chances/history, generated icon/illustration; 18 isolated tests pass and live read-only privileges verified. Signed-in purchase/UI checks prohibited by the user; unrelated existing signed-out hydration warning remains.
 - [x] Prepare a skull-themed level-15 full character sample on the exact 140×280 admin canvas and a 700×1400 preview; complete head/feet visually verified with safety margins. Six individual overlays and exact joint calibration are not yet prepared; game catalog unchanged.
 - [x] Allow avatar sources up to 10 MB with browser-side resizing; eight validation tests pass. Admin upload/save, catalog, purchase/removal SQL, warrior/map figure and saved-image constraints read; entire avatar remains visible. Signed-in checks prohibited by user.

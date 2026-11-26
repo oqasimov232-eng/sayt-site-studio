@@ -39,10 +39,20 @@ beforeAll(async () => {
     INSERT INTO player_mail VALUES('${mail}','${owner}','${viewer}','[124] [1100000] [1100001]');`);
   await db.exec(readFileSync("drizzle/migrations/0122_chat_item_references.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0135_chat_mail_item_pages.sql", "utf8"));
+  await db.exec(readFileSync("drizzle/migrations/0136_shared_item_finder_consistency.sql", "utf8"));
   await db.query("select set_config('test.uid',$1,false)", [viewer]);
 });
 afterAll(async () => { await db.close(); });
 describe("owner-shared chat item SQL", () => {
+  it("preserves Force as the origin of starter items in private mail", async () => {
+    expect((await read(mail, 124))[0]?.detail?.lines.find(l => l.label === "Tapıb")?.value).toBe("Force");
+  });
+  it("distinguishes purchased items from starter items in chat", async () => {
+    await db.exec(`INSERT INTO player_items(item_no,user_id,item_id,rarity,price_paid) VALUES(125,'${owner}','${owner}','normal',500);
+      UPDATE chat_messages SET body=body||' [125]' WHERE id='${general}';`);
+    expect((await read(general, 125))[0]?.detail?.lines.find(l => l.label === "Tapıb")?.value).toBe("Mərkəz dükan");
+    await db.exec(`UPDATE chat_messages SET body=replace(body,' [125]','') WHERE id='${general}';`);
+  });
   it("allows both mail participants to view all sender-owned product kinds", async () => {
     expect((await read(mail)).map(r => r.kind).sort()).toEqual(["item", "potion", "stone"]);
     await db.query("select set_config('test.uid',$1,false)", [owner]);
