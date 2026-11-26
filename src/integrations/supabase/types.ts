@@ -2719,6 +2719,7 @@ export type Database = {
           active: boolean
           attack: number | null
           battle_id: string
+          dead_hp: number | null
           defend: number | null
           fighting: boolean
           hp: number
@@ -2732,6 +2733,7 @@ export type Database = {
           active?: boolean
           attack?: number | null
           battle_id: string
+          dead_hp?: number | null
           defend?: number | null
           fighting?: boolean
           hp: number
@@ -2745,6 +2747,7 @@ export type Database = {
           active?: boolean
           attack?: number | null
           battle_id?: string
+          dead_hp?: number | null
           defend?: number | null
           fighting?: boolean
           hp?: number

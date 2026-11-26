@@ -6,6 +6,7 @@ import { GameShell } from "./game-shell";
 import { PlayerName } from "./player-name";
 import { SmileyText } from "./smiley-text";
 import { Button } from "./ui/button";
+import { GamePagination } from "./game-pagination";
 import { CombatInviteButton } from "./combat-invite-button";
 import { combatInvitesQuery } from "@/lib/combat-invites";
 import { pvpChatQuery, pvpQuery } from "@/lib/pvp-data";
@@ -22,13 +23,13 @@ export function PvpStrikeLine({ line }: { line:string }) {
 function Member({ player:p, go, disabled, captain, reference }: { player:PvpMember; go?:(()=>void)|undefined; disabled?:boolean; captain?:boolean|undefined; reference?:boolean }) {
   if (!reference) return <div className="game-inset pvp-room-member"><PlayerName id={p.user_id} player={{login:p.login,side:p.side}}>{p.login} [{p.level}]</PlayerName>{p.fighting&&<span className="pvp-fighting-mark" title="Hazırda döyüşür">⚔</span>}({p.hp}/{p.max_hp}){go&&<Button variant="ghost" className="game-text-link" disabled={disabled} onClick={go}>[Go]</Button>}</div>;
   const dead=p.hp<=0; const name=<PlayerName id={p.user_id} player={{login:p.login,side:p.side}}>{p.login} [{p.level}]</PlayerName>;
-  return <div className="pvp-room-member">{go&&<Button variant="ghost" className="game-text-link" disabled={disabled} onClick={go}>(Go)</Button>}{captain&&<span className="pvp-captain-mark" title="Qrup rəhbəri">⭐</span>}{p.fighting&&!dead&&<img className="pvp-fighting-icon" src={swordIcon.url} alt="Döyüşür" width={16} height={16}/>}{dead?<s className="pvp-dead"><Link to="/warrior" search={{id:p.user_id}}>{name}</Link>({p.hp}/{p.max_hp})</s>:<><Link to="/warrior" search={{id:p.user_id}}>{name}</Link><span>({p.hp}/{p.max_hp})</span></>}</div>;
+  return <div className="pvp-room-member">{go&&<Button variant="ghost" className="game-text-link" disabled={disabled} onClick={go}>(Go)</Button>}{captain&&<span className="pvp-captain-mark" title="Qrup rəhbəri">⭐</span>}{p.fighting&&!dead&&<img className="pvp-fighting-icon" src={swordIcon.url} alt="Döyüşür" width={16} height={16}/>}{dead?<s className="pvp-dead"><Link to="/warrior" search={{id:p.user_id}}>{name}</Link>({p.dead_hp??p.hp}/{p.max_hp})</s>:<><Link to="/warrior" search={{id:p.user_id}}>{name}</Link><span>({p.hp}/{p.max_hp})</span></>}</div>;
 }
 export function PvpRoom({ id,userId,view="room" }: { id:string;userId:string;view?:"room"|"strike"|"history"|"help" }) {
   const {data}=useSuspenseQuery(pvpQuery(userId,id)); const b=data.battle; const own=data.members.find(m=>m.user_id===userId); const cache=useQueryClient();
   const navigate=useNavigate(); const previousFighting=useRef<boolean|undefined>(seenFighting.get(id));
   const action=useServerFn(pvpAction); const send=useServerFn(sendPvpChat);
-  const [attack,setAttack]=useState(0); const [defend,setDefend]=useState(0); const [busy,setBusy]=useState(false); const [message,setMessage]=useState(""); const [body,setBody]=useState(""); const [elapsed,setElapsed]=useState(0);
+  const [attack,setAttack]=useState(0); const [defend,setDefend]=useState(0); const [busy,setBusy]=useState(false); const [message,setMessage]=useState(""); const [body,setBody]=useState(""); const [elapsed,setElapsed]=useState(0); const [chatPage,setChatPage]=useState(1);
   const {data:chat}=useSuspenseQuery(pvpChatQuery(id));
   const { data: sentInvites = [] } = useQuery({ ...combatInvitesQuery(userId, "pvp", id), enabled: view === "help" });
   useEffect(()=>{setAttack(0);setDefend(0);},[b?.round]); // each round starts from default choices
@@ -70,7 +71,7 @@ export function PvpRoom({ id,userId,view="room" }: { id:string;userId:string;vie
     {view==="room" && <>
       <div className="pvp-room-links"><Button variant="ghost" className="game-text-link" onClick={()=>cache.invalidateQueries({queryKey:["pvp-chat",id]})}>Yenilə</Button> | <Link to="/pvp/$id/history" params={{id}}>Oyunun gedişatı</Link>{!b.is_group&&<> | <Link to="/pvp/$id/help" params={{id}}>Kömək çağır</Link></>}</div>
       {active && <form className="game-chat-form pvp-room-form" onSubmit={async e=>{e.preventDefault();if(busy||!body.trim())return;setBusy(true);setMessage("");try{const result=await send({data:{battle:id,body}});setBody("");if(!result.ok)setMessage(result.message??"Mesaj göndərilmədi.");await cache.invalidateQueries({queryKey:["pvp-chat",id]});}catch(err){setMessage(err instanceof Error?err.message:"Göndərilmədi.");}finally{setBusy(false);}}}><input aria-label="Otaq mesajı" value={body} onChange={e=>setBody(e.target.value)} maxLength={500} required/><Button variant="wap" disabled={busy} type="submit">Göndər</Button></form>}
-      <div className="game-chat-messages">{chat.map(m=><div className="pvp-chat-line" key={m.id}><PlayerName player={m.profiles}/> » <SmileyText text={m.body}/></div>)}</div>
+      <div className="game-chat-messages">{chat.slice((chatPage-1)*5,chatPage*5).map(m=><div className="pvp-chat-line" key={m.id}><PlayerName player={m.profiles}/> » <SmileyText text={m.body}/></div>)}</div><GamePagination classic page={chatPage} pages={Math.ceil(chat.length/5)} onChange={setChatPage}/>
     </>}
     {message&&!(b.is_group&&view==="room"&&message==="Qeyd etdiyiniz şəxs döyüşə göndərildi.")&&<p role="status" className="wap-error">{message}</p>}
     {!active&&<div className="game-row"><Link to="/game">Ana səhifə</Link></div>}

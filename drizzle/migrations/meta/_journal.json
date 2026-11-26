@@ -974,6 +974,13 @@
       "when": 1795719169423,
       "tag": "0138_pvp_go_resets_round_timer",
       "breakpoints": true
+    },
+    {
+      "idx": 139,
+      "version": "7",
+      "when": 1795719359876,
+      "tag": "0139_pvp_timeout_keep_hp",
+      "breakpoints": true
     }
   ]
 }
