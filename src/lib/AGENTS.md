@@ -11,3 +11,4 @@
 - PageQueryClient overrides interval, focus, reconnect and cached-mount refresh globally; navigation loaders and explicit actions retain reads, while presence/access recording has no network timers, eliminating idle polling without weakening server permissions.
 - Route reads await expired or invalidated data and reuse fresh entries; character queries share inventory/avatar invalidation prefixes but fetch only the target's worn rows and avatar, avoiding whole bags, global images, and auction settlement on profile/map entry.
 - Owned items show numeric-only IDs from player_items.item_no; rolled tactical percents live in stats.pct (written by roll_item_stats) and are summed for display by equippedPct in src/lib/items-data.ts; mob display size comes from game_mobs.image_scale set by admin panel controls.
+- Scope special icon-background filters by catalog-source identity, not shared rarity; this preserves other levels and avoids additional catalog reads.
