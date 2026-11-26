@@ -76,7 +76,7 @@ function ItemPage() {
     </div>
     <div className="game-item-block">
       {!o && <div><b>Qiymet:</b> {it.price_gold} Qızıl</div>}
-      <div><b>Tapıb:</b> {itemFinder(o?.finder_id, o?.finderLogin)}</div>
+      <div><b>Tapıb:</b> {itemFinder(o?.finder_id, o?.finderLogin, o?.price_paid ?? it.price_gold)}</div>
       <div><b>Mexsusdur:</b> {owner}</div>
       {o && o.enhancement_pct > 0 && <div><b>Güclendirilibdir:</b> +{o.enhancement_count} ({o.enhancement_pct}%)</div>}
     </div>
