@@ -1,11 +1,17 @@
 /** Recolor only edge-connected parchment inside the original metal frame. */
 export function recolorIconPixels(pixels: Uint8ClampedArray, width: number, height: number, color: readonly number[]) {
+  const first = recolorWith(pixels, width, height, color, false);
+  // Level-11 icons use a greener gold parchment; only when the standard pass finds almost no background.
+  return first.count > width * height * .05 ? first.out : recolorWith(pixels, width, height, color, true).out;
+}
+function recolorWith(pixels: Uint8ClampedArray, width: number, height: number, color: readonly number[], wide: boolean) {
   const out = new Uint8ClampedArray(pixels);
   const edge = Math.max(1, Math.round(Math.min(width, height) * .1));
   const seen = new Uint8Array(width * height);
   const queue: number[] = [];
   const parchment = (i: number) => {
     const p = i * 4, r = pixels[p] ?? 0, g = pixels[p + 1] ?? 0, b = pixels[p + 2] ?? 0;
+    if (wide) return (pixels[p + 3] ?? 0) > 0 && r > 110 && g > 110 && b > 45 && Math.abs(r - g) < 60 && g >= b * 1.05 && g - b < 130;
     return (pixels[p + 3] ?? 0) > 0 && r > 130 && g > 105 && b > 65 && r >= g * .96 && g >= b * 1.02 && r - g < 85 && g - b < 90;
   };
   const add = (x: number, y: number) => {
@@ -24,7 +30,7 @@ export function recolorIconPixels(pixels: Uint8ClampedArray, width: number, heig
     for (let c = 0; c < 3; c++) out[p + c] = Math.round((color[c] ?? 0) * shade);
     add(x - 1, y); add(x + 1, y); add(x, y - 1); add(x, y + 1);
   }
-  return out;
+  return { out, count: queue.length };
 }
 
 // Bounded browser cache shares both in-flight work and finished PNGs across views.
