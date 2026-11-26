@@ -10,7 +10,7 @@ import { RarityIcon } from "@/components/rarity-icon";
 import { enhancedStat } from "@/lib/consumable-rules";
 import { itemFinder } from "@/lib/item-finder";
 
-type Search = { own?: string | undefined; from?: string | undefined; msg?: string | undefined; no?: number | undefined };
+type Search = { own?: string | undefined; from?: string | undefined };
 
 const itemQuery = (id: string) => queryOptions({
   queryKey: ["item", id],
@@ -39,36 +39,19 @@ const ownedQuery = (own?: string) => queryOptions({
   },
 });
 
-type Owned = { id: string; item_no: number; equipped: boolean; price_paid: number; user_id: string; rarity: string; stats: unknown; finder_id: string | null; enhancement_pct: number; enhancement_count: number; login: string; finderLogin: string; item_id: string };
-const refQuery = (msg?: string, no?: number) => queryOptions({
-  queryKey: ["item-ref", msg ?? "", no ?? 0],
-  queryFn: async () => {
-    if (!msg || !no) return null;
-    const { data, error } = await supabase.rpc("item_ref_view", { _msg: msg, _no: no });
-    if (error) throw error;
-    return (data ?? null) as unknown as Owned | null;
-  },
-});
-const uuidRe = /^[0-9a-f-]{36}$/i;
-
 export const Route = createFileRoute("/_authenticated/item/$id")({
   staticData: { sitemap: false },
-  validateSearch: (s: Record<string, unknown>): Search => ({ own: typeof s["own"] === "string" ? s["own"] : undefined, from: typeof s["from"] === "string" && uuidRe.test(s["from"]) ? s["from"] : undefined, msg: typeof s["msg"] === "string" && uuidRe.test(s["msg"]) ? s["msg"] : undefined, no: Number.isSafeInteger(Number(s["no"])) && Number(s["no"]) > 0 ? Number(s["no"]) : undefined }),
-  loaderDeps: ({ search }) => ({ own: search.own, msg: search.msg, no: search.no }),
-  loader: async ({ context, params, deps }) => {
-    if (deps.msg) { const r = await context.queryClient.ensureQueryData(refQuery(deps.msg, deps.no)); await context.queryClient.ensureQueryData(itemQuery(r?.item_id ?? params.id)); return; }
-    await Promise.all([context.queryClient.ensureQueryData(itemQuery(params.id)), context.queryClient.ensureQueryData(ownedQuery(deps.own))]);
-  },
+  validateSearch: (s: Record<string, unknown>): Search => ({ own: typeof s["own"] === "string" ? s["own"] : undefined, from: typeof s["from"] === "string" && /^[0-9a-f-]{36}$/i.test(s["from"]) ? s["from"] : undefined }),
+  loaderDeps: ({ search }) => ({ own: search.own }),
+  loader: async ({ context, params, deps }) => { await Promise.all([context.queryClient.ensureQueryData(itemQuery(params.id)), context.queryClient.ensureQueryData(ownedQuery(deps.own))]); },
   head: () => gameHead("Eşya", "Eşyanın göstəriciləri."), component: ItemPage,
 });
 
 function ItemPage() {
   const { user } = Route.useRouteContext();
-  const { id } = Route.useParams(); const { own, from, msg, no } = Route.useSearch();
-  const { data: ref } = useSuspenseQuery(refQuery(msg, no));
-  const { data: it } = useSuspenseQuery(itemQuery(ref?.item_id ?? id));
-  const { data: owned } = useSuspenseQuery(ownedQuery(msg ? undefined : own));
-  const o = msg ? ref : owned;
+  const { id } = Route.useParams(); const { own, from } = Route.useSearch();
+  const { data: it } = useSuspenseQuery(itemQuery(id));
+  const { data: o } = useSuspenseQuery(ownedQuery(own));
   const nav = useNavigate();
   const router = useRouter();
   const canGoBack = useCanGoBack();

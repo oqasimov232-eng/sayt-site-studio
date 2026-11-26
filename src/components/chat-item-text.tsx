@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import { createContext, Fragment, useContext, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -47,6 +46,6 @@ export function ChatItemText({ text, messageId }: { text: string; messageId: str
   const { entries, open } = useContext(ItemContext);
   return <>{splitItemCodes(text).map((part, index) => {
     const item = part.no ? entries.find(r => r.message_id === messageId && r.no === part.no) : undefined;
-    return <Fragment key={index}>{item?.kind === "item" ? <Link to="/item/$id" params={{ id: "ref" }} search={{ msg: messageId, no: Number(item.no) }} className={`game-text-link ${rarityText(item.rarity)}`}>[{item.name}]</Link> : item ? <Button variant="ghost" className={`game-text-link ${rarityText(item.rarity)}`} onClick={() => open(item)}>[{item.name}]</Button> : <SmileyText text={part.text} />}</Fragment>;
+    return <Fragment key={index}>{item ? <Button variant="ghost" className={`game-text-link ${rarityText(item.rarity)}`} onClick={() => open(item)}>[{item.name}]</Button> : <SmileyText text={part.text} />}</Fragment>;
   })}</>;
 }

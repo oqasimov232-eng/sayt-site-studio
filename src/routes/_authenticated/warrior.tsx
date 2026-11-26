@@ -61,7 +61,7 @@ function Warrior() {
   const worn = owned.filter(o => o.equipped); const p = applyPotions(totalStats(base, worn), effects, now);
   const cache = useQueryClient(); const [error, setError] = useState(""); const [busy, setBusy] = useState("");
   const inSlot = (slot: string) => worn.find(o => o.item.slot === slot);
-  const icons = (slots: ItemSlot[]) => slots.map(slot => { const o = inSlot(slot); if (!o?.item.icon_url) return null; return <span className={`game-equipment-square ${rarityClass(o.rarity)}`} key={slot}><RarityIcon src={o.item.icon_url} rarity={o.rarity} alt={o.item.name} /></span>; });
+  const icons = (slots: ItemSlot[]) => slots.map(slot => { const o = inSlot(slot); if (!o?.item.icon_url) return null; return <div className={`game-equipment-square ${rarityClass(o.rarity)}`} key={slot}><RarityIcon src={o.item.icon_url} rarity={o.rarity} alt={o.item.name} /></div>; });
    const pct = equippedPct(worn);
    const stats = [ [si.udar, "Zerbe", `${p.damage_min} - ${p.damage_max}`, "game-damage", boost("damage")], [si.can, "Can", p.hp, "game-health", boost("hp")], [si.zashita, "Mudafie", p.defense, "game-stat", boost("defense")], [si.krit, "Krit", p.crit, "game-stat", pct.crit], [si.antikrit, "Anti Krit", p.anti_crit, "game-stat", pct.anti_crit], [si.uvorot, "Uvorot", p.dodge, "game-stat", pct.dodge], [si.antiuvorot, "Anti Uvorot", p.anti_dodge, "game-stat", pct.anti_dodge] ];
    const potionName: Record<string, [string, string]> = { hp: ["Can Mecunu", "potion-hp"], defense: ["Mudafie Mecunu", "potion-defense"], damage: ["Zerbe Mecunu", "potion-damage"] };
