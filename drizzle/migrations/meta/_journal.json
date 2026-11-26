@@ -946,6 +946,13 @@
       "when": 1795682583916,
       "tag": "0134_item_ref_view",
       "breakpoints": true
+    },
+    {
+      "idx": 135,
+      "version": "7",
+      "when": 1795683622608,
+      "tag": "0135_chat_mail_item_pages",
+      "breakpoints": true
     }
   ]
 }

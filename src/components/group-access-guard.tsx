@@ -8,11 +8,12 @@ import { navigationQuery } from "@/lib/navigation-query";
 import { dragonBackgroundInterval } from "@/lib/dragon-refresh";
 import { AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription } from "./ui/alert-dialog";
 import { Button } from "./ui/button";
+import { isSharedItemPath } from "@/lib/chat-item-rules";
 
 type GroupState = { room: string | null; invites: { id: string; login: string; room: string }[] };
 const Notices = createContext<ReactNode>(null);
 export const useGroupNotices = () => useContext(Notices);
-const allows = (room: string, path: string) => path === `/groups/${room}` || path.startsWith("/pvp/") || path === "/warrior" || path === "/mail" || path.startsWith("/mail/");
+const allows = (room: string, path: string) => path === `/groups/${room}` || path.startsWith("/pvp/") || path === "/warrior" || path === "/mail" || path.startsWith("/mail/") || isSharedItemPath(path);
 // Set while the member leaves/cancels the room themselves, so no exit prompt appears.
 export const groupLeft = { current: false };
 

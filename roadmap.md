@@ -143,3 +143,5 @@
 
 - [x] Finish click flood brake: >8 clicks/s → 5s cooldown, second violation → 30 min block; admin nick/IP/time records. This is browser click protection, not a server request-rate limiter. Signed-in verification prohibited by user.
 - [x] Apply revised mob drops: primary +5/+10%, shared tactical flats +50/+90%, 10–16/10–24% with 30/55/15% slot distribution, rare high rolls and bonus HP with a zero tactical stat; live 500-roll sample and 14 focused tests passed. Signed-in UI verification prohibited by user; publication requested.
+
+- [x] Replace chat item popups with a shared WAP item page and enable owner-shared bracket IDs in private mail; preserve message/ownership checks and return navigation. Sixteen focused tests pass; signed-in UI verification remains prohibited by the user.

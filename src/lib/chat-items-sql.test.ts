@@ -7,6 +7,8 @@ const viewer = "00000000-0000-4000-8000-000000000002";
 const general = "00000000-0000-4000-8000-000000000011";
 const forged = "00000000-0000-4000-8000-000000000012";
 const clan = "00000000-0000-4000-8000-000000000013";
+const mail = "00000000-0000-4000-8000-000000000014";
+const stranger = "00000000-0000-4000-8000-000000000003";
 const db = new PGlite();
 type Entry = { no: string; kind: string; rarity: string; detail: { lines: { label: string; value: string }[] } | null };
 async function read(message: string, detail?: number) {
@@ -20,24 +22,46 @@ beforeAll(async () => {
     CREATE FUNCTION public.enhanced_stat(integer,integer) RETURNS integer LANGUAGE sql AS $$ SELECT floor($1*(1+$2/100.0))::integer $$;
     CREATE TABLE profiles(id uuid,login text);
     CREATE TABLE chat_messages(id uuid,user_id uuid,body text);
+    CREATE TABLE player_mail(id uuid,sender_id uuid,recipient_id uuid,body text);
     CREATE TABLE clan_chat_messages(id uuid,user_id uuid,body text,clan_id uuid);
     CREATE TABLE clan_members(user_id uuid,clan_id uuid);
     CREATE TABLE game_items(id uuid,name text,level int,icon_url text,damage_min int DEFAULT 6,damage_max int DEFAULT 7,hp int DEFAULT 50,defense int DEFAULT 3,crit int DEFAULT 20,anti_crit int DEFAULT 20,dodge int DEFAULT 20,anti_dodge int DEFAULT 20);
-    CREATE TABLE player_items(item_no bigint,user_id uuid,item_id uuid,rarity text,stats jsonb,enhancement_pct int DEFAULT 0);
+    CREATE TABLE player_items(item_no bigint,user_id uuid,item_id uuid,rarity text,stats jsonb,enhancement_pct int DEFAULT 0,finder_id uuid,price_paid int DEFAULT 0,enhancement_count int DEFAULT 0);
     CREATE TABLE game_consumables(id uuid,kind text,name text,icon_url text,description text,boost_pct int,success_pct int,price_brilliant int);
     CREATE TABLE player_consumables(item_no bigint,user_id uuid,consumable_id uuid);
     INSERT INTO profiles VALUES('${owner}','Sahib'),('${viewer}','Oxucu');
     INSERT INTO game_items(id,name,level,icon_url) VALUES('${owner}','Qılınc',2,'');
-    INSERT INTO player_items VALUES(123,'${owner}','${owner}','green','{"crit":24,"pct":{"crit":20}}',10),(124,'${owner}','${owner}','blue',NULL,0);
+    INSERT INTO player_items(item_no,user_id,item_id,rarity,stats,enhancement_pct,finder_id,price_paid) VALUES(123,'${owner}','${owner}','green','{"crit":24,"pct":{"crit":20}}',10,'${owner}',500),(124,'${owner}','${owner}','blue',NULL,0,NULL,0);
     INSERT INTO game_consumables VALUES('${owner}','stone','Almaz','','Daş',5,80,10),('${viewer}','potion','Məcun','','Məcun',10,0,20);
     INSERT INTO player_consumables VALUES(1100000,'${owner}','${owner}'),(1100001,'${owner}','${viewer}');
     INSERT INTO chat_messages VALUES('${general}','${owner}','[123] [1100000] [1100001]'),('${forged}','${viewer}','[124]');
-    INSERT INTO clan_chat_messages VALUES('${clan}','${owner}','[124]','${owner}');`);
+    INSERT INTO clan_chat_messages VALUES('${clan}','${owner}','[124]','${owner}');
+    INSERT INTO player_mail VALUES('${mail}','${owner}','${viewer}','[124] [1100000] [1100001]');`);
   await db.exec(readFileSync("drizzle/migrations/0122_chat_item_references.sql", "utf8"));
+  await db.exec(readFileSync("drizzle/migrations/0135_chat_mail_item_pages.sql", "utf8"));
   await db.query("select set_config('test.uid',$1,false)", [viewer]);
 });
 afterAll(async () => { await db.close(); });
 describe("owner-shared chat item SQL", () => {
+  it("allows both mail participants to view all sender-owned product kinds", async () => {
+    expect((await read(mail)).map(r => r.kind).sort()).toEqual(["item", "potion", "stone"]);
+    await db.query("select set_config('test.uid',$1,false)", [owner]);
+    expect((await read(mail, 124))[0]?.detail).not.toBeNull();
+    await db.query("select set_config('test.uid',$1,false)", [viewer]);
+  });
+  it("does not expose private-mail items to a third player who knows the message ID", async () => {
+    await db.query("select set_config('test.uid',$1,false)", [stranger]);
+    expect(await read(mail, 124)).toEqual([]);
+    await db.query("select set_config('test.uid',$1,false)", [viewer]);
+  });
+  it("rejects guessed item IDs even inside a visible private message", async () => {
+    expect(await read(mail, 123)).toEqual([]);
+  });
+  it("includes the original finder and price in the shared item presentation", async () => {
+    const item = (await read(general, 123))[0];
+    expect(item?.detail?.lines.find(l => l.label === "Tapıb")?.value).toBe("Sahib");
+    expect(item?.detail?.lines.find(l => l.label === "Qiymət")?.value).toBe("500 Qızıl");
+  });
   it("reads all three product kinds with actual item rarity", async () => {
     const rows = await read(general);
     expect(rows.map(r => r.kind).sort()).toEqual(["item", "potion", "stone"]);

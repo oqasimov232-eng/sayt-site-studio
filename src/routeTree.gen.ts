@@ -85,6 +85,7 @@ import { Route as AuthenticatedMobIdRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedPlayerGiftsIdRouteImport } from './routes/_authenticated/player-gifts.$id'
 import { Route as AuthenticatedPvpIdRouteImport } from './routes/_authenticated/pvp.$id'
 import { Route as AuthenticatedRankingKindRouteImport } from './routes/_authenticated/ranking_.$kind'
+import { Route as AuthenticatedSharedItemIdRouteImport } from './routes/_authenticated/shared-item.$id'
 import { Route as ApiPublicGameBatchRouteImport } from './routes/api/public/game-batch'
 import { Route as AuthenticatedCastlesBigExploreRouteImport } from './routes/_authenticated/castles_.big_.explore'
 import { Route as AuthenticatedCastlesDragonCreateRouteImport } from './routes/_authenticated/castles_.dragon_.create'
@@ -506,6 +507,12 @@ const AuthenticatedRankingKindRoute =
     path: '/ranking/$kind',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedSharedItemIdRoute =
+  AuthenticatedSharedItemIdRouteImport.update({
+    id: '/shared-item/$id',
+    path: '/shared-item/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiPublicGameBatchRoute = ApiPublicGameBatchRouteImport.update({
   id: '/api/public/game-batch',
   path: '/api/public/game-batch',
@@ -706,6 +713,7 @@ export interface FileRoutesByFullPath {
   '/player-gifts/$id': typeof AuthenticatedPlayerGiftsIdRoute
   '/pvp/$id': typeof AuthenticatedPvpIdRoute
   '/ranking/$kind': typeof AuthenticatedRankingKindRoute
+  '/shared-item/$id': typeof AuthenticatedSharedItemIdRoute
   '/api/public/game-batch': typeof ApiPublicGameBatchRoute
   '/castles/big/explore': typeof AuthenticatedCastlesBigExploreRoute
   '/castles/dragon/create': typeof AuthenticatedCastlesDragonCreateRoute
@@ -804,6 +812,7 @@ export interface FileRoutesByTo {
   '/player-gifts/$id': typeof AuthenticatedPlayerGiftsIdRoute
   '/pvp/$id': typeof AuthenticatedPvpIdRoute
   '/ranking/$kind': typeof AuthenticatedRankingKindRoute
+  '/shared-item/$id': typeof AuthenticatedSharedItemIdRoute
   '/api/public/game-batch': typeof ApiPublicGameBatchRoute
   '/castles/big/explore': typeof AuthenticatedCastlesBigExploreRoute
   '/castles/dragon/create': typeof AuthenticatedCastlesDragonCreateRoute
@@ -904,6 +913,7 @@ export interface FileRoutesById {
   '/_authenticated/player-gifts/$id': typeof AuthenticatedPlayerGiftsIdRoute
   '/_authenticated/pvp/$id': typeof AuthenticatedPvpIdRoute
   '/_authenticated/ranking_/$kind': typeof AuthenticatedRankingKindRoute
+  '/_authenticated/shared-item/$id': typeof AuthenticatedSharedItemIdRoute
   '/api/public/game-batch': typeof ApiPublicGameBatchRoute
   '/_authenticated/castles_/big_/explore': typeof AuthenticatedCastlesBigExploreRoute
   '/_authenticated/castles_/dragon_/create': typeof AuthenticatedCastlesDragonCreateRoute
@@ -1004,6 +1014,7 @@ export interface FileRouteTypes {
     | '/player-gifts/$id'
     | '/pvp/$id'
     | '/ranking/$kind'
+    | '/shared-item/$id'
     | '/api/public/game-batch'
     | '/castles/big/explore'
     | '/castles/dragon/create'
@@ -1102,6 +1113,7 @@ export interface FileRouteTypes {
     | '/player-gifts/$id'
     | '/pvp/$id'
     | '/ranking/$kind'
+    | '/shared-item/$id'
     | '/api/public/game-batch'
     | '/castles/big/explore'
     | '/castles/dragon/create'
@@ -1201,6 +1213,7 @@ export interface FileRouteTypes {
     | '/_authenticated/player-gifts/$id'
     | '/_authenticated/pvp/$id'
     | '/_authenticated/ranking_/$kind'
+    | '/_authenticated/shared-item/$id'
     | '/api/public/game-batch'
     | '/_authenticated/castles_/big_/explore'
     | '/_authenticated/castles_/dragon_/create'
@@ -1767,6 +1780,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRankingKindRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/shared-item/$id': {
+      id: '/_authenticated/shared-item/$id'
+      path: '/shared-item/$id'
+      fullPath: '/shared-item/$id'
+      preLoaderRoute: typeof AuthenticatedSharedItemIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/public/game-batch': {
       id: '/api/public/game-batch'
       path: '/api/public/game-batch'
@@ -1989,6 +2009,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPlayerGiftsIdRoute: typeof AuthenticatedPlayerGiftsIdRoute
   AuthenticatedPvpIdRoute: typeof AuthenticatedPvpIdRoute
   AuthenticatedRankingKindRoute: typeof AuthenticatedRankingKindRoute
+  AuthenticatedSharedItemIdRoute: typeof AuthenticatedSharedItemIdRoute
   AuthenticatedCastlesBigExploreRoute: typeof AuthenticatedCastlesBigExploreRoute
   AuthenticatedCastlesDragonCreateRoute: typeof AuthenticatedCastlesDragonCreateRoute
   AuthenticatedCastlesLightExploreRoute: typeof AuthenticatedCastlesLightExploreRoute
@@ -2083,6 +2104,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPlayerGiftsIdRoute: AuthenticatedPlayerGiftsIdRoute,
   AuthenticatedPvpIdRoute: AuthenticatedPvpIdRoute,
   AuthenticatedRankingKindRoute: AuthenticatedRankingKindRoute,
+  AuthenticatedSharedItemIdRoute: AuthenticatedSharedItemIdRoute,
   AuthenticatedCastlesBigExploreRoute: AuthenticatedCastlesBigExploreRoute,
   AuthenticatedCastlesDragonCreateRoute: AuthenticatedCastlesDragonCreateRoute,
   AuthenticatedCastlesLightExploreRoute: AuthenticatedCastlesLightExploreRoute,
