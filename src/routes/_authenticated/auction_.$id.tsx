@@ -62,7 +62,7 @@ function Lot() {
     </div>
     <div className="wap-divider" />
     {item && <><div className="wap-title">Eşyanın göstericileri</div><div className="game-item-block">
-      {["sword","ring"].includes(item.slot) && <div><b>Zərbə:</b> {prim("damage_max") > 0 ? `${prim("damage_min")}-${prim("damage_max")}` : "+0"}</div>}
+      {["sword","ring"].includes(item.slot) && <><div><b>Zərbə (min):</b> +{prim("damage_min")}</div><div><b>Zərbə (max):</b> +{prim("damage_max")}</div></>}
       <div><b>Can:</b> +{prim("hp")}</div>
       <div><b>Müdafie:</b> +{prim("defense")}</div>
       {tacticalKeys.map((k) => <div key={k}><b>{labels[k]}:</b> +{tac(k)}<span className="game-stat"> | ({rs ? statPctOf(rs, k) : 0}%)</span></div>)}

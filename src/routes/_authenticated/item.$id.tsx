@@ -83,7 +83,7 @@ function ItemPage() {
     <div className="wap-divider" />
     <div className="wap-title">Eşyanın göstericileri</div>
     <div className="game-item-block">
-      {["sword","ring"].includes(it.slot) && <div><b>Zərbə:</b> {primary("damage_max") > 0 ? `${primary("damage_min")}-${primary("damage_max")}` : "+0"}</div>}
+      {["sword","ring"].includes(it.slot) && <><div><b>Zərbə (min):</b> +{primary("damage_min")}</div><div><b>Zərbə (max):</b> +{primary("damage_max")}</div></>}
       <div><b>Can:</b> {sign(primary("hp"))}</div>
       <div><b>Əlavə Can:</b> {sign(bonusHealthOf(rs))}</div>
       <div><b>Müdafie:</b> {sign(primary("defense"))}</div>
