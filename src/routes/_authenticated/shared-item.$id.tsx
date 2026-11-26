@@ -41,6 +41,8 @@ function SharedItemPage() {
   const canGoBack = useCanGoBack();
   const lines = item?.detail?.lines ?? [];
   const level = lines.find(line => line.label === "Mərhələ");
+  const finder = lines.find(line => line.label === "Tapıb");
+  const owner = lines.find(line => line.label === "Məxsusdur");
   const statLabels = new Set(["Zərbə (min)", "Zərbə (max)", "Can", "Müdafiə", "Krit", "Anti Krit", "Uvorot", "Anti Uvorot"]);
   const renderLine = (line: (typeof lines)[number]) => <div key={line.label}><b>{line.label}:</b> {line.player_id ? <Link to="/warrior" search={{ id: line.player_id }}>{line.value}</Link> : line.value}</div>;
   return <GameShell userId={user.id}>
@@ -49,7 +51,7 @@ function SharedItemPage() {
         {item.detail.icon_url ? <span className={`rarity-frame ${rarityClass(item.rarity)}`}><RarityIcon src={item.detail.icon_url} rarity={item.rarity} alt={item.name} /></span> : <span className="game-item-noicon" />}
         <div><div><b>Ad:</b> <span className={rarityText(item.rarity)}>{item.name}</span></div><div><b>İd nömresi:</b> [{item.no}]</div>{level && renderLine(level)}</div>
       </div>
-      <div className="game-item-block">{lines.filter(line => line.label !== "Mərhələ" && line.label !== "Qiymət" && !statLabels.has(line.label)).map(renderLine)}</div>
+      <div className="game-item-block">{finder && renderLine(finder)}{owner && renderLine(owner)}{lines.filter(line => !["Mərhələ", "Qiymət", "Tapıb", "Məxsusdur"].includes(line.label) && !statLabels.has(line.label)).map(renderLine)}</div>
       {item.kind === "item" && <><div className="wap-divider" /><div className="wap-title">Eşyanın göstericileri</div><div className="game-item-block">{lines.filter(line => statLabels.has(line.label)).map(renderLine)}</div></>}
       <div className="wap-divider" /><div className="game-item-block">{lines.filter(line => line.label === "Qiymət").map(renderLine)}</div>
     </> : <p className="game-inset">Əşya artıq mövcud deyil və ya paylaşım əlçatan deyil.</p>}
