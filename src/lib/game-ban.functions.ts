@@ -39,7 +39,7 @@ export const readGameBan = createServerFn({ method: "POST" }).middleware([requir
 // One admin action: ban the account's recorded IPs/browsers, then free its nickname for new signups.
 export const adminBanAndRelease = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator(z.object({ player: z.string().uuid() })).handler(async ({ data, context }) => {
-    const ban = await context.supabase.rpc("admin_game_ban", { _player: data.player, _ip: true, _device: true, _reason: "Qayda pozuntusu" });
+    const ban = await context.supabase.rpc("admin_game_ban", { _player: data.player, _ip: false, _device: true, _reason: "Qayda pozuntusu" });
     if (ban.error) throw new Error(ban.error.message);
     for (let attempt = 0; attempt < 3; attempt++) {
       const bytes = crypto.getRandomValues(new Uint8Array(3));
