@@ -39,7 +39,7 @@ export const tacticalKeys: TacticalKey[] = ["crit", "anti_crit", "dodge", "anti_
 export function statPctOf(stats: Record<string, unknown> | null, key: TacticalKey): number {
   const pct = (stats as { pct?: Record<string, unknown> } | null)?.pct;
   const v = pct?.[key];
-  return typeof v === "number" ? v : 0;
+  return typeof v === "number" && v > 0 ? v : 0;
 }
 /** Sum of positive rolled percents across equipped items, shown on the warrior profile. */
 export function equippedPct(equipped: OwnedItem[]): Record<TacticalKey, number> {
