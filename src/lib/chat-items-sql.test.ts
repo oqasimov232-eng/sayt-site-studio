@@ -25,7 +25,7 @@ beforeAll(async () => {
     CREATE TABLE player_mail(id uuid,sender_id uuid,recipient_id uuid,body text);
     CREATE TABLE clan_chat_messages(id uuid,user_id uuid,body text,clan_id uuid);
     CREATE TABLE clan_members(user_id uuid,clan_id uuid);
-    CREATE TABLE game_items(id uuid,name text,level int,icon_url text,damage_min int DEFAULT 6,damage_max int DEFAULT 7,hp int DEFAULT 50,defense int DEFAULT 3,crit int DEFAULT 20,anti_crit int DEFAULT 20,dodge int DEFAULT 20,anti_dodge int DEFAULT 20);
+    CREATE TABLE game_items(id uuid,name text,level int,icon_url text,slot text DEFAULT 'sword',damage_min int DEFAULT 6,damage_max int DEFAULT 7,hp int DEFAULT 50,defense int DEFAULT 3,crit int DEFAULT 20,anti_crit int DEFAULT 20,dodge int DEFAULT 20,anti_dodge int DEFAULT 20);
     CREATE TABLE player_items(item_no bigint,user_id uuid,item_id uuid,rarity text,stats jsonb,enhancement_pct int DEFAULT 0,finder_id uuid,price_paid int DEFAULT 0,enhancement_count int DEFAULT 0);
     CREATE TABLE game_consumables(id uuid,kind text,name text,icon_url text,description text,boost_pct int,success_pct int,price_brilliant int);
     CREATE TABLE player_consumables(item_no bigint,user_id uuid,consumable_id uuid);
@@ -40,6 +40,7 @@ beforeAll(async () => {
   await db.exec(readFileSync("drizzle/migrations/0122_chat_item_references.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0135_chat_mail_item_pages.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0136_shared_item_finder_consistency.sql", "utf8"));
+  await db.exec(readFileSync("drizzle/migrations/0137_shared_item_display_rules.sql", "utf8"));
   await db.query("select set_config('test.uid',$1,false)", [viewer]);
 });
 afterAll(async () => { await db.close(); });
@@ -47,10 +48,10 @@ describe("owner-shared chat item SQL", () => {
   it("preserves Force as the origin of starter items in private mail", async () => {
     expect((await read(mail, 124))[0]?.detail?.lines.find(l => l.label === "Tapıb")?.value).toBe("Force");
   });
-  it("distinguishes purchased items from starter items in chat", async () => {
+  it("preserves Force as the finder of purchased items in chat", async () => {
     await db.exec(`INSERT INTO player_items(item_no,user_id,item_id,rarity,price_paid) VALUES(125,'${owner}','${owner}','normal',500);
       UPDATE chat_messages SET body=body||' [125]' WHERE id='${general}';`);
-    expect((await read(general, 125))[0]?.detail?.lines.find(l => l.label === "Tapıb")?.value).toBe("Mərkəz dükan");
+    expect((await read(general, 125))[0]?.detail?.lines.find(l => l.label === "Tapıb")?.value).toBe("Force");
     await db.exec(`UPDATE chat_messages SET body=replace(body,' [125]','') WHERE id='${general}';`);
   });
   it("allows both mail participants to view all sender-owned product kinds", async () => {
@@ -58,6 +59,24 @@ describe("owner-shared chat item SQL", () => {
     await db.query("select set_config('test.uid',$1,false)", [owner]);
     expect((await read(mail, 124))[0]?.detail).not.toBeNull();
     await db.query("select set_config('test.uid',$1,false)", [viewer]);
+  });
+  it("omits enhancement data when the item has no enhancement", async () => {
+    const lines = (await read(mail, 124))[0]?.detail?.lines;
+    expect(lines).toBeDefined();
+    expect(lines?.some(l => l.label === "Gücləndirilib")).toBe(false);
+  });
+  it("retains actual enhancement data", async () => {
+    await db.exec("UPDATE player_items SET enhancement_count=2 WHERE item_no=123");
+    expect((await read(general, 123))[0]?.detail?.lines.find(l => l.label === "Gücləndirilib")?.value).toBe("+2 (10%)");
+  });
+  it.each(["sword", "ring", "helmet", "armor", "shield", "belt", "boots", "amulet"])("limits damage disclosure by item slot: %s", async slot => {
+    await db.query("UPDATE game_items SET slot=$1 WHERE id=$2", [slot, owner]);
+    for (const [message, number] of [[general, 123], [mail, 124]] as const) {
+      const lines = (await read(message, number))[0]?.detail?.lines;
+      expect(lines).toBeDefined();
+      expect(lines?.filter(l => l.label.startsWith("Zərbə")).length).toBe(["sword", "ring"].includes(slot) ? 2 : 0);
+    }
+    await db.exec("UPDATE game_items SET slot='sword'");
   });
   it("does not expose private-mail items to a third player who knows the message ID", async () => {
     await db.query("select set_config('test.uid',$1,false)", [stranger]);

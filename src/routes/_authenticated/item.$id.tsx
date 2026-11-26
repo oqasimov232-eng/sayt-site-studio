@@ -62,7 +62,7 @@ function ItemPage() {
   };
   const back = <div className="game-item-back"><Button className="wap-btn" onClick={goBack}>Geri</Button></div>;
   if (!it) return <GameShell userId={user.id}><p className="game-inset">Eşya tapılmadı.</p>{back}</GameShell>;
-  const owner = o?.login || "—";
+  const owner = o?.login || "";
   const sign = (n: number) => `+${n}`;
   const rs = (o?.stats ?? null) as Record<string, unknown> | null;
   const st = (k: TacticalKey) => rs && typeof rs[k] === "number" ? (rs[k] as number) : it[k];
@@ -87,7 +87,7 @@ function ItemPage() {
       <div><b>Can:</b> {sign(primary("hp"))}</div>
       <div><b>Əlavə Can:</b> {sign(bonusHealthOf(rs))}</div>
       <div><b>Müdafie:</b> {sign(primary("defense"))}</div>
-      {tacticalKeys.map((k) => <div key={k}><b>{tacticalLabels[k]}:</b> {sign(st(k))}<span className="game-stat"> | ({pct(k)}%)</span></div>)}
+      {tacticalKeys.map((k) => <div key={k}><b>{tacticalLabels[k]}:</b> {sign(st(k))}{pct(k) > 0 && <span className="game-stat"> | ({pct(k)}%)</span>}</div>)}
     </div>
     {o && <><div className="wap-divider" /><div className="game-item-block"><div><b>Qiymet:</b> {o.price_paid} Qızıl</div></div></>}
     {back}
