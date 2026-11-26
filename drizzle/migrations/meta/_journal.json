@@ -967,6 +967,13 @@
       "when": 1795687372504,
       "tag": "0137_shared_item_display_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 138,
+      "version": "7",
+      "when": 1795719169423,
+      "tag": "0138_pvp_go_resets_round_timer",
+      "breakpoints": true
     }
   ]
 }
