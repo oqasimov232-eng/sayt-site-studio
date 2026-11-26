@@ -932,6 +932,13 @@
       "when": 1795644420516,
       "tag": "0132_item_drop_primary_pct_bonus_health",
       "breakpoints": true
+    },
+    {
+      "idx": 133,
+      "version": "7",
+      "when": 1795681970592,
+      "tag": "0133_bank_per_plan_chat_damage",
+      "breakpoints": true
     }
   ]
 }

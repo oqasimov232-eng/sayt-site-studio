@@ -55,7 +55,7 @@ function Bank() {
   const [busy, setBusy] = useState(false);
   const go = (v: string) => setView(v);
   const active = data.filter((d) => !d.withdrawn_at);
-  const mine = active.find((d) => d.user_id === user.id);
+  const myAll = active.filter((d) => d.user_id === user.id);
   const earned = data.filter((d) => d.user_id === user.id && d.withdrawn_at).reduce((s, d) => s + d.profit, 0);
   const refresh = () => Promise.all([cache.invalidateQueries({ queryKey: ["bank"] }), cache.invalidateQueries({ queryKey: ["profile", user.id] }), cache.invalidateQueries({ queryKey: ["sysmsg", user.id] })]);
 
@@ -84,7 +84,7 @@ function Bank() {
   if (plan) return <BankShell userId={user.id}>
     <div className="wap-title">{plan.name}</div>
     <div className="game-inset">Bank hesabına xoş gəldiz, siz {plan.name} əldə etmək istəyirsiniz, bunun üçün banka qoyduğunuz qızıl {plan.days} gün bankda qalmalıdır və {plan.days} gündən sonra siz {plan.pct} daha çox qızıl götürəcəksiniz.<br /><br />Qeyd: Qızılınızı götürmək üçün {plan.days} gün sonra banka daxil olmalısınız.</div>
-    {mine ? <p className="game-inset">Sizin bankda artıq qızılınız var. Əvvəlcə onu götürün.</p> : <>
+    {myAll.some((d) => d.plan === plan.id) ? <p className="game-inset">Bu bölmədə artıq qızılınız var. Əvvəlcə onu götürün.</p> : <>
       <div>Nə qədər qızıl qoyursuz? (min: 100, max: 1 000 000)</div>
       <input className="wap-input" inputMode="numeric" placeholder="0" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))} />
       <Button className="wap-btn" disabled={busy} onClick={() => deposit(plan.id)}>Təsdiq</Button>
@@ -94,14 +94,14 @@ function Bank() {
 
   if (view === "account") return <BankShell userId={user.id}>
     <div className="wap-title">Sizin Bank Hesabınız</div>
-    {!mine ? <p className="game-inset">Hal hazırda sizin bankda qızılınız yoxdur</p> : <div className="game-inset">
+    {myAll.length === 0 ? <p className="game-inset">Hal hazırda sizin bankda qızılınız yoxdur</p> : myAll.map((mine) => <div key={mine.id} className="game-inset">
       <div>Bölmə: <b>{planName(mine.plan)}</b> ({mine.percent}%)</div>
       <div>Qoyulan: <b>{mine.amount}</b> qızıl</div>
       <div>Qazanc: <b>{mine.profit}</b> qızıl</div>
       <div>Bitmə tarixi: {new Date(mine.matures_at).toLocaleString("az")}</div>
       <div>Qalan vaxt: {left(new Date(mine.matures_at).getTime() - Date.now())}</div>
       {new Date(mine.matures_at).getTime() <= Date.now() && <Button className="wap-btn" disabled={busy} onClick={() => withdraw(mine.id)}>Qızılları Götür ({mine.amount + mine.profit})</Button>}
-    </div>}
+    </div>)}
     {back}
   </BankShell>;
 
