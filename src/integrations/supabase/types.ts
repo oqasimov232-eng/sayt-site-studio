@@ -3386,6 +3386,7 @@ export type Database = {
       }
       ignore_player: { Args: { _target: string }; Returns: undefined }
       is_vip: { Args: { _uid: string }; Returns: boolean }
+      item_ref_view: { Args: { _msg: string; _no: number }; Returns: Json }
       item_transfer_action: {
         Args: {
           _action: string

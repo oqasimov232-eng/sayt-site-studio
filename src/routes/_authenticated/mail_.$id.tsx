@@ -13,6 +13,10 @@ import { mailQuery, presenceQuery } from "@/lib/mail-data";
 import { supabase } from "@/integrations/supabase/client";
 import sendIcon from "@/assets/send.png.asset.json";
 import { SmileyText } from "@/components/smiley-text";
+import { splitItemCodes } from "@/lib/chat-item-rules";
+function MailItemText({ text, messageId }: { text: string; messageId: string }) {
+  return <>{splitItemCodes(text).map((p, i) => p.no ? <Link key={i} to="/item/$id" params={{ id: "ref" }} search={{ msg: messageId, no: Number(p.no) }} className="game-text-link">{p.text}</Link> : <SmileyText key={i} text={p.text} />)}</>;
+}
 import { smileysQuery } from "@/lib/smileys-data";
 
 export const Route = createFileRoute("/_authenticated/mail_/$id")({
@@ -61,7 +65,7 @@ function Dialog() {
     <div className="mail-list">
       {rows.length === 0 && <p>Mesaj yoxdur.</p>}
       {rows.map(m => <div key={m.id} className={m.sender_id === user.id ? "mail-bubble mail-bubble-mine" : "mail-bubble"}>
-        <div className={messageColorClass(m.message_color)}><SmileyText text={m.body} /> <time className="mail-message-time" dateTime={m.created_at}>{new Intl.DateTimeFormat("az-AZ", { timeZone: "Asia/Baku", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(m.created_at))}</time></div>
+        <div className={messageColorClass(m.message_color)}><MailItemText text={m.body} messageId={m.id} /> <time className="mail-message-time" dateTime={m.created_at}>{new Intl.DateTimeFormat("az-AZ", { timeZone: "Asia/Baku", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(m.created_at))}</time></div>
         {m.sender_id === user.id && <small className="mail-check">{m.is_read ? "✔✔" : "✔"}</small>}
       </div>)}
     </div>
