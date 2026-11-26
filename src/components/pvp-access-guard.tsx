@@ -20,6 +20,16 @@ export function PvpAccessGuard({ children }: { children: ReactNode }) {
   const options = pvpQuery(user?.id ?? "");
   const state = useQuery({ ...options, enabled: !!user, refetchInterval: q => dragonBackgroundInterval(location.pathname, q.state.data?.active || q.state.data?.invitations.length || q.state.data?.duel_requests?.length ? 3000 : 10000) });
   const active = state.data?.active;
+  // Outside the room (profile/mail), still notice a (Go) handover and open the strike page.
+  const outside = !!active && !state.data?.active_is_duel && !location.pathname.startsWith(`/pvp/${active}`);
+  const room = useQuery({ ...pvpQuery(user?.id ?? "", active ?? ""), enabled: !!user && outside });
+  const mine = room.data?.members.find(m => m.user_id === user?.id)?.fighting;
+  const [wasFighting, setWasFighting] = useState<boolean | undefined>(undefined);
+  useEffect(() => {
+    if (!outside || mine === undefined) { setWasFighting(undefined); return; }
+    if (mine && wasFighting === false && active) void navigate({ to: "/pvp/$id/strike", params: { id: active }, ignoreBlocker: true });
+    setWasFighting(mine);
+  }, [mine, outside, active, navigate]);
   const duel = useServerFn(duelAction);
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => { setElapsed(0); if (!state.data?.duel_requests?.length) return; const timer = setInterval(() => setElapsed(v => v+1000),1000); return () => clearInterval(timer); }, [state.data?.server_now, state.data?.duel_requests?.length]);
