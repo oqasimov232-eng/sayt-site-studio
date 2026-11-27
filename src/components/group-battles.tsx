@@ -35,8 +35,8 @@ export function GroupBattles({ userId, mode, roomId }: { userId: string; mode: "
   if (mode === "list") return <GameShell userId={userId}>
     <div className="group-reference group-list">
       <h2 className="group-list-title">Qrup Döyüşləri</h2>
-      {data.rooms.length === 0 ? <p className="group-list-empty">Aktiv qrup yoxdur.</p> : data.rooms.map(r => <div className="group-list-room" key={r.id}>
-        <img src={gameAssets.group} alt="" /><Link to="/groups/$id" params={{ id: r.id }}>Döyüş otağı ({r.members.length} nəfər)</Link>
+      {data.rooms.map(r => <div className="group-list-room" key={r.id}>
+        <img src={gameAssets.group} alt="" /><Link to="/groups/$id" params={{ id: r.id }}>{r.name} ({r.members.length}/{r.capacity})</Link>
       </div>)}
       <div className="group-list-action">{data.mine ? <Link to="/groups/$id" params={{ id: data.mine }}>Öz qrupuma qayıt</Link> : <Link to="/groups/create">[Yeni Qrup Yarad]</Link>}</div>
       {err}
