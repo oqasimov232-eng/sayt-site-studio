@@ -17,3 +17,7 @@ export function applyPotions<T extends { damage_min: number; damage_max: number;
   }
   return out;
 }
+export const timedPotionStats = ["damage", "defense", "hp"] as const;
+export function matchesPotionShop(stat: string | null, selected?: PotionStat) {
+  return selected === "heal" ? stat === "heal" : stat !== "heal" && (!selected || stat === selected);
+}

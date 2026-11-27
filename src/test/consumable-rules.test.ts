@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { enhancedStat, canEnhance, occupiedSlots, canDrink, applyPotions, potionDurationMs } from "@/lib/consumable-rules";
+import { enhancedStat, canEnhance, occupiedSlots, canDrink, applyPotions, potionDurationMs, timedPotionStats, matchesPotionShop } from "@/lib/consumable-rules";
 describe("consumable rules", () => {
+  it("excludes battle healing potions from all timed shop lists", () => { expect(matchesPotionShop("heal")).toBe(false); expect(matchesPotionShop("heal", "hp")).toBe(false); expect(timedPotionStats).toEqual(["damage", "defense", "hp"]); });
+  it("battle healing category contains healing potions only", () => { expect(matchesPotionShop("heal", "heal")).toBe(true); expect(matchesPotionShop("hp", "heal")).toBe(false); });
+  it("keeps timed health potions separate", () => { expect(matchesPotionShop("hp", "hp")).toBe(true); expect(matchesPotionShop("defense", "hp")).toBe(false); });
   it("lasts exactly three hours", () => expect(potionDurationMs).toBe(10800000));
   it("counts stones but not potions in the 24 slots", () => expect(occupiedSlots(23, 1, 100)).toBe(24));
   it("caps enhancement at 120 percent", () => { expect(canEnhance(110, 10)).toBe(true); expect(canEnhance(120, 5)).toBe(false); });

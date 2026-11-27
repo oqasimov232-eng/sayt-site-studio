@@ -147,3 +147,5 @@
 - [x] Apply revised mob drops: primary +5/+10%, shared tactical flats +50/+90%, 10–16/10–24% with 30/55/15% slot distribution, rare high rolls and bonus HP with a zero tactical stat; live 500-roll sample and 14 focused tests passed. Signed-in UI verification prohibited by user; publication requested.
 
 - [x] Replace chat item popups with a shared WAP item page and enable owner-shared bracket IDs in private mail; preserve message/ownership checks and return navigation. Sixteen focused tests pass; signed-in UI verification remains prohibited by the user.
+
+- [x] Separate battle healing potions from timed shop filters, remove extra duration row, and replace 20/40/60 icons with uploaded reference crops; 11 rules tests pass and live image hashes match. Healing and timed-effect rules unchanged; signed-in UI verification prohibited by user.
