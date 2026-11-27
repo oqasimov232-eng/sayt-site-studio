@@ -37,10 +37,12 @@ beforeAll(async () => {
     INSERT INTO chat_messages VALUES('${general}','${owner}','[123] [1100000] [1100001]'),('${forged}','${viewer}','[124]');
     INSERT INTO clan_chat_messages VALUES('${clan}','${owner}','[124]','${owner}');
     INSERT INTO player_mail VALUES('${mail}','${owner}','${viewer}','[124] [1100000] [1100001]');`);
+  await db.exec("ALTER TABLE game_consumables ADD COLUMN potion_stat text DEFAULT 'hp'");
   await db.exec(readFileSync("drizzle/migrations/0122_chat_item_references.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0135_chat_mail_item_pages.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0136_shared_item_finder_consistency.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0137_shared_item_display_rules.sql", "utf8"));
+  await db.exec(readFileSync("drizzle/migrations/0142_chat_heal_potion_instant_details.sql", "utf8"));
   await db.query("select set_config('test.uid',$1,false)", [viewer]);
 });
 afterAll(async () => { await db.close(); });
