@@ -1016,6 +1016,13 @@
       "when": 1795778821860,
       "tag": "0144_chat_item_finder_above_owner",
       "breakpoints": true
+    },
+    {
+      "idx": 145,
+      "version": "7",
+      "when": 1795781190199,
+      "tag": "0145_potion_drop_only_from_equal_or_higher_mobs",
+      "breakpoints": true
     }
   ]
 }
