@@ -1685,6 +1685,7 @@ export type Database = {
           drop_item: string | null
           drop_note: string | null
           drop_owned_item: string | null
+          drop_potion: string | null
           drop_rarity: string | null
           id: string
           log: Json
@@ -1707,6 +1708,7 @@ export type Database = {
           drop_item?: string | null
           drop_note?: string | null
           drop_owned_item?: string | null
+          drop_potion?: string | null
           drop_rarity?: string | null
           id?: string
           log?: Json
@@ -1729,6 +1731,7 @@ export type Database = {
           drop_item?: string | null
           drop_note?: string | null
           drop_owned_item?: string | null
+          drop_potion?: string | null
           drop_rarity?: string | null
           id?: string
           log?: Json
@@ -3574,6 +3577,7 @@ export type Database = {
         Args: { _about: string; _birth: string; _gender: string; _name: string }
         Returns: undefined
       }
+      use_battle_potion: { Args: { _id: string }; Returns: undefined }
       vip_castle_action: { Args: { _action?: string }; Returns: Json }
       zombie_action: {
         Args: {

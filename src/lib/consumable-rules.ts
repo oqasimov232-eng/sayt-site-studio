@@ -1,7 +1,7 @@
 export const potionDurationMs = 3 * 60 * 60 * 1000;
 export const maxEnhancement = 120;
-export type PotionStat = "damage" | "defense" | "hp";
-export const potionLabels: Record<PotionStat, string> = { damage: "Zərbə", defense: "Müdafiə", hp: "Can" };
+export type PotionStat = "damage" | "defense" | "hp" | "heal";
+export const potionLabels: Record<PotionStat, string> = { damage: "Zərbə", defense: "Müdafiə", hp: "Can", heal: "Döyüş can məcunu" };
 export function enhancedStat(base: number, pct: number) { return base === 0 ? 0 : Math.round(base * (100 + pct) / 100); }
 export function canEnhance(current: number, added: number) { return added > 0 && current + added <= maxEnhancement; }
 export function occupiedSlots(items: number, stones: number, _potions = 0) { return items + stones; }

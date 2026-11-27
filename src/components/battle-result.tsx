@@ -30,7 +30,7 @@ function Health({ label, current, maximum }: { label: string; current: number; m
   </span></div>;
 }
 
-export function BattleResult({ battle: b, lines, levelUp, castleReturn = null, zombieRoom, vip = false }: { battle: Result; lines: string[]; levelUp?: number | undefined; castleReturn?: "light" | "big" | "zombie" | null; zombieRoom?: string | null; vip?: boolean }) {
+export function BattleResult({ battle: b, lines, levelUp, castleReturn = null, zombieRoom, vip = false, potion }: { potion?: { id: string; name: string; icon_url: string } | null; battle: Result; lines: string[]; levelUp?: number | undefined; castleReturn?: "light" | "big" | "zombie" | null; zombieRoom?: string | null; vip?: boolean }) {
   const [rewards, setRewards] = useState(false);
   const won = b.status === "won";
   const note = battleDropNotice(b.drop_note);
@@ -58,6 +58,7 @@ export function BattleResult({ battle: b, lines, levelUp, castleReturn = null, z
           {b.drop.icon_url && <span className={`rarity-frame ${rarityClass(b.drop_rarity ?? undefined)}`}><RarityIcon src={b.drop.icon_url} rarity={b.drop_rarity} alt="" /></span>}
           <span><Link to="/item/$id" params={{ id: b.drop_item }} search={{ own: b.drop_owned_item ?? undefined }} className={rarityText(b.drop_rarity ?? undefined)}>{b.drop.name}</Link> çantanıza göndərildi.</span>
         </div> : !note ? "Siz heç bir əşya əldə etmədiniz!" : null}
+        {potion && <div className="game-result-item"><span className="rarity-frame"><img src={potion.icon_url} alt="" width={40} height={40} /></span><span><Link to="/consumable/$id" params={{ id: potion.id }}>{potion.name}</Link> çantanıza göndərildi.</span></div>}
         {note && <div>{note}</div>}
       </div>
     </>}

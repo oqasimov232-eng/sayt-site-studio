@@ -870,3 +870,6 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .lottery-empty { margin:10px 6px; }
 .lottery-rules { padding:8px 8px 12px 22px; margin:0; list-style:disc; line-height:18px; }
 .lottery-rules li + li { margin-top:5px; }
+.battle-potions { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin: 4px 0; }
+.battle-potion { position: relative; padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; }
+.battle-potion span { position: absolute; right: 1px; bottom: 1px; font-size: 10px; line-height: 1; background: #fcf6d4; padding: 1px 2px; }

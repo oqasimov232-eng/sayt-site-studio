@@ -51,3 +51,4 @@
 - Restored Dragon reads omit cross-group boxes; retain applied reward SQL for migration history.
 - Restored sending blocks new stone sends; retain settlement SQL and ownership to avoid data loss.
 - ListPager adapts zero-based pages to GamePagination to share controls.
+- Battle heal potions are game_consumables kind=potion with potion_stat=heal, used only via use_battle_potion RPC (mob or active PvP), excluded from drink_potion; why: reuse bag/auction/transfer paths.

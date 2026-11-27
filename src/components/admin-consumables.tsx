@@ -38,7 +38,7 @@ function CatalogForm({ kind }: { kind: "stone" | "potion" }) {
       {kind === "stone" ? <div><b>Tip:</b> Daş</div> : <label>Tip<select value={draft.potion_stat ?? "damage"} onChange={e => set("potion_stat", e.target.value)}>{Object.entries(potionLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>}
       <label>Qiyməti (Brilliant)<NumField max={100000000} value={draft.price_brilliant} onChange={v => set("price_brilliant", v)} /></label>
       <label>{kind === "stone" ? "Gücləndirmə faizi (%)" : "Artırma faizi (%)"}<NumField max={120} value={draft.boost_pct} onChange={v => set("boost_pct", v)} /></label>
-      {kind === "stone" ? <label>Uğur faizi (%)<NumField max={100} value={draft.success_pct} onChange={v => set("success_pct", v)} /></label> : <div><b>Müddət:</b> 3 saat</div>}
+      {kind === "stone" ? <label>Uğur faizi (%)<NumField max={100} value={draft.success_pct} onChange={v => set("success_pct", v)} /></label> : <div><b>Müddət:</b> {draft.potion_stat === "heal" ? "Döyüşdə ani" : "3 saat"}</div>}
       <label>Haqqında<textarea maxLength={1000} value={draft.description} onChange={e => set("description", e.target.value)} /></label>
       <label>Məxsusdur<input maxLength={60} value={draft.affiliation} onChange={e => set("affiliation", e.target.value)} /></label>
       <label><input type="checkbox" checked={draft.in_shop} onChange={e => set("in_shop", e.target.checked)} /> Dükanda satılsın</label>
@@ -46,7 +46,7 @@ function CatalogForm({ kind }: { kind: "stone" | "potion" }) {
       {message && <p role="status" className="game-flash">{message}</p>}
     </form>
     <div className="game-section-title">{kind === "stone" ? "Almaz daşları" : "Məcunlar"}</div>
-    {catalog.filter(c => c.kind === kind).map(c => <div className="game-bag-box" key={c.id}>{c.icon_url && <img src={c.icon_url} alt="" />}<div>{c.name} — {c.price_brilliant} Brilliant<div>{c.boost_pct}%{kind === "stone" ? ` | Uğur: ${c.success_pct}%` : " | 3 saat"}</div><Button variant="ghost" className="game-text-link" onClick={() => { setDraft(c); window.scrollTo(0, 0); }}>Redaktə et</Button>{!c.in_shop && <span> | Satışda deyil</span>}</div></div>)}
+    {catalog.filter(c => c.kind === kind).map(c => <div className="game-bag-box" key={c.id}>{c.icon_url && <img src={c.icon_url} alt="" />}<div>{c.name} — {c.price_brilliant} Brilliant<div>{c.boost_pct}%{kind === "stone" ? ` | Uğur: ${c.success_pct}%` : c.potion_stat === "heal" ? " | Döyüşdə" : " | 3 saat"}</div><Button variant="ghost" className="game-text-link" onClick={() => { setDraft(c); window.scrollTo(0, 0); }}>Redaktə et</Button>{!c.in_shop && <span> | Satışda deyil</span>}</div></div>)}
     <div className="game-row"><Link to="/admin">Admin panel</Link></div>
   </>;
 }
