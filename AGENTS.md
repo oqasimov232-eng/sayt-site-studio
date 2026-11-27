@@ -34,7 +34,7 @@
 - Castle position and encounters use read-only player_castles with caller-locked RPC actions; reuse start_mob_battle and persist battle origin so rewards stay standard and castle return survives refreshes.
 - PlayerName and a shared VIP-status query style nicknames across game pages; chat/mail colors use a fixed enum checked in authenticated actions and database triggers so direct writes cannot bypass active VIP requirements.
 - Clan membership and currency mutations use caller-scoped SQL with clan/profile locks; leader checks protect administration, admin-only raster emblem catalogs retain retired images, and shared PlayerName badges render membership consistently.
-- Big Castle uses read-only player_big_castle with the deterministic SQL big_castle_tile map and caller-locked castle_big_action; chest/key state stays in the castle row, never in the bag, so rewards cannot be forged.
+- Big Castle keeps chest/key state and per-tile search times in read-only player_big_castle; caller-locked castle_big_action prevents forged rewards and repeat searches, while wait views show static server snapshots.
 - Big Castle's reusable map renders original terrain assets and the shared equipped CharacterFigure; object clicks invoke existing movement/search actions so presentation never mutates protected state.
 - Zombie Castle uses read-only group tables and caller-locked SQL actions; standard mob battle triggers enforce hit deadlines and award points once, while shared views reuse original raster references across room pages.
 - Zombie Castle departure is guarded at the root using fresh caller-scoped membership and exact own-room/battle paths, so full-page loads and battle results cannot bypass confirmation.

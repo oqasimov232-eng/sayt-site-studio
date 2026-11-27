@@ -29,5 +29,5 @@ export const bigCastleAction = createServerFn({ method: "POST" }).middleware([re
   .handler(async ({ data, context }) => {
     const { data: result, error } = await context.supabase.rpc("castle_big_action", { _action: data.action });
     if (error) throw new Error(error.message);
-    return result as { battle: string | null };
+    return result as { battle: string | null; wait_seconds?: number };
   });

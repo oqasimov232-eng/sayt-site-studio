@@ -651,6 +651,11 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 :root { --castle-grass:#127a24; --castle-grass-image:url("/__l5e/assets-v1/85063d82-1633-44f9-a937-5f53fa9af095/big-castle-grass.jpg"); --castle-arrow:#da171b; --castle-arrow-shadow:0 1px 3px #473c28; --castle-arrow-pressed:color-mix(in srgb, var(--game-link-pressed) 28%, transparent); }
 .big-castle-intro { padding-bottom:22px; }
 .big-castle-clock { margin-top:18px; }
+.big-castle-wait { text-align:center; padding:12px 3px 0; color:var(--primary); line-height:20px; }
+.big-castle-wait p { margin:0; }
+.big-castle-wait p b { color:var(--foreground); }
+.big-castle-wait .big-castle-wait-return { display:inline-flex; align-items:center; gap:8px; margin:32px auto 0; padding:0; height:24px; font-weight:bold; color:var(--primary); }
+.big-castle-wait-return img { display:block; flex:none; }
 .big-castle-intro .castle-entry { padding-top:25px; }
 .big-castle-map { position:relative; width:200px; max-width:100%; aspect-ratio:1; margin:0 auto; background:var(--castle-grass) var(--castle-grass-image) repeat; }
 .big-castle-map img.big-tile { width:40px; height:40px; display:block; }

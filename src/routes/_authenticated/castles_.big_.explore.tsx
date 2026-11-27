@@ -12,6 +12,7 @@ import { BigCastleMap } from "@/components/big-castle-map";
 import { equippedItemsQuery } from "@/lib/items-data";
 import { playerAvatarQuery } from "@/lib/visual-products-data";
 import { NavigationError } from "@/components/navigation-error";
+import rightIcon from "@/assets/big/ui-right.png.asset.json";
 type Act = "up" | "down" | "left" | "right" | "search_up" | "search_down" | "search_left" | "search_right" | "change" | "attack";
 
 export const Route = createFileRoute("/_authenticated/castles_/big_/explore")({
@@ -31,16 +32,21 @@ function Explore() {
   const action = useServerFn(bigCastleAction);
   const cache = useQueryClient(); const navigate = useNavigate();
   const [busy, setBusy] = useState<Act | null>(null); const [error, setError] = useState(""); const lock = useRef(false);
+  const [waitSeconds, setWaitSeconds] = useState<number | null>(null);
   async function run(kind: Act) {
     if (lock.current) return;
     lock.current = true; setBusy(kind); setError("");
     try {
       const r = await action({ data: { action: kind } });
+      if (r.wait_seconds) { setWaitSeconds(r.wait_seconds); return; }
       if (r.battle) { await navigate({ to: "/battle/$id", params: { id: r.battle } }); return; }
     } catch (e) { setError(e instanceof Error ? e.message : "Yenidən cəhd edin."); }
     finally { try { await cache.refetchQueries({ queryKey: bigCastleQuery(user.id).queryKey }); } finally { lock.current = false; setBusy(null); } }
   }
-  return <GameShell userId={user.id}><div className="castle-explore">
+  return <GameShell userId={user.id}>{waitSeconds !== null ? <div className="big-castle-wait">
+    <p role="status"><b>{waitSeconds}</b> san sonra bu maneəni axtara bilərsiniz.</p>
+    <Button variant="ghost" className="game-text-link big-castle-wait-return" onClick={() => setWaitSeconds(null)}><img src={rightIcon.url} alt="" width={20} height={20} />Big Castle</Button>
+  </div> : <div className="castle-explore">
     <div><b>Qalanın adı-</b>Big Castle</div>
     <div><b>Kordinat:</b>X{c.x} , Y{c.y}</div>
     {c.chest && <div><b>Sandıq:</b> {c.chest} nömrəli sandıq (açarı axtarılır)</div>}
@@ -53,5 +59,5 @@ function Explore() {
       <Button variant="ghost" className="game-text-link castle-change" data-pressed={busy === "change" || undefined} onClick={() => run("change")}>Semtini Dəyiş</Button>
     </div> : null}
     {error && <p role="status" className="game-flash">{error}</p>}
-  </div></GameShell>;
+  </div>}</GameShell>;
 }

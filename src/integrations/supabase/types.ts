@@ -1919,6 +1919,7 @@ export type Database = {
           chest: number | null
           encounter_mob: string | null
           message: string | null
+          search_times: Json
           user_id: string
           x: number
           y: number
@@ -1927,6 +1928,7 @@ export type Database = {
           chest?: number | null
           encounter_mob?: string | null
           message?: string | null
+          search_times?: Json
           user_id: string
           x?: number
           y?: number
@@ -1935,6 +1937,7 @@ export type Database = {
           chest?: number | null
           encounter_mob?: string | null
           message?: string | null
+          search_times?: Json
           user_id?: string
           x?: number
           y?: number
