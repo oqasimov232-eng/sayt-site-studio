@@ -15,12 +15,12 @@ export function CastleResultDirections({ userId, coordinate }: { userId: string;
   const cache = useQueryClient();
   const navigate = useNavigate();
   const lock = useRef(false);
-  const [busy, setBusy] = useState(false);
+  const [pendingDirection, setPendingDirection] = useState<"forward" | "back" | null>(null);
   const [error, setError] = useState("");
   const directions = castleDirections(coordinate);
   async function move(direction: "forward" | "back") {
     if (lock.current) return;
-    lock.current = true; setBusy(true); setError("");
+    lock.current = true; setPendingDirection(direction); setError("");
     try {
       await advanceCastleFromResult(direction,
         (kind) => action({ data: { action: kind } }),
@@ -30,11 +30,11 @@ export function CastleResultDirections({ userId, coordinate }: { userId: string;
           : navigate({ to: "/castles/light/explore" }),
       );
     } catch (e) { setError(e instanceof Error ? e.message : "Yenidən cəhd edin."); }
-    finally { lock.current = false; setBusy(false); }
+    finally { lock.current = false; setPendingDirection(null); }
   }
   return <nav className="castle-result-directions" aria-label="Döyüşdən sonra">
-    {directions.forward && <Button variant="ghost" disabled={busy} onClick={() => move("forward")}><img src={forwardIcon.url} alt="" width={20} height={21} />İrəli</Button>}
-    {directions.back && <Button variant="ghost" disabled={busy} onClick={() => move("back")}><img src={backIcon.url} alt="" width={20} height={21} />Geri</Button>}
+    {directions.forward && <Button variant="ghost" disabled={pendingDirection !== null} className={pendingDirection === "forward" ? "" : "disabled:opacity-100"} onClick={() => move("forward")}><img src={forwardIcon.url} alt="" width={20} height={21} />İrəli</Button>}
+    {directions.back && <Button variant="ghost" disabled={pendingDirection !== null} className={pendingDirection === "back" ? "" : "disabled:opacity-100"} onClick={() => move("back")}><img src={backIcon.url} alt="" width={20} height={21} />Geri</Button>}
     {error && <p role="alert" className="game-flash">{error}</p>}
     <Link to="/game">Ana səhifə</Link>
   </nav>;
