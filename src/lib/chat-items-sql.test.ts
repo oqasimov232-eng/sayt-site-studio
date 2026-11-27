@@ -43,10 +43,19 @@ beforeAll(async () => {
   await db.exec(readFileSync("drizzle/migrations/0136_shared_item_finder_consistency.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0137_shared_item_display_rules.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0142_chat_heal_potion_instant_details.sql", "utf8"));
+  await db.exec("ALTER TABLE player_items ADD COLUMN bound_to uuid");
+  await db.exec(readFileSync("drizzle/migrations/0143_chat_item_owner_only_when_bound.sql", "utf8"));
+  await db.exec(readFileSync("drizzle/migrations/0144_chat_item_finder_above_owner.sql", "utf8"));
   await db.query("select set_config('test.uid',$1,false)", [viewer]);
 });
 afterAll(async () => { await db.close(); });
 describe("owner-shared chat item SQL", () => {
+  it("shows the finder line above the owner line in shared item details", async () => {
+    const lines = (await read(general, 123))[0]?.detail?.lines.map(l => l.label) ?? [];
+    expect(lines.indexOf("Tapıb")).toBeGreaterThan(-1);
+    expect(lines.indexOf("Məxsusdur")).toBeGreaterThan(-1);
+    expect(lines.indexOf("Tapıb")).toBeLessThan(lines.indexOf("Məxsusdur"));
+  });
   it("preserves Force as the origin of starter items in private mail", async () => {
     expect((await read(mail, 124))[0]?.detail?.lines.find(l => l.label === "Tapıb")?.value).toBe("Force");
   });
