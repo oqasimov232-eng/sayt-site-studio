@@ -35,10 +35,10 @@ function Sell() {
     if (it?.equipped) { setErr("Geynilmiş əşyaları auksiona qoymaq olmaz"); return; }
     setBusy(true);
     const { error } = await supabase.rpc("auction_list", { _kind: kind, _owned: id, _min: Number(min), _max: Number(max), _hours: hours });
-    setBusy(false);
-    if (error) { setErr(error.message); return; }
-    await Promise.all([cache.invalidateQueries({ queryKey: ["owned", user.id] }), cache.invalidateQueries({ queryKey: ["consumables-owned", user.id] }), cache.invalidateQueries({ queryKey: ["auction"] }), cache.invalidateQueries({ queryKey: ["sysmsg", user.id] })]);
+    if (error) { setBusy(false); setErr(error.message); return; }
     setDone(true);
+    await Promise.all([cache.invalidateQueries({ queryKey: ["owned", user.id] }), cache.invalidateQueries({ queryKey: ["consumables-owned", user.id] }), cache.invalidateQueries({ queryKey: ["auction"] }), cache.invalidateQueries({ queryKey: ["sysmsg", user.id] })]);
+    setBusy(false);
   }
   const footer = <div className="auction-links"><GameRow icon={a.auction}><Link to="/auction">Auksion</Link></GameRow><GameRow icon={a.auction}><Link to="/auction" search={{ mine: true }}>Menim Auksionum</Link></GameRow><GameRow icon={a.bag}><Link to="/bag">Satış Yeri</Link></GameRow></div>;
   if (done) return <GameShell userId={user.id}><div role="status" className="game-flash-ok">✔ Eşya auksiona çıxarıldı.</div><Button className="wap-btn" onClick={back}>Geri</Button>{footer}</GameShell>;

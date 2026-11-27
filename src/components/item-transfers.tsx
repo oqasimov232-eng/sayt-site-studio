@@ -43,7 +43,7 @@ export function ItemTransfers({ userId }: { userId: string }) {
           <Button variant="ghost" type="button" className="game-text-link item-transfer-link" onClick={refresh}>Səhifəni yenilə</Button>
           <Button variant="ghost" type="button" disabled={busy === t.id} className="game-text-link item-transfer-link" onClick={() => act("cancel", t.id)}>Əməliyyatdan imtina et</Button>
         </> : <>
-          <div>{t.sender?.login} {t.price > 0 ? <>sizə {t.price} qızıla {t.kind === "stone" ? "almaz" : "eşya"} təklif edir</> : `sizə ${t.kind === "stone" ? "almaz" : "eşya"} hədiyyə etdi`} (<Left until={t.expires_at} /> san)</div>
+          <div>{t.sender?.login} {t.price > 0 ? <>sizə {t.price} qızıla {t.kind === "stone" ? (/m[eə]cun/i.test(t.name) ? "məcun" : "almaz") : "eşya"} təklif edir</> : `sizə ${t.kind === "stone" ? (/m[eə]cun/i.test(t.name) ? "məcun" : "almaz") : "eşya"} hədiyyə etdi`} (<Left until={t.expires_at} /> san)</div>
           {t.bound && !t.sender_paid && <div>Eşya məxsusdur: qəbul etdikdə məxsusluğu silmək üçün 10 Brilliant çıxılacaq.</div>}
           <Button variant="ghost" type="button" disabled={busy === t.id} className="game-text-link item-transfer-link" onClick={() => act("accept", t.id)}>Qəbul et</Button>
           <Button variant="ghost" type="button" disabled={busy === t.id} className="game-text-link item-transfer-link" onClick={() => act("decline", t.id)}>İmtina et</Button>

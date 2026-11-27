@@ -988,6 +988,13 @@
       "when": 1795750793057,
       "tag": "0140_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 141,
+      "version": "7",
+      "when": 1795753061850,
+      "tag": "0141_battle_potion_hp_threshold_and_transfer_capacity",
+      "breakpoints": true
     }
   ]
 }

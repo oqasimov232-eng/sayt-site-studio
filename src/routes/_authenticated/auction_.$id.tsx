@@ -67,7 +67,7 @@ function Lot() {
       <div><b>Müdafie:</b> +{prim("defense")}</div>
       {tacticalKeys.map((k) => <div key={k}><b>{labels[k]}:</b> +{tac(k)}<span className="game-stat"> | ({rs ? statPctOf(rs, k) : 0}%)</span></div>)}
     </div><div className="wap-divider" /></>}
-    {consumable && <><div className="game-item-block"><div><b>Haqqında:</b> {consumable.description}</div><div><b>Artırma:</b> {consumable.boost_pct}%</div>{consumable.kind === "stone" ? <div><b>Uğur şansı:</b> {consumable.success_pct}%</div> : <div><b>Müddət:</b> 3 saat</div>}</div><div className="wap-divider" /></>}
+    {consumable && <><div className="game-item-block"><div><b>Haqqında:</b> {consumable.description}</div><div><b>Artırma:</b> {consumable.boost_pct}%</div>{consumable.kind === "stone" ? <div><b>Uğur şansı:</b> {consumable.success_pct}%</div> : consumable.potion_stat === "heal" ? null : <div><b>Müddət:</b> 3 saat</div>}</div><div className="wap-divider" /></>}
     <div className="game-item-block">
       <div><b>Qiymət:</b> {lot.min_price} - {lot.max_price} Qızıl</div>
       <div><b>Cari təklif:</b> {lot.bid > 0 ? <>{lot.bid} Qızıl (<PlayerName id={lot.bidder_id ?? undefined}>{data.bidder}</PlayerName>)</> : "yoxdur"}</div>
