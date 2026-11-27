@@ -58,7 +58,7 @@ export function BattleResult({ battle: b, lines, levelUp, castleReturn = null, z
           {b.drop.icon_url && <span className={`rarity-frame ${rarityClass(b.drop_rarity ?? undefined)}`}><RarityIcon src={b.drop.icon_url} rarity={b.drop_rarity} alt="" /></span>}
           <span><Link to="/item/$id" params={{ id: b.drop_item }} search={{ own: b.drop_owned_item ?? undefined }} className={rarityText(b.drop_rarity ?? undefined)}>{b.drop.name}</Link> çantanıza göndərildi.</span>
         </div> : !note ? "Siz heç bir əşya əldə etmədiniz!" : null}
-        {potion && <div className="game-result-item"><span className="rarity-frame"><img src={potion.icon_url} alt="" width={40} height={40} /></span><span><Link to="/consumable/$id" params={{ id: potion.id }}>{potion.name}</Link> çantanıza göndərildi.</span></div>}
+        {potion && <div className="game-result-item"><span className="rarity-frame"><img src={potion.icon_url} alt="" width={40} height={40} /></span><span><Link to="/bag" search={{ view: "potions" }}>{potion.name}</Link> çantanıza göndərildi.</span></div>}
         {note && <div>{note}</div>}
       </div>
     </>}
