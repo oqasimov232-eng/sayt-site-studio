@@ -1,4 +1,5 @@
 # Tasks
+- [x] Replace Light Castle result return with screenshot-cropped forward/back arrows and confirmed one-click movement to the next encounter; eight movement/boundary tests pass, build OK. Big Castle 2D map retained; signed-in appearance and real battle verification prohibited by user.
 - [x] Apply approved item presentation rules: shop/starter finder Force, preserve castle/mob finder, omit zero enhancement/tactical percentages, damage only sword/ring, empty unowned label. Signed-in UI verification prohibited by user.
 - [x] Align chat/private-mail item finder fallback with profile/bag/shop item details: starter Force, purchased Mərkəz dükan, original finder preserved. Live SQL verified and 18 tests passed; records/permissions unchanged, signed-in UI checks prohibited by user.
 - [x] Build gold lottery: 20,000 gold tickets, five per active round, 20/35/50% fees, Baku midnight daily draw, carryover, transparent chances/history, generated icon/illustration; 18 isolated tests pass and live read-only privileges verified. Signed-in purchase/UI checks prohibited by the user; unrelated existing signed-out hydration warning remains.

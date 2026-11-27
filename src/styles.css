@@ -480,6 +480,10 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .game-result-nav { margin-top:12px; }
 .game-result-nav a { display:block; padding:12px 6px; color:var(--primary); font-weight:bold; }
 .game-result-nav a + a { border-top:1px dashed var(--wap-menu-border); }
+.castle-result-directions { margin-top:12px; text-align:left; }
+.castle-result-directions > button { display:flex; justify-content:flex-start; gap:9px; width:100%; height:34px; padding:4px 6px; border-radius:0; border-bottom:1px dotted var(--wap-menu-border); color:var(--primary); font:bold 13px Arial,sans-serif; }
+.castle-result-directions > button img { flex:none; width:20px; height:21px; object-fit:contain; }
+.castle-result-directions > a { display:block; padding:24px 6px 6px; color:var(--primary); font-weight:bold; }
 :root { --bonus-link: #a3271f; }
 .bonus-link, .bonus-link:visited { color:var(--bonus-link); text-decoration:none; font-weight:normal; }
 .consumable-list { padding:10px 3px; line-height:20px; }

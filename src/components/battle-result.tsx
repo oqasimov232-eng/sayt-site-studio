@@ -7,6 +7,7 @@ import { RarityIcon } from "@/components/rarity-icon";
 import experienceIcon from "@/assets/battle-experience.png.asset.json";
 import vipMedal from "@/assets/vip-medal.png.asset.json";
 import coinIcon from "@/assets/battle-coin.png.asset.json";
+import { CastleResultDirections } from "@/components/castle-result-directions";
 
 type Result = {
   id: string; status: string; player_hp: number; player_max: number;
@@ -30,7 +31,7 @@ function Health({ label, current, maximum }: { label: string; current: number; m
   </span></div>;
 }
 
-export function BattleResult({ battle: b, lines, levelUp, castleReturn = null, zombieRoom, vip = false, potion }: { potion?: { id: string; name: string; icon_url: string } | null; battle: Result; lines: string[]; levelUp?: number | undefined; castleReturn?: "light" | "big" | "zombie" | null; zombieRoom?: string | null; vip?: boolean }) {
+export function BattleResult({ battle: b, lines, levelUp, castleReturn = null, zombieRoom, vip = false, potion, castleMovement }: { castleMovement?: { userId: string; coordinate: number }; potion?: { id: string; name: string; icon_url: string } | null; battle: Result; lines: string[]; levelUp?: number | undefined; castleReturn?: "light" | "big" | "zombie" | null; zombieRoom?: string | null; vip?: boolean }) {
   const [rewards, setRewards] = useState(false);
   const won = b.status === "won";
   const note = battleDropNotice(b.drop_note);
@@ -62,6 +63,6 @@ export function BattleResult({ battle: b, lines, levelUp, castleReturn = null, z
         {note && <div>{note}</div>}
       </div>
     </>}
-    {(rewards || !won) && <nav className="game-result-nav" aria-label="Döyüşdən sonra">{castleReturn === "zombie" && zombieRoom ? <Link to="/castles/zombie/room/$id" params={{ id: zombieRoom }}>Zombie Castle davam et</Link> : castleReturn ? <Link to={castleReturn === "big" ? "/castles/big/explore" : "/castles/light/explore"}>Qalaya Qayıt</Link> : <Link to="/mobs">Vəhşi moblar</Link>}{castleReturn !== "zombie" && <Link to="/game">Ana səhifə</Link>}</nav>}
+    {(rewards || !won) && (castleReturn === "light" && castleMovement ? <CastleResultDirections {...castleMovement} /> : <nav className="game-result-nav" aria-label="Döyüşdən sonra">{castleReturn === "zombie" && zombieRoom ? <Link to="/castles/zombie/room/$id" params={{ id: zombieRoom }}>Zombie Castle davam et</Link> : castleReturn ? <Link to={castleReturn === "big" ? "/castles/big/explore" : "/castles/light/explore"}>Qalaya Qayıt</Link> : <Link to="/mobs">Vəhşi moblar</Link>}{castleReturn !== "zombie" && <Link to="/game">Ana səhifə</Link>}</nav>)}
   </section>;
 }
