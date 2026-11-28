@@ -601,6 +601,38 @@ export type Database = {
           },
         ]
       }
+      daily_top_rewards: {
+        Row: {
+          created_at: string
+          day: string
+          kind: string
+          user_id: string
+          value: number
+        }
+        Insert: {
+          created_at?: string
+          day: string
+          kind: string
+          user_id: string
+          value: number
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          kind?: string
+          user_id?: string
+          value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_top_rewards_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       dragon_chat: {
         Row: {
           body: string
@@ -3359,6 +3391,9 @@ export type Database = {
         Returns: undefined
       }
       daily_quests_read: { Args: never; Returns: Json }
+      daily_top_compute: { Args: { _day: string }; Returns: Json }
+      daily_top_read: { Args: never; Returns: Json }
+      daily_top_settle: { Args: never; Returns: undefined }
       delete_my_gift: { Args: { _id: string }; Returns: undefined }
       dragon_action: {
         Args: {

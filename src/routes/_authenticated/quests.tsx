@@ -3,21 +3,29 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { GameShell } from "@/components/game-shell";
 import { gameHead } from "@/lib/game-data";
 import { gameAssets } from "@/lib/game-assets";
-import { readDailyQuests } from "@/lib/daily-quests.functions";
+import { readDailyQuests, readDailyLeaders, type DailyLeader } from "@/lib/daily-quests.functions";
 import { dailyQuests, questPercent } from "@/lib/daily-quests-rules";
 
 const questsQuery = (id: string) => queryOptions({ queryKey: ["daily-quests", id], queryFn: () => readDailyQuests(), staleTime: 0 });
+const leadersQuery = queryOptions({ queryKey: ["daily-leaders"], queryFn: () => readDailyLeaders(), staleTime: 0, refetchInterval: 30000 });
+const fmt = (s: number) => `${Math.floor(s / 3600)} saat ${Math.floor((s % 3600) / 60)} dəq`;
+function Leader({ title, l, value, reward }: { title: string; l: DailyLeader; value: (v: number) => string; reward: string }) {
+  return <div className="daily-quest"><div className="wap-divider" /><div><b>{title}:</b> {l ? <><img src="/img/top1.gif" alt="1" style={{ verticalAlign: "middle" }} /> <Link to="/warrior" search={{ id: l.user_id }}>{l.login}</Link> — {value(l.value)}</> : "hələ yoxdur"}</div><div><b>Hədiyyə:</b> {reward} (günün sonunda)</div></div>;
+}
 export const Route = createFileRoute("/_authenticated/quests")({
   staticData: { sitemap: false },
-  loader: ({ context }) => context.queryClient.ensureQueryData(questsQuery(context.user.id)),
+  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(questsQuery(context.user.id)), context.queryClient.ensureQueryData(leadersQuery)]),
   head: () => gameHead("Günün Tapşırıqları", "CLAN.AZ günün tapşırıqları: mob öldür, Castle of Light kordinatlarını keç, qızıl və təcrübə qazan."),
   component: Quests,
 });
 function Quests() {
   const { user } = Route.useRouteContext();
   const { data } = useSuspenseQuery(questsQuery(user.id));
+  const { data: top } = useSuspenseQuery(leadersQuery);
   const names = Object.fromEntries(dailyQuests.map(q => [q.key, q]));
   return <GameShell userId={user.id}><h1 className="wap-title">Günün Tapşırıqları</h1>
+    <Leader title="Günün ən aktiv oyunçusu" l={top.active} value={fmt} reward="25 Brilliant" />
+    <Leader title="Günün ən çox mob öldürəni" l={top.mobs} value={v => `${v} mob`} reward="2000 Təcrübə" />
     {dailyQuests.map(q => {
       const value = q.kind === "mobs" ? data.kills : data.distance;
       const pct = questPercent(value, q.target);
