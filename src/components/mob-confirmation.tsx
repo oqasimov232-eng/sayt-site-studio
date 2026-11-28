@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { readMobConfirmation, answerMobConfirmation } from "@/lib/mob-confirmation.functions";
 
 export function MobConfirmation({ userId, required }: { userId: string; required: boolean }) {
-  const cache = useQueryClient();
+  const cache = useQueryClient(); const navigate = useNavigate();
   const key = ["mob-confirmation", userId];
   const { data, error, refetch } = useQuery({
     queryKey: key, queryFn: () => readMobConfirmation(), enabled: false,
@@ -15,7 +16,11 @@ export function MobConfirmation({ userId, required }: { userId: string; required
   const [message, setMessage] = useState("");
   const inFlight = useRef(false);
   // Explicit entry read: the project's query client suppresses mount refetches.
-  useEffect(() => { if (required) void refetch(); }, [required, refetch]);
+  // Read once per session even when the profile snapshot is stale, and again whenever it says due.
+  useEffect(() => {
+    if (required || cache.getQueryData(key) === undefined) void refetch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [required, refetch]);
   useEffect(() => {
     const seconds = data?.retry_seconds ?? 0;
     setCooling(seconds > 0);
@@ -31,7 +36,7 @@ export function MobConfirmation({ userId, required }: { userId: string; required
       const result = await answerMobConfirmation({ data: { id: data.id, choice } });
       cache.setQueryData(key, result);
       if (!result.required) await cache.invalidateQueries({ queryKey: ["profile", userId] });
-      else if (result.wrong) setMessage("Səhv seçim. Yenidən seçin.");
+      else if (result.wrong) await navigate({ to: "/game" }); // silent: no warning text
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Yenidən cəhd edin.");
     } finally { inFlight.current = false; setBusy(false); }

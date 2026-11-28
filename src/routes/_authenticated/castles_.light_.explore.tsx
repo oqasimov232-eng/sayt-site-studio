@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { GameShell } from "@/components/game-shell";
+import { readMobConfirmation } from "@/lib/mob-confirmation.functions";
 import { Button } from "@/components/ui/button";
 import { gameHead, profileQuery } from "@/lib/game-data";
 import { lightCastleQuery } from "@/lib/castles-data";
@@ -33,7 +34,12 @@ function Explore() {
       // Go straight to the round; updating the castle first flashes the direction links.
       if (result.battle) { rememberBattleEntry(cache, user.id, result.battle); await navigate({ to: "/battle/$id", params: { id: result.battle } }); cache.setQueryData(lightCastleQuery(user.id).queryKey, result); return; }
       cache.setQueryData(lightCastleQuery(user.id).queryKey, result);
-    } catch (e) { setError(e instanceof Error ? e.message : "Yenidən cəhd edin."); }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Yenidən cəhd edin.");
+      // A blocked attack may mean the 50-win confirmation is due; show it without a reload.
+      void cache.fetchQuery({ queryKey: ["mob-confirmation", user.id], queryFn: () => readMobConfirmation(), staleTime: 0 }).catch(() => {});
+      void cache.invalidateQueries({ queryKey: ["profile", user.id] });
+    }
     finally { setBusy(false); }
   }
   return <GameShell userId={user.id}><div className="castle-explore">

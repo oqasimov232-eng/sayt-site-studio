@@ -3,7 +3,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MobConfirmation } from "@/components/mob-confirmation";
 
-const calls = vi.hoisted(() => ({ read: vi.fn(), answer: vi.fn() }));
+const calls = vi.hoisted(() => ({ read: vi.fn(), answer: vi.fn(), navigate: vi.fn() }));
+vi.mock("@tanstack/react-router", () => ({ useNavigate: () => calls.navigate }));
 vi.mock("@/lib/mob-confirmation.functions", () => ({
   readMobConfirmation: calls.read, answerMobConfirmation: calls.answer,
 }));
@@ -12,8 +13,27 @@ afterEach(() => { cleanup(); vi.clearAllMocks(); });
 describe("mob confirmation interaction", () => {
   it("does not request confirmation during ordinary rounds", () => {
     const cache = new QueryClient();
+    cache.setQueryData(["mob-confirmation", "player"], { required: false });
     render(<QueryClientProvider client={cache}><MobConfirmation userId="player" required={false} /></QueryClientProvider>);
     expect(calls.read).not.toHaveBeenCalled();
+  });
+
+  it("reads confirmation on first entry even when the profile snapshot is stale", async () => {
+    calls.read.mockResolvedValue({ required: true, id: "10000000-0000-4000-8000-000000000003", target: 3, choices: [3,5,8,1], retry_seconds: 0 });
+    const cache = new QueryClient();
+    render(<QueryClientProvider client={cache}><MobConfirmation userId="player" required={false} /></QueryClientProvider>);
+    expect(await screen.findByRole("button", { name: "[ 3 ]" })).toBeTruthy();
+  });
+
+  it("sends a wrong answer silently to the menu", async () => {
+    const id = "10000000-0000-4000-8000-000000000004";
+    calls.read.mockResolvedValue({ required: true, id, target: 3, choices: [3,5,8,1], retry_seconds: 0 });
+    calls.answer.mockResolvedValue({ required: true, wrong: true, id: "10000000-0000-4000-8000-000000000005", target: 1, choices: [1,2,3,4], retry_seconds: 2 });
+    const cache = new QueryClient();
+    render(<QueryClientProvider client={cache}><MobConfirmation userId="player" required /></QueryClientProvider>);
+    fireEvent.click(await screen.findByRole("button", { name: "[ 5 ]" }));
+    await waitFor(() => expect(calls.navigate).toHaveBeenCalledWith({ to: "/game" }));
+    expect(screen.queryByRole("status")).toBeNull();
   });
 
   it("submits the selected number with its challenge and clears on success", async () => {
