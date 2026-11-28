@@ -3324,6 +3324,7 @@ export type Database = {
       }
       apply_level_up: { Args: { _uid: string }; Returns: number }
       are_friends: { Args: { _a: string; _b: string }; Returns: boolean }
+      arena_read: { Args: never; Returns: Json }
       assert_game_access: { Args: never; Returns: undefined }
       auction_bid: {
         Args: { _amount: number; _lot: string }
@@ -3555,6 +3556,10 @@ export type Database = {
         Returns: Json
       }
       pvp_arena_read: { Args: never; Returns: Json }
+      pvp_assist_join: {
+        Args: { _battle: string; _target: string }
+        Returns: Json
+      }
       pvp_chat_send: { Args: { _battle: string; _body: string }; Returns: Json }
       pvp_current: { Args: { _user: string }; Returns: string }
       pvp_finish: {
@@ -3574,6 +3579,7 @@ export type Database = {
       pvp_read: { Args: { _battle?: string }; Returns: Json }
       pvp_resolve: { Args: { _battle: string }; Returns: undefined }
       pvp_target_online: { Args: { _uid: string }; Returns: boolean }
+      pvp_watch_read: { Args: { _battle: string }; Returns: Json }
       read_mob_confirmation: { Args: never; Returns: Json }
       record_player_access: {
         Args: {

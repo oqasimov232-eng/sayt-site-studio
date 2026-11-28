@@ -25,4 +25,7 @@ export type PvpBattle = { is_duel?: boolean; is_group?: boolean; id: string; att
 export type DuelRequest = { id: string; sender_id: string; recipient_id: string; login: string; expires_at: string };
 export type PvpData = { active_is_duel?: boolean; duel_requests?: DuelRequest[]; last_finished?: string | null; server_now: string; active: string | null; battle: PvpBattle | null; members: PvpMember[]; candidates: { id: string; login: string; side: string; level: number }[]; invitations: { id: string; battle_id: string; login: string }[] };
 export type PvpArenaBattle = { id: string; members: PvpMember[] };
+export type PvpWatchMember = Omit<PvpMember, "attack" | "defend">;
+export type PvpWatchData = { server_now: string; battle: PvpBattle; members: PvpWatchMember[] };
+export type ArenaEntry = { id: string; user_id: string; player_hp: number | null; player_max: number | null; mob_hp: number | null; mob_max: number | null; vip: boolean; created_at: string; profile: { id: string; login: string; level: number; side: string }; mob: { id: string; name: string; level: number } };
 export type ShieldData = { until: string | null; server_now: string; mob?: { id: string; name: string; level: number; hp: number; max_hp: number } | null; duel?: { id: string; opponents: { id: string; login: string; side: string; level: number }[] } | null; online?: boolean; attacked_by?: { id: string; login: string; side: string; level: number } | null };

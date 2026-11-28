@@ -98,9 +98,11 @@ import { Route as AuthenticatedClanIdEmblemsRouteImport } from './routes/_authen
 import { Route as AuthenticatedClanIdLimitRouteImport } from './routes/_authenticated/clan.$id_.limit'
 import { Route as AuthenticatedClanIdPanelRouteImport } from './routes/_authenticated/clan.$id_.panel'
 import { Route as AuthenticatedClanIdRankRouteImport } from './routes/_authenticated/clan.$id_.rank'
+import { Route as AuthenticatedPvpIdAssistRouteImport } from './routes/_authenticated/pvp.$id_.assist'
 import { Route as AuthenticatedPvpIdHelpRouteImport } from './routes/_authenticated/pvp.$id_.help'
 import { Route as AuthenticatedPvpIdHistoryRouteImport } from './routes/_authenticated/pvp.$id_.history'
 import { Route as AuthenticatedPvpIdStrikeRouteImport } from './routes/_authenticated/pvp.$id_.strike'
+import { Route as AuthenticatedPvpIdWatchRouteImport } from './routes/_authenticated/pvp.$id_.watch'
 import { Route as AuthenticatedCastlesDragonRoomIdRouteImport } from './routes/_authenticated/castles_.dragon_.room_.$id'
 import { Route as AuthenticatedCastlesZombieRoomIdRouteImport } from './routes/_authenticated/castles_.zombie_.room_.$id'
 import { Route as AuthenticatedCastlesDragonRoomIdInviteRouteImport } from './routes/_authenticated/castles_.dragon_.room_.$id_.invite'
@@ -583,6 +585,12 @@ const AuthenticatedClanIdRankRoute = AuthenticatedClanIdRankRouteImport.update({
   path: '/clan/$id/rank',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPvpIdAssistRoute =
+  AuthenticatedPvpIdAssistRouteImport.update({
+    id: '/pvp/$id_/assist',
+    path: '/pvp/$id/assist',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPvpIdHelpRoute = AuthenticatedPvpIdHelpRouteImport.update({
   id: '/pvp/$id_/help',
   path: '/pvp/$id/help',
@@ -600,6 +608,11 @@ const AuthenticatedPvpIdStrikeRoute =
     path: '/pvp/$id/strike',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPvpIdWatchRoute = AuthenticatedPvpIdWatchRouteImport.update({
+  id: '/pvp/$id_/watch',
+  path: '/pvp/$id/watch',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedCastlesDragonRoomIdRoute =
   AuthenticatedCastlesDragonRoomIdRouteImport.update({
     id: '/castles_/dragon_/room_/$id',
@@ -726,9 +739,11 @@ export interface FileRoutesByFullPath {
   '/clan/$id/limit': typeof AuthenticatedClanIdLimitRoute
   '/clan/$id/panel': typeof AuthenticatedClanIdPanelRoute
   '/clan/$id/rank': typeof AuthenticatedClanIdRankRoute
+  '/pvp/$id/assist': typeof AuthenticatedPvpIdAssistRoute
   '/pvp/$id/help': typeof AuthenticatedPvpIdHelpRoute
   '/pvp/$id/history': typeof AuthenticatedPvpIdHistoryRoute
   '/pvp/$id/strike': typeof AuthenticatedPvpIdStrikeRoute
+  '/pvp/$id/watch': typeof AuthenticatedPvpIdWatchRoute
   '/castles/dragon/room/$id': typeof AuthenticatedCastlesDragonRoomIdRoute
   '/castles/zombie/room/$id': typeof AuthenticatedCastlesZombieRoomIdRoute
   '/castles/dragon/room/$id/invite': typeof AuthenticatedCastlesDragonRoomIdInviteRoute
@@ -825,9 +840,11 @@ export interface FileRoutesByTo {
   '/clan/$id/limit': typeof AuthenticatedClanIdLimitRoute
   '/clan/$id/panel': typeof AuthenticatedClanIdPanelRoute
   '/clan/$id/rank': typeof AuthenticatedClanIdRankRoute
+  '/pvp/$id/assist': typeof AuthenticatedPvpIdAssistRoute
   '/pvp/$id/help': typeof AuthenticatedPvpIdHelpRoute
   '/pvp/$id/history': typeof AuthenticatedPvpIdHistoryRoute
   '/pvp/$id/strike': typeof AuthenticatedPvpIdStrikeRoute
+  '/pvp/$id/watch': typeof AuthenticatedPvpIdWatchRoute
   '/castles/dragon/room/$id': typeof AuthenticatedCastlesDragonRoomIdRoute
   '/castles/zombie/room/$id': typeof AuthenticatedCastlesZombieRoomIdRoute
   '/castles/dragon/room/$id/invite': typeof AuthenticatedCastlesDragonRoomIdInviteRoute
@@ -926,9 +943,11 @@ export interface FileRoutesById {
   '/_authenticated/clan/$id_/limit': typeof AuthenticatedClanIdLimitRoute
   '/_authenticated/clan/$id_/panel': typeof AuthenticatedClanIdPanelRoute
   '/_authenticated/clan/$id_/rank': typeof AuthenticatedClanIdRankRoute
+  '/_authenticated/pvp/$id_/assist': typeof AuthenticatedPvpIdAssistRoute
   '/_authenticated/pvp/$id_/help': typeof AuthenticatedPvpIdHelpRoute
   '/_authenticated/pvp/$id_/history': typeof AuthenticatedPvpIdHistoryRoute
   '/_authenticated/pvp/$id_/strike': typeof AuthenticatedPvpIdStrikeRoute
+  '/_authenticated/pvp/$id_/watch': typeof AuthenticatedPvpIdWatchRoute
   '/_authenticated/castles_/dragon_/room_/$id': typeof AuthenticatedCastlesDragonRoomIdRoute
   '/_authenticated/castles_/zombie_/room_/$id': typeof AuthenticatedCastlesZombieRoomIdRoute
   '/_authenticated/castles_/dragon_/room_/$id_/invite': typeof AuthenticatedCastlesDragonRoomIdInviteRoute
@@ -1027,9 +1046,11 @@ export interface FileRouteTypes {
     | '/clan/$id/limit'
     | '/clan/$id/panel'
     | '/clan/$id/rank'
+    | '/pvp/$id/assist'
     | '/pvp/$id/help'
     | '/pvp/$id/history'
     | '/pvp/$id/strike'
+    | '/pvp/$id/watch'
     | '/castles/dragon/room/$id'
     | '/castles/zombie/room/$id'
     | '/castles/dragon/room/$id/invite'
@@ -1126,9 +1147,11 @@ export interface FileRouteTypes {
     | '/clan/$id/limit'
     | '/clan/$id/panel'
     | '/clan/$id/rank'
+    | '/pvp/$id/assist'
     | '/pvp/$id/help'
     | '/pvp/$id/history'
     | '/pvp/$id/strike'
+    | '/pvp/$id/watch'
     | '/castles/dragon/room/$id'
     | '/castles/zombie/room/$id'
     | '/castles/dragon/room/$id/invite'
@@ -1226,9 +1249,11 @@ export interface FileRouteTypes {
     | '/_authenticated/clan/$id_/limit'
     | '/_authenticated/clan/$id_/panel'
     | '/_authenticated/clan/$id_/rank'
+    | '/_authenticated/pvp/$id_/assist'
     | '/_authenticated/pvp/$id_/help'
     | '/_authenticated/pvp/$id_/history'
     | '/_authenticated/pvp/$id_/strike'
+    | '/_authenticated/pvp/$id_/watch'
     | '/_authenticated/castles_/dragon_/room_/$id'
     | '/_authenticated/castles_/zombie_/room_/$id'
     | '/_authenticated/castles_/dragon_/room_/$id_/invite'
@@ -1871,6 +1896,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedClanIdRankRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/pvp/$id_/assist': {
+      id: '/_authenticated/pvp/$id_/assist'
+      path: '/pvp/$id/assist'
+      fullPath: '/pvp/$id/assist'
+      preLoaderRoute: typeof AuthenticatedPvpIdAssistRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/pvp/$id_/help': {
       id: '/_authenticated/pvp/$id_/help'
       path: '/pvp/$id/help'
@@ -1890,6 +1922,13 @@ declare module '@tanstack/react-router' {
       path: '/pvp/$id/strike'
       fullPath: '/pvp/$id/strike'
       preLoaderRoute: typeof AuthenticatedPvpIdStrikeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/pvp/$id_/watch': {
+      id: '/_authenticated/pvp/$id_/watch'
+      path: '/pvp/$id/watch'
+      fullPath: '/pvp/$id/watch'
+      preLoaderRoute: typeof AuthenticatedPvpIdWatchRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/castles_/dragon_/room_/$id': {
@@ -2021,9 +2060,11 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedClanIdLimitRoute: typeof AuthenticatedClanIdLimitRoute
   AuthenticatedClanIdPanelRoute: typeof AuthenticatedClanIdPanelRoute
   AuthenticatedClanIdRankRoute: typeof AuthenticatedClanIdRankRoute
+  AuthenticatedPvpIdAssistRoute: typeof AuthenticatedPvpIdAssistRoute
   AuthenticatedPvpIdHelpRoute: typeof AuthenticatedPvpIdHelpRoute
   AuthenticatedPvpIdHistoryRoute: typeof AuthenticatedPvpIdHistoryRoute
   AuthenticatedPvpIdStrikeRoute: typeof AuthenticatedPvpIdStrikeRoute
+  AuthenticatedPvpIdWatchRoute: typeof AuthenticatedPvpIdWatchRoute
   AuthenticatedCastlesDragonRoomIdRoute: typeof AuthenticatedCastlesDragonRoomIdRoute
   AuthenticatedCastlesZombieRoomIdRoute: typeof AuthenticatedCastlesZombieRoomIdRoute
   AuthenticatedCastlesDragonRoomIdInviteRoute: typeof AuthenticatedCastlesDragonRoomIdInviteRoute
@@ -2117,9 +2158,11 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedClanIdLimitRoute: AuthenticatedClanIdLimitRoute,
   AuthenticatedClanIdPanelRoute: AuthenticatedClanIdPanelRoute,
   AuthenticatedClanIdRankRoute: AuthenticatedClanIdRankRoute,
+  AuthenticatedPvpIdAssistRoute: AuthenticatedPvpIdAssistRoute,
   AuthenticatedPvpIdHelpRoute: AuthenticatedPvpIdHelpRoute,
   AuthenticatedPvpIdHistoryRoute: AuthenticatedPvpIdHistoryRoute,
   AuthenticatedPvpIdStrikeRoute: AuthenticatedPvpIdStrikeRoute,
+  AuthenticatedPvpIdWatchRoute: AuthenticatedPvpIdWatchRoute,
   AuthenticatedCastlesDragonRoomIdRoute: AuthenticatedCastlesDragonRoomIdRoute,
   AuthenticatedCastlesZombieRoomIdRoute: AuthenticatedCastlesZombieRoomIdRoute,
   AuthenticatedCastlesDragonRoomIdInviteRoute:

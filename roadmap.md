@@ -1,4 +1,8 @@
 # Tasks
+- [x] Keep only the latest five Dragon chat messages, deleting older group messages; live cleanup and isolated six-message test verified.
+- [x] Show active VIP Castle expeditions in Arena with a same-level mob and no invented HP; isolated arena test verified.
+- [x] Add authenticated PvP spectator links/pages with fighters, rounds and hit history, without tactical choices or participant chat; isolated read test verified.
+- [x] Add profile assistance links and an attacker/defender choice that joins only an eligible ongoing non-duel, non-group battle; direct-join and finished-battle tests verified. Signed-in UI checks remain prohibited by the user.
 - [x] Set new blue tactical flat additions to +10–50% and green to +60–90%; preserve separate percentage slots, empty stats, bonus HP and existing items.
 - [x] Keep shared item links working after verified accepted gifts and sold auctions without exposing guessed private bag items; SQL tests pass. Signed-in verification prohibited by user.
 - [x] Persist per-item random rarity sale rates and match bag confirmation to credited gold; 38 tests pass, live ranges verified, build OK; publication requested. Signed-in UI verification prohibited by user.

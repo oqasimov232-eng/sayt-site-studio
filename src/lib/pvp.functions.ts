@@ -1,9 +1,32 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import type { PvpData, ShieldData, PvpArenaBattle } from "./pvp-rules";
+import type { ArenaEntry, PvpData, ShieldData, PvpArenaBattle, PvpWatchData } from "./pvp-rules";
 
-type PvpRpc = (name: "duel_action" | "pvp_read" | "pvp_action" | "shield_status" | "shield_action" | "pvp_arena_read" | "pvp_chat_send", args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+type PvpRpc = (name: "arena_read" | "duel_action" | "pvp_read" | "pvp_action" | "shield_status" | "shield_action" | "pvp_arena_read" | "pvp_watch_read" | "pvp_assist_join" | "pvp_chat_send", args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+export const readArena = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<ArenaEntry[]> => {
+    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as PvpRpc;
+    const result = await rpc("arena_read", {});
+    if (result.error) throw new Error("Arena yüklənmədi. Yenidən cəhd edin.");
+    return result.data as ArenaEntry[];
+  });
+export const readPvpWatch = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ battle: z.string().uuid() }))
+  .handler(async ({ data, context }): Promise<PvpWatchData> => {
+    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as PvpRpc;
+    const result = await rpc("pvp_watch_read", { _battle: data.battle });
+    if (result.error) throw new Error(result.error.message);
+    return result.data as PvpWatchData;
+  });
+export const joinPvpAssist = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ battle: z.string().uuid(), target: z.string().uuid() }))
+  .handler(async ({ data, context }) => {
+    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as PvpRpc;
+    const result = await rpc("pvp_assist_join", { _battle: data.battle, _target: data.target });
+    if (result.error) throw new Error(result.error.message);
+    return result.data as { battle: string };
+  });
 export const sendPvpChat = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator(z.object({ battle: z.string().uuid(), body: z.string().trim().min(1).max(500) }))
   .handler(async ({ data,context }) => {

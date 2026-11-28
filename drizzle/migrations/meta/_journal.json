@@ -1072,6 +1072,13 @@
       "when": 1795865266250,
       "tag": "0152_daily_top_player_details",
       "breakpoints": true
+    },
+    {
+      "idx": 153,
+      "version": "7",
+      "when": 1795884033459,
+      "tag": "0153_arena_vip_spectating_and_direct_assistance",
+      "breakpoints": true
     }
   ]
 }

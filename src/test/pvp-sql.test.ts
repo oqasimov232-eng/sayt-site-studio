@@ -24,10 +24,29 @@ describe("PvP SQL in isolated PostgreSQL", () => {
       CREATE FUNCTION moderate_chat_insert() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$;`);
     await db.exec(readFileSync("drizzle/migrations/0070_pvp_room_private_chat.sql","utf8"));
     await db.exec(readFileSync("drizzle/migrations/0071_pvp_single_fighter_go_handover.sql","utf8"));
+    await db.exec(`ALTER TABLE mob_battles ADD COLUMN player_hp integer, ADD COLUMN player_max integer;
+      ALTER TABLE pvp_battles ADD COLUMN is_duel boolean DEFAULT false, ADD COLUMN is_group boolean DEFAULT false;
+      ALTER TABLE pvp_members ADD COLUMN dead_hp integer;
+      CREATE TABLE vip_castle_runs(id uuid PRIMARY KEY,user_id uuid,level integer,started_at timestamptz,finishes_at timestamptz,claimed_at timestamptz);
+      CREATE TABLE dragon_groups(id uuid PRIMARY KEY);
+      CREATE TABLE dragon_chat(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),group_id uuid,user_id uuid,body text,created_at timestamptz DEFAULT now());
+      CREATE OR REPLACE FUNCTION assert_game_access() RETURNS void LANGUAGE plpgsql AS $$ BEGIN END $$;
+      CREATE FUNCTION dragon_read(_group uuid DEFAULT NULL) RETURNS jsonb LANGUAGE plpgsql AS $$ BEGIN RETURN coalesce((SELECT jsonb_agg(to_jsonb(c)) FROM (SELECT c.id,c.body,c.created_at FROM dragon_chat c WHERE c.group_id=_group ORDER BY c.created_at DESC LIMIT 50)c),'[]'::jsonb); END $$;
+      CREATE FUNCTION dragon_action(_action text,_group uuid DEFAULT NULL,_name text DEFAULT '',_direction integer DEFAULT NULL,_version integer DEFAULT NULL,_body text DEFAULT '',_target uuid DEFAULT NULL,_box integer DEFAULT NULL) RETURNS jsonb LANGUAGE plpgsql AS $$
+      DECLARE uid uuid:=auth.uid(); chat_id uuid; g dragon_groups;
+      BEGIN
+       IF _action='chat' THEN
+        SELECT * INTO g FROM dragon_groups WHERE id=_group;
+        INSERT INTO dragon_chat(group_id,user_id,body) VALUES(g.id,uid,btrim(_body)) RETURNING id INTO chat_id;
+        RETURN jsonb_build_object('message',CASE WHEN chat_id IS NULL THEN 'Mesaj göndərilmədi: çat qaydası pozuldu.' ELSE 'Mesaj göndərildi.' END);
+       END IF;
+       RETURN '{}'::jsonb;
+      END $$;`);
+    await db.exec(readFileSync("drizzle/migrations/0153_arena_vip_spectating_and_direct_assistance.sql","utf8"));
   },30000);
   afterAll(async()=>db.close());
   beforeEach(async()=>{
-    await db.exec(`TRUNCATE pvp_chat_messages,pvp_invitations,pvp_members,pvp_battles,system_messages,profiles,player_presence,mob_battles,dragon_members,zombie_members CASCADE;
+    await db.exec(`TRUNCATE pvp_chat_messages,pvp_invitations,pvp_members,pvp_battles,system_messages,profiles,player_presence,mob_battles,dragon_members,zombie_members,vip_castle_runs,dragon_chat,dragon_groups CASCADE;
       INSERT INTO profiles(id,login,side,level) VALUES ('${a}','A','insan',5),('${b}','B','vampir',5),('${c}','C','insan',6);
       INSERT INTO player_presence VALUES('${c}',now());`);
     await asUser(a);
@@ -191,5 +210,41 @@ describe("PvP SQL in isolated PostgreSQL", () => {
     const r=await db.query<{hp:number;fighting:boolean}>(`select hp,fighting from pvp_members where battle_id='${id}' and user_id='${c}'`);
     expect(r.rows[0]).toEqual({hp:50,fighting:true});
     const bt=await db.query<{status:string}>(`select status from pvp_battles where id='${id}'`); expect(bt.rows[0]?.status).toBe("active");
+  });
+  it("lets spectators read rounds and hits without exposing either tactical selection",async()=>{
+    const id=await action("start",`,_target=>'${b}'`);
+    await action("hit",`,_battle=>'${id}',_attack=>0,_defend=>2,_round=>1`); await asUser(c);
+    const r=await db.query<{data:{battle:{round:number};members:{login:string;attack?:number;defend?:number}[]}}>(`select pvp_watch_read('${id}') data`);
+    expect(r.rows[0]?.data.battle.round).toBe(1);
+    expect(r.rows[0]?.data.members.map(m=>m.login)).toEqual(["A","B"]);
+    expect(r.rows[0]?.data.members.some(m=>Object.hasOwn(m,"attack")||Object.hasOwn(m,"defend"))).toBe(false);
+  });
+  it("joins a helper directly to the selected original player's team as a waiting fighter",async()=>{
+    const id=await action("start",`,_target=>'${b}'`); await asUser(c);
+    const r=await db.query<{data:{battle:string}}>(`select pvp_assist_join('${id}','${a}') data`);
+    expect(r.rows[0]?.data.battle).toBe(id);
+    const member=await db.query<{team:number;fighting:boolean}>(`select team,fighting from pvp_members where battle_id='${id}' and user_id='${c}'`);
+    expect(member.rows[0]).toEqual({team:0,fighting:false});
+  });
+  it("rejects direct assistance after the battle has finished",async()=>{
+    const id=await action("start",`,_target=>'${b}'`); await db.query(`select pvp_finish('${id}',0)`); await asUser(c);
+    await expect(db.query(`select pvp_assist_join('${id}','${a}')`)).rejects.toThrow(/artıq bitib/);
+  });
+  it("shows an active VIP expedition against a same-level mob without fabricated health",async()=>{
+    await db.exec(`INSERT INTO game_mobs VALUES('20000000-0000-4000-8000-000000000002','VIP mob',6);
+      INSERT INTO vip_castle_runs VALUES('30000000-0000-4000-8000-000000000001','${c}',6,now()-interval '1 minute',now()+interval '1 hour',NULL);`);
+    await asUser(c); const r=await db.query<{data:{vip:boolean;player_hp:number|null;mob:{level:number}}[]}>("select arena_read() data");
+    expect(r.rows[0]?.data).toHaveLength(1);
+    expect(r.rows[0]?.data[0]).toMatchObject({vip:true,player_hp:null,mob:{level:6}});
+  });
+  it("keeps only the newest five Dragon messages and returns those five",async()=>{
+    const group="40000000-0000-4000-8000-000000000001";
+    await db.exec(`INSERT INTO dragon_groups VALUES('${group}')`);
+    for(let n=1;n<=6;n++) await db.query(`select dragon_action('chat','${group}',_body=>$1)`,[String(n)]);
+    const count=await db.query<{count:number}>("select count(*)::int count from dragon_chat"); expect(count.rows[0]?.count).toBe(5);
+    const read=await db.query<{data:{body:string}[]}>(`select dragon_read('${group}') data`);
+    expect(read.rows[0]?.data).toHaveLength(5);
+    expect(read.rows[0]?.data.some(m=>m.body==="6")).toBe(true);
+    expect(read.rows[0]?.data.some(m=>m.body==="1")).toBe(false);
   });
 });
