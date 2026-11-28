@@ -18,7 +18,7 @@ function Leader({ title, l, value, reward }: { title: string; l: DailyLeader; va
 }
 export const Route = createFileRoute("/_authenticated/quests")({
   staticData: { sitemap: false },
-  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(questsQuery(context.user.id)), context.queryClient.ensureQueryData(leadersQuery)]),
+  loader: ({ context }) => Promise.all([context.queryClient.fetchQuery(questsQuery(context.user.id)), context.queryClient.fetchQuery(leadersQuery)]),
   head: () => gameHead("Günün Tapşırıqları", "CLAN.AZ günün tapşırıqları: mob öldür, Castle of Light kordinatlarını keç, qızıl və təcrübə qazan."),
   component: Quests,
 });

@@ -41,7 +41,7 @@ function Game() {
   const t = useT();
   const groups: string[][][] = [
     [["online", `${t("Hal-hazırda Online")} (${online.length})`, "/online"], ["arena", `${t("Arena")} (${arena.length})`, "/arena"], ["group", t("Qrup Döyüşləri"), "/groups"], ["group", t("Klan Döyüşləri")], ["chat", t("Çat Söhbət"), "/chat"], ["forum", t("Forum Müzakire"), "/forum"]],
-    [["task", `${t("Günün Tapşırıqları")} (4)`, "/quests"], ["castle", t("Qorxulu Qalalar"), "/castles"], ["mob", t("Vəhşi Moblar"), "/mobs"]],
+    [["task", `${t("Günün Tapşırıqları")} (6)`, "/quests"], ["castle", t("Qorxulu Qalalar"), "/castles"], ["mob", t("Vəhşi Moblar"), "/mobs"]],
     [["transparentDiamond", t("Brilliant Hesabını artır"), "/brilliant"], ["warrior", `${t("Menim Döyüşçüm")} [${p.level}]`, "/warrior"], ["bag", `${t("Eşya Çantası")} (${bagCount}/${bagCapacity})`, "/bag"], ["forge", t("Demirçixana"), "/blacksmith"], ["bonus", freeBonus(p as never) > 0 ? `${t("Güc Bonusları")} (+${freeBonus(p as never)})` : t("Güc Bonusları"), "/bonus"], ["settings", t("Şexsi Ayarlar"), "/settings"]],
     [["city", t("Menim Şeherim")], ["vip", t("Vip istifadəçi ol"), "/vip"], ["shop", t("Merkezi Dükan"), "/shop"], ["auction", `${t("Auksion")} (${lots})`, "/auction"], ["bank", t("Bank Xidmetleri"), "/bank"], ["lottery", `Qızıl Lotereyası${lotteryFund === undefined ? "" : ` [${lotteryFund.toLocaleString("az-AZ")} Q]`}`, "/lottery"]],
     [["clan", `${t("Klanlar")} (${clans.length})`, "/clans"], ["ranking", t("Top Reyting"), "/ranking"], ["admin", t("İdare heyeti"), "/staff"], ["rules", t("Melumat ve Qaydalar"), "/help"], ...(isAdmin ? [["settings", t("Admin panel"), "/admin"]] : [])],
