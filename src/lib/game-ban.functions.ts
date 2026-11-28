@@ -51,9 +51,18 @@ export const adminBanAndRelease = createServerFn({ method: "POST" }).middleware(
     throw new Error("Qadağa tətbiq edildi, amma ləqəb silinmədi. Yenidən cəhd edin.");
   });
 
+function assertMobileRegistration() {
+  const h = getRequest().headers;
+  const ua = h.get("user-agent") ?? "";
+  const platform = (h.get("sec-ch-ua-platform") ?? "").replace(/"/g, "");
+  const desktop = !/Android|iPhone|iPad|iPod|Mobile/i.test(ua) || /^(Windows|macOS|Linux|Chrome OS)$/i.test(platform) || h.get("sec-ch-ua-mobile") === "?0";
+  if (desktop) throw new Error("Qeydiyyat yalnız mobil telefonlar vasitəsilə mümkündür.");
+}
+
 export const issueRegistrationCode = createServerFn({ method: "POST" })
   .inputValidator(accessInput).handler(async ({ data }) => {
     setResponseHeader("Cache-Control", "no-store");
+    assertMobileRegistration();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: result, error } = await supabaseAdmin.rpc("registration_code_issue", {
       _ip: trustedClientIp(getRequest().headers),
@@ -67,6 +76,7 @@ export const issueRegistrationCode = createServerFn({ method: "POST" })
 export const reserveRegistration = createServerFn({ method: "POST" })
   .inputValidator(registrationCodeInput).handler(async ({ data }) => {
     setResponseHeader("Cache-Control", "no-store");
+    assertMobileRegistration();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: result, error } = await supabaseAdmin.rpc("registration_code_reserve", {
       _ip: trustedClientIp(getRequest().headers),
