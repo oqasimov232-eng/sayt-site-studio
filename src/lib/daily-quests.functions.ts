@@ -6,7 +6,7 @@ export const readDailyQuests = createServerFn({ method: "POST" }).middleware([re
   if (error) throw new Error("Tapşırıqlar açılmadı.");
   return data as unknown as DailyQuestState;
 });
-export type DailyLeader = { user_id: string; login: string; value: number } | null;
+export type DailyLeader = { user_id: string; login: string; level?: number; side?: string; vip_until?: string | null; value: number } | null;
 export const readDailyLeaders = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { data, error } = await context.supabase.rpc("daily_top_read");
   if (error) throw new Error(error.message);

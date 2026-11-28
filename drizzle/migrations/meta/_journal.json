@@ -1065,6 +1065,13 @@
       "when": 1795864652603,
       "tag": "0151_daily_top_rewards",
       "breakpoints": true
+    },
+    {
+      "idx": 152,
+      "version": "7",
+      "when": 1795865266250,
+      "tag": "0152_daily_top_player_details",
+      "breakpoints": true
     }
   ]
 }
