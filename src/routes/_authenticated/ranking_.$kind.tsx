@@ -7,6 +7,10 @@ import { WapTitle } from "@/components/wap";
 import { gameHead, profileQuery } from "@/lib/game-data";
 import { gameAssets } from "@/lib/game-assets";
 import { leaderboardQuery } from "@/lib/ranking-data";
+import top1 from "@/assets/top-place-1.gif.asset.json";
+import top2 from "@/assets/top-place-2.gif.asset.json";
+import top3 from "@/assets/top-place-3.gif.asset.json";
+const topIcons = [top1.url, top2.url, top3.url];
 import { rankingKinds, rankings, rankingValue } from "@/lib/ranking-rules";
 
 export const Route = createFileRoute("/_authenticated/ranking_/$kind")({
@@ -32,7 +36,7 @@ function Leaderboard() {
       {kind === "active" && <div className="ranking-active-heading"><WapTitle>Top 20</WapTitle></div>}
       <div className={`ranking-list${kind === "active" ? " ranking-active-list" : ""}`}>
         {rows.map((p, index) => <div key={p.id} className="ranking-player">
-          {kind !== "active" && <span>{index + 1}) </span>}
+          {(kind === "active" || kind === "mobs") && index < 3 ? <img src={topIcons[index]} alt={`${index + 1}`} width={31} height={26} className="ranking-top-icon" /> : <span>{index + 1}) </span>}
           <Link to="/warrior" search={{ id: p.id }} className={p.side === "vampir" ? "game-vampire-name" : "game-player-name"}><PlayerName player={p} /></Link>
           {kind !== "wins" && <span> ({rankingValue(kind, p.value)})</span>}
         </div>)}
