@@ -1,4 +1,5 @@
 # Tasks
+- [x] Fix stale chat pagination after clearing: exact counts, empty-page guard and immediate general-chat cache/page reset; four focused tests pass, publication requested. Signed-in checks prohibited by user.
 - [x] Keep only the latest five Dragon chat messages, deleting older group messages; live cleanup and isolated six-message test verified.
 - [x] Show active VIP Castle expeditions in Arena with a same-level mob and no invented HP; isolated arena test verified.
 - [x] Add authenticated PvP spectator links/pages with fighters, rounds and hit history, without tactical choices or participant chat; isolated read test verified.
