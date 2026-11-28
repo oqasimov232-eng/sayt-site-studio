@@ -14,7 +14,7 @@ const questsQuery = (id: string) => queryOptions({ queryKey: ["daily-quests", id
 const leadersQuery = queryOptions({ queryKey: ["daily-leaders"], queryFn: () => readDailyLeaders(), staleTime: 0, refetchInterval: 30000 });
 const fmt = (s: number) => `${Math.floor(s / 3600)} saat ${Math.floor((s % 3600) / 60)} dəq`;
 function Leader({ title, l, value, reward }: { title: string; l: DailyLeader; value: (v: number) => string; reward: React.ReactNode }) {
-  return <div className="daily-quest"><div className="wap-divider" /><div><b>{title}:</b> {l ? <><img src="/img/top1.gif" alt="1" style={{ verticalAlign: "middle" }} /> <Link className={l.side === "vampir" ? "game-vampire-name" : "game-player-name"} to="/warrior" search={{ id: l.user_id }}><PlayerName player={{ id: l.user_id, login: l.login, level: l.level ?? 1, side: l.side ?? "insan", vip_until: l.vip_until ?? null }} /></Link> — {value(l.value)}</> : "hələ yoxdur"}</div><div><b>Hədiyyə:</b> {reward}</div></div>;
+  return <div className="daily-quest"><div className="wap-divider" /><div><b>{title}:</b></div>{l ? <div className="daily-leader-row"><img src="/img/top1.gif" alt="1" width={31} height={26} /><Link className={l.side === "vampir" ? "game-vampire-name" : "game-player-name"} to="/warrior" search={{ id: l.user_id }}><PlayerName player={{ id: l.user_id, login: l.login, level: l.level ?? 1, side: l.side ?? "insan", vip_until: l.vip_until ?? null }} /></Link><span>— {value(l.value)}</span></div> : <div>hələ yoxdur</div>}<div><b>Hədiyyə:</b> <span className="daily-leader-reward">({reward})</span></div></div>;
 }
 export const Route = createFileRoute("/_authenticated/quests")({
   staticData: { sitemap: false },
@@ -28,8 +28,8 @@ function Quests() {
   const { data: top } = useSuspenseQuery(leadersQuery);
   const names = Object.fromEntries(dailyQuests.map(q => [q.key, q]));
   return <GameShell userId={user.id}><h1 className="wap-title">Günün Tapşırıqları</h1>
-    <Leader title="Günün ən aktiv oyunçusu" l={top.active} value={fmt} reward={<><img src={rubyIcon.url} alt="" width={14} height={14} style={{ verticalAlign: "middle" }} /> 25 Brilliant hədiyyə</>} />
-    <Leader title="Günün ən çox mob öldürəni" l={top.mobs} value={v => `${v} mob`} reward={<><img src={statIcons.tec} alt="" width={14} height={14} style={{ verticalAlign: "middle" }} /> 2000 Təcrübə hədiyyə</>} />
+    <Leader title="Günün ən aktiv oyunçusu" l={top.active} value={fmt} reward={<><img src={rubyIcon.url} alt="" width={14} height={14} /> 25 Brilliant hədiyyə</>} />
+    <Leader title="Günün ən çox mob öldürəni" l={top.mobs} value={v => `${v} mob`} reward={<><img src={statIcons.tec} alt="" width={14} height={14} /> 2000 Təcrübə hədiyyə</>} />
     {dailyQuests.map(q => {
       const value = q.kind === "mobs" ? data.kills : data.distance;
       const pct = questPercent(value, q.target);

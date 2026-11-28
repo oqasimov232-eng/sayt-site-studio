@@ -890,3 +890,7 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .battle-potions { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin: 4px 0; }
 .battle-potion { position: relative; padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; }
 .battle-potion span { position: absolute; right: 1px; bottom: 1px; font-size: 10px; line-height: 1; background: #fcf6d4; padding: 1px 2px; }
+.daily-leader-row { display:flex; align-items:center; gap:4px; white-space:nowrap; font-weight:bold; }
+.daily-leader-row a { text-decoration:none; }
+.daily-leader-reward { display:inline-flex; align-items:center; gap:3px; white-space:nowrap; }
+.daily-leader-reward img { display:inline-block; }
