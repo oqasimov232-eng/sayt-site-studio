@@ -4,7 +4,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { enhancedStat } from "./consumable-rules";
 
 export type GameItem = Database["public"]["Tables"]["game_items"]["Row"];
-export type OwnedItem = { id: string; equipped: boolean; bound_to?: string | null; price_paid: number; created_at?: string; bagged_at?: string | null; rarity: string; stats: Record<string, number> | null; enhancement_pct?: number; enhancement_count?: number; item: GameItem };
+export type OwnedItem = { id: string; equipped: boolean; bound_to?: string | null; price_paid: number; sell_percent?: number; created_at?: string; bagged_at?: string | null; rarity: string; stats: Record<string, number> | null; enhancement_pct?: number; enhancement_count?: number; item: GameItem };
 export function ownedStat(o: OwnedItem, key: (typeof statKeys)[number]) { const base = o.stats?.[key] ?? o.item[key] ?? 0; return ["damage_min", "damage_max", "hp", "defense"].includes(key) ? enhancedStat(base, o.enhancement_pct ?? 0) : base; }
 export const enhancementLabel = (pct?: number) => pct ? ` (+${pct}%)` : "";
 export const rarityText = (r?: string) => (r === "green" ? "rarity-text-green" : r === "blue" ? "rarity-text-blue" : "");
@@ -29,7 +29,7 @@ export const hasBodyLayer = (s: string) => slotInfo(s).z > 0;
 export function shopLevels(level: number) {
   return [level - 1, level, level + 1].filter((l) => l >= 1);
 }
-export const sellPrice = (paid: number) => Math.floor(paid / 2);
+export const sellPrice = (paid: number, percent = 50) => Math.floor(paid * percent / 100);
 export const bagCapacity = 24;
 
 export const statKeys = ["damage_min", "damage_max", "hp", "defense", "crit", "anti_crit", "dodge", "anti_dodge"] as const;
@@ -83,7 +83,7 @@ export const ownedItemsQuery = (userId: string) => queryOptions({
   queryKey: ["owned", userId],
   queryFn: async () => {
     await supabase.rpc("auction_settle_expired");
-    const { data, error } = await supabase.from("player_items").select("id,created_at,bagged_at,equipped,bound_to,price_paid,rarity,stats,enhancement_pct,enhancement_count,item:game_items(*)").eq("user_id", userId).eq("on_auction", false).order("bagged_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false });
+    const { data, error } = await supabase.from("player_items").select("id,created_at,bagged_at,equipped,bound_to,price_paid,sell_percent,rarity,stats,enhancement_pct,enhancement_count,item:game_items(*)").eq("user_id", userId).eq("on_auction", false).order("bagged_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false });
     if (error) throw error;
     return (data ?? []).filter((r) => r.item) as unknown as OwnedItem[];
   },

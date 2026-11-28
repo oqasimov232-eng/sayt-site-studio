@@ -2203,6 +2203,7 @@ export type Database = {
           on_auction: boolean
           price_paid: number
           rarity: string
+          sell_percent: number
           stats: Json | null
           user_id: string
           vip_castle_run_id: string | null
@@ -2221,6 +2222,7 @@ export type Database = {
           on_auction?: boolean
           price_paid?: number
           rarity?: string
+          sell_percent: number
           stats?: Json | null
           user_id: string
           vip_castle_run_id?: string | null
@@ -2239,6 +2241,7 @@ export type Database = {
           on_auction?: boolean
           price_paid?: number
           rarity?: string
+          sell_percent?: number
           stats?: Json | null
           user_id?: string
           vip_castle_run_id?: string | null

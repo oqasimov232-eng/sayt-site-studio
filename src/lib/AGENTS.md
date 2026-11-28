@@ -14,3 +14,4 @@
 - Scope special icon-background filters by catalog-source identity, not shared rarity; this preserves other levels and avoids additional catalog reads.
 
 - Heal potions use potion_stat=heal and use_battle_potion only, reusing bag/auction paths; shared matchesPotionShop/timedPotionStats keep them out of timed categories.
+- Item sale rates are assigned once by database trigger and preserved through ownership changes; bag quotes and caller-locked sale SQL use the same saved percentage to prevent rerolls and mismatched credits.

@@ -57,8 +57,8 @@ function Bag() {
     {footer}
   </GameShell>;
   if (sell) return <GameShell userId={user.id}>
-    <div className="game-inset">"{sell.item.name}" eşyasını <b>{sellPrice(sell.price_paid)} qızıla</b> satmaq istəyirsiz?</div>
-    <div className="game-confirm"><Button className="wap-btn" disabled={busy === sell.id} onClick={async () => { const s = sell; await act("sell_item", s.id, `Eşya ${sellPrice(s.price_paid)} qızıla satıldı.`); setSell(null); }}>Bəli, sat</Button>
+    <div className="game-inset">"{sell.item.name}" eşyasını <b>{sellPrice(sell.price_paid, sell.sell_percent)} qızıla</b> satmaq istəyirsiz?</div>
+    <div className="game-confirm"><Button className="wap-btn" disabled={busy === sell.id} onClick={async () => { const s = sell; await act("sell_item", s.id, `Eşya ${sellPrice(s.price_paid, s.sell_percent)} qızıla satıldı.`); setSell(null); }}>Bəli, sat</Button>
     <Button className="wap-btn" onClick={() => setSell(null)}>Xeyr</Button></div>
     {footer}
   </GameShell>;

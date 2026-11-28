@@ -1,4 +1,6 @@
 # Tasks
+- [x] Keep shared item links working after verified accepted gifts and sold auctions without exposing guessed private bag items; SQL tests pass. Signed-in verification prohibited by user.
+- [x] Persist per-item random rarity sale rates and match bag confirmation to credited gold; 38 tests pass, live ranges verified, build OK; publication requested. Signed-in UI verification prohibited by user.
 - [x] Show mob number confirmation immediately after a confirmed win independently of stale profile data; ten focused checks pass, build OK, server enforcement and no polling retained. Signed-in verification prohibited by user; publication requested.
 - [x] Remove Big Castle water tiles and enforce per-obstacle 60-second repeat-search waits with a static reference view; eight focused tests pass and live SQL verified. Signed-in checks prohibited by user.
 - [x] Replace Light Castle result return with screenshot-cropped forward/back arrows and confirmed one-click movement to the next encounter; eight movement/boundary tests pass, build OK. Big Castle 2D map retained; signed-in appearance and real battle verification prohibited by user.

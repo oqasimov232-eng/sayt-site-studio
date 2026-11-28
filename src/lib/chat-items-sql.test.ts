@@ -20,7 +20,7 @@ beforeAll(async () => {
     CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT nullif(current_setting('test.uid',true),'')::uuid $$;
     CREATE FUNCTION public.assert_game_access() RETURNS void LANGUAGE sql AS $$ SELECT $$;
     CREATE FUNCTION public.enhanced_stat(integer,integer) RETURNS integer LANGUAGE sql AS $$ SELECT floor($1*(1+$2/100.0))::integer $$;
-    CREATE TABLE profiles(id uuid,login text);
+    CREATE TABLE profiles(id uuid,login text,gold integer DEFAULT 0);
     CREATE TABLE chat_messages(id uuid,user_id uuid,body text);
     CREATE TABLE player_mail(id uuid,sender_id uuid,recipient_id uuid,body text);
     CREATE TABLE clan_chat_messages(id uuid,user_id uuid,body text,clan_id uuid);
@@ -29,7 +29,7 @@ beforeAll(async () => {
     CREATE TABLE player_items(item_no bigint,user_id uuid,item_id uuid,rarity text,stats jsonb,enhancement_pct int DEFAULT 0,finder_id uuid,price_paid int DEFAULT 0,enhancement_count int DEFAULT 0);
     CREATE TABLE game_consumables(id uuid,kind text,name text,icon_url text,description text,boost_pct int,success_pct int,price_brilliant int);
     CREATE TABLE player_consumables(item_no bigint,user_id uuid,consumable_id uuid);
-    INSERT INTO profiles VALUES('${owner}','Sahib'),('${viewer}','Oxucu');
+    INSERT INTO profiles(id,login) VALUES('${owner}','Sahib'),('${viewer}','Oxucu');
     INSERT INTO game_items(id,name,level,icon_url) VALUES('${owner}','Qılınc',2,'');
     INSERT INTO player_items(item_no,user_id,item_id,rarity,stats,enhancement_pct,finder_id,price_paid) VALUES(123,'${owner}','${owner}','green','{"crit":24,"pct":{"crit":20}}',10,'${owner}',500),(124,'${owner}','${owner}','blue',NULL,0,NULL,0);
     INSERT INTO game_consumables VALUES('${owner}','stone','Almaz','','Daş',5,80,10),('${viewer}','potion','Məcun','','Məcun',10,0,20);
@@ -46,6 +46,13 @@ beforeAll(async () => {
   await db.exec("ALTER TABLE player_items ADD COLUMN bound_to uuid");
   await db.exec(readFileSync("drizzle/migrations/0143_chat_item_owner_only_when_bound.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0144_chat_item_finder_above_owner.sql", "utf8"));
+  await db.exec(`ALTER TABLE player_items ADD COLUMN id uuid DEFAULT gen_random_uuid();
+    ALTER TABLE player_items ADD COLUMN equipped boolean DEFAULT false;
+    ALTER TABLE player_items ADD COLUMN on_auction boolean DEFAULT false;
+    ALTER TABLE player_consumables ADD COLUMN id uuid DEFAULT gen_random_uuid();
+    CREATE TABLE item_transfers(kind text,owned_id uuid,owned_ids uuid[] DEFAULT '{}',sender_id uuid,status text);
+    CREATE TABLE auction_lots(kind text,owned_id uuid,seller_id uuid,status text);`);
+  await db.exec(readFileSync("drizzle/migrations/0148_persistent_rarity_sale_rates_and_shared_transfer_links.sql", "utf8"));
   await db.query("select set_config('test.uid',$1,false)", [viewer]);
 });
 afterAll(async () => { await db.close(); });
@@ -126,9 +133,50 @@ describe("owner-shared chat item SQL", () => {
     await db.exec("UPDATE player_items SET enhancement_pct=20 WHERE item_no=123");
     expect((await read(general, 123))[0]?.detail?.lines.find(l => l.label === "Can")?.value).toBe("+60");
   });
-  it("does not disclose the previous owner's private item after transfer", async () => {
+  it("does not expose an item after an unverified ownership change", async () => {
     await db.exec(`UPDATE player_items SET user_id='${viewer}' WHERE item_no=123`);
     expect((await read(general)).some(r => r.no === "123")).toBe(false);
+    await db.exec(`UPDATE player_items SET user_id='${owner}' WHERE item_no=123`);
+  });
+  it("keeps a shared item readable after an accepted gift and preserves unbound ownership", async () => {
+    await db.exec(`INSERT INTO item_transfers(kind,owned_id,sender_id,status) SELECT 'item',id,'${owner}','accepted' FROM player_items WHERE item_no=123;
+      UPDATE player_items SET user_id='${viewer}' WHERE item_no=123;`);
+    expect((await read(general,123))[0]?.rarity).toBe("green");
+    expect((await read(general,123))[0]?.detail?.lines.find(l => l.label === "Məxsusdur")?.value).toBe("");
+  });
+  it("keeps private-mail item links readable after a sold auction", async () => {
+    await db.exec(`INSERT INTO auction_lots SELECT 'item',id,'${owner}','sold' FROM player_items WHERE item_no=124;
+      UPDATE player_items SET user_id='${viewer}' WHERE item_no=124;`);
+    expect((await read(mail,124))[0]?.no).toBe("124");
+  });
+  it("keeps shared consumable links readable after accepted transfers", async () => {
+    await db.exec(`INSERT INTO item_transfers(kind,owned_ids,sender_id,status) SELECT 'potion',array[id],'${owner}','accepted' FROM player_consumables WHERE item_no=1100001;
+      UPDATE player_consumables SET user_id='${viewer}' WHERE item_no=1100001;`);
+    expect((await read(mail,1100001))[0]?.kind).toBe("potion");
+  });
+  it("assigns normal items exactly 50 percent even when another rate is supplied", async () => {
+    await db.exec(`INSERT INTO player_items(item_no,user_id,item_id,rarity,sell_percent,price_paid) VALUES(200,'${viewer}','${owner}','normal',99,1000)`);
+    expect((await db.query<{ rate: number }>("SELECT sell_percent rate FROM player_items WHERE item_no=200")).rows[0]?.rate).toBe(50);
+  });
+  it.each([['blue',55,65],['green',65,75]] as const)("assigns %s items once within the required range", async (rarity,min,max) => {
+    await db.query("INSERT INTO player_items(item_no,user_id,item_id,rarity,price_paid) SELECT n,$1,$2,$3,1000 FROM generate_series($4::int,$4::int+99) n", [viewer,owner,rarity,min*100]);
+    const rows = (await db.query<{ rate:number }>("SELECT sell_percent rate FROM player_items WHERE rarity=$1",[rarity])).rows;
+    expect(rows.length).toBeGreaterThanOrEqual(100);
+    expect(rows.every(r => r.rate>=min && r.rate<=max)).toBe(true);
+    const before = rows.map(r => r.rate);
+    await db.query("UPDATE player_items SET sell_percent=99 WHERE rarity=$1",[rarity]);
+    expect((await db.query<{ rate:number }>("SELECT sell_percent rate FROM player_items WHERE rarity=$1",[rarity])).rows.map(r => r.rate)).toEqual(before);
+  });
+  it("credits exactly the saved sale quote and prevents selling twice", async () => {
+    await db.exec(`INSERT INTO player_items(item_no,user_id,item_id,rarity,price_paid) VALUES(201,'${viewer}','${owner}','green',1001)`);
+    const item = (await db.query<{ id:string; rate:number }>("SELECT id,sell_percent rate FROM player_items WHERE item_no=201")).rows[0];
+    if (!item) throw new Error("Missing sale fixture");
+    const balance = async () => (await db.query<{ gold:number }>("SELECT gold FROM profiles WHERE id=$1",[viewer])).rows[0]?.gold ?? 0;
+    const before = await balance();
+    await db.query("SELECT sell_item($1)",[item.id]);
+    expect(await balance()).toBe(before+Math.floor(1001*item.rate/100));
+    await expect(db.query("SELECT sell_item($1)",[item.id])).rejects.toThrow("Eşya satıla bilmədi");
+    expect(await balance()).toBe(before+Math.floor(1001*item.rate/100));
   });
   it("rejects signed-out reads", async () => {
     await db.query("select set_config('test.uid','',false)");

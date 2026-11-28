@@ -1037,6 +1037,13 @@
       "when": 1795836509523,
       "tag": "0147_mob_confirmation_every_50_wins",
       "breakpoints": true
+    },
+    {
+      "idx": 148,
+      "version": "7",
+      "when": 1795858241988,
+      "tag": "0148_persistent_rarity_sale_rates_and_shared_transfer_links",
+      "breakpoints": true
     }
   ]
 }
