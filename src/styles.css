@@ -765,8 +765,8 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .game-row-center{justify-content:center;text-align:center}
 /* Global navigation bar: shows on every page while a link is opening, so slow networks are visible. */
 .nav-progress { position:fixed; top:0; left:0; right:0; height:3px; z-index:1000; pointer-events:none; overflow:hidden; background:transparent; }
-.nav-progress::after { content:""; position:absolute; top:0; bottom:0; left:-40%; width:40%; background:#1a73e8; animation:nav-progress 1s ease-in-out infinite; }
-@keyframes nav-progress { from { left:-40%; } to { left:100%; } }
+.nav-progress::after { content:""; position:absolute; top:0; bottom:0; left:0; width:0; background:#d00; animation:nav-progress 1.5s ease-out forwards; }
+@keyframes nav-progress { from { width:0; } to { width:90%; } }
 
 .group-create { display:flex; flex-direction:column; align-items:flex-start; padding:2px 0 8px; border-bottom:3px solid var(--wap-gold); }
 .group-create label { display:block; width:100%; font-weight:700; font-size:14px; line-height:17px; margin-bottom:14px; }
