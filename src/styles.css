@@ -894,3 +894,5 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .daily-leader-row a { text-decoration:none; }
 .daily-leader-reward { display:inline-flex; align-items:center; gap:3px; white-space:nowrap; }
 .daily-leader-reward img { display:inline-block; }
+.daily-leader-amount { display:inline-flex; align-items:center; gap:2px; white-space:nowrap; }
+.daily-leader-amount img { display:inline-block; background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important; }

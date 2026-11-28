@@ -28,8 +28,8 @@ function Quests() {
   const { data: top } = useSuspenseQuery(leadersQuery);
   const names = Object.fromEntries(dailyQuests.map(q => [q.key, q]));
   return <GameShell userId={user.id}><h1 className="wap-title">Günün Tapşırıqları</h1>
-    <Leader title="Günün ən aktiv oyunçusu" l={top.active} value={fmt} reward={<><img src={rubyIcon.url} alt="" width={14} height={14} /> 25 Brilliant hədiyyə</>} />
-    <Leader title="Günün ən çox mob öldürəni" l={top.mobs} value={v => `${v} mob`} reward={<><img src={statIcons.tec} alt="" width={14} height={14} /> 2000 Təcrübə hədiyyə</>} />
+    <Leader title="Günün ən aktiv oyunçusu" l={top.active} value={fmt} reward={<><span className="daily-leader-amount">25 <img src={rubyIcon.url} alt="" width={14} height={14} /> Brilliant</span> hədiyyə</>} />
+    <Leader title="Günün ən çox mob öldürəni" l={top.mobs} value={v => `${v} mob`} reward={<><span className="daily-leader-amount">2000 <img src={statIcons.tec} alt="" width={14} height={14} /> Təcrübə</span> hədiyyə</>} />
     {dailyQuests.map(q => {
       const value = q.kind === "mobs" ? data.kills : data.distance;
       const pct = questPercent(value, q.target);
