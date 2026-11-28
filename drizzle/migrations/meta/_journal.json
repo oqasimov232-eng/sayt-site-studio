@@ -1044,6 +1044,13 @@
       "when": 1795858241988,
       "tag": "0148_persistent_rarity_sale_rates_and_shared_transfer_links",
       "breakpoints": true
+    },
+    {
+      "idx": 149,
+      "version": "7",
+      "when": 1795860832113,
+      "tag": "0149_item_drop_minimum_tactical_stats",
+      "breakpoints": true
     }
   ]
 }

@@ -16,6 +16,7 @@ beforeAll(async () => {
     CREATE FUNCTION enhanced_stat(base int,pct int) RETURNS int LANGUAGE sql AS $$ SELECT base+floor(base*pct/100.0)::int $$;
   `);
   await db.exec(readFileSync("drizzle/migrations/0132_item_drop_primary_pct_bonus_health.sql", "utf8"));
+  await db.exec(readFileSync("drizzle/migrations/0149_item_drop_minimum_tactical_stats.sql", "utf8"));
   await db.query("INSERT INTO game_items VALUES($1,10,20,100,40,100,100,100,100)", [item]);
   await db.exec("SELECT setseed(0.42)");
   await db.exec(`
@@ -39,14 +40,15 @@ describe("isolated item drop SQL", () => {
     expect(r.rows[0]).toEqual({ blue_hp: 105, green_hp: 110, blue_def: 42, green_def: 44 });
   });
 
-  it("caps shared tactical flats at +50% blue and +90% green", async () => {
-    for (const [table, cap] of [["blue_rolls", 150], ["green_rolls", 190]] as const) {
-      const values = await rolls(table);
-      for (const s of values) {
-        const active = [s["crit"], s["anti_crit"], s["dodge"], s["anti_dodge"]].filter(v => (v ?? 0) > 0);
-        expect(new Set(active).size).toBeLessThanOrEqual(1);
-        for (const v of active) { expect(v).toBeGreaterThanOrEqual(100); expect(v).toBeLessThanOrEqual(cap); }
-      }
+  it.each([
+    { table: "blue_rolls" as const, rarity: "Göy", min: 120, cap: 150 },
+    { table: "green_rolls" as const, rarity: "Yaşıl", min: 150, cap: 190 },
+  ])("$rarity açılan taktiki parametrləri bazanın üstünə minimum və maksimum həddə uyğun verir", async ({ table, min, cap }) => {
+    const values = await rolls(table);
+    for (const s of values) {
+      const active = [s["crit"], s["anti_crit"], s["dodge"], s["anti_dodge"]].filter(v => (v ?? 0) > 0);
+      expect(new Set(active).size).toBeLessThanOrEqual(1);
+      for (const v of active) { expect(v).toBeGreaterThanOrEqual(min); expect(v).toBeLessThanOrEqual(cap); }
     }
   });
 
