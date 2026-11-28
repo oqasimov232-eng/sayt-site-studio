@@ -21,6 +21,7 @@ import { DragonInvitations } from "./dragon-invitations";
 import { activityKey } from "@/lib/player-activity";
 import { dragonBackgroundInterval } from "@/lib/dragon-refresh";
 import { GameRouteWarmup } from "./game-route-warmup";
+import { MobConfirmation } from "./mob-confirmation";
 
 export function GameShell({ userId, children, locked = false, bare = false, dragonReturn = null }: { dragonReturn?: string | null; userId: string; children: ReactNode; locked?: boolean; bare?: boolean }) {
   const { data: p } = useSuspenseQuery(profileQuery(userId));
@@ -49,6 +50,7 @@ export function GameShell({ userId, children, locked = false, bare = false, drag
      <div className="game-currency"><span><img src={gameAssets.coin} alt="Qızıl" /> {p.gold}</span> <span><img src={gameAssets.diamond} alt="Brilliant" /> {p.brilliant}</span> {locked ? <span><img src={gameAssets.energy} alt="Enerji" /> {p.energy}</span> : <Link to="/energy" className="game-energy-link" aria-label={`Enerji al (${p.energy})`}><img src={gameAssets.energy} alt="Enerji" /> {p.energy}</Link>}{!locked && unread > 0 && <Link to="/messages" className="game-mail-link" aria-label={`Sistem mesajı (${unread})`}><img src={systemIcon.url} alt="" width={16} height={16} /><span className="game-mail-count">+{unread}</span></Link>}{!locked && mailUnread > 0 && <Link to="/mail" className="game-mail-link" aria-label={`Yeni məktub (${mailUnread})`}><img src={letterIcon.url} alt="" width={16} height={16} /><span className="game-mail-count">+{mailUnread}</span></Link>}</div>
     <div className="game-exp"><span>{levelPercent(p.level, p.exp)}%</span><progress aria-label="Təcrübə" value={levelPercent(p.level, p.exp)} max={100} /></div></>}
     {bare && notices}
+    <MobConfirmation userId={userId} required={p.mob_confirmation_due} />
     {children}
     {dragonReturn && <GameRow><Link to="/castles/dragon/room/$id" params={{ id: dragonReturn }}>Qalaya qayıt</Link></GameRow>}
     {!locked && !bare && !dragonReturn && <footer className="game-footer">

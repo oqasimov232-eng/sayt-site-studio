@@ -857,6 +857,11 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 
 .group-chat input { background: #fff; color: #000; border: 1px solid #999; }
 
+.mob-confirmation { margin: 8px 6px; padding: 8px; border: 1px solid var(--wap-rule); background: var(--background); color: var(--foreground); text-align: center; }
+.mob-confirmation p { margin: 6px 0; }
+.mob-confirmation-choices { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.mob-confirmation-choice { min-width: 48px; height: 36px; padding: 4px; border-radius: 0; color: var(--primary); font: inherit; }
+
 .lottery-cover { display:block; width:100%; max-width:400px; height:auto; aspect-ratio:2; margin:6px auto; object-fit:contain; }
 .lottery-toolbar { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:6px; }
 .lottery-refresh { display:inline-flex; align-items:center; gap:4px; }

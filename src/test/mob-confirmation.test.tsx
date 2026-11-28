@@ -1,0 +1,40 @@
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { MobConfirmation } from "@/components/mob-confirmation";
+
+const calls = vi.hoisted(() => ({ read: vi.fn(), answer: vi.fn() }));
+vi.mock("@/lib/mob-confirmation.functions", () => ({
+  readMobConfirmation: calls.read, answerMobConfirmation: calls.answer,
+}));
+afterEach(() => { cleanup(); vi.clearAllMocks(); });
+
+describe("mob confirmation interaction", () => {
+  it("does not request confirmation during ordinary rounds", () => {
+    const cache = new QueryClient();
+    render(<QueryClientProvider client={cache}><MobConfirmation userId="player" required={false} /></QueryClientProvider>);
+    expect(calls.read).not.toHaveBeenCalled();
+  });
+
+  it("submits the selected number with its challenge and clears on success", async () => {
+    const id = "10000000-0000-4000-8000-000000000001";
+    calls.read.mockResolvedValue({ required: true, id, target: 7, choices: [2,7,9,4], retry_seconds: 0 });
+    calls.answer.mockResolvedValue({ required: false });
+    const cache = new QueryClient({ defaultOptions: { queries: { refetchOnMount: false } } });
+    render(<QueryClientProvider client={cache}><MobConfirmation userId="player" required /></QueryClientProvider>);
+    fireEvent.click(await screen.findByRole("button", { name: "[ 7 ]" }));
+    await waitFor(() => expect(calls.answer).toHaveBeenCalledWith({ data: { id, choice: 7 } }));
+    await waitFor(() => expect(cache.getQueryData(["mob-confirmation", "player"])).toEqual({ required: false }));
+    expect(screen.queryByRole("button", { name: "[ 7 ]" })).toBeNull();
+  });
+
+  it("reads a fresh challenge again for the next 50-win cycle despite cached success", async () => {
+    calls.read.mockResolvedValue({ required: true, id: "second", target: 4, choices: [1,4,5,6], retry_seconds: 0 });
+    const cache = new QueryClient({ defaultOptions: { queries: { refetchOnMount: false } } });
+    cache.setQueryData(["mob-confirmation", "player"], { required: false });
+    const view = render(<QueryClientProvider client={cache}><MobConfirmation userId="player" required={false} /></QueryClientProvider>);
+    view.rerender(<QueryClientProvider client={cache}><MobConfirmation userId="player" required /></QueryClientProvider>);
+    expect(await screen.findByRole("button", { name: "[ 4 ]" })).toBeEnabled();
+    expect(calls.read).toHaveBeenCalledTimes(1);
+  });
+});

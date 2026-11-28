@@ -151,3 +151,4 @@
 - [x] Replace chat item popups with a shared WAP item page and enable owner-shared bracket IDs in private mail; preserve message/ownership checks and return navigation. Sixteen focused tests pass; signed-in UI verification remains prohibited by the user.
 
 - [x] Separate battle healing potions from timed shop filters, remove extra duration row, and replace 20/40/60 icons with uploaded reference crops; 11 rules tests pass and live image hashes match. Healing and timed-effect rules unchanged; signed-in UI verification prohibited by user.
+- [x] Enforce a shared number confirmation after every 50 new mob wins, including castle mobs; 14 focused checks pass for SQL enforcement, wrong/stale answers, repeat cycles and UI submission. Signed-in verification is prohibited by the user; publish at completion.

@@ -1770,6 +1770,41 @@ export type Database = {
           },
         ]
       }
+      mob_confirmation_state: {
+        Row: {
+          challenge_id: string | null
+          choices: Json | null
+          retry_at: string | null
+          target: number | null
+          user_id: string
+          wins: number
+        }
+        Insert: {
+          challenge_id?: string | null
+          choices?: Json | null
+          retry_at?: string | null
+          target?: number | null
+          user_id: string
+          wins?: number
+        }
+        Update: {
+          challenge_id?: string | null
+          choices?: Json | null
+          retry_at?: string | null
+          target?: number | null
+          user_id?: string
+          wins?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mob_confirmation_state_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       moderation_events: {
         Row: {
           body: string
@@ -2482,6 +2517,7 @@ export type Database = {
           level: number
           login: string
           losses: number
+          mob_confirmation_due: boolean
           name: string
           player_number: number
           rank: string
@@ -2518,6 +2554,7 @@ export type Database = {
           level?: number
           login: string
           losses?: number
+          mob_confirmation_due?: boolean
           name?: string
           player_number?: number
           rank?: string
@@ -2554,6 +2591,7 @@ export type Database = {
           level?: number
           login?: string
           losses?: number
+          mob_confirmation_due?: boolean
           name?: string
           player_number?: number
           rank?: string
@@ -3245,6 +3283,10 @@ export type Database = {
         Args: { _accept: boolean; _msg: string }
         Returns: undefined
       }
+      answer_mob_confirmation: {
+        Args: { _challenge: string; _choice: number }
+        Returns: Json
+      }
       apply_level_up: { Args: { _uid: string }; Returns: number }
       are_friends: { Args: { _a: string; _b: string }; Returns: boolean }
       assert_game_access: { Args: never; Returns: undefined }
@@ -3494,6 +3536,7 @@ export type Database = {
       pvp_read: { Args: { _battle?: string }; Returns: Json }
       pvp_resolve: { Args: { _battle: string }; Returns: undefined }
       pvp_target_online: { Args: { _uid: string }; Returns: boolean }
+      read_mob_confirmation: { Args: never; Returns: Json }
       record_player_access: {
         Args: {
           _agent: string
@@ -3538,6 +3581,7 @@ export type Database = {
         }
         Returns: Json
       }
+      rotate_mob_confirmation: { Args: { _user: string }; Returns: undefined }
       sell_consumable: { Args: { _id: string }; Returns: undefined }
       sell_item: { Args: { _id: string }; Returns: undefined }
       send_friend_request: { Args: { _target: string }; Returns: undefined }
