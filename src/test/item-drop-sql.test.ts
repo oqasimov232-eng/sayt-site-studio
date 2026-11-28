@@ -17,6 +17,7 @@ beforeAll(async () => {
   `);
   await db.exec(readFileSync("drizzle/migrations/0132_item_drop_primary_pct_bonus_health.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0149_item_drop_minimum_tactical_stats.sql", "utf8"));
+  await db.exec(readFileSync("drizzle/migrations/0150_item_drop_distinct_rarity_minimums.sql", "utf8"));
   await db.query("INSERT INTO game_items VALUES($1,10,20,100,40,100,100,100,100)", [item]);
   await db.exec("SELECT setseed(0.42)");
   await db.exec(`
@@ -41,10 +42,13 @@ describe("isolated item drop SQL", () => {
   });
 
   it.each([
-    { table: "blue_rolls" as const, rarity: "Göy", min: 120, cap: 150 },
-    { table: "green_rolls" as const, rarity: "Yaşıl", min: 150, cap: 190 },
+    { table: "blue_rolls" as const, rarity: "Göy", min: 110, cap: 150 },
+    { table: "green_rolls" as const, rarity: "Yaşıl", min: 160, cap: 190 },
   ])("$rarity açılan taktiki parametrləri bazanın üstünə minimum və maksimum həddə uyğun verir", async ({ table, min, cap }) => {
     const values = await rolls(table);
+    const opened = values.flatMap(s => [s["crit"], s["anti_crit"], s["dodge"], s["anti_dodge"]]).filter((v): v is number => typeof v === "number" && v > 0);
+    expect(Math.min(...opened)).toBe(min);
+    expect(Math.max(...opened)).toBe(cap);
     for (const s of values) {
       const active = [s["crit"], s["anti_crit"], s["dodge"], s["anti_dodge"]].filter(v => (v ?? 0) > 0);
       expect(new Set(active).size).toBeLessThanOrEqual(1);

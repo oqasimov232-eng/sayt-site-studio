@@ -1,4 +1,5 @@
 # Tasks
+- [x] Set new blue tactical flat additions to +10–50% and green to +60–90%; preserve separate percentage slots, empty stats, bonus HP and existing items.
 - [x] Keep shared item links working after verified accepted gifts and sold auctions without exposing guessed private bag items; SQL tests pass. Signed-in verification prohibited by user.
 - [x] Persist per-item random rarity sale rates and match bag confirmation to credited gold; 38 tests pass, live ranges verified, build OK; publication requested. Signed-in UI verification prohibited by user.
 - [x] Show mob number confirmation immediately after a confirmed win independently of stale profile data; ten focused checks pass, build OK, server enforcement and no polling retained. Signed-in verification prohibited by user; publication requested.

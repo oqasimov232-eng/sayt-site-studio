@@ -1051,6 +1051,13 @@
       "when": 1795860832113,
       "tag": "0149_item_drop_minimum_tactical_stats",
       "breakpoints": true
+    },
+    {
+      "idx": 150,
+      "version": "7",
+      "when": 1795861433205,
+      "tag": "0150_item_drop_distinct_rarity_minimums",
+      "breakpoints": true
     }
   ]
 }
