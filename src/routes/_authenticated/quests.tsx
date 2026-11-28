@@ -14,7 +14,7 @@ const questsQuery = (id: string) => queryOptions({ queryKey: ["daily-quests", id
 const leadersQuery = queryOptions({ queryKey: ["daily-leaders"], queryFn: () => readDailyLeaders(), staleTime: 0, refetchInterval: 30000 });
 const fmt = (s: number) => `${Math.floor(s / 3600)} saat ${Math.floor((s % 3600) / 60)} dəq`;
 function Leader({ title, l, value, reward }: { title: string; l: DailyLeader; value: (v: number) => string; reward: React.ReactNode }) {
-  return <div className="daily-quest"><div className="wap-divider" /><div><b>{title}:</b> {l ? <><img src="/img/top1.gif" alt="1" style={{ verticalAlign: "middle" }} /> <Link className={l.side === "vampir" ? "game-vampire-name" : "game-player-name"} to="/warrior" search={{ id: l.user_id }}><PlayerName player={{ id: l.user_id, login: l.login, level: l.level, side: l.side, vip_until: l.vip_until ?? null }} /></Link> — {value(l.value)}</> : "hələ yoxdur"}</div><div><b>Hədiyyə:</b> {reward} (günün sonunda)</div></div>;
+  return <div className="daily-quest"><div className="wap-divider" /><div><b>{title}:</b> {l ? <><img src="/img/top1.gif" alt="1" style={{ verticalAlign: "middle" }} /> <Link className={l.side === "vampir" ? "game-vampire-name" : "game-player-name"} to="/warrior" search={{ id: l.user_id }}><PlayerName player={{ id: l.user_id, login: l.login, level: l.level ?? 1, side: l.side ?? "insan", vip_until: l.vip_until ?? null }} /></Link> — {value(l.value)}</> : "hələ yoxdur"}</div><div><b>Hədiyyə:</b> {reward} (günün sonunda)</div></div>;
 }
 export const Route = createFileRoute("/_authenticated/quests")({
   staticData: { sitemap: false },
