@@ -36,7 +36,7 @@ function Leaderboard() {
       {kind === "active" && <div className="ranking-active-heading"><WapTitle>Top 20</WapTitle></div>}
       <div className={`ranking-list${kind === "active" ? " ranking-active-list" : ""}`}>
         {rows.map((p, index) => <div key={p.id} className="ranking-player">
-          {(kind === "active" || kind === "mobs") && index < 3 ? <img src={topIcons[index]} alt={`${index + 1}`} width={31} height={26} className="ranking-top-icon" /> : null}<span>{index + 1}) </span>
+          <span>{index + 1}) </span>{(kind === "active" || kind === "mobs") && index < 3 ? <img src={topIcons[index]} alt={`${index + 1}`} width={31} height={26} className="ranking-top-icon" /> : null}
           <Link to="/warrior" search={{ id: p.id }} className={p.side === "vampir" ? "game-vampire-name" : "game-player-name"}><PlayerName player={p} /></Link>
           {kind !== "wins" && <span> ({rankingValue(kind, p.value)})</span>}
         </div>)}
