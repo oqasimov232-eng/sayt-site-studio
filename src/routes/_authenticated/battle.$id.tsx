@@ -12,6 +12,7 @@ import { mobNameClass } from "@/lib/mob-name";
 import { BattleResult } from "@/components/battle-result";
 import { refreshBattle } from "@/lib/battle-refresh";
 import { BattlePotions } from "@/components/battle-potions";
+import { readMobConfirmation } from "@/lib/mob-confirmation.functions";
 
 const battleQuery = (id: string) => queryOptions({
   queryKey: ["battle", id],
@@ -49,6 +50,14 @@ function Battle() {
   const [busy, setBusy] = useState(false); const [msg, setMsg] = useState("");
   const [now, setNow] = useState(Date.now());
   useEffect(() => { if (b?.castle_origin !== "zombie" || b.status !== "active") return; const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer); }, [b?.castle_origin, b?.status]);
+  useEffect(() => {
+    if (b?.status !== "won") return;
+    // Read after the confirmed victory, independently of the older profile snapshot.
+    void cache.fetchQuery({
+      queryKey: ["mob-confirmation", user.id], queryFn: () => readMobConfirmation(),
+      staleTime: 0,
+    }).catch(() => {});
+  }, [b?.id, b?.status, cache, user.id]);
   if (!b) return <GameShell userId={user.id}><p className="game-inset">Döyüş tapılmadı.</p></GameShell>;
   const mob = b.game_mobs as { name: string; level: number } | null;
   const last = ((b.log as Round[]) ?? [])[0];

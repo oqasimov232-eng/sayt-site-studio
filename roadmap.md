@@ -1,4 +1,5 @@
 # Tasks
+- [x] Show mob number confirmation immediately after a confirmed win independently of stale profile data; ten focused checks pass, build OK, server enforcement and no polling retained. Signed-in verification prohibited by user; publication requested.
 - [x] Remove Big Castle water tiles and enforce per-obstacle 60-second repeat-search waits with a static reference view; eight focused tests pass and live SQL verified. Signed-in checks prohibited by user.
 - [x] Replace Light Castle result return with screenshot-cropped forward/back arrows and confirmed one-click movement to the next encounter; eight movement/boundary tests pass, build OK. Big Castle 2D map retained; signed-in appearance and real battle verification prohibited by user.
 - [x] Apply approved item presentation rules: shop/starter finder Force, preserve castle/mob finder, omit zero enhancement/tactical percentages, damage only sword/ring, empty unowned label. Signed-in UI verification prohibited by user.

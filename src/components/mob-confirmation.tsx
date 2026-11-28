@@ -37,7 +37,7 @@ export function MobConfirmation({ userId, required }: { userId: string; required
     } finally { inFlight.current = false; setBusy(false); }
   }
 
-  if (!required || data?.required === false) return null;
+  if ((!required && !data?.required) || data?.required === false) return null;
   return <section className="mob-confirmation" aria-label="Rəqəm təsdiqi">
     <b>Təsdiq</b>
     {data?.required && <>

@@ -37,4 +37,17 @@ describe("mob confirmation interaction", () => {
     expect(await screen.findByRole("button", { name: "[ 4 ]" })).toBeEnabled();
     expect(calls.read).toHaveBeenCalledTimes(1);
   });
+
+  it("shows the confirmed 50th-win challenge immediately even while the profile is stale", async () => {
+    const id = "10000000-0000-4000-8000-000000000050";
+    calls.read.mockResolvedValue({ required: true, id, target: 8, choices: [3,8,1,6], retry_seconds: 0 });
+    calls.answer.mockResolvedValue({ required: false });
+    const cache = new QueryClient({ defaultOptions: { queries: { refetchOnMount: false } } });
+    render(<QueryClientProvider client={cache}><MobConfirmation userId="player" required={false} /></QueryClientProvider>);
+    await cache.fetchQuery({ queryKey: ["mob-confirmation", "player"], queryFn: calls.read });
+    fireEvent.click(await screen.findByRole("button", { name: "[ 8 ]" }));
+    await waitFor(() => expect(calls.answer).toHaveBeenCalledWith({ data: { id, choice: 8 } }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "[ 8 ]" })).toBeNull());
+    cache.clear();
+  });
 });
