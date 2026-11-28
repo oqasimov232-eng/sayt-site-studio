@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -78,7 +79,21 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   const { pathname } = useLocation();
-  const navigating = useRouterState({ select: s => s.status === "pending" || s.isLoading });
+  const pending = useRouterState({ select: s => s.status === "pending" || s.isLoading });
+  const [flash, setFlash] = useState(0);
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.("a[href]");
+      if (!a || a.getAttribute("target") === "_blank") return;
+      setFlash(n => n + 1);
+      clearTimeout(t);
+      t = setTimeout(() => setFlash(0), 450);
+    };
+    document.addEventListener("click", onClick, true);
+    return () => { document.removeEventListener("click", onClick, true); clearTimeout(t); };
+  }, []);
+  const navigating = pending || flash > 0;
   useEffect(() => {
     const transition = sessionTransitions();
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
@@ -103,7 +118,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {navigating && <div className="nav-progress" role="progressbar" aria-label="Səhifə açılır" />}
+      {navigating && <div key={flash} className={pending ? "nav-progress" : "nav-progress nav-progress-quick"} role="progressbar" aria-label="Səhifə açılır" />}
       <PlayerActivityGuard><ZombieAccessGuard><DragonAccessGuard><PvpAccessGuard><GroupAccessGuard><Outlet /></GroupAccessGuard></PvpAccessGuard></DragonAccessGuard></ZombieAccessGuard></PlayerActivityGuard>
       {(pathname === "/" || pathname === "/index") && <div className="wap-shell"><WapSeoText /><WapFooter /></div>}
       <FloodGuard />
