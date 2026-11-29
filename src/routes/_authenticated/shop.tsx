@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate, useRouter } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -19,8 +19,10 @@ export const Route = createFileRoute("/_authenticated/shop")({
   loaderDeps: ({ search }) => ({ level: search.level }),
   loader: async ({ context, deps }) => {
     const profile = await context.queryClient.ensureQueryData(profileQuery(context.user.id));
-    if (deps.level !== undefined) await context.queryClient.ensureQueryData(shopItemsQuery(deps.level));
-    else void context.queryClient.prefetchQuery(shopItemsQuery(profile.level));
+    if (deps.level !== undefined) {
+      if (!shopLevels(profile.level).includes(deps.level)) throw redirect({ to: "/shop", search: { level: undefined } });
+      await context.queryClient.ensureQueryData(shopItemsQuery(deps.level));
+    } else void context.queryClient.prefetchQuery(shopItemsQuery(profile.level));
   },
   errorComponent: ShopError,
   notFoundComponent: () => <p className="game-inset">Dükan tapılmadı.</p>,
