@@ -15,3 +15,4 @@
 
 - Heal potions use potion_stat=heal and use_battle_potion only, reusing bag/auction paths; shared matchesPotionShop/timedPotionStats keep them out of timed categories.
 - Item sale rates are assigned once by database trigger and preserved through ownership changes; bag quotes and caller-locked sale SQL use the same saved percentage to prevent rerolls and mismatched credits.
+- Battle SQL tests evaluate migrated live-function fixtures in isolated PGlite, verifying rules without changing real players.

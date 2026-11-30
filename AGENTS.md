@@ -52,3 +52,4 @@
 - Restored sending blocks new stone sends; retain settlement SQL and ownership to avoid data loss.
 - ListPager adapts zero-based pages to GamePagination to share controls.
 
+
