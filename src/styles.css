@@ -912,3 +912,8 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .daily-leader-amount { display:inline-flex; align-items:center; gap:2px; white-space:nowrap; }
 .daily-leader-amount img { display:inline-block; background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important; }
 .ranking-top-icon { display:inline-block; vertical-align:middle; margin-right:3px; }
+
+.staff-row { gap:7px; padding:7px 3px; font-size:17px; }
+.staff-role { padding:1px 7px; border:1px solid var(--wap-rule); border-radius:9px; font-size:13px; color:var(--primary); white-space:nowrap; }
+.game-shell .staff-row.staff-row-admin a > span { font-size:21px; letter-spacing:.5px; text-shadow:0 1px 0 var(--vip-highlight), 0 0 4px var(--game-neutral-glow), 0 0 10px var(--game-neutral-glow); }
+.staff-row-admin .staff-role { border-color:var(--primary); background:var(--primary); color:var(--primary-foreground); font-size:14px; letter-spacing:.3px; }
