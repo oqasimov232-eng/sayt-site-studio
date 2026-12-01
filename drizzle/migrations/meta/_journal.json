@@ -1107,6 +1107,13 @@
       "when": 1796143200448,
       "tag": "0157_room_moderator_role",
       "breakpoints": true
+    },
+    {
+      "idx": 158,
+      "version": "7",
+      "when": 1796150410921,
+      "tag": "0158_password_change_revokes_sessions",
+      "breakpoints": true
     }
   ]
 }

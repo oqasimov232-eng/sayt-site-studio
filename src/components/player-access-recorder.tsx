@@ -14,6 +14,11 @@ export function PlayerAccessRecorder({ userId }: { userId: string }) {
       sending = true;
       try {
         const result = await record({ data: { deviceId } });
+        if (result.stale) {
+          await supabase.auth.signOut({ scope: "local" });
+          window.location.replace("/");
+          return;
+        }
         if (result.blocked) {
           await supabase.auth.signOut({ scope: "local" });
           window.location.replace("/?ban=1");

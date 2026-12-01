@@ -20,7 +20,9 @@ export const recordPlayerAccess = createServerFn({ method: "POST" }).middleware(
       _ip: trustedClientIp(headers),
     });
     if (banError) throw new Error("Giriş yoxlanılmadı");
-    return { ok: !blocked, blocked: !!blocked };
+    // Evaluated with the caller's own token, so only a pre-reset session is reported.
+    const { data: stale } = await context.supabase.rpc("session_stale");
+    return { ok: !blocked && !stale, blocked: !!blocked, stale: !!stale };
   });
 
 export const readPlayerAccess = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])

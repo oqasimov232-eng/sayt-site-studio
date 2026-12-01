@@ -1914,6 +1914,22 @@ export type Database = {
           },
         ]
       }
+      password_resets: {
+        Row: {
+          reset_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          reset_at?: string
+          user_id: string
+        }
+        Update: {
+          reset_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       player_access_records: {
         Row: {
           device: string
@@ -3376,6 +3392,7 @@ export type Database = {
         Args: { _id: string }
         Returns: undefined
       }
+      admin_revoke_sessions: { Args: { _player: string }; Returns: undefined }
       admin_set_player: {
         Args: {
           _brilliant: number
@@ -3740,6 +3757,7 @@ export type Database = {
         Args: { _body: string; _clan?: string; _color?: string }
         Returns: Json
       }
+      session_stale: { Args: Record<PropertyKey, never>; Returns: boolean }
       set_player_equipment: {
         Args: { _equipped: boolean; _slot: string }
         Returns: undefined

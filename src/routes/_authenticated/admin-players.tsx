@@ -72,7 +72,7 @@ function AdminPlayers() {
   async function changePass() {
     setPassMsg("");
     if (pass.length < 6) return setPassMsg("Parol ən azı 6 simvol olmalıdır");
-    try { await setPass({ data: { player: pid, password: pass } }); setPassMsg("Parol dəyişdirildi"); setPassVal(""); }
+    try { await setPass({ data: { player: pid, password: pass } }); setPassMsg("Parol dəyişdirildi, oyunçu bütün cihazlardan çıxarıldı"); setPassVal(""); }
     catch (e) { setPassMsg(e instanceof Error ? e.message : "Parol dəyişdirilmədi"); }
   }
   const date = (value: string) => new Intl.DateTimeFormat("az-AZ", { timeZone: "Asia/Baku", dateStyle: "short", timeStyle: "short" }).format(new Date(value));

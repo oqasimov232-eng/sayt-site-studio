@@ -11,5 +11,8 @@ export const adminSetPassword = createServerFn({ method: "POST" }).middleware([r
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error: e } = await supabaseAdmin.auth.admin.updateUserById(data.player, { password: data.password });
     if (e) throw new Error(/weak|guess|pwned/i.test(e.message) ? "Bu parol çox zəifdir (12345678, 88888888 kimi). Hərf və rəqəmlə daha güclü parol yazın" : "Parol dəyişdirilmədi");
+    // Old sessions must not outlive the old password.
+    const { error: revokeError } = await supabaseAdmin.rpc("admin_revoke_sessions", { _player: data.player });
+    if (revokeError) throw new Error("Parol dəyişdi, amma köhnə girişlər bağlanmadı; yenidən cəhd edin");
     return { ok: true };
   });
