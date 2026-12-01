@@ -10,7 +10,7 @@ import { staffRoleLabel } from "@/lib/staff-rules";
 export const Route = createFileRoute("/_authenticated/staff")({
   staticData: { sitemap: false },
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(staffListQuery)]); },
-  head: () => gameHead("İdarə heyəti", "Oyunun idarə heyəti."), component: Staff,
+  head: () => gameHead("İdarə Heyyətləri", "Oyunun administratoru və otaq nəzarətçiləri."), component: Staff,
   errorComponent: NavigationError,
   notFoundComponent: () => <div role="alert">Səhifə tapılmadı.</div>,
 });
@@ -18,8 +18,9 @@ export const Route = createFileRoute("/_authenticated/staff")({
 function Staff() {
   const { user } = Route.useRouteContext();
   const { data: staff } = useSuspenseQuery(staffListQuery);
+  const orderedStaff = [...staff].sort((a, b) => Number(b.role === "admin") - Number(a.role === "admin"));
   return <GameShell userId={user.id}>
-    <div className="wap-title">İdare heyeti</div>
-    {staff.map(s => <div className={`game-online-player staff-row${s.role === "admin" ? " staff-row-admin" : ""}`} key={s.id}><Link className={s.side === "vampir" ? "game-vampire-name" : "game-player-name"} to="/warrior" search={{ id: s.id }}><PlayerName player={s} /></Link><span className="staff-role">{staffRoleLabel(s.role)}</span></div>)}
+    <div className="wap-title staff-title">İdarə Heyyətləri</div>
+    {orderedStaff.map(s => <div className="game-online-player staff-row" key={s.id}><Link className={s.side === "vampir" ? "game-vampire-name" : "game-player-name"} to="/warrior" search={{ id: s.id }}><PlayerName player={s} /></Link><span className="staff-role">({s.role === "admin" ? "Admin" : staffRoleLabel(s.role)})</span></div>)}
   </GameShell>;
 }
