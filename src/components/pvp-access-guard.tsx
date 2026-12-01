@@ -8,7 +8,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { pvpQuery } from "@/lib/pvp-data";
 import { duelAction, pvpAction } from "@/lib/pvp.functions";
-import { pvpAllowsPath } from "@/lib/pvp-rules";
+import { duelAllowsPath, pvpAllowsPath } from "@/lib/pvp-rules";
 import { Button } from "./ui/button";
 import { useServerFn } from "@tanstack/react-start";
 import { navigationQuery } from "@/lib/navigation-query";
@@ -34,7 +34,7 @@ export function PvpAccessGuard({ children }: { children: ReactNode }) {
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => { setElapsed(0); if (!state.data?.duel_requests?.length) return; const timer = setInterval(() => setElapsed(v => v+1000),1000); return () => clearInterval(timer); }, [state.data?.server_now, state.data?.duel_requests?.length]);
   const now = Date.parse(state.data?.server_now ?? "") + elapsed;
-  const allows = (id: string, path: string, isDuel?: boolean) => isDuel ? path === `/pvp/${id}/strike` : pvpAllowsPath(id,path);
+  const allows = (id: string, path: string, isDuel?: boolean) => isDuel ? duelAllowsPath(id,path) : pvpAllowsPath(id,path);
   const [error, setError] = useState(""); const [busy, setBusy] = useState(false);
   const allowed = !active || allows(active, location.pathname,state.data?.active_is_duel);
   useBlocker({ enableBeforeUnload: !!active, shouldBlockFn: async ({ next }) => {

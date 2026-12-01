@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pvpRank, pvpCanHelp, pvpAllowsPath, pvpLevelAllowed, shieldPlans, shieldOpening, shieldSeconds, pvpSwitchSeconds, pvpFighters, type PvpMember } from "@/lib/pvp-rules";
+import { pvpRank, pvpCanHelp, pvpAllowsPath, duelAllowsPath, pvpLevelAllowed, shieldPlans, shieldOpening, shieldSeconds, pvpSwitchSeconds, pvpFighters, type PvpMember } from "@/lib/pvp-rules";
 describe("PvP user rules", () => {
   it("includes only the two active fighters, not a waiting helper",()=>{
     const member=(user_id:string,team:number,fighting:boolean):PvpMember=>({user_id,team,fighting,hp:50,max_hp:50,switched_at:null,attack:null,defend:null,login:user_id,side:"insan",level:5});
@@ -27,7 +27,12 @@ describe("PvP user rules", () => {
   it("confines every participant to their exact battle room", () => {
     expect(pvpAllowsPath("one","/pvp/one")).toBe(true);
     for(const path of ["/pvp/one/strike","/pvp/one/history","/pvp/one/help"]) expect(pvpAllowsPath("one",path)).toBe(true);
-    for(const path of ["/online","/warrior","/pvp/two","/pvp/one/other","/"]) expect(pvpAllowsPath("one",path)).toBe(false);
+    for(const path of ["/online","/pvp/two","/pvp/one/other","/"]) expect(pvpAllowsPath("one",path)).toBe(false);
+    for(const path of ["/warrior","/mail"]) expect(pvpAllowsPath("one",path)).toBe(true);
+  });
+  it("lets duelists open their room and history but never the help page", () => {
+    for(const path of ["/pvp/one","/pvp/one/strike","/pvp/one/history"]) expect(duelAllowsPath("one",path)).toBe(true);
+    for(const path of ["/pvp/one/help","/pvp/two","/warrior","/mail","/online"]) expect(duelAllowsPath("one",path)).toBe(false);
   });
   it("prices one-hour shields at 5000 gold", () => expect(shieldPlans.find(p=>p.hours===1)?.gold).toBe(5000));
   it("prices three-hour shields at 50000 gold", () => expect(shieldPlans.find(p=>p.hours===3)?.gold).toBe(50000));
