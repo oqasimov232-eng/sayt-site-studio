@@ -1,3 +1,4 @@
+import { BattleLine } from "./battle-line";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -17,11 +18,7 @@ type Result = {
   drop: { name: string; icon_url: string | null } | null;
 };
 
-function Strike({ text }: { text: string }) {
-  const m = text.match(/(\d+)( )(\(krit\))/);
-  if (!m || m.index === undefined) return <>{text}</>;
-  return <>{text.slice(0, m.index)}<b className="game-battle-crit">{m[1]}</b>{m[2]}<b className="game-battle-crit">{m[3]}</b>{text.slice(m.index + m[0].length)}</>;
-}
+function Strike({ text }: { text: string }) { return <BattleLine line={text} />; }
 
 function Health({ label, current, maximum }: { label: string; current: number; maximum: number }) {
   const hp = battleHealth(current, maximum);

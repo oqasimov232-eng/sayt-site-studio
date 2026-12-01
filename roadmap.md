@@ -164,5 +164,5 @@
 
 - [x] Correct mob/PvP attacker anti-dodge versus defender dodge comparisons; verify isolated SQL regression cases and live function definitions.
 
-- [ ] Döyüş sətirləri: zərər qalın qara, vurulan yer əyri, yayınma/dəf yaşıl (krit qırmızı qalır) — bütün döyüşlər
-- [ ] Duel/hücum/qrup raund səhifəsində can barının içində rəqəm (mobdakı kimi)
+- [x] Döyüş sətirləri: zərər qalın qara, vurulan yer əyri, yayınma/dəf yaşıl (krit qırmızı qalır) — bütün döyüşlər
+- [x] Duel/hücum/qrup raund səhifəsində can barının içində rəqəm (mobdakı kimi)

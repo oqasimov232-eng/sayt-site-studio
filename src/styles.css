@@ -104,6 +104,8 @@
   --battle-health-lost: #ff1735;
   --battle-health-border: #171717;
   --battle-health-label: #fff5cb;
+  --battle-strike-text: #000000;
+  --battle-evade-text: #0a8a1f;
   --dragon-health-top: #23b778;
   --dragon-health-middle: #087c67;
   --dragon-health-bottom: #084a72;
@@ -409,6 +411,9 @@
 .game-battle-nick { color:var(--primary); font-weight:bold; text-decoration:none; }
 .game-battle-last { margin:0 2px; font-size:12px; }
 .game-battle-crit { color:var(--destructive); font-size:15px; font-weight:bold; }
+.game-battle-damage { color:var(--battle-strike-text); font-weight:bold; }
+.game-battle-zone { font-family:Georgia,"Times New Roman",serif; font-style:italic; }
+.game-battle-evade { color:var(--battle-evade-text); }
 .game-battle-vs { font-weight:bold; margin-top:4px; }
 .game-battle-round { color:var(--wap-note); margin-top:4px; }
 .game-battle-select { width:45%; min-width:180px; padding:3px 8px; border:1px solid var(--wap-gold); background:var(--wap-input); color:var(--foreground); font-size:15px; }
@@ -432,7 +437,8 @@
 .pvp-strike-member { padding:5px 5px 3px; font-weight:bold; }
 .pvp-strike .game-battle-select { min-width:min(190px,100%); max-width:100%; }
 .pvp-room-member { flex-wrap:wrap; }
-.pvp-hp { width:104px; max-width:100%; height:14px; border:1px solid var(--battle-health-border); margin:2px 0; }
+.pvp-hp { position:relative; overflow:hidden; width:104px; max-width:100%; height:14px; border:1px solid var(--battle-health-border); margin:2px 0; }
+.pvp-hp > span { position:absolute; inset:0; color:var(--battle-health-label); text-align:center; font:12px/12px Arial,sans-serif; }
 .pvp-hp progress { display:block; appearance:none; width:100%; height:100%; border:0; background:var(--battle-health-lost); }
 .pvp-hp progress::-webkit-progress-bar { background:var(--battle-health-lost); }
 .pvp-hp progress::-webkit-progress-value { background:var(--battle-health-remaining); }

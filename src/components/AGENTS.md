@@ -14,3 +14,4 @@
 - Mixed group teams alternate automatically (first joiner goes to the rival side); pending invites render as disabled "Çağırılıb"; self leave/cancel sets the groupLeft flag to skip the exit prompt; mail pages stay allowed during battles; pvp_read exposes last_finished so the guard re-opens the finished group result once per login.
 - Item transfers lock items via on_auction and move them only through caller-scoped item_transfer_action.
 - Chat item references batch visible message IDs and read live details on click through an authenticated narrow RPC; explicit bracket codes require current sender ownership or verified transfer/auction provenance, never whole private bags.
+- Combat log sentences render through the shared BattleLine parser in every battle view, so damage, zone and evade styling stay identical and unknown lines stay plain.

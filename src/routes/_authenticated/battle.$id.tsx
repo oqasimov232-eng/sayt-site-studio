@@ -1,3 +1,4 @@
+import { BattleLine } from "@/components/battle-line";
 import { PlayerName } from "@/components/player-name";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
@@ -33,11 +34,7 @@ export const Route = createFileRoute("/_authenticated/battle/$id")({
 
 const attacks = ["Başdan", "Sineden", "Gövdeden", "Ayaqdan"];
 const defends = ["Baş ve Sine", "Sine ve Gövde", "Gövde ve Ayaq", "Ayaq ve Baş"];
-function critLine(line: string) {
-  const m = line.match(/(\d+)\(krit\)/);
-  if (!m || m.index === undefined) return line;
-  return <>{line.slice(0, m.index)}<b className="game-battle-crit">{m[1]}(krit)</b>{line.slice(m.index + m[0].length)}</>;
-}
+function critLine(line: string) { return <BattleLine line={line} />; }
 type Round = { round: number; lines: string[] };
 
 function Battle() {
