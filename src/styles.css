@@ -412,7 +412,7 @@
 .game-battle-last { margin:0 2px; font-size:12px; }
 .game-battle-crit { color:var(--destructive); font-size:15px; font-weight:bold; }
 .game-battle-damage { color:var(--battle-strike-text); font-weight:bold; }
-.game-battle-zone { font-family:Georgia,"Times New Roman",serif; font-style:italic; }
+.game-battle-zone { font-family:Georgia,"Times New Roman",serif; font-style:italic; font-weight:bold; color:#234da6; }
 .game-battle-evade { color:var(--battle-evade-text); }
 .game-battle-vs { font-weight:bold; margin-top:4px; }
 .game-battle-round { color:var(--wap-note); margin-top:4px; }
