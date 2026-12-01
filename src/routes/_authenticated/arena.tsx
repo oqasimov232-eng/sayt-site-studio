@@ -22,7 +22,7 @@ function Arena() {
     {list.length === 0 && duels.length === 0 && <p className="game-inset">Hazırda arenada heç kim yoxdur.</p>}
     {list.map((b) => {
       const p = b.profile; const m = b.mob;
-      return <div key={b.id} className="game-battle-box"><Link to="/warrior" search={{ id: b.user_id }}><PlayerName id={b.user_id} player={p}>{p.login}</PlayerName></Link> [{p.level}]{!b.vip && <>({b.player_hp}/{b.player_max})</>} vs <Link to="/mob/$id" params={{ id: m.id }} search={{ any: 1 }} className={b.vip ? "vip-blue" : "text-primary"}><b className={b.vip ? "" : mobNameClass(m.name)}>{m.name} [{m.level}]</b></Link>{!b.vip && <>({b.mob_hp}/{b.mob_max})</>}{b.vip && <> (VIP Qalası)</>}</div>;
+      return <div key={b.id} className="game-battle-box"><Link to="/warrior" search={{ id: b.user_id }}><PlayerName id={b.user_id} player={p}>{p.login}</PlayerName></Link> [{p.level}]{!b.vip && <>({b.player_hp}/{b.player_max})</>} vs <Link to="/mob/$id" params={{ id: m.id }} search={{ any: 1 }} className={`arena-mob-name ${b.vip ? "vip-blue" : "text-primary"}`}><b className={b.vip ? "" : mobNameClass(m.name)}>{b.vip ? "Auto_bot" : m.name} [{m.level}]</b></Link>{!b.vip && <>({b.mob_hp}/{b.mob_max})</>}</div>;
     })}
   </GameShell>;
 }

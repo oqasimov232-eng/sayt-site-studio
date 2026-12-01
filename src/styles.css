@@ -381,6 +381,7 @@
 
 .game-mail-count { margin-left:2px; font-size:11px; font-weight:bold; color:var(--game-mail); }
 .game-shell a, .game-shell button { text-decoration:none !important; }
+.game-shell a.arena-mob-name { text-decoration:underline !important; }
 .game-bank-head { display:flex; align-items:center; gap:3px; padding:3px 0 14px 1px; border-bottom:1px solid var(--wap-menu-border); font-weight:bold; }
 .game-bank-head img { width:50px; height:50px; object-fit:contain; flex:0 0 auto; }
 .game-bank-plan { padding:4px 0 2px; border-bottom:1px dotted var(--wap-menu-border); }
