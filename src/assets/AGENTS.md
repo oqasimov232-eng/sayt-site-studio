@@ -1,0 +1,1 @@
+- Every `/__l5e/assets-v1/...` URL used by asset pointers, CSS or database rows has an identical binary under `public/__l5e/assets-v1/`; when adding a CDN asset, copy its file to the same path there, so the app serves its own images on any host.
