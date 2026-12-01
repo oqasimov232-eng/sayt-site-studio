@@ -429,6 +429,11 @@
 .pvp-room-form { padding:0; }
 .pvp-room-form input { width:48%; }
 .pvp-timer { padding:4px 0; color:var(--wap-note); font-size:12px; }
+.pvp-wait { text-align:center; font-size:14px; line-height:22px; }
+.pvp-wait-content { padding:14px 8px 8px; }
+.pvp-wait-content p { margin:12px 0; }
+.pvp-wait .pvp-wait-refresh { display:block; width:100%; height:auto; padding:7px; border-radius:0; background:var(--wap-title-bg); color:var(--primary); font-size:14px; font-weight:bold; }
+.pvp-wait-room { display:block; padding:7px; border-top:1px dotted var(--wap-menu-border); color:var(--primary); font-weight:bold; }
 .pvp-group-title { margin:14px 8px 8px; padding:4px 3px; }
 .pvp-chat-line { padding:4px 0; border-top:1px solid var(--wap-title-border); }
 .pvp-strike { font-size:14px; line-height:22px; }

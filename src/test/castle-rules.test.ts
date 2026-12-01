@@ -4,8 +4,10 @@ describe("Castle of Light", () => {
   it("starts at coordinate 1 with no backwards movement", () => {
     expect(castleDirections(1)).toEqual({ forward: true, back: false });
   });
-  it("ends at 900 with backwards movement only", () => {
-    expect(castleDirections(900)).toEqual({ forward: false, back: true });
+  it("allows moving past 900 and continuing above it", () => {
+    expect(castleDirections(900)).toEqual({ forward: true, back: true });
+    expect(castleDirections(901)).toEqual({ forward: true, back: true });
+    expect(castleDirections(1500)).toEqual({ forward: true, back: true });
   });
   it("allows both directions inside the castle", () => {
     expect(castleDirections(263)).toEqual({ forward: true, back: true });

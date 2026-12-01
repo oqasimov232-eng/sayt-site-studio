@@ -20,6 +20,8 @@ export function shieldClock(seconds: number) {
 }
 export const pvpSwitchSeconds = (switchedAt: string | null, now: number) => switchedAt ? Math.max(0, Math.ceil((Date.parse(switchedAt) + 60_000 - now) / 1000)) : 0;
 export const pvpFighters = (members: PvpMember[]) => members.filter(member => member.fighting);
+export const pvpWaitingForOpponent = (battle: PvpBattle, own: PvpMember) => battle.status === "active" && own.fighting && own.hp > 0 && own.attack !== null;
+export const pvpRefreshOpensStrike = (battle: PvpBattle, own: PvpMember) => battle.status === "active" && own.fighting && own.hp > 0 && own.attack === null;
 export type PvpMember = { user_id: string; team: number; hp: number; dead_hp?: number | null; max_hp: number; fighting: boolean; switched_at: string | null; attack: number | null; defend: number | null; login: string; side: string; level: number };
 export type PvpBattle = { is_duel?: boolean; is_group?: boolean; id: string; attacker_id: string; defender_id: string; status: string; winner: number | null; round: number; deadline: string; rank_reward: number; log: { round: number; lines: string[] }[] };
 export type DuelRequest = { id: string; sender_id: string; recipient_id: string; login: string; expires_at: string };
