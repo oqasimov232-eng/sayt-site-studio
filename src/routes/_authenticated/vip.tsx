@@ -6,6 +6,8 @@ import { profileQuery, gameHead } from "@/lib/game-data";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { gameAssets } from "@/lib/game-assets";
+import { vipTimeLeft } from "@/lib/vip-time";
+import vipMedal from "@/assets/vip-medal.png.asset.json";
 
 export const Route = createFileRoute("/_authenticated/vip")({
   staticData: { sitemap: false },
@@ -29,6 +31,7 @@ function Vip() {
     await cache.invalidateQueries({ queryKey: ["profile", user.id] });
     setBusy(false);
   }
+  const left = vipTimeLeft(until, Date.now());
   const [days, setDays] = useState(1);
   const price = days === 1 ? 150 : 1500;
   return <GameShell userId={user.id}><div className="vip-page">
@@ -43,14 +46,13 @@ function Vip() {
       <div><span className="dot" />Avatar: <span className="vip-blue">Pulsuz</span></div>
       <div><span className="dot" />Rengli yazı: <span className="vip-blue">Pulsuz</span></div>
     </div>
-    <div className="vip-price"><b>Qiymet:</b><br />
+    {active && until ? <div className="vip-active" suppressHydrationWarning><img className="vip-medal" src={vipMedal.url} alt="VIP" /> Siz vip istifadəçisiz bitmesine qalıb {left.days} gün. {left.hours} saat.</div> : <div className="vip-price"><b>Qiymet:</b><br />
       <select className="wap-select" value={days} onChange={e => setDays(Number(e.target.value))} aria-label="Qiymet">
         <option value={1}>1 gün = 150 Brilliant</option>
         <option value={30}>1 ay = 1500 Brilliant</option>
       </select>
       <Button variant="wap" type="button" className="vip-buy" disabled={busy || p.brilliant < price} onClick={() => buy(days)}>Vip al</Button>
-    </div>
-    {active && until && <p className="vip-exp-note">VIP aktivdir: {new Date(until).toLocaleString("az-AZ", { timeZone: "Asia/Baku" })} tarixinədək</p>}
+    </div>}
     {msg && <p role="status" className="game-flash">{msg}</p>}
     </div>
     <div className="vip-topup"><Link className="wap-title" to="/brilliant">Brilliant hesabını artır</Link></div>
