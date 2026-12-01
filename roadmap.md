@@ -1,4 +1,6 @@
 # Tasks
+- [x] Əvvəlki Vercel problemlərini yoxla: giriş üçün server dəyişənləri çatışmırdı, şəkillər açılmırdı və www domenində Xəta 1000 yaranmışdı.
+- [ ] Hostinqi Vercel-ə köçür: son tam məlumat ixracı və Vercel/domen idarəetmə icazəsi gözlənilir; canlı sayt dəyişdirilməsin.
 - [x] Fix stale chat pagination after clearing: exact counts, empty-page guard and immediate general-chat cache/page reset; four focused tests pass, publication requested. Signed-in checks prohibited by user.
 - [x] Keep only the latest five Dragon chat messages, deleting older group messages; live cleanup and isolated six-message test verified.
 - [x] Show active VIP Castle expeditions in Arena with a same-level mob and no invented HP; isolated arena test verified.
