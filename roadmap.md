@@ -169,3 +169,4 @@
 
 - [x] Add post-hit PvP waiting view with manual deadline refresh, room return for attacks/groups only, and direct next-round display; focused and isolated combat tests pass. Signed-in UI verification prohibited by user.
 - [x] Allow Light Castle coordinates above 900 while preserving owner-only movement and encounters; live guard verified, isolated 900→901→902 and lower-bound tests pass; build OK.
+- [x] Otaq Nəzarətçisi rütbəsi: admin paneldə ləqəblə vermə/geri alma, İdarə heyəti siyahısı, çatda [Sil]/[Ban], anketdə «Məktubları oxu» və «Ban ver». Hesaba girərək yoxlama istifadəçi tərəfindən qadağandır.

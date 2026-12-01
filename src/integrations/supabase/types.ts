@@ -3387,6 +3387,10 @@ export type Database = {
         Returns: undefined
       }
       admin_set_position: { Args: { _side: string }; Returns: undefined }
+      admin_set_room_moderator: {
+        Args: { _grant: boolean; _login: string }
+        Returns: undefined
+      }
       allocate_bonus: {
         Args: { _n: number; _stat: string }
         Returns: undefined
@@ -3567,6 +3571,7 @@ export type Database = {
         Returns: boolean
       }
       ignore_player: { Args: { _target: string }; Returns: undefined }
+      is_chat_staff: { Args: { _uid: string }; Returns: boolean }
       is_vip: { Args: { _uid: string }; Returns: boolean }
       item_ref_view: { Args: { _msg: string; _no: number }; Returns: Json }
       item_transfer_action: {
@@ -3744,6 +3749,7 @@ export type Database = {
         Returns: Json
       }
       shield_status: { Args: { _target: string }; Returns: Json }
+      staff_list: { Args: Record<PropertyKey, never>; Returns: Json }
       start_mob_battle: {
         Args: { _any_level?: boolean; _mob: string }
         Returns: string
@@ -3784,7 +3790,7 @@ export type Database = {
       zombie_expire: { Args: Record<PropertyKey, never>; Returns: undefined }
     }
     Enums: {
-      app_role: "admin" | "user"
+      app_role: "admin" | "user" | "room_moderator"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -3912,7 +3918,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user"],
+      app_role: ["admin", "user", "room_moderator"],
     },
   },
 } as const

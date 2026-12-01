@@ -29,6 +29,8 @@ import { playerMedalsQuery } from "@/lib/medals-data";
 import { ProfileCombatStatus } from "@/components/profile-combat-status";
 import { WarriorActivity, WarriorGifts, WarriorMedals, WarriorMembership, WarriorViolations } from "@/components/warrior-details";
 import { NavigationError } from "@/components/navigation-error";
+import { myRolesQuery } from "@/lib/staff-data";
+import { canModerate } from "@/lib/staff-rules";
 
 export const Route = createFileRoute("/_authenticated/warrior")({
   staticData: { sitemap: false },
@@ -54,6 +56,7 @@ function Warrior() {
   const { data: dragonGroup } = useQuery<string | null>({ queryKey: ["dragon-access", user.id], enabled: false });
   const { data: base } = useSuspenseQuery(profileQuery(target)); const { data: owned } = useSuspenseQuery(equippedItemsQuery(target));
   const { data: caller } = useSuspenseQuery(profileQuery(user.id));
+  const { data: roles } = useQuery(myRolesQuery(user.id));
   const { data: avatar } = useSuspenseQuery(playerAvatarQuery(target));
   const { data: effects } = useSuspenseQuery(potionEffectsQuery(target)); const [now, setNow] = useState(Date.now());
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer); }, []);
@@ -82,6 +85,7 @@ function Warrior() {
     {target !== user.id && <><GameRow icon={a.bag}><Link to="/item-send/$id" params={{ id: target }}>Eşya göndər</Link></GameRow><GameRow icon={dostIcon.url}><a href="#" className="game-row-link" aria-disabled={busy === "friend"} onClick={async e => { e.preventDefault(); if (busy) return; setBusy("friend"); setError(""); const { error: err } = await supabase.rpc("send_friend_request", { _target: target }); setError(err ? err.message : "Dostluq təklifi göndərildi"); setBusy(""); }}>Dostluq gönder</a></GameRow><GameRow icon={iqnorIcon.url}><a href="#" className="game-row-link" aria-disabled={busy === "ignore"} onClick={async e => { e.preventDefault(); if (busy || !window.confirm("İqnor edilsin?")) return; setBusy("ignore"); setError(""); const { error: err } = await supabase.rpc("ignore_player", { _target: target }); setError(err ? err.message : "Döyüşçü iqnor olundu"); setBusy(""); }}>İqnor et</a></GameRow></>}
     <Suspense fallback={null}><WarriorGifts target={target} /></Suspense>
     <div className="game-equipment-list game-inset">{itemSlots.map(e => { const o = inSlot(e.slot); if (!o) return null; return <div key={e.slot}><strong>•{e.label}: </strong><><Link to="/item/$id" params={{ id: o.item.id }} search={target === user.id ? { own: o.id } : { own: o.id, from: target }} className={`game-item-name ${rarityText(o.rarity)}`}>{o.item.name} [{o.item.level}]</Link> {target === user.id && <Button disabled={busy === o.id} variant="ghost" className="game-text-link" onClick={async () => { setBusy(o.id); setError(""); const { error: err } = await supabase.rpc("unequip_item", { _id: o.id }); if (err) setError(err.message); else await cache.invalidateQueries({ queryKey: ["owned", target] }); setBusy(""); }}>[Çıxart]</Button>}</></div>; })}</div>
+    {target !== user.id && canModerate(roles ?? []) && <><GameRow icon={a.chat}><Link to="/moderator" search={{ player: target, view: "mail" }}>Məktubları oxu</Link></GameRow><GameRow icon={a.rules}><Link to="/moderator" search={{ player: target }}>Ban ver</Link></GameRow></>}
     {error && <p role="alert" className="wap-error">{error}</p>}
     {!dragonGroup && <><div className="wap-divider" /><GameRow icon={a.bag}><Link to="/bag">Menim çantam</Link></GameRow><div className="wap-divider" /></>}
     <div className="game-inset game-profile-lines"><div>🔰Rank: <span className="game-stat">{base.rank_points}</span></div><div>⬆️ Qelebeler: <span className="game-stat">{p.wins}</span></div><div>⬇️ Meglubiyyetler: <span className="game-stat">{p.losses}</span></div><div>↪️ Heç-heçeler: <span className="game-stat">{p.draws}</span></div><div>❌ Cemi döyüşler: <span className="game-stat">{p.wins + p.losses + p.draws}</span></div></div>

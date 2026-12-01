@@ -53,6 +53,7 @@ import { Route as AuthenticatedLotteryRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedMailRouteImport } from './routes/_authenticated/mail'
 import { Route as AuthenticatedMessagesRouteImport } from './routes/_authenticated/messages'
 import { Route as AuthenticatedMobsRouteImport } from './routes/_authenticated/mobs'
+import { Route as AuthenticatedModeratorRouteImport } from './routes/_authenticated/moderator'
 import { Route as AuthenticatedOnlineRouteImport } from './routes/_authenticated/online'
 import { Route as AuthenticatedQuestsRouteImport } from './routes/_authenticated/quests'
 import { Route as AuthenticatedRankingRouteImport } from './routes/_authenticated/ranking'
@@ -339,6 +340,11 @@ const AuthenticatedMessagesRoute = AuthenticatedMessagesRouteImport.update({
 const AuthenticatedMobsRoute = AuthenticatedMobsRouteImport.update({
   id: '/mobs',
   path: '/mobs',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedModeratorRoute = AuthenticatedModeratorRouteImport.update({
+  id: '/moderator',
+  path: '/moderator',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedOnlineRoute = AuthenticatedOnlineRouteImport.update({
@@ -694,6 +700,7 @@ export interface FileRoutesByFullPath {
   '/mail': typeof AuthenticatedMailRoute
   '/messages': typeof AuthenticatedMessagesRoute
   '/mobs': typeof AuthenticatedMobsRoute
+  '/moderator': typeof AuthenticatedModeratorRoute
   '/online': typeof AuthenticatedOnlineRoute
   '/quests': typeof AuthenticatedQuestsRoute
   '/ranking': typeof AuthenticatedRankingRoute
@@ -795,6 +802,7 @@ export interface FileRoutesByTo {
   '/mail': typeof AuthenticatedMailRoute
   '/messages': typeof AuthenticatedMessagesRoute
   '/mobs': typeof AuthenticatedMobsRoute
+  '/moderator': typeof AuthenticatedModeratorRoute
   '/online': typeof AuthenticatedOnlineRoute
   '/quests': typeof AuthenticatedQuestsRoute
   '/ranking': typeof AuthenticatedRankingRoute
@@ -898,6 +906,7 @@ export interface FileRoutesById {
   '/_authenticated/mail': typeof AuthenticatedMailRoute
   '/_authenticated/messages': typeof AuthenticatedMessagesRoute
   '/_authenticated/mobs': typeof AuthenticatedMobsRoute
+  '/_authenticated/moderator': typeof AuthenticatedModeratorRoute
   '/_authenticated/online': typeof AuthenticatedOnlineRoute
   '/_authenticated/quests': typeof AuthenticatedQuestsRoute
   '/_authenticated/ranking': typeof AuthenticatedRankingRoute
@@ -1001,6 +1010,7 @@ export interface FileRouteTypes {
     | '/mail'
     | '/messages'
     | '/mobs'
+    | '/moderator'
     | '/online'
     | '/quests'
     | '/ranking'
@@ -1102,6 +1112,7 @@ export interface FileRouteTypes {
     | '/mail'
     | '/messages'
     | '/mobs'
+    | '/moderator'
     | '/online'
     | '/quests'
     | '/ranking'
@@ -1204,6 +1215,7 @@ export interface FileRouteTypes {
     | '/_authenticated/mail'
     | '/_authenticated/messages'
     | '/_authenticated/mobs'
+    | '/_authenticated/moderator'
     | '/_authenticated/online'
     | '/_authenticated/quests'
     | '/_authenticated/ranking'
@@ -1579,6 +1591,13 @@ declare module '@tanstack/react-router' {
       path: '/mobs'
       fullPath: '/mobs'
       preLoaderRoute: typeof AuthenticatedMobsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/moderator': {
+      id: '/_authenticated/moderator'
+      path: '/moderator'
+      fullPath: '/moderator'
+      preLoaderRoute: typeof AuthenticatedModeratorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/online': {
@@ -2016,6 +2035,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMailRoute: typeof AuthenticatedMailRoute
   AuthenticatedMessagesRoute: typeof AuthenticatedMessagesRoute
   AuthenticatedMobsRoute: typeof AuthenticatedMobsRoute
+  AuthenticatedModeratorRoute: typeof AuthenticatedModeratorRoute
   AuthenticatedOnlineRoute: typeof AuthenticatedOnlineRoute
   AuthenticatedQuestsRoute: typeof AuthenticatedQuestsRoute
   AuthenticatedRankingRoute: typeof AuthenticatedRankingRoute
@@ -2113,6 +2133,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMailRoute: AuthenticatedMailRoute,
   AuthenticatedMessagesRoute: AuthenticatedMessagesRoute,
   AuthenticatedMobsRoute: AuthenticatedMobsRoute,
+  AuthenticatedModeratorRoute: AuthenticatedModeratorRoute,
   AuthenticatedOnlineRoute: AuthenticatedOnlineRoute,
   AuthenticatedQuestsRoute: AuthenticatedQuestsRoute,
   AuthenticatedRankingRoute: AuthenticatedRankingRoute,

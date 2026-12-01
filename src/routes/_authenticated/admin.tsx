@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useSuspenseQuery, useQueryClient, useQuery, useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,6 +8,9 @@ import { GameShell, GameRow } from "@/components/game-shell";
 import { gameHead, profileQuery } from "@/lib/game-data";
 import { gameAssets as a } from "@/lib/game-assets";
 import { isAdminQuery } from "@/lib/items-data";
+import { PlayerName } from "@/components/player-name";
+import { staffListQuery } from "@/lib/staff-data";
+import { ROOM_MODERATOR } from "@/lib/staff-rules";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   staticData: { sitemap: false },
@@ -43,6 +46,8 @@ function AdminHome() {
         <Button variant="wap" type="submit" disabled={busy}>{busy ? "Gözləyin..." : "Yadda saxla"}</Button>
         {message && <p role="status">{message}</p>}
       </form>
+      <GameRow icon={a.admin}><strong>Otaq Nəzarətçisi</strong></GameRow>
+      <RoomModerators />
       <GameRow icon={a.shop}><Link to="/admin-items">Əşya əlavə et</Link></GameRow>
       <GameRow icon={a.shop}><Link to="/admin-stones">Almaz əlavə et</Link></GameRow>
       <GameRow icon={a.shop}><Link to="/admin-potions">Məcun əlavə et</Link></GameRow>
@@ -57,4 +62,26 @@ function AdminHome() {
       <GameRow icon={a.chat}><Link to="/admin-reports">Şikayətlər</Link></GameRow>
     </> : <p className="game-inset">Bu bölmə yalnız administrator üçündür.</p>}
   </GameShell>;
+}
+
+function RoomModerators() {
+  const cache = useQueryClient(); const [login, setLogin] = useState("");
+  const { data: staff } = useQuery(staffListQuery);
+  const change = useMutation({
+    mutationFn: async (input: { login: string; grant: boolean }) => {
+      const { error } = await supabase.rpc("admin_set_room_moderator", { _login: input.login, _grant: input.grant });
+      if (error) throw new Error(error.message);
+      return input.grant;
+    },
+    onSuccess: async () => { setLogin(""); await cache.invalidateQueries({ queryKey: ["staff-list"] }); },
+  });
+  return <>
+    <form className="game-inset game-admin-form" onSubmit={e => { e.preventDefault(); if (change.isPending || !login.trim()) return; change.mutate({ login, grant: true }); }}>
+      <label>Oyunçunun niki<input className="wap-input" required maxLength={30} value={login} onChange={e => setLogin(e.target.value)} /></label>
+      <Button variant="wap" type="submit" disabled={change.isPending}>{change.isPending ? "Gözləyin..." : "Rütbə ver"}</Button>
+      {change.isError && <p role="alert">{change.error.message}</p>}
+      {change.isSuccess && <p role="status">{change.data ? "Otaq Nəzarətçisi rütbəsi verildi" : "Rütbə geri alındı"}</p>}
+    </form>
+    {(staff ?? []).filter(s => s.role === ROOM_MODERATOR).map(s => <div className="game-online-player" key={s.id}><PlayerName player={s} /> (Otaq Nəzarətçisi) <Button variant="ghost" className="game-text-link" disabled={change.isPending} onClick={() => { if (window.confirm(`${s.login} adlı oyunçudan rütbə geri alınsın?`)) change.mutate({ login: s.login, grant: false }); }}>[Rütbəni al]</Button></div>)}
+  </>;
 }
