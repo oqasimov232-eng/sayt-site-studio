@@ -6,6 +6,11 @@ const kinds = (line: string) => battleLineParts(line).filter(p => p.kind).map(p 
 describe("battle line styling", () => {
   it("marks zone italic and damage bold", () => expect(kinds("Ali99 vurdu Başa 45")).toEqual(["zone:Başa", "damage:45"]));
   it("keeps crit as crit", () => expect(kinds("Ali vurdu Sinəyə 120(krit)")).toEqual(["zone:Sinəyə", "crit:120(krit)"]));
+  it("styles hits that end with the target's health", () => {
+    expect(kinds("***IMPERATOR*** vurdu Ayağa 3596(krit), Admin (0/50)")).toEqual(["zone:Ayağa", "crit:3596(krit)"]);
+    expect(kinds("Mob vurdu Ayağa 1, Nicat (385/389)")).toEqual(["zone:Ayağa", "damage:1"]);
+    expect(battleLineParts("A vurdu Başa 7, B (3/9)").map(p => p.text).join("")).toBe("A vurdu Başa 7, B (3/9)");
+  });
   it("marks block and dodge green", () => {
     expect(kinds("A vurdu Gövdəyə, B zərbəni dəf etdi")).toEqual(["zone:Gövdəyə", "evade:zərbəni dəf etdi"]);
     expect(kinds("A vurdu Ayağa, B yayındı")).toEqual(["zone:Ayağa", "evade:yayındı"]);
