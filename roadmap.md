@@ -163,3 +163,6 @@
 - [x] Enforce a shared number confirmation after every 50 new mob wins, including castle mobs; 14 focused checks pass for SQL enforcement, wrong/stale answers, repeat cycles and UI submission. Signed-in verification is prohibited by the user; publish at completion.
 
 - [x] Correct mob/PvP attacker anti-dodge versus defender dodge comparisons; verify isolated SQL regression cases and live function definitions.
+
+- [ ] Döyüş sətirləri: zərər qalın qara, vurulan yer əyri, yayınma/dəf yaşıl (krit qırmızı qalır) — bütün döyüşlər
+- [ ] Duel/hücum/qrup raund səhifəsində can barının içində rəqəm (mobdakı kimi)
