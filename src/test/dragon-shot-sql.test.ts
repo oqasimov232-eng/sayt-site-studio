@@ -33,6 +33,9 @@ beforeAll(async () => {
   await db.exec(`DO $migration$ DECLARE def text; changed text; BEGIN ${updates.slice(dragonPatch, patchEnd)} END $migration$;`);
   await db.exec("CREATE TABLE player_consumables(user_id uuid,consumable_id uuid,kind text);");
   await db.exec(readFileSync("drizzle/migrations/0116_dragon_shot_release_lock.sql", "utf8"));
+  await db.exec("ALTER TABLE game_consumables ADD COLUMN potion_stat text;");
+  const boxes = readFileSync("drizzle/migrations/0155_chat_level_three_dragon_box_potions.sql", "utf8");
+  await db.exec(boxes.slice(boxes.indexOf("DO $dragon$")));
 }, 30000);
 
 beforeEach(async () => {
@@ -92,11 +95,20 @@ it("keeps one pending Dragon invitation until the recipient refuses it", async (
 it("excludes equipment from the 70000-damage box and gives a strong consumable", async () => {
   await db.exec(`TRUNCATE game_items,game_consumables,player_consumables;
     INSERT INTO game_items VALUES('30000000-0000-4000-8000-000000000001','Sword',5,100);
-    INSERT INTO game_consumables VALUES('30000000-0000-4000-8000-000000000002','Potion','potion',40);
+    INSERT INTO game_consumables VALUES('30000000-0000-4000-8000-000000000002','Potion','potion',40,'hp');
     UPDATE dragon_groups SET hp=0,status='won'; UPDATE dragon_members SET damage=70000,active=false;`);
   const definition = (await db.query<{ definition: string }>("SELECT pg_get_functiondef('dragon_action(text,uuid,text,integer,integer,text,uuid,integer)'::regprocedure) definition")).rows[0]?.definition;
   expect(definition).toContain("FROM game_items WHERE level=lvl AND _box<>5");
   await db.query("SELECT dragon_action('box',_group=>$1,_box=>5)", [group]);
   expect((await db.query<{ kind: string }>("SELECT kind FROM player_consumables")).rows[0]?.kind).toBe("potion");
   await expect(db.query("SELECT dragon_action('box',_group=>$1,_box=>5)", [group])).rejects.toThrow("Bu qutunu artıq açmısınız");
+});
+
+it("drops no potions below the 70000 box and never the 40% heal potion", async () => {
+  await db.exec(`TRUNCATE game_items,game_consumables,player_consumables;
+    INSERT INTO game_consumables VALUES('30000000-0000-4000-8000-000000000003','Sehirli','potion',40,'heal'),('30000000-0000-4000-8000-000000000004','Can 30','potion',30,'hp'),('30000000-0000-4000-8000-000000000005','Can 40','potion',40,'hp');
+    UPDATE dragon_groups SET hp=0,status='won'; UPDATE dragon_members SET damage=70000,active=false;`);
+  for (const box of [3, 4]) await expect(db.query("SELECT dragon_action('box',_group=>$1,_box=>$2)", [group, box])).rejects.toThrow("Qutu mükafatları kataloqda yoxdur");
+  await db.exec("DELETE FROM game_consumables WHERE potion_stat='hp' AND boost_pct=40");
+  await expect(db.query("SELECT dragon_action('box',_group=>$1,_box=>5)", [group])).rejects.toThrow("Qutu mükafatları kataloqda yoxdur");
 });

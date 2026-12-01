@@ -1,6 +1,6 @@
 export const CHAT_PAGE_SIZE = 15;
 export const BAG_PAGE_SIZE = 8;
-export const CHAT_MIN_LEVEL = 2;
+export const CHAT_MIN_LEVEL = 3;
 export function paginate<T>(rows: readonly T[], page: number, size: number) {
   const pages = Math.max(1, Math.ceil(rows.length / size));
   const current = Math.min(pages, Math.max(1, Math.floor(page)));

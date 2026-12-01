@@ -10,9 +10,9 @@ export function dragonCanOpenBox(damage: number, box: number, dragonHp: number, 
 export const dragonBoxContents = [
   "Səviyyənizə uyğun zəif əşya.",
   "Səviyyənizə uyğun əşya.",
-  "30%-lik Can, Zərbə və ya Müdafiə məcunu, yaxud səviyyənizə uyğun əşya.",
-  "40%-lik Can, Zərbə və ya Müdafiə məcunu, yaxud səviyyənizə uyğun əşya.",
-  "Yaşıl Almaz, Qara Almaz, 40%-lik Can, Zərbə və ya Müdafiə məcunu.",
+  "Səviyyənizə uyğun əşya.",
+  "Səviyyənizə uyğun əşya.",
+  "Yaşıl Almaz, Qara Almaz və ya 40%-lik Can, Zərbə, Müdafiə məcunu.",
 ] as const;
 export function dragonAllowsPath(groupId: string, pathname: string) { const base = `/castles/dragon/room/${groupId}`; return pathname.replace(/\/$/, "") === "/warrior" || [base, `${base}/rewards`, `${base}/invite`].includes(pathname.replace(/\/$/, "")); }
 export function dragonIsOpen(date: Date) { const hour = (date.getUTCHours() + 4) % 24; return hour >= 21 && hour < 22; }

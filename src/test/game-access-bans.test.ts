@@ -18,7 +18,7 @@ beforeAll(async () => {
     ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
     GRANT SELECT ON profiles TO authenticated;
     CREATE POLICY profiles_read ON profiles FOR SELECT TO authenticated USING(true);
-    INSERT INTO profiles VALUES('${admin}','Admin',1,'Admin'),('${player}','Player',1,'Player'),('${other}','Other',2,'Other');
+    INSERT INTO profiles VALUES('${admin}','Admin',1,'Admin'),('${player}','Player',2,'Player'),('${other}','Other',3,'Other');
     INSERT INTO user_roles VALUES('${admin}','admin');
     CREATE TABLE player_mail(id uuid DEFAULT gen_random_uuid(),sender_id uuid,recipient_id uuid,body text);
     CREATE TABLE forum_topics(user_id uuid); CREATE TABLE forum_replies(user_id uuid);
@@ -27,20 +27,22 @@ beforeAll(async () => {
   for (const file of ["0077_player_access_admin.sql", "0078_restrict_access_record_grants.sql", "0097_admin_game_access_bans.sql", "0098_level_two_messaging.sql", "0099_admin_release_banned_nickname.sql"]) {
     await db.exec(readFileSync(`drizzle/migrations/${file}`, "utf8"));
   }
+  const levelThree = readFileSync("drizzle/migrations/0155_chat_level_three_dragon_box_potions.sql", "utf8");
+  await db.exec(levelThree.slice(levelThree.indexOf("CREATE OR REPLACE FUNCTION"), levelThree.indexOf("DO $dragon$")));
   await db.exec(`SELECT record_player_access('${player}','192.0.2.1','${device}','Android','test');
     SELECT record_player_access('${other}','192.0.2.1','${device}','Android','test');`);
 }, 30000);
 afterAll(() => db.close());
 
-it("requires level 2 in every chat, while allowing level 2 and administrator messages", async () => {
+it("requires level 3 in every chat, while allowing level 3 and administrator messages", async () => {
   for (const table of chats) {
-    await expect(db.exec(`INSERT INTO ${table}(user_id,body) VALUES('${player}','hello')`)).rejects.toThrow("ən azı 2-ci səviyyə");
+    await expect(db.exec(`INSERT INTO ${table}(user_id,body) VALUES('${player}','hello')`)).rejects.toThrow("ən azı 3-cü səviyyə");
     await db.exec(`INSERT INTO ${table}(user_id,body) VALUES('${other}','hello'),('${admin}','hello')`);
     expect((await db.query<{ n: number }>(`SELECT count(*)::int AS n FROM ${table}`)).rows[0]?.n).toBe(2);
   }
 });
-it("allows level-one private messages only to administrators", async () => {
-  await expect(db.exec(`INSERT INTO player_mail(sender_id,recipient_id,body) VALUES('${player}','${other}','hello')`)).rejects.toThrow("ən azı 2-ci səviyyə");
+it("allows below-level-three private messages only to administrators", async () => {
+  await expect(db.exec(`INSERT INTO player_mail(sender_id,recipient_id,body) VALUES('${player}','${other}','hello')`)).rejects.toThrow("ən azı 3-cü səviyyə");
   await db.exec(`INSERT INTO player_mail(sender_id,recipient_id,body) VALUES('${player}','${admin}','hello'),('${other}','${player}','hello')`);
   expect((await db.query<{ n: number }>("SELECT count(*)::int AS n FROM player_mail")).rows[0]?.n).toBe(2);
 });
