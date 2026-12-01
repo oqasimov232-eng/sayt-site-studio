@@ -51,3 +51,4 @@
 - Restored Dragon reads omit cross-group boxes; retain applied reward SQL for migration history.
 - Restored sending blocks new stone sends; retain settlement SQL and ownership to avoid data loss.
 - ListPager adapts zero-based pages to GamePagination to share controls.
+- Every `/__l5e/assets-v1/...` URL used by asset pointers, CSS or database rows has an identical binary under `public/__l5e/assets-v1/`; when adding a CDN asset, copy its file to the same path there, so the app serves its own images on any host.
