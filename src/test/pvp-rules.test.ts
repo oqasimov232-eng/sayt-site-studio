@@ -30,9 +30,9 @@ describe("PvP user rules", () => {
     for(const path of ["/online","/pvp/two","/pvp/one/other","/"]) expect(pvpAllowsPath("one",path)).toBe(false);
     for(const path of ["/warrior","/mail"]) expect(pvpAllowsPath("one",path)).toBe(true);
   });
-  it("lets duelists open their room and history but never the help page", () => {
-    for(const path of ["/pvp/one","/pvp/one/strike","/pvp/one/history"]) expect(duelAllowsPath("one",path)).toBe(true);
-    for(const path of ["/pvp/one/help","/pvp/two","/warrior","/mail","/online"]) expect(duelAllowsPath("one",path)).toBe(false);
+  it("keeps duelists on strike and history without room/chat access", () => {
+    for(const path of ["/pvp/one/strike","/pvp/one/history"]) expect(duelAllowsPath("one",path)).toBe(true);
+    for(const path of ["/pvp/one","/pvp/one/","/pvp/one/help","/pvp/two","/warrior","/mail","/online"]) expect(duelAllowsPath("one",path)).toBe(false);
   });
   it("prices one-hour shields at 5000 gold", () => expect(shieldPlans.find(p=>p.hours===1)?.gold).toBe(5000));
   it("prices three-hour shields at 50000 gold", () => expect(shieldPlans.find(p=>p.hours===3)?.gold).toBe(50000));

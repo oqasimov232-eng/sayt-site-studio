@@ -14,8 +14,8 @@ export const pvpRank = (a: string, b: string) => a === b ? 1 : 4;
 export const pvpLevelAllowed = (level: number, opponentLevel: number) => Math.abs(level - opponentLevel) <= 1;
 export const pvpCanHelp = (side: string, level: number, helperSide: string, helperLevel: number) => side === helperSide && Math.abs(level - helperLevel) <= 1;
 export const pvpAllowsPath = (battle: string, path: string) => ["", "/", "/strike", "/history", "/help"].some(suffix => path === `/pvp/${battle}${suffix}`) || path === "/warrior" || path === "/mail" || path.startsWith("/mail/") || isSharedItemPath(path);
-// Duelists may open their own room and history to chat, never the help page.
-export const duelAllowsPath = (battle: string, path: string) => ["", "/", "/strike", "/history"].some(suffix => path === `/pvp/${battle}${suffix}`);
+// Duelists stay on their strike or history pages, never the room/chat or help page.
+export const duelAllowsPath = (battle: string, path: string) => ["/strike", "/history"].some(suffix => path === `/pvp/${battle}${suffix}`);
 export const shieldSeconds = (until: string | null, now: number) => until ? Math.max(0, Math.ceil((Date.parse(until) - now) / 1000)) : 0;
 export function shieldClock(seconds: number) {
   return [Math.floor(seconds / 3600), Math.floor(seconds % 3600 / 60), seconds % 60].map(n => String(n).padStart(2, "0")).join(":");

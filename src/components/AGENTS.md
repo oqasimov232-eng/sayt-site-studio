@@ -5,7 +5,7 @@
 - Dragon rooms pause mail/system count and nickname-status timers, retaining cached display and initial reads so unrelated traffic does not compete with shots.
 - Stalled remembered entry offers a reload without clearing authentication or bypassing access guards, so temporary failures do not discard accounts.
 - Confirmed Zombie Castle attack responses synchronously add the exact battle to the caller's access cache before navigating with ignoreBlocker; this avoids stale departure prompts while keeping outside-page confirmation intact.
-- Duels reuse PvP combat but persist caller-scoped expiring requests; the global PvP guard confines both players to their own strike, room and history pages via duelAllowsPath and never the help page, so they can chat while consent cannot become a group battle.
+- Duels reuse PvP combat but persist caller-scoped expiring requests; the global PvP guard confines both players to their own strike and history pages via duelAllowsPath, excluding room/chat and help pages so duelists stay in the round flow.
 - Post-hit waiting renders inside the existing strike route from confirmed attack state; manual refresh reads the battle and opens a ready round, preserving duel confinement without polling or extra routes.
 - Dragon views refresh on actions/manual refresh, not timers, mounts, focus or reconnect; unrelated combat guards pause polling inside Dragon rooms but keep initial and navigation checks so reduced traffic never bypasses confinement.
 - Dragon shots return caller-scoped confirmed snapshots in the same server response; cancel older polls before cache updates and retain single-flight/version guards so network savings never fabricate damage or replay shots.

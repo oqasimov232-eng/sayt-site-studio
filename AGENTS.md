@@ -51,3 +51,4 @@
 - Restored Dragon reads omit cross-group boxes; retain applied reward SQL for migration history.
 - Restored sending blocks new stone sends; retain settlement SQL and ownership to avoid data loss.
 - ListPager adapts zero-based pages to GamePagination to share controls.
+- Duel navigation uses the shared duelAllowsPath guard to exclude room/chat, while shared PvP views hide room links and message controls; ordinary attack/group rooms remain unchanged.

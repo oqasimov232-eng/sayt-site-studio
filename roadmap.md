@@ -1,4 +1,5 @@
 # Tasks
+- [x] Dueldə gözləmə otağı keçidini və mesaj sahəsini gizlət, otağa giriş əvəzinə raunda yönləndir; raund/gözləmə başlığını DUEL et. Hesaba girərək yoxlama istifadəçi qadağasına görə aparılmır.
 - [x] Mob qələbəsində VIP-dən asılı olmayan təsadüfi 10–15 Qızıl canlı qaydada tətbiq edildi; nəticə saxlanmış məbləği göstərir, 10 sınaq keçdi. Hesaba giriş qadağasına görə oyun daxilində yoxlanılmadı; nəticə ekranının canlıya çıxarılması gözlənilir.
 - [x] Əvvəlki Vercel problemlərini yoxla: giriş üçün server dəyişənləri çatışmırdı, şəkillər açılmırdı və www domenində Xəta 1000 yaranmışdı.
 - [ ] Hostinqi Vercel-ə köçür: son tam məlumat ixracı və Vercel/domen idarəetmə icazəsi gözlənilir; canlı sayt dəyişdirilməsin.
