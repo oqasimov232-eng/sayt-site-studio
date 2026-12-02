@@ -341,7 +341,7 @@ a:has(img), a:has(svg), a:has(canvas), a:has([role="img"]) {
 .received-gift p { white-space:pre-wrap; margin:0 0 4px; }
 .received-gift a { color:var(--primary); }
 .profile-gift-images { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; padding:6px; border-bottom:1px dotted var(--wap-menu-border); }
-.profile-gift-images img { display:block; width:50px; height:50px; object-fit:contain; border:0; }
+.profile-gift-images img { display:block; width:75px; height:75px; object-fit:contain; border:0; }
 .game-flash { padding:5px; border:1px dotted var(--wap-menu-border); margin:5px 0; }
 .game-flash-ok { margin:3px 8px; padding:4px 12px; border-radius:32px; background:var(--foreground); color:var(--wap-ok, #2e9e2e); font-weight:bold; }
 .game-shop-filter { padding:8px 0 0; display:flex; flex-direction:column; align-items:flex-start; gap:3px; font-weight:bold; }

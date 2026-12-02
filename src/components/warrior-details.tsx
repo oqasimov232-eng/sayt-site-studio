@@ -29,7 +29,7 @@ export function WarriorViolations({ target }: { target: string }) {
 
 export function WarriorGifts({ target }: { target: string }) {
   const { data: gifts } = useSuspenseQuery(giftsQuery(target));
-  return <><GameRow icon={giftsIcon.url}><Link to="/player-gifts/$id" params={{ id: target }}>Hediyyeler ({gifts.length})</Link></GameRow>{gifts.length > 0 && <div className="profile-gift-images">{gifts.map(g => <Link key={g.id} to="/player-gifts/$id" params={{ id: target }} aria-label="Hədiyyələr"><img src={g.image_url} alt="Hədiyyə" width={50} height={50} /></Link>)}</div>}</>;
+  return <><GameRow icon={giftsIcon.url}><Link to="/player-gifts/$id" params={{ id: target }}>Hediyyeler ({gifts.length})</Link></GameRow>{gifts.length > 0 && <div className="profile-gift-images">{gifts.map(g => <Link key={g.id} to="/player-gifts/$id" params={{ id: target }} aria-label="Hədiyyələr"><img src={g.image_url} alt="Hədiyyə" width={75} height={75} /></Link>)}</div>}</>;
 }
 
 export function WarriorActivity({ target, createdAt }: { target: string; createdAt: string }) {
