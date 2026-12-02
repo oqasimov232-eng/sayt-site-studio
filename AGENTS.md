@@ -58,3 +58,5 @@
 - Image touch protection uses root-delegated contextmenu/dragstart cancellation plus global image CSS; never intercept click or touchstart, so navigation and scrolling remain immediate.
 - PvP timeout snapshots persist on members until genuine presence passes the timeout; shared shield reads and attack/duel SQL enforce return protection, while battle-locked Go clears only the replaced fighter's choices and preserves duel exclusion and switch cooldown.
 - Browser-entry warnings use a random per-browser key with server-derived IP/browser name in a client-unreadable table; the root guard checks on navigation and tab return without timers, and exits sign out locally so the other browser stays signed in.
+
+- Own password changes run in a caller-targeted server function that needs only the new password, then revoke every session and browser-entry row, so no browser keeps a saved sign-in.

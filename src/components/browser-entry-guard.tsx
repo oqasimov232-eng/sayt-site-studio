@@ -70,7 +70,7 @@ export function BrowserEntryGuard({ children }: { children: ReactNode }) {
         {entry.concurrent && <p className="wap-error">Hazırda bu hesabda başqa brauzer də aktivdir. Biri hesabdan çıxana qədər bu xəbərdarlıq görünəcək.</p>}
         {failed && <p className="wap-error">Yoxlama alınmadı. Yenidən cəhd edin.</p>}
         <Button variant="wap" disabled={busy} onClick={() => { void proceed(); }}>Davam et</Button>
-        <p><Link to="/settings" search={{}}>Parolu dəyiş</Link></p>
+        <p><Link to="/settings" search={{ view: "password" }}>Parolu dəyiş</Link></p>
         <p><button type="button" className="browser-entry-exit" disabled={busy} onClick={() => { void leave(); }}>Çıxış</button></p>
       </div>
     </WapShell>
