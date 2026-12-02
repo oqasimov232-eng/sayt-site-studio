@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { battleLineParts } from "@/lib/battle-line";
+import { battleLineParts, battleNameParts } from "@/lib/battle-line";
 
 const kinds = (line: string) => battleLineParts(line).filter(p => p.kind).map(p => `${p.kind}:${p.text}`);
 
@@ -20,4 +20,9 @@ describe("battle line styling", () => {
     expect(kinds("Rəqib gövdəyə vurdu, zərbədən yayınıldı.")).toEqual(["zone:gövdəyə", "evade:zərbədən yayınıldı"]);
   });
   it("leaves other text plain", () => expect(kinds("Raund 2 başladı")).toEqual([]));
+  it("finds fighter nicknames only where a name can stand", () => {
+    expect(battleNameParts(", Admin (0/50)", ["Admin", "A"])).toEqual([{ text: ", " }, { text: "Admin", login: "Admin" }, { text: " (0/50)" }]);
+    expect(battleNameParts("A vurdu ", ["A", "vurdu"])).toEqual([{ text: "A", login: "A" }, { text: " vurdu " }]);
+    expect(battleNameParts("Ali99 vurdu ", ["Ali"])).toEqual([{ text: "Ali99 vurdu " }]);
+  });
 });

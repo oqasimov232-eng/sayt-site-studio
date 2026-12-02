@@ -3,7 +3,7 @@ import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-quer
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { GameShell } from "./game-shell";
-import { BattleLine } from "./battle-line";
+import { BattleLine, type BattleFighter } from "./battle-line";
 import { PlayerName } from "./player-name";
 import { SmileyText } from "./smiley-text";
 import { Button } from "./ui/button";
@@ -18,7 +18,7 @@ import { pvpFighters, pvpSwitchSeconds, pvpWaitingForOpponent, pvpRefreshOpensSt
 import swordIcon from "@/assets/group-fighting-sword.png.asset.json";
 
 const seenFighting=new Map<string,boolean>();
-export function PvpStrikeLine({ line }: { line:string }) { return <BattleLine line={line}/>; }
+export function PvpStrikeLine({ line, players }: { line:string; players?: readonly BattleFighter[] | undefined }) { return <BattleLine line={line} players={players}/>; }
 function Member({ player:p, go, disabled, captain, reference }: { player:PvpMember; go?:(()=>void)|undefined; disabled?:boolean; captain?:boolean|undefined; reference?:boolean }) {
   if (!reference) return <div className="game-inset pvp-room-member"><PlayerName id={p.user_id} player={{login:p.login,side:p.side}}>{p.login} [{p.level}]</PlayerName>{p.fighting&&<span className="pvp-fighting-mark" title="Hazırda döyüşür">⚔</span>}({p.hp}/{p.max_hp}){go&&<Button variant="ghost" className="game-text-link" disabled={disabled} onClick={go}>[Go]</Button>}</div>;
   const dead=p.hp<=0; const name=<PlayerName id={p.user_id} player={{login:p.login,side:p.side}}>{p.login} [{p.level}]</PlayerName>;
@@ -69,7 +69,7 @@ export function PvpRoom({ id,userId,view="room" }: { id:string;userId:string;vie
       <Link className="pvp-wait-room" to="/pvp/$id" params={{id}}>Döyüş otağı</Link>
     </div>:view==="strike" ? <div className="game-battle pvp-strike">
       <div className="pvp-strike-title">{b.is_duel?"Duel":"Döyüş otağı"}</div>{b.is_group&&<Link className="group-strike-helpers" to="/pvp/$id" params={{id}}>{data.members.filter(p=>p.team===own.team&&p.user_id!==userId&&p.hp>0).length} Köməkçi</Link>}
-      {lost.map((line,i)=><div className="pvp-strike-line" key={i}><PvpStrikeLine line={line}/></div>)}
+      {lost.map((line,i)=><div className="pvp-strike-line" key={i}><PvpStrikeLine line={line} players={data.members}/></div>)}
       {active && <div className="game-battle-round">{remaining} saniyə ərzində zərbə atmasanız məğlub olacaqsınız.</div>}
       {[own.team,own.team===0?1:0].map((team,i)=><div className="w-full" key={team}>{i===1&&<div className="game-battle-vs">VS</div>}{fighters.filter(p=>p.team===team).map(p=><div className="game-inset pvp-strike-member" key={p.user_id}><PlayerName id={p.user_id} player={{login:p.login,side:p.side}}>{p.login}</PlayerName>[{p.level}]<div className="pvp-hp"><progress aria-label={`${p.login} can`} value={p.hp} max={p.max_hp}/><span>{p.hp}/{p.max_hp}</span></div></div>)}</div>)}
       {active && <><div className="pvp-round">Raund: {b.round}</div>{own.fighting&&own.hp>0&&own.attack===null?<><label htmlFor="pvp-attack"><b>Hücum:</b></label><select id="pvp-attack" className="game-battle-select" value={attack} onChange={e=>setAttack(Number(e.target.value))}>{["Başdan","Sinədən","Gövdədən","Ayaqdan"].map((s,i)=><option key={s} value={i}>{s}</option>)}</select><label htmlFor="pvp-defend"><b>Müdafiə:</b></label><select id="pvp-defend" className="game-battle-select" value={defend} onChange={e=>setDefend(Number(e.target.value))}>{["Baş və Sinə","Sinə və Gövdə","Gövdə və Ayaq","Ayaq və Baş"].map((s,i)=><option key={s} value={i}>{s}</option>)}</select><Button variant="wap" disabled={busy} onClick={()=>run()}>Zərbə Vur</Button></>:<p>{!own.fighting?"Döyüş otağında növbənizi gözləyirsiniz.":"Rəqibin seçimi gözlənilir…"}</p>}{own.fighting&&own.hp>0&&<BattlePotions userId={userId} hp={own.hp} max={own.max_hp} onUsed={()=>cache.invalidateQueries({queryKey:pvpQuery(userId,id).queryKey})}/>}<i className="game-battle-hint pvp-hint">{b.is_duel ? `Qalib gəldiyiniz halda ${b.rank_reward} Rank qazanacaqsınız.` : "Qalib gəldiyiniz halda təcrübə və rank qazanacaqsınız."}</i></>}
@@ -78,7 +78,7 @@ export function PvpRoom({ id,userId,view="room" }: { id:string;userId:string;vie
       <div className="wap-title pvp-group-title">Rəqib qrupun üzvləri</div><div className="group-combat-members">{data.members.filter(p=>p.team!==own.team).map(p=><Member key={p.user_id} player={p} reference captain={b.is_group&&p.user_id===(p.team===0?b.attacker_id:b.defender_id)}/>)}</div>
     </>:null}
     {(!b.is_duel || view==="history") && view!=="room" && !waiting && <div className="game-row"><Link to="/pvp/$id" params={{id}}>Otağa qayıt</Link></div>}
-    {view==="history" && <div className="game-inset">{b.log.length===0?<p>Hələ zərbə vurulmayıb.</p>:b.log.map(r=><div key={r.round}><b>Raund {r.round}</b>{r.lines.map((line,i)=><div key={i}><PvpStrikeLine line={line}/></div>)}</div>)}</div>}
+    {view==="history" && <div className="game-inset">{b.log.length===0?<p>Hələ zərbə vurulmayıb.</p>:b.log.map(r=><div key={r.round}><b>Raund {r.round}</b>{r.lines.map((line,i)=><div key={i}><PvpStrikeLine line={line} players={data.members}/></div>)}</div>)}</div>}
     {view==="help" && <div className="game-inset">{b.is_group?"Qrup döyüşündə kömək çağırmaq olmaz.":!active?"Döyüş bitib.":data.candidates.length===0?"Uyğun köməkçi yoxdur.":data.candidates.map(p=><div key={p.id}><PlayerName player={p}/><CombatInviteButton status={sentInvites.find(i=>i.recipient_id===p.id)?.status} onInvite={()=>run(p.id)} /></div>)}</div>}
     {view==="room" && <>
       <div className="pvp-room-links"><Button variant="ghost" className="game-text-link" disabled={busy} onClick={refreshBattle}>Yenilə</Button> | <Link to="/pvp/$id/history" params={{id}}>Oyunun gedişatı</Link>{!b.is_group&&!b.is_duel&&<> | <Link to="/pvp/$id/help" params={{id}}>Kömək çağır</Link></>}</div>

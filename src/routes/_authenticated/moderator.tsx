@@ -10,8 +10,8 @@ import { gameHead, profileQuery } from "@/lib/game-data";
 import { gameAssets as a } from "@/lib/game-assets";
 import { myRolesQuery } from "@/lib/staff-data";
 import { canModerate } from "@/lib/staff-rules";
-import { giveCommunicationBan, reviewMail } from "@/lib/moderation.functions";
-import { banDurations } from "@/lib/moderation-rules";
+import { giveCommunicationBan, reviewMail, readStaffBans, revokeCommunicationBan } from "@/lib/moderation.functions";
+import { banDurations, banScopeLabel, banDurationLabel } from "@/lib/moderation-rules";
 
 type Search = { player?: string; view?: "mail" };
 export const Route = createFileRoute("/_authenticated/moderator")({
@@ -40,7 +40,29 @@ function Moderator() {
     {!canModerate(roles) ? <p className="game-inset">Bu bölmə yalnız Otaq Nəzarətçisi üçündür.</p>
       : !player ? <p className="game-inset">Oyunçu seçilməyib. Çatdakı [Ban] və ya oyunçunun anketindəki linkdən daxil olun.</p>
       : <Panel key={player} player={player} mail={view === "mail"} />}
+    {canModerate(roles) && <ActiveBans />}
   </GameShell>;
+}
+
+function ActiveBans() {
+  const cache = useQueryClient(); const read = useServerFn(readStaffBans); const revoke = useServerFn(revokeCommunicationBan);
+  const { data } = useQuery({ queryKey: ["moderation", "staff-bans"], queryFn: () => read(), staleTime: 15_000 });
+  const open = useMutation({
+    mutationFn: (id: string) => revoke({ data: { id } }),
+    onSuccess: async () => { await Promise.all([cache.invalidateQueries({ queryKey: ["moderation"] }), cache.invalidateQueries({ queryKey: ["violations"] })]); },
+  });
+  if (!data) return null;
+  return <>
+    <div className="game-section-title">⭐ Aktiv banlar</div>
+    {open.isError && <p role="alert" className="wap-error">{open.error instanceof Error ? open.error.message : "Ban açılmadı"}</p>}
+    {open.isSuccess && <p role="status" className="game-flash">Ban açıldı</p>}
+    {data.rows.length === 0 ? <p className="game-flash">Aktiv ban yoxdur.</p> : data.rows.map(b => <GameRow key={b.id}>
+      {b.player ? <Link to="/warrior" search={{ id: b.user_id }}><PlayerName player={b.player} /></Link> : "Oyunçu"} — {banScopeLabel(b.scope)}, {banDurationLabel(b.duration_seconds)}<br />
+      Səbəb: {b.reason}<br />Verən: {b.by ?? "Sistem"}<br />
+      Bitir: {new Date(b.until_at).toLocaleString("az-AZ", { timeZone: "Asia/Baku", hourCycle: "h23" })}{" "}
+      <Button variant="ghost" className="game-text-link" disabled={open.isPending} onClick={() => open.mutate(b.id)}>Banı aç</Button>
+    </GameRow>)}
+  </>;
 }
 
 function Panel({ player, mail }: { player: string; mail: boolean }) {

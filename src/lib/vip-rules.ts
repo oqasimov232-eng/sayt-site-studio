@@ -15,3 +15,5 @@ export function canUseMessageColor(color: string, until?: string | null, now = D
 export function messageColorClass(color?: string | null) {
   return messageColors.some(c => c.value === color) ? `message-color-${color}` : "message-color-normal";
 }
+// Brilliant price of a VIP period; the database function charges the same amounts.
+export const vipPrice = (days: number) => days === 1 ? 150 : 1200;

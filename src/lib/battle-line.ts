@@ -19,3 +19,16 @@ export function battleLineParts(line: string): BattleLinePart[] {
   if (miss) return [{ text: miss[1] ?? "" }, { text: miss[2] ?? "", kind: "zone" }, { text: miss[3] ?? "" }, { text: miss[4] ?? "", kind: "evade" }, { text: miss[5] ?? "" }];
   return [{ text: line }];
 }
+
+// Finds fighter names at the start of a sentence or right after ", " so logs can draw them like the online list.
+export function battleNameParts(text: string, logins: readonly string[]): { text: string; login?: string }[] {
+  const names = [...new Set(logins)].filter(Boolean).sort((a, b) => b.length - a.length);
+  const out: { text: string; login?: string }[] = []; let plain = "";
+  for (let i = 0; i < text.length;) {
+    const name = i === 0 || text.slice(i - 2, i) === ", " ? names.find(n => text.startsWith(n, i) && (i + n.length === text.length || text.charAt(i + n.length) === " ")) : undefined;
+    if (name) { if (plain) out.push({ text: plain }); plain = ""; out.push({ text: name, login: name }); i += name.length; }
+    else { plain += text.charAt(i); i++; }
+  }
+  if (plain) out.push({ text: plain });
+  return out;
+}

@@ -22,7 +22,7 @@ export function PvpSpectator({ id, userId }: { id: string; userId: string }) {
       </div>)}
     </div>)}
     <div className="wap-title">Oyunun gedişatı</div>
-    <div className="game-inset">{battle.log.length === 0 ? <p>Hələ zərbə vurulmayıb.</p> : battle.log.map(round => <div key={round.round}><b>Raund {round.round}</b>{round.lines.map((line, index) => <div key={index}><PvpStrikeLine line={line} /></div>)}</div>)}</div>
+    <div className="game-inset">{battle.log.length === 0 ? <p>Hələ zərbə vurulmayıb.</p> : battle.log.map(round => <div key={round.round}><b>Raund {round.round}</b>{round.lines.map((line, index) => <div key={index}><PvpStrikeLine line={line} players={data.members} /></div>)}</div>)}</div>
     <div className="game-row"><Link to="/arena">Arenaya qayıt</Link></div>
   </GameShell>;
 }

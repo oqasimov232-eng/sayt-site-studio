@@ -505,6 +505,7 @@ export type Database = {
           id: string
           reason: string
           revoked_at: string | null
+          revoked_by: string | null
           scope: string
           until_at: string
           user_id: string
@@ -517,6 +518,7 @@ export type Database = {
           id?: string
           reason: string
           revoked_at?: string | null
+          revoked_by?: string | null
           scope: string
           until_at: string
           user_id: string
@@ -528,6 +530,7 @@ export type Database = {
           id?: string
           reason?: string
           revoked_at?: string | null
+          revoked_by?: string | null
           scope?: string
           until_at?: string
           user_id?: string

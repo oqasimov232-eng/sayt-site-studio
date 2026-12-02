@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { canUseMessageColor } from "../lib/vip-rules";
+import { canUseMessageColor, vipPrice } from "../lib/vip-rules";
 const now = Date.parse("2026-11-11T09:35:00Z");
 describe("VIP message colors", () => {
   it("allows red, green, blue and orange for an active VIP", () => {
@@ -17,4 +17,7 @@ describe("VIP message colors", () => {
   it("rejects arbitrary color and HTML values", () => {
     expect(canUseMessageColor("<script>", "2026-11-12T09:35:00Z", now)).toBe(false);
   });
+});
+describe("VIP qiyməti", () => {
+  it("günlük 150, aylıq 1200 Brilliantdır", () => { expect(vipPrice(1)).toBe(150); expect(vipPrice(30)).toBe(1200); });
 });

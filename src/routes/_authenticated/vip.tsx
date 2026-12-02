@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { gameAssets } from "@/lib/game-assets";
 import { vipTimeLeft } from "@/lib/vip-time";
+import { vipPrice } from "@/lib/vip-rules";
 import vipMedal from "@/assets/vip-medal.png.asset.json";
 
 export const Route = createFileRoute("/_authenticated/vip")({
@@ -33,7 +34,7 @@ function Vip() {
   }
   const left = vipTimeLeft(until, Date.now());
   const [days, setDays] = useState(1);
-  const price = days === 1 ? 150 : 1500;
+  const price = vipPrice(days);
   return <GameShell userId={user.id}><div className="vip-page">
     <div className="vip-heading"><div className="wap-title">Vip istifadəçi ol</div></div>
     <div className="wap-divider" />
@@ -48,8 +49,8 @@ function Vip() {
     </div>
     {active && until ? <div className="vip-active" suppressHydrationWarning><img className="vip-medal" src={vipMedal.url} alt="VIP" /> Siz vip istifadəçisiz bitmesine qalıb {left.days} gün. {left.hours} saat.</div> : <div className="vip-price"><b>Qiymet:</b><br />
       <select className="wap-select" value={days} onChange={e => setDays(Number(e.target.value))} aria-label="Qiymet">
-        <option value={1}>1 gün = 150 Brilliant</option>
-        <option value={30}>1 ay = 1500 Brilliant</option>
+        <option value={1}>1 gün = {vipPrice(1)} Brilliant</option>
+        <option value={30}>1 ay = {vipPrice(30)} Brilliant</option>
       </select>
       <Button variant="wap" type="button" className="vip-buy" disabled={busy || p.brilliant < price} onClick={() => buy(days)}>Vip al</Button>
     </div>}

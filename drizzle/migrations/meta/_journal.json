@@ -1121,6 +1121,13 @@
       "when": 1796194187096,
       "tag": "0159_mob_random_gold_rewards",
       "breakpoints": true
+    },
+    {
+      "idx": 160,
+      "version": "7",
+      "when": 1796206232914,
+      "tag": "0160_vip_price_and_moderator_unban",
+      "breakpoints": true
     }
   ]
 }

@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { communicationBanSchema, isProfileViolation } from "./moderation-rules";
+import { canModerate } from "./staff-rules";
 
 export const giveCommunicationBan = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator(communicationBanSchema).handler(async ({ data, context }) => {
@@ -21,6 +22,19 @@ export const revokeCommunicationBan = createServerFn({ method: "POST" }).middlew
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+export const readStaffBans = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const db = context.supabase;
+  const { data: roles } = await db.from("user_roles").select("role").eq("user_id", context.userId);
+  if (!canModerate((roles ?? []).map(r => String(r.role)))) throw new Error("Yalnız idarə heyəti");
+  const { data: bans, error } = await db.from("communication_bans").select("id,user_id,scope,duration_seconds,reason,created_by,created_at,until_at")
+    .is("revoked_at", null).gt("until_at", new Date().toISOString()).order("created_at", { ascending: false }).limit(100);
+  if (error) throw new Error("Banlar açılmadı");
+  const ids = [...new Set((bans ?? []).flatMap(b => b.created_by ? [b.user_id, b.created_by] : [b.user_id]))];
+  const people = ids.length ? await db.from("profiles").select("id,login,side,level").in("id", ids) : { data: [], error: null };
+  if (people.error) throw new Error("Banlar açılmadı");
+  const byId = new Map((people.data ?? []).map(p => [p.id, p]));
+  return { rows: (bans ?? []).map(b => ({ ...b, player: byId.get(b.user_id) ?? null, by: b.created_by ? byId.get(b.created_by)?.login ?? null : null })), serverNow: Date.now() };
+});
 export const clearGeneralChat = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { error } = await context.supabase.rpc("admin_clear_general_chat");
   if (error) throw new Error(error.message);
