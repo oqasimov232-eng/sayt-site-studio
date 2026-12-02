@@ -53,3 +53,4 @@
 - ListPager adapts zero-based pages to GamePagination to share controls.
 - Duel navigation uses the shared duelAllowsPath guard to exclude room/chat, while shared PvP views hide room links and message controls; ordinary attack/group rooms remain unchanged.
 - Profile combat actions share a synchronous component-local single-flight gate with action-specific visual feedback, preventing overlapping attack/duel requests without dimming both controls.
+- VersionGuard compares the published entry script on tab return and navigation (throttled, non-blocking) and reloads once per build, so players get new releases without a manual refresh.
