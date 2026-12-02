@@ -1,4 +1,7 @@
 export type EnemyPlace = 1 | 2 | 3;
+export function visibleEnemyHonorAvatar(avatar: string | undefined, place: EnemyPlace | undefined) {
+  return place ? undefined : avatar;
+}
 export function enemyHonors(rows: readonly { id: string; value: number }[]) {
   const result = new Map<string, EnemyPlace>();
   for (const row of rows) {

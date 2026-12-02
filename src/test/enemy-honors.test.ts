@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { enemyHonors, enemyHonorDay } from "@/lib/enemy-honors";
+import { enemyHonors, enemyHonorDay, visibleEnemyHonorAvatar } from "@/lib/enemy-honors";
 describe("enemy honors", () => {
+  it.each([1, 2, 3] as const)("temporarily hides an existing avatar at place %i", (place) => {
+    expect(visibleEnemyHonorAvatar("saved-avatar.png", place)).toBeUndefined();
+  });
+  it("restores the saved avatar after leaving the top three", () => {
+    const avatar = "saved-avatar.png";
+    expect(visibleEnemyHonorAvatar(avatar, 1)).toBeUndefined();
+    expect(visibleEnemyHonorAvatar(avatar, undefined)).toBe(avatar);
+  });
   it("decorates exactly the first three real leaders in database order", () => {
     expect([...enemyHonors([{ id: "a", value: 12 }, { id: "b", value: 8 }, { id: "c", value: 8 }, { id: "d", value: 7 }])]).toEqual([["a", 1], ["b", 2], ["c", 3]]);
   });
