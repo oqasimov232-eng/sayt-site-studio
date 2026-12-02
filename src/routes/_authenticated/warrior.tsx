@@ -76,7 +76,7 @@ function Warrior() {
     <div className="game-section-title">⭐ Parametrleri</div>
     <div className="game-inset game-profile-lines game-parameters">{stats.map(([icon, label, value, cls, pc]) => <div key={label}><img className="stat-icon" src={String(icon)} alt="" /> <span className={cls === "game-stat" && label !== "Mudafie" ? undefined : String(cls)}>{label}: </span><span className={String(cls)}>{value} | ({pc}%)</span></div>)}
     {active.map(e => { const [n, c] = potionName[e.stat] ?? [e.name, "potion-damage"]; return <div key={e.stat}><b className={c}>{n} +</b><b>{e.boost_pct}</b><span className={c}>%</span> ({new Date(Math.max(0, Date.parse(e.expires_at) - now)).toISOString().slice(11,19)})</div>; })}</div>
-    {target !== user.id && <div className="game-inset pvp-attack-box"><ProfileCombatStatus target={target} own={false} attackOnly level={caller.level} opponentLevel={base.level} /></div>}
+    {target !== user.id && <div className="pvp-attack-box"><ProfileCombatStatus target={target} own={false} attackOnly level={caller.level} opponentLevel={base.level} /></div>}
     <Suspense fallback={null}><WarriorMedals target={target} /></Suspense>
     <div className="game-section-title">⭐ Anketi</div>
     <div className="game-inset game-profile-lines"><div>Adı: <span className="game-anket-value">{p.name}</span></div><div>Cinsi: <span className="game-anket-value">{p.gender === "xanim" ? "Xanım" : "Kishi"}</span></div><div>Doğum Tarixi: <span className="game-anket-value">{p.birth_date ? p.birth_date.split("-").reverse().join("-") : "00-00-0000"}</span></div><div>Haqqında: <span className="game-anket-value">{p.about}</span></div></div>
