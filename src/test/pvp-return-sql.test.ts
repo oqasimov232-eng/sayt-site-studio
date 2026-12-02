@@ -49,6 +49,7 @@ describe("PvP handover and return protection in isolated PostgreSQL", () => {
     await db.exec(readFileSync("drizzle/migrations/0139_pvp_timeout_keep_hp.sql","utf8"));
     await db.exec(readFileSync("drizzle/migrations/0163_pvp_handover_and_return_protection.sql","utf8"));
     await db.exec(readFileSync("drizzle/migrations/0164_pvp_timeout_opponent_snapshot.sql","utf8"));
+    await db.exec(readFileSync("drizzle/migrations/0169_pvp_dead_captain_go.sql","utf8"));
   },30000);
   afterAll(async()=>db.close());
   beforeEach(async()=>{
@@ -66,6 +67,19 @@ describe("PvP handover and return protection in isolated PostgreSQL", () => {
     if (group) await db.query("update pvp_battles set is_group=true where id=$1", [id]);
     return id;
   }
+  it("lets a dead captain send a living helper in, but not a dead helper", async () => {
+    const id = await helperBattle();
+    const d = "10000000-0000-4000-8000-000000000004";
+    await db.exec(`INSERT INTO profiles(id,login,side,level) VALUES ('${d}','D','insan',5);
+      INSERT INTO pvp_members(battle_id,user_id,team,hp,max_hp,stats) SELECT battle_id,'${d}',team,hp,max_hp,stats FROM pvp_members WHERE user_id='${c}';
+      UPDATE pvp_members SET hp=0,fighting=false WHERE user_id='${a}'; UPDATE pvp_members SET fighting=true WHERE user_id='${c}';`);
+    await action("go", `,_battle=>'${id}',_target=>'${d}'`);
+    const rows = await db.query<{user_id:string;fighting:boolean}>("select user_id,fighting from pvp_members where battle_id=$1 and team=0 order by user_id", [id]);
+    expect(rows.rows).toEqual([{user_id:a,fighting:false},{user_id:c,fighting:false},{user_id:d,fighting:true}]);
+    await db.exec(`UPDATE pvp_members SET hp=0 WHERE user_id='${c}'; UPDATE pvp_members SET switched_at=NULL;`);
+    await asUser(c);
+    await expect(action("go", `,_battle=>'${id}',_target=>'${a}'`)).rejects.toThrow("Döyüşdə iştirak etmirsiniz");
+  });
   it.each([false,true])("allows post-hit handover for group=%s and clears only replaced choices", async group => {
     const id = await helperBattle(group);
     await action("hit", `,_battle=>'${id}',_attack=>0,_defend=>2,_round=>1`);

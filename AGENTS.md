@@ -61,3 +61,4 @@
 
 - Own password changes run in a caller-targeted server function that needs only the new password, then revoke every session and browser-entry row, so no browser keeps a saved sign-in.
 - Enemy honors reuse the caller/day-scoped enemy leaderboard, refresh only on navigation with a short cache, and decorate shared names/profile figures without changing combat or equipment.
+- PvP Go: pvpCanSwitch mirrors pvp_action so a dead attacker/defender still hands over; pvpRoomOrder lists that principal last.

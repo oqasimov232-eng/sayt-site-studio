@@ -1184,6 +1184,13 @@
       "when": 1796228328109,
       "tag": "0168_browser_entry_live_clicks",
       "breakpoints": true
+    },
+    {
+      "idx": 169,
+      "version": "7",
+      "when": 1796236606267,
+      "tag": "0169_pvp_dead_captain_go",
+      "breakpoints": true
     }
   ]
 }

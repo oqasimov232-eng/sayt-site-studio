@@ -22,6 +22,10 @@ export function shieldClock(seconds: number) {
 }
 export const pvpSwitchSeconds = (switchedAt: string | null, now: number) => switchedAt ? Math.max(0, Math.ceil((Date.parse(switchedAt) + 60_000 - now) / 1000)) : 0;
 export const pvpCanHandover = (duel: boolean, seconds: number, mine: boolean, theirs: boolean) => !duel && seconds === 0 && !(mine && theirs);
+// A dead captain (the original attacker/defender) may still send a living helper in; only living fighters strike.
+export const pvpCanSwitch = (active: boolean, hp: number, fighting: boolean, captain: boolean) => active && (captain || (hp > 0 && fighting));
+// Room lists keep the original attacker/defender at the bottom, helpers above in join order.
+export const pvpRoomOrder = <T extends { user_id: string }>(members: readonly T[], principal: string) => [...members.filter(m => m.user_id !== principal), ...members.filter(m => m.user_id === principal)];
 export const pvpFighters = (members: PvpMember[]) => members.filter(member => member.fighting);
 export const pvpWaitingForOpponent = (battle: PvpBattle, own: PvpMember) => battle.status === "active" && own.fighting && own.hp > 0 && own.attack !== null;
 export const pvpTurnNotice = (mine: boolean, theirs: boolean, seconds: number) => mine && !theirs ? `Rəqibin zərbə atmaq üçün ${seconds} saniyə vaxtı qalıb.` : !mine && theirs ? `Sizin qrup üzvünün zərbə atmaq üçün ${seconds} saniyə vaxtı qalıb.` : `Hər iki tərəfin zərbə atmaq üçün ${seconds} saniyə vaxtı qalıb.`;

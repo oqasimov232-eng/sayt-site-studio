@@ -14,7 +14,7 @@ import { combatInvitesQuery } from "@/lib/combat-invites";
 import { pvpChatQuery, pvpQuery } from "@/lib/pvp-data";
 import { pvpAction, readPvp, sendPvpChat } from "@/lib/pvp.functions";
 import type { PvpMember } from "@/lib/pvp-rules";
-import { pvpFighters, pvpSwitchSeconds, pvpWaitingForOpponent, pvpRefreshOpensStrike, pvpTurnNotice, pvpCanHandover } from "@/lib/pvp-rules";
+import { pvpFighters, pvpSwitchSeconds, pvpWaitingForOpponent, pvpRefreshOpensStrike, pvpTurnNotice, pvpCanHandover, pvpCanSwitch, pvpRoomOrder } from "@/lib/pvp-rules";
 import swordIcon from "@/assets/group-fighting-sword.png.asset.json";
 
 const seenFighting=new Map<string,boolean>();
@@ -57,7 +57,7 @@ export function PvpRoom({ id,userId,view="room" }: { id:string;userId:string;vie
   const fighters=b.is_duel && !active ? data.members : pvpFighters(data.members); const current=fighters.find(p=>p.team===own.team);
   const switchSeconds=pvpSwitchSeconds(current?.switched_at??null,Date.parse(data.server_now)+elapsed);
   const rival=fighters.find(p=>p.team!==own.team); const turnMine=current?.struck??current?.attack!=null, turnTheirs=rival?.struck??false;
-  const canSwitch=active&&own.hp>0&&(own.fighting||userId===(own.team===0?b.attacker_id:b.defender_id));
+  const principal=(team:number)=>team===0?b.attacker_id:b.defender_id; const canSwitch=pvpCanSwitch(active,own.hp,own.fighting,userId===principal(own.team));
   return <GameShell userId={userId} locked={active} battleRoom={active&&!b.is_duel?id:null} bare={Boolean(b.is_group && view==="strike")}><div className={b.is_group || !b.is_duel || view!=="strike" ? `group-reference group-combat group-combat-${view}` : undefined}>
     {b.is_group&&view==="room"&&message==="Qeyd etdiyiniz şəxs döyüşə göndərildi."&&<div role="status" className="group-feedback group-feedback-success">✓{message}</div>}
     {b.is_group&&view==="room"&&canSwitch&&switchSeconds>0&&<div className="group-feedback group-feedback-cooldown">{switchSeconds} san. sonra oyunçunu dəyişə bilərsiniz</div>}
@@ -75,8 +75,8 @@ export function PvpRoom({ id,userId,view="room" }: { id:string;userId:string;vie
       {[own.team,own.team===0?1:0].map((team,i)=><div className="w-full" key={team}>{i===1&&<div className="game-battle-vs">VS</div>}{fighters.filter(p=>p.team===team).map(p=><div className="game-inset pvp-strike-member" key={p.user_id}><PlayerName id={p.user_id} player={{login:p.login,side:p.side}}>{p.login}</PlayerName>[{p.level}]<div className="pvp-hp"><progress aria-label={`${p.login} can`} value={p.hp} max={p.max_hp}/><span>{p.hp}/{p.max_hp}</span></div></div>)}</div>)}
       {active && <><div className="pvp-round">Raund: {b.round}</div>{own.fighting&&own.hp>0&&own.attack===null?<><label htmlFor="pvp-attack"><b>Hücum:</b></label><select id="pvp-attack" className="game-battle-select" value={attack} onChange={e=>setAttack(Number(e.target.value))}>{["Başdan","Sinədən","Gövdədən","Ayaqdan"].map((s,i)=><option key={s} value={i}>{s}</option>)}</select><label htmlFor="pvp-defend"><b>Müdafiə:</b></label><select id="pvp-defend" className="game-battle-select" value={defend} onChange={e=>setDefend(Number(e.target.value))}>{["Baş və Sinə","Sinə və Gövdə","Gövdə və Ayaq","Ayaq və Baş"].map((s,i)=><option key={s} value={i}>{s}</option>)}</select><Button variant="wap" disabled={busy} onClick={()=>run()}>Zərbə Vur</Button></>:<p>{!own.fighting?"Döyüş otağında növbənizi gözləyirsiniz.":"Rəqibin seçimi gözlənilir…"}</p>}{own.fighting&&own.hp>0&&<BattlePotions userId={userId} hp={own.hp} max={own.max_hp} onUsed={()=>cache.invalidateQueries({queryKey:pvpQuery(userId,id).queryKey})}/>}<i className="game-battle-hint pvp-hint">{b.is_duel ? `Qalib gəldiyiniz halda ${b.rank_reward} Rank qazanacaqsınız.` : "Qalib gəldiyiniz halda təcrübə və rank qazanacaqsınız."}</i></>}
     </div>:view==="room"?<>
-      <div className="wap-title pvp-group-title">Sizin qrupun üzvləri</div><div className="group-combat-members">{data.members.filter(p=>p.team===own.team).map(p=><Member key={p.user_id} player={p} reference captain={b.is_group&&p.user_id===(own.team===0?b.attacker_id:b.defender_id)} go={canSwitch&&!p.fighting&&p.hp>0?()=>handover(p.user_id):undefined} disabled={busy||!pvpCanHandover(Boolean(b.is_duel),switchSeconds,turnMine,turnTheirs)}/>)}</div>
-      <div className="wap-title pvp-group-title">Rəqib qrupun üzvləri</div><div className="group-combat-members">{data.members.filter(p=>p.team!==own.team).map(p=><Member key={p.user_id} player={p} reference captain={b.is_group&&p.user_id===(p.team===0?b.attacker_id:b.defender_id)}/>)}</div>
+      <div className="wap-title pvp-group-title">Sizin qrupun üzvləri</div><div className="group-combat-members">{pvpRoomOrder(data.members.filter(p=>p.team===own.team),principal(own.team)).map(p=><Member key={p.user_id} player={p} reference captain={b.is_group&&p.user_id===(own.team===0?b.attacker_id:b.defender_id)} go={canSwitch&&!p.fighting&&p.hp>0?()=>handover(p.user_id):undefined} disabled={busy||!pvpCanHandover(Boolean(b.is_duel),switchSeconds,turnMine,turnTheirs)}/>)}</div>
+      <div className="wap-title pvp-group-title">Rəqib qrupun üzvləri</div><div className="group-combat-members">{pvpRoomOrder(data.members.filter(p=>p.team!==own.team),principal(own.team===0?1:0)).map(p=><Member key={p.user_id} player={p} reference captain={b.is_group&&p.user_id===(p.team===0?b.attacker_id:b.defender_id)}/>)}</div>
     </>:null}
     {view==="history"&&b.is_duel&&<div className="game-row"><Link to="/pvp/$id/strike" params={{id}}>Duelə qayıt</Link></div>}
     {!b.is_duel && view!=="room" && view!=="strike" && !waiting && <div className="game-row"><Link to="/pvp/$id" params={{id}}>Otağa qayıt</Link></div>}
