@@ -18,21 +18,25 @@ export function BrowserEntryGuard({ children }: { children: ReactNode }) {
   const userId = user?.id;
   const { data: entry } = useQuery<BrowserEntry | null>({ queryKey: browserEntryKey(userId), queryFn: () => null, enabled: false });
   const last = useRef(0);
+  const seq = useRef(0);
   const pending = useRef(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  // Checked on page changes and tab return only: no timers, and never awaited by navigation.
+  // Checked on real clicks, page changes and tab return: no timers, and never awaited by a click or navigation.
   useEffect(() => {
     if (!userId) return;
     const run = () => {
       if (document.visibilityState !== "visible" || Date.now() - last.current < BROWSER_TOUCH_MS) return;
       last.current = Date.now();
-      touch({ data: { key: getBrowserKey(), confirm: false } }).then(result => cache.setQueryData(browserEntryKey(userId), result), () => {});
+      const mine = ++seq.current;
+      // A newer answer (such as Davam et) always wins over a slower earlier check.
+      touch({ data: { key: getBrowserKey(), confirm: false } }).then(result => { if (mine === seq.current) cache.setQueryData(browserEntryKey(userId), result); }, () => {});
     };
     run();
     document.addEventListener("visibilitychange", run);
-    return () => document.removeEventListener("visibilitychange", run);
+    document.addEventListener("pointerdown", run, { passive: true });
+    return () => { document.removeEventListener("visibilitychange", run); document.removeEventListener("pointerdown", run); };
   }, [userId, pathname, touch, cache]);
 
   if (!userId || !entry?.warn || !browserEntryBlocks(pathname)) return <>{children}</>;
@@ -41,9 +45,10 @@ export function BrowserEntryGuard({ children }: { children: ReactNode }) {
     if (pending.current) return;
     pending.current = true; setBusy(true); setFailed(false);
     try {
+      const mine = ++seq.current;
       const result = await touch({ data: { key: getBrowserKey(), confirm: true } });
       last.current = Date.now();
-      cache.setQueryData(browserEntryKey(userId), result);
+      if (mine === seq.current) cache.setQueryData(browserEntryKey(userId), result);
       if (!result.warn) await navigate({ to: "/game" });
     } catch { setFailed(true); }
     finally { pending.current = false; setBusy(false); }
@@ -67,7 +72,7 @@ export function BrowserEntryGuard({ children }: { children: ReactNode }) {
         {entry.ip && <p>IP: {entry.ip}</p>}
         {Number.isFinite(seen) && <p>{bakuDate(seen)} {bakuClock(seen)}</p>}
         <p>Əgər bu siz deyilsinizsə, parolu dəyişin.</p>
-        {entry.concurrent && <p className="wap-error">Hazırda bu hesabda başqa brauzer də aktivdir. Biri hesabdan çıxana qədər bu xəbərdarlıq görünəcək.</p>}
+        {entry.concurrent && <p className="wap-error">Hazırda bu hesabda başqa brauzerdən də klik edilir. O biri tərəf dayananda «Davam et» ilə oyuna keçəcəksiniz.</p>}
         {failed && <p className="wap-error">Yoxlama alınmadı. Yenidən cəhd edin.</p>}
         <Button variant="wap" disabled={busy} onClick={() => { void proceed(); }}>Davam et</Button>
         <p><Link to="/settings" search={{ view: "password" }}>Parolu dəyiş</Link></p>

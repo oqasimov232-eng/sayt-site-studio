@@ -11,6 +11,7 @@ beforeAll(async () => {
   await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE SCHEMA auth;
     CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT nullif(current_setting('app.uid',true),'')::uuid $$;`);
   await db.exec(readFileSync("drizzle/migrations/0167_browser_entry_warning.sql", "utf8"));
+  await db.exec(readFileSync("drizzle/migrations/0168_browser_entry_live_clicks.sql", "utf8"));
 }, 30000);
 afterAll(async () => db.close());
 beforeEach(async () => { await db.exec(`TRUNCATE player_browser_entries; SELECT set_config('app.uid','${player}',false);`); });
@@ -41,4 +42,17 @@ it("warns a returning browser once after another browser was confirmed", async (
   expect(await touch(a)).toMatchObject({ warn: true, concurrent: false, device: "Android · Chrome" });
   expect((await touch(a, true)).warn).toBe(false);
   expect((await touch(a)).warn).toBe(false);
+});
+it("lets Davam et through at once when the other browser has stopped clicking", async () => {
+  await touch(a); await touch(b);
+  await db.exec(`UPDATE player_browser_entries SET last_seen = now() - interval '16 seconds' WHERE browser_key = '${a}'`);
+  expect(await touch(b, true)).toMatchObject({ warn: false, concurrent: false });
+  expect((await touch(b)).warn).toBe(false);
+});
+it("brings the warning back on both sides when the idle browser clicks again", async () => {
+  await touch(a); await touch(b);
+  await db.exec(`UPDATE player_browser_entries SET last_seen = now() - interval '16 seconds' WHERE browser_key = '${a}'`);
+  await touch(b, true);
+  expect(await touch(a)).toMatchObject({ warn: true, concurrent: true });
+  expect(await touch(b)).toMatchObject({ warn: true, concurrent: true });
 });

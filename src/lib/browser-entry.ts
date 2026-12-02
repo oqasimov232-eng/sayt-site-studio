@@ -3,7 +3,8 @@ import { z } from "zod";
 export const browserEntryInput = z.object({ key: z.string().uuid(), confirm: z.boolean() });
 export type BrowserEntry = { warn: boolean; concurrent: boolean; device?: string | undefined; ip?: string | null | undefined; at?: string | undefined };
 export const browserEntryKey = (userId: string | undefined) => ["browser-entry", userId ?? ""] as const;
-export const BROWSER_TOUCH_MS = 20_000;
+// Must stay well under the 15-second live window in browser_entry_touch, so an actively clicking browser always counts as live.
+export const BROWSER_TOUCH_MS = 5_000;
 
 // A random per-browser sign-in key, not a hardware fingerprint: it stays stable when the phone's IP changes.
 let memoryKey: string | null = null;
