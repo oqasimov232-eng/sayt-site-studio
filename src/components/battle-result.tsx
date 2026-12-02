@@ -47,7 +47,6 @@ export function BattleResult({ battle: b, lines, levelUp, castleReturn = null, z
     </> : <>
       <div className="game-result-rewards">
         <div><img src={experienceIcon.url} alt="" /> Təcrübə: +{vip ? 32 : 16}{vip && <img className="vip-medal" src={vipMedal.url} alt="VIP" />}</div>
-        {vip && <div className="vip-exp-note">Siz VIP istifadəçisi olduğunuza görə 32 təcrübə qazanırsınız</div>}
         <div><img src={coinIcon.url} alt="" /> Qızıl: +10</div>
       </div>
       {levelUp && <div className="game-result-victory game-result-level">Təbriklər! Siz {levelUp} səviyyəyə keçdiniz!</div>}
