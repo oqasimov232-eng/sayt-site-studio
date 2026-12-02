@@ -28,7 +28,7 @@ export function PvpRoom({ id,userId,view="room" }: { id:string;userId:string;vie
   const {data}=useSuspenseQuery(pvpQuery(userId,id)); const b=data.battle; const own=data.members.find(m=>m.user_id===userId); const cache=useQueryClient();
   const navigate=useNavigate(); const previousFighting=useRef<boolean|undefined>(seenFighting.get(id));
   const action=useServerFn(pvpAction); const send=useServerFn(sendPvpChat); const read=useServerFn(readPvp);
-  const [attack,setAttack]=useState(0); const [defend,setDefend]=useState(0); const [busy,setBusy]=useState(false); const [message,setMessage]=useState(""); const [body,setBody]=useState(""); const [elapsed,setElapsed]=useState(0); const [chatPage,setChatPage]=useState(1);
+  const [attack,setAttack]=useState(0); const [defend,setDefend]=useState(0); const [busy,setBusy]=useState(false); const [refreshing,setRefreshing]=useState(false); const [sending,setSending]=useState(false); const refreshGate=useRef(false), sendGate=useRef(false); const [message,setMessage]=useState(""); const [body,setBody]=useState(""); const [elapsed,setElapsed]=useState(0); const [chatPage,setChatPage]=useState(1);
   const {data:chat}=useSuspenseQuery(pvpChatQuery(id));
   const { data: sentInvites = [] } = useQuery({ ...combatInvitesQuery(userId, "pvp", id), enabled: view === "help" });
   useEffect(()=>{setAttack(0);setDefend(0);},[b?.round]); // each round starts from default choices
@@ -41,13 +41,13 @@ export function PvpRoom({ id,userId,view="room" }: { id:string;userId:string;vie
     previousFighting.current=own.fighting; seenFighting.set(id,own.fighting);
   },[b?.status,b?.is_duel,own?.fighting,id,view,navigate]);
   async function handover(target:string){setBusy(true);setMessage("");try{await action({data:{battle:id,action:"go",target}});await cache.invalidateQueries({queryKey:["pvp"]});setMessage("Qeyd etdiyiniz şəxs döyüşə göndərildi.");}catch(e){setMessage(e instanceof Error?e.message:"Növbə dəyişmədi.");}finally{setBusy(false);}}
-  async function refreshBattle(){if(busy)return;setBusy(true);setMessage("");try{
+  async function refreshBattle(){if(refreshGate.current)return;refreshGate.current=true;setRefreshing(true);setMessage("");try{
     const options=pvpQuery(userId,id); await cache.cancelQueries({queryKey:options.queryKey});
     const fresh=await read({data:{battle:id}}); cache.setQueryData(options.queryKey,fresh);
     const member=fresh.members.find(p=>p.user_id===userId);
     if(fresh.battle&&member&&pvpRefreshOpensStrike(fresh.battle,member)&&view!=="strike")await navigate({to:"/pvp/$id/strike",params:{id}});
     if(view==="room")await cache.invalidateQueries({queryKey:["pvp-chat",id]});
-  }catch(e){setMessage(e instanceof Error?e.message:"Döyüş yenilənmədi.");}finally{setBusy(false);}}
+  }catch(e){setMessage(e instanceof Error?e.message:"Döyüş yenilənmədi.");}finally{refreshGate.current=false;setRefreshing(false);}}
   async function run(target?:string){if(!b||busy)return false;setBusy(true);setMessage("");try{await action({data:{battle:id,action:target?"invite":"hit",...(target?{target}:{attack,defend,round:b.round})}});await cache.invalidateQueries({queryKey:["pvp"]});if(target){setMessage("Kömək çağırışı göndərildi.");void cache.invalidateQueries({queryKey:["combat-invites",userId]});}return true;}catch(e){setMessage(e instanceof Error?e.message:"Əməliyyat alınmadı.");return false;}finally{setBusy(false);}}
   if(!b||!own)return <GameShell userId={userId}><p className="game-inset">Döyüş tapılmadı.</p></GameShell>;
   const active=b.status==="active"; const remaining=Math.max(0,Math.ceil((Date.parse(b.deadline)-Date.parse(data.server_now)-elapsed)/1000));
@@ -66,7 +66,7 @@ export function PvpRoom({ id,userId,view="room" }: { id:string;userId:string;vie
     {!active && <div className={`game-inset ${b.winner===own.team?"game-result-victory":"game-result-defeat"}`}>{b.winner===null?"Heç-heçə!":b.winner===own.team?(b.is_group?"Qrupunuz qalib gəldi!":"Siz qalib gəldiniz!"):"Siz məğlub oldunuz!"} <div>Rank: +{b.winner===own.team?b.rank_reward:0}</div></div>}
     {waiting ? <div className="pvp-wait" aria-live="polite">
       <div className="pvp-wait-content"><b>Rəqibi gözləyin...</b><p>Rəqib {waitingSeconds} saniyə ərzində zərbə atmasa, məğlub olacaq.</p></div>
-      <Button variant="ghost" className="pvp-wait-refresh game-text-link" disabled={busy} onClick={refreshBattle}>Yenilə</Button>
+      <Button variant="ghost" className="pvp-wait-refresh game-text-link" disabled={refreshing} onClick={refreshBattle}>Yenilə</Button>
       {!b.is_duel&&<Link className="pvp-wait-room" to="/pvp/$id" params={{id}}>Döyüş otağı</Link>}
     </div>:view==="strike" ? <div className="game-battle pvp-strike">
       {(!b.is_duel||active)&&<div className="pvp-strike-title">{b.is_duel?"DUEL":<Link className="game-text-link" to="/pvp/$id" params={{id}}>Döyüş otağı</Link>}</div>}{b.is_group&&<Link className="group-strike-helpers" to="/pvp/$id" params={{id}}>{data.members.filter(p=>p.team===own.team&&p.user_id!==userId&&p.hp>0).length} Köməkçi</Link>}
@@ -83,8 +83,8 @@ export function PvpRoom({ id,userId,view="room" }: { id:string;userId:string;vie
     {view==="history" && <div className="game-inset">{b.log.length===0?<p>Hələ zərbə vurulmayıb.</p>:b.log.map(r=><div key={r.round}><b>Raund {r.round}</b>{r.lines.map((line,i)=><div key={i}><PvpStrikeLine line={line} players={data.members}/></div>)}</div>)}</div>}
     {view==="help" && <div className="game-inset">{b.is_group?"Qrup döyüşündə kömək çağırmaq olmaz.":!active?"Döyüş bitib.":data.candidates.length===0?"Uyğun köməkçi yoxdur.":data.candidates.map(p=><div key={p.id}><PlayerName player={p}/><CombatInviteButton status={sentInvites.find(i=>i.recipient_id===p.id)?.status} onInvite={()=>run(p.id)} /></div>)}</div>}
     {view==="room" && !b.is_duel && <>
-      <div className="pvp-room-links"><Button variant="ghost" className="game-text-link" disabled={busy} onClick={refreshBattle}>Yenilə</Button> | <Link to="/pvp/$id/history" params={{id}}>Oyunun gedişatı</Link>{!b.is_group&&!b.is_duel&&<> | <Link to="/pvp/$id/help" params={{id}}>Kömək çağır</Link></>}</div>
-      {active && <form className="game-chat-form pvp-room-form" onSubmit={async e=>{e.preventDefault();if(busy||!body.trim())return;setBusy(true);setMessage("");try{const result=await send({data:{battle:id,body}});setBody("");if(!result.ok)setMessage(result.message??"Mesaj göndərilmədi.");await cache.invalidateQueries({queryKey:["pvp-chat",id]});}catch(err){setMessage(err instanceof Error?err.message:"Göndərilmədi.");}finally{setBusy(false);}}}><input aria-label="Otaq mesajı" value={body} onChange={e=>setBody(e.target.value)} maxLength={500} required/><Button variant="wap" disabled={busy} type="submit">Göndər</Button></form>}
+      <div className="pvp-room-links"><Button variant="ghost" className="game-text-link" disabled={refreshing} onClick={refreshBattle}>Yenilə</Button> | <Link to="/pvp/$id/history" params={{id}}>Oyunun gedişatı</Link>{!b.is_group&&!b.is_duel&&<> | <Link to="/pvp/$id/help" params={{id}}>Kömək çağır</Link></>}</div>
+      {active && <form className="game-chat-form pvp-room-form" onSubmit={async e=>{e.preventDefault();if(sendGate.current||!body.trim())return;sendGate.current=true;setSending(true);setMessage("");try{const result=await send({data:{battle:id,body}});setBody("");if(!result.ok)setMessage(result.message??"Mesaj göndərilmədi.");await cache.invalidateQueries({queryKey:["pvp-chat",id]});}catch(err){setMessage(err instanceof Error?err.message:"Göndərilmədi.");}finally{sendGate.current=false;setSending(false);}}}><input aria-label="Otaq mesajı" value={body} onChange={e=>setBody(e.target.value)} maxLength={500} required/><Button variant="wap" disabled={sending} type="submit">Göndər</Button></form>}
       <div className="game-chat-messages">{chat.slice((chatPage-1)*5,chatPage*5).map(m=><div className="pvp-chat-line" key={m.id}><PlayerName player={m.profiles}/> » <SmileyText text={m.body}/></div>)}</div><GamePagination classic page={chatPage} pages={Math.ceil(chat.length/5)} onChange={setChatPage}/>
     </>}
     {message&&!(b.is_group&&view==="room"&&message==="Qeyd etdiyiniz şəxs döyüşə göndərildi.")&&<p role="status" className="wap-error">{message}</p>}
