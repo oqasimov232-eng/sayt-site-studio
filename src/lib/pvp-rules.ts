@@ -29,7 +29,7 @@ export const pvpRoomOrder = <T extends { user_id: string }>(members: readonly T[
 export const pvpFighters = (members: PvpMember[]) => members.filter(member => member.fighting);
 export const pvpWaitingForOpponent = (battle: PvpBattle, own: PvpMember) => battle.status === "active" && own.fighting && own.hp > 0 && own.attack !== null;
 export const pvpTurnNotice = (mine: boolean, theirs: boolean, seconds: number) => mine && !theirs ? `Rəqibin zərbə atmaq üçün ${seconds} saniyə vaxtı qalıb.` : !mine && theirs ? `Sizin qrup üzvünün zərbə atmaq üçün ${seconds} saniyə vaxtı qalıb.` : `Hər iki tərəfin zərbə atmaq üçün ${seconds} saniyə vaxtı qalıb.`;
-export const pvpRefreshOpensStrike = (battle: PvpBattle, own: PvpMember) => battle.status === "active" && own.fighting && own.hp > 0 && own.attack === null;
+export const pvpRefreshOpensStrike = (battle: PvpBattle, own: PvpMember, view: "room" | "strike" | "history" | "help" = "strike") => view !== "room" && battle.status === "active" && own.fighting && own.hp > 0 && own.attack === null;
 export type PvpMember = { user_id: string; team: number; hp: number; dead_hp?: number | null; max_hp: number; fighting: boolean; switched_at: string | null; attack: number | null; defend: number | null; struck?: boolean; login: string; side: string; level: number };
 export type PvpBattle = { is_duel?: boolean; is_group?: boolean; id: string; attacker_id: string; defender_id: string; status: string; winner: number | null; round: number; deadline: string; rank_reward: number; log: { round: number; lines: string[] }[] };
 export type DuelRequest = { id: string; sender_id: string; recipient_id: string; login: string; expires_at: string };

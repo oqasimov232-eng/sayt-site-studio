@@ -17,7 +17,6 @@ import type { PvpMember } from "@/lib/pvp-rules";
 import { pvpFighters, pvpSwitchSeconds, pvpWaitingForOpponent, pvpRefreshOpensStrike, pvpTurnNotice, pvpCanHandover, pvpCanSwitch, pvpRoomOrder } from "@/lib/pvp-rules";
 import swordIcon from "@/assets/group-fighting-sword.png.asset.json";
 
-const seenFighting=new Map<string,boolean>();
 export function PvpStrikeLine({ line, players }: { line:string; players?: readonly BattleFighter[] | undefined }) { return <BattleLine line={line} players={players}/>; }
 function Member({ player:p, go, disabled, captain, reference }: { player:PvpMember; go?:(()=>void)|undefined; disabled?:boolean; captain?:boolean|undefined; reference?:boolean }) {
   if (!reference) return <div className="game-inset pvp-room-member"><PlayerName id={p.user_id} player={{login:p.login,side:p.side}}>{p.login} [{p.level}]</PlayerName>{p.fighting&&<span className="pvp-fighting-mark" title="Hazırda döyüşür">⚔</span>}({p.hp}/{p.max_hp}){go&&<Button variant="ghost" className="game-text-link" disabled={disabled} onClick={go}>[Go]</Button>}</div>;
@@ -26,7 +25,7 @@ function Member({ player:p, go, disabled, captain, reference }: { player:PvpMemb
 }
 export function PvpRoom({ id,userId,view="room" }: { id:string;userId:string;view?:"room"|"strike"|"history"|"help" }) {
   const {data}=useSuspenseQuery(pvpQuery(userId,id)); const b=data.battle; const own=data.members.find(m=>m.user_id===userId); const cache=useQueryClient();
-  const navigate=useNavigate(); const previousFighting=useRef<boolean|undefined>(seenFighting.get(id));
+  const navigate=useNavigate();
   const action=useServerFn(pvpAction); const send=useServerFn(sendPvpChat); const read=useServerFn(readPvp);
   const [attack,setAttack]=useState(0); const [defend,setDefend]=useState(0); const [busy,setBusy]=useState(false); const [refreshing,setRefreshing]=useState(false); const [sending,setSending]=useState(false); const refreshGate=useRef(false), sendGate=useRef(false); const [message,setMessage]=useState(""); const [body,setBody]=useState(""); const [elapsed,setElapsed]=useState(0); const [chatPage,setChatPage]=useState(1);
   const {data:chat}=useSuspenseQuery(pvpChatQuery(id));
@@ -37,15 +36,13 @@ export function PvpRoom({ id,userId,view="room" }: { id:string;userId:string;vie
   useEffect(()=>{if(b?.status!=="active"||!own)return;
     if(view==="strike"&&!own.fighting)void navigate({to:"/pvp/$id",params:{id},replace:true});
     else if((view==="help"||view==="room")&&b.is_duel)void navigate({to:"/pvp/$id/strike",params:{id},replace:true,ignoreBlocker:true});
-    else if(view==="room"&&own.fighting&&previousFighting.current!==true)void navigate({to:"/pvp/$id/strike",params:{id}});
-    previousFighting.current=own.fighting; seenFighting.set(id,own.fighting);
   },[b?.status,b?.is_duel,own?.fighting,id,view,navigate]);
   async function handover(target:string){setBusy(true);setMessage("");try{await action({data:{battle:id,action:"go",target}});await cache.invalidateQueries({queryKey:["pvp"]});setMessage("Qeyd etdiyiniz şəxs döyüşə göndərildi.");}catch(e){setMessage(e instanceof Error?e.message:"Növbə dəyişmədi.");}finally{setBusy(false);}}
   async function refreshBattle(){if(refreshGate.current)return;refreshGate.current=true;setRefreshing(true);setMessage("");try{
     const options=pvpQuery(userId,id); await cache.cancelQueries({queryKey:options.queryKey});
     const fresh=await read({data:{battle:id}}); cache.setQueryData(options.queryKey,fresh);
     const member=fresh.members.find(p=>p.user_id===userId);
-    if(fresh.battle&&member&&pvpRefreshOpensStrike(fresh.battle,member)&&view!=="strike")await navigate({to:"/pvp/$id/strike",params:{id}});
+    if(fresh.battle&&member&&pvpRefreshOpensStrike(fresh.battle,member,view)&&view!=="strike")await navigate({to:"/pvp/$id/strike",params:{id}});
     if(view==="room")await cache.invalidateQueries({queryKey:["pvp-chat",id]});
   }catch(e){setMessage(e instanceof Error?e.message:"Döyüş yenilənmədi.");}finally{refreshGate.current=false;setRefreshing(false);}}
   async function run(target?:string){if(!b||busy)return false;setBusy(true);setMessage("");try{await action({data:{battle:id,action:target?"invite":"hit",...(target?{target}:{attack,defend,round:b.round})}});await cache.invalidateQueries({queryKey:["pvp"]});if(target){setMessage("Kömək çağırışı göndərildi.");void cache.invalidateQueries({queryKey:["combat-invites",userId]});}return true;}catch(e){setMessage(e instanceof Error?e.message:"Əməliyyat alınmadı.");return false;}finally{setBusy(false);}}
