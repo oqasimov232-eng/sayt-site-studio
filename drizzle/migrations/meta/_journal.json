@@ -1170,6 +1170,13 @@
       "when": 1796218007060,
       "tag": "0166_big_castle_chest_exp_and_empty",
       "breakpoints": true
+    },
+    {
+      "idx": 167,
+      "version": "7",
+      "when": 1796227585123,
+      "tag": "0167_browser_entry_warning",
+      "breakpoints": true
     }
   ]
 }

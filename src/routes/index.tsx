@@ -1,3 +1,6 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { touchBrowserEntry } from "@/lib/browser-entry.functions";
+import { browserEntryKey, getBrowserKey } from "@/lib/browser-entry";
 import { ClientOnly, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -69,6 +72,8 @@ function LoginForm() {
   const soon = () => toast(t("Tezliklə əlavə olunacaq"));
   const entry = useServerFn(checkGameEntry);
   const record = useServerFn(recordPlayerAccess);
+  const touch = useServerFn(touchBrowserEntry);
+  const cache = useQueryClient();
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("ban") === "1") setMessage("Oyuna girişiniz qadağan edilib.");
   }, []);
@@ -87,7 +92,10 @@ function LoginForm() {
         await supabase.auth.signOut({ scope: "local" });
         throw new Error("Oyuna girişiniz qadağan edilib.");
       }
-      await supabase.rpc("player_heartbeat").then(() => {}, () => {});
+      // Seed the warning before the menu opens; a failed check never blocks sign-in.
+      const uid = (await supabase.auth.getSession()).data.session?.user.id;
+      const [, seen] = await Promise.allSettled([supabase.rpc("player_heartbeat"), touch({ data: { key: getBrowserKey(), confirm: false } })]);
+      if (uid && seen.status === "fulfilled") cache.setQueryData(browserEntryKey(uid), seen.value);
       await navigate({ to: "/game" });
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Giriş alınmadı. Yenidən cəhd edin.");

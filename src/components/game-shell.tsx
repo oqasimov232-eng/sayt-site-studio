@@ -5,6 +5,7 @@ import letterIcon from "@/assets/mektub_1.png.asset.json";
 import systemIcon from "@/assets/mektub-blue.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { WapLogo } from "@/components/wap";
+import { getBrowserKey } from "@/lib/browser-entry";
 import { supabase } from "@/integrations/supabase/client";
 import { profileQuery, systemUnreadQuery } from "@/lib/game-data";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -84,7 +85,7 @@ export function GameShell({ userId, children, locked = false, bare = false, drag
     {!locked && !bare && !dragonReturn && <footer className="game-footer">
       <nav aria-label="Oyun keçidləri" className="game-footer-nav"><Link to="/game">{t("[Menu]")}</Link><Link to="/search" search={{}}>{t("[Axtarış]")}</Link><Link to="/forum" search={{}}>{t("[Forum]")}</Link><Link to="/settings" search={{}}>{t("[Qurğular]")}</Link></nav>
       <div className="game-footer-clock"><svg className="game-footer-clock-icon" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" strokeWidth="1.2" /><path d="M6 3.2 V6 L8.2 7.4" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /></svg> {time}</div>
-      <Button variant="ghost" className="game-exit" onClick={async () => { if (!await departure()) return; await supabase.rpc("player_offline"); await supabase.auth.signOut(); localStorage.removeItem(activityKey(userId)); await navigate({ to: "/" }); }}>{t("Çıxış")} ({p.login})</Button>
+      <Button variant="ghost" className="game-exit" onClick={async () => { if (!await departure()) return; await Promise.allSettled([supabase.rpc("player_offline"), supabase.rpc("browser_entry_leave", { _key: getBrowserKey() })]); await supabase.auth.signOut({ scope: "local" }); localStorage.removeItem(activityKey(userId)); await navigate({ to: "/" }); }}>{t("Çıxış")} ({p.login})</Button>
       <LanguageSwitch className="game-footer-language" />
       <div>Sciript name: Qanlı efsane(modern version)</div>
       <strong>© CLAN.AZ {new Date().getFullYear()}</strong>

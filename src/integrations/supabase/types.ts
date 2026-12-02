@@ -2097,6 +2097,37 @@ export type Database = {
           },
         ]
       }
+      player_browser_entries: {
+        Row: {
+          browser_key: string
+          confirmed_at: string | null
+          device: string
+          ip: unknown
+          last_seen: string
+          left_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          browser_key: string
+          confirmed_at?: string | null
+          device?: string
+          ip?: unknown
+          last_seen?: string
+          left_at?: string | null
+          user_id: string
+        }
+        Update: {
+          browser_key?: string
+          confirmed_at?: string | null
+          device?: string
+          ip?: unknown
+          last_seen?: string
+          left_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       player_castles: {
         Row: {
           coordinate: number
@@ -3479,6 +3510,17 @@ export type Database = {
       bank_withdraw: { Args: { _id: string }; Returns: undefined }
       big_castle_tile: { Args: { _x: number; _y: number }; Returns: string }
       big_castle_tiles: { Args: { _x: number; _y: number }; Returns: Json }
+      browser_entry_leave: { Args: { _key: string }; Returns: undefined }
+      browser_entry_touch: {
+        Args: {
+          _confirm: boolean
+          _device: string
+          _ip: unknown
+          _key: string
+          _user: string
+        }
+        Returns: Json
+      }
       buy_avatar: { Args: { _avatar_id: string }; Returns: undefined }
       buy_bag_upgrade: { Args: { _capacity: number }; Returns: Json }
       buy_clan: { Args: { _about: string; _name: string }; Returns: string }

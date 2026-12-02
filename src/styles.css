@@ -928,3 +928,7 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .staff-title { color:var(--game-player); }
 .staff-row { gap:4px; padding:10px 3px; flex-wrap:wrap; }
 .staff-role { font-size:12px; color:var(--foreground); }
+
+.browser-entry { gap:4px; padding:0 8px 8px; }
+.browser-entry p { margin:2px 0; overflow-wrap:anywhere; }
+.browser-entry-exit { background:none; border:0; padding:0; color:inherit; font:inherit; cursor:pointer; }

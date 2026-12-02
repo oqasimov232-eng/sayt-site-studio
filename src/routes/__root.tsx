@@ -20,6 +20,7 @@ import { ZombieAccessGuard } from "@/components/zombie-access-guard";
 import { DragonAccessGuard } from "@/components/dragon-access-guard";
 import { PvpAccessGuard } from "@/components/pvp-access-guard";
 import { GroupAccessGuard } from "@/components/group-access-guard";
+import { BrowserEntryGuard } from "@/components/browser-entry-guard";
 import { FloodGuard } from "@/components/flood-guard";
 import { PlayerActivityGuard } from "@/components/player-activity-guard";
 import { VersionGuard } from "@/components/version-guard";
@@ -122,7 +123,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {navigating && <div key={flash} className={pending ? "nav-progress" : "nav-progress nav-progress-quick"} role="progressbar" aria-label="Səhifə açılır" />}
-      <PlayerActivityGuard><ZombieAccessGuard><DragonAccessGuard><PvpAccessGuard><GroupAccessGuard><Outlet /></GroupAccessGuard></PvpAccessGuard></DragonAccessGuard></ZombieAccessGuard></PlayerActivityGuard>
+      <PlayerActivityGuard><ZombieAccessGuard><DragonAccessGuard><PvpAccessGuard><GroupAccessGuard><BrowserEntryGuard><Outlet /></BrowserEntryGuard></GroupAccessGuard></PvpAccessGuard></DragonAccessGuard></ZombieAccessGuard></PlayerActivityGuard>
       {(pathname === "/" || pathname === "/index") && <div className="wap-shell"><WapSeoText /><WapFooter /></div>}
       <VersionGuard />
       <FloodGuard />
