@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pvpRank, pvpCanHelp, pvpAllowsPath, duelAllowsPath, pvpLevelAllowed, shieldPlans, shieldOpening, shieldSeconds, pvpSwitchSeconds, pvpFighters, type PvpMember } from "@/lib/pvp-rules";
+import { pvpRank, pvpCanHelp, pvpAllowsPath, duelAllowsPath, pvpLevelAllowed, shieldPlans, shieldOpening, shieldSeconds, pvpSwitchSeconds, pvpFighters, pvpTurnNotice, type PvpMember } from "@/lib/pvp-rules";
 describe("PvP user rules", () => {
   it("includes only the two active fighters, not a waiting helper",()=>{
     const member=(user_id:string,team:number,fighting:boolean):PvpMember=>({user_id,team,fighting,hp:50,max_hp:50,switched_at:null,attack:null,defend:null,login:user_id,side:"insan",level:5});
@@ -39,4 +39,12 @@ describe("PvP user rules", () => {
   it("prices one-day shields at 50000 gold", () => expect(shieldPlans.find(p=>p.hours===24)?.gold).toBe(50000));
   it.each([[30,10000],[10,50000],[0,100000]])("sets %i remaining minutes for %i gold", (minutes,gold) => expect(shieldOpening.find(o=>o.minutes===minutes)?.gold).toBe(gold));
   it("makes expired shields attackable", () => expect(shieldSeconds("2026-11-12T18:00:00Z",Date.parse("2026-11-12T18:00:00Z"))).toBe(0));
+});
+
+describe("otaq yoldaşları üçün raund vaxtı",()=>{
+  it("kimin zərbəsinin gözlənildiyini göstərir",()=>{
+    expect(pvpTurnNotice(true,false,40)).toBe("Rəqibin zərbə atmaq üçün 40 saniyə vaxtı qalıb.");
+    expect(pvpTurnNotice(false,true,12)).toBe("Sizin qrup üzvünün zərbə atmaq üçün 12 saniyə vaxtı qalıb.");
+    expect(pvpTurnNotice(false,false,60)).toBe("Hər iki tərəfin zərbə atmaq üçün 60 saniyə vaxtı qalıb.");
+  });
 });

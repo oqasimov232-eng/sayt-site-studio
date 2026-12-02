@@ -1135,6 +1135,13 @@
       "when": 1796208399236,
       "tag": "0161_ban_shop_transfer_notices",
       "breakpoints": true
+    },
+    {
+      "idx": 162,
+      "version": "7",
+      "when": 1796211756196,
+      "tag": "0162_pvp_read_struck_flag",
+      "breakpoints": true
     }
   ]
 }

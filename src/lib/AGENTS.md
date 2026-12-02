@@ -21,3 +21,5 @@
 - Admin password changes call admin_revoke_sessions (service-role only); assert_game_access rejects tokens issued before password_resets.reset_at, so old sessions die at the database, not only in the UI.
 - Staff revoke communication bans through one SQL function that records revoked_by; non-admin staff cannot lift admin-issued bans, and the admin audit tab reads issuer/revoker from the same rows, so there is no second log to drift.
 - System notice kinds are decided by system_notice_kind at insertion and mirrored once in SYSTEM_NOTICE_KINDS; add a kind in both, since unlisted bodies are dropped by the insert trigger.
+
+- pvp_read exposes other members only a boolean `struck`, never their zones; room teammates derive turn notices from it without extra reads or polling.

@@ -23,7 +23,7 @@ import { dragonBackgroundInterval } from "@/lib/dragon-refresh";
 import { GameRouteWarmup } from "./game-route-warmup";
 import { MobConfirmation } from "./mob-confirmation";
 
-export function GameShell({ userId, children, locked = false, bare = false, dragonReturn = null }: { dragonReturn?: string | null; userId: string; children: ReactNode; locked?: boolean; bare?: boolean }) {
+export function GameShell({ userId, children, locked = false, bare = false, dragonReturn = null, battleRoom = null }: { battleRoom?: string | null; dragonReturn?: string | null; userId: string; children: ReactNode; locked?: boolean; bare?: boolean }) {
   const { data: p } = useSuspenseQuery(profileQuery(userId));
   const { pathname } = useLocation();
   const systemOptions = systemUnreadQuery(userId);
@@ -72,7 +72,7 @@ export function GameShell({ userId, children, locked = false, bare = false, drag
     return () => clearInterval(timer);
   }, [serverTime]);
   return <VipPlayersProvider><GameRouteWarmup enabled={!locked && !bare && !dragonReturn && !pathname.startsWith("/castles/dragon/room/")} /><div className="wap-shell game-shell">
-    {!bare && <>{locked ? <div className="game-logo-link"><WapLogo /></div> : <Link to="/game" aria-label="CLAN.AZ — Menu" className="game-logo-link"><WapLogo /></Link>}
+    {!bare && <>{battleRoom ? <Link to="/pvp/$id" params={{ id: battleRoom }} aria-label="CLAN.AZ — Döyüş otağı" className="game-logo-link"><WapLogo /></Link> : locked ? <div className="game-logo-link"><WapLogo /></div> : <Link to="/game" aria-label="CLAN.AZ — Menu" className="game-logo-link"><WapLogo /></Link>}
     <div className="wap-divider" />
     {notices}
      <div className="game-currency"><span><img src={gameAssets.coin} alt="Qızıl" /> {p.gold}</span> <span><img src={gameAssets.diamond} alt="Brilliant" /> {p.brilliant}</span> {locked ? <span><img src={gameAssets.energy} alt="Enerji" /> {p.energy}</span> : <Link to="/energy" className="game-energy-link" aria-label={`Enerji al (${p.energy})`}><img src={gameAssets.energy} alt="Enerji" /> {p.energy}</Link>}{!locked && unread > 0 && <Link to="/messages" className="game-mail-link" aria-label={`Sistem mesajı (${unread})`}><img src={systemIcon.url} alt="" width={16} height={16} /><span className="game-mail-count">+{unread}</span></Link>}{!locked && mailUnread > 0 && <Link to="/mail" className="game-mail-link" aria-label={`Yeni məktub (${mailUnread})`}><img src={letterIcon.url} alt="" width={16} height={16} /><span className="game-mail-count">+{mailUnread}</span></Link>}</div>
