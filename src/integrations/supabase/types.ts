@@ -2890,6 +2890,8 @@ export type Database = {
           stats: NonNullable<Json>
           switched_at: string | null
           team: number
+          timed_out_at: string | null
+          timed_out_opponent_id: string | null
           user_id: string
         }
         ComputedFields: never
@@ -2905,6 +2907,8 @@ export type Database = {
           stats: NonNullable<Json>
           switched_at?: string | null
           team: number
+          timed_out_at?: string | null
+          timed_out_opponent_id?: string | null
           user_id: string
         }
         Update: {
@@ -2919,6 +2923,8 @@ export type Database = {
           stats?: NonNullable<Json>
           switched_at?: string | null
           team?: number
+          timed_out_at?: string | null
+          timed_out_opponent_id?: string | null
           user_id?: string
         }
         Relationships: [
@@ -2927,6 +2933,13 @@ export type Database = {
             columns: ["battle_id"]
             isOneToOne: false
             referencedRelation: "pvp_battles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pvp_members_timed_out_opponent_id_fkey"
+            columns: ["timed_out_opponent_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
@@ -3698,6 +3711,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      pvp_pending_return: { Args: { _uid: string }; Returns: Json }
       pvp_rank_reward: { Args: { _a: string; _b: string }; Returns: number }
       pvp_read: { Args: { _battle?: string }; Returns: Json }
       pvp_resolve: { Args: { _battle: string }; Returns: undefined }

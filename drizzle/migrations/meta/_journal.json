@@ -1142,6 +1142,20 @@
       "when": 1796211756196,
       "tag": "0162_pvp_read_struck_flag",
       "breakpoints": true
+    },
+    {
+      "idx": 163,
+      "version": "7",
+      "when": 1796215556914,
+      "tag": "0163_pvp_handover_and_return_protection",
+      "breakpoints": true
+    },
+    {
+      "idx": 164,
+      "version": "7",
+      "when": 1796215654088,
+      "tag": "0164_pvp_timeout_opponent_snapshot",
+      "breakpoints": true
     }
   ]
 }

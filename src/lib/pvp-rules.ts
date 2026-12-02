@@ -21,6 +21,7 @@ export function shieldClock(seconds: number) {
   return [Math.floor(seconds / 3600), Math.floor(seconds % 3600 / 60), seconds % 60].map(n => String(n).padStart(2, "0")).join(":");
 }
 export const pvpSwitchSeconds = (switchedAt: string | null, now: number) => switchedAt ? Math.max(0, Math.ceil((Date.parse(switchedAt) + 60_000 - now) / 1000)) : 0;
+export const pvpCanHandover = (duel: boolean, seconds: number, mine: boolean, theirs: boolean) => !duel && seconds === 0 && !(mine && theirs);
 export const pvpFighters = (members: PvpMember[]) => members.filter(member => member.fighting);
 export const pvpWaitingForOpponent = (battle: PvpBattle, own: PvpMember) => battle.status === "active" && own.fighting && own.hp > 0 && own.attack !== null;
 export const pvpTurnNotice = (mine: boolean, theirs: boolean, seconds: number) => mine && !theirs ? `Rəqibin zərbə atmaq üçün ${seconds} saniyə vaxtı qalıb.` : !mine && theirs ? `Sizin qrup üzvünün zərbə atmaq üçün ${seconds} saniyə vaxtı qalıb.` : `Hər iki tərəfin zərbə atmaq üçün ${seconds} saniyə vaxtı qalıb.`;
@@ -33,4 +34,4 @@ export type PvpArenaBattle = { id: string; members: PvpMember[] };
 export type PvpWatchMember = Omit<PvpMember, "attack" | "defend">;
 export type PvpWatchData = { server_now: string; battle: PvpBattle; members: PvpWatchMember[] };
 export type ArenaEntry = { id: string; user_id: string; player_hp: number | null; player_max: number | null; mob_hp: number | null; mob_max: number | null; vip: boolean; created_at: string; profile: { id: string; login: string; level: number; side: string }; mob: { id: string; name: string; level: number } };
-export type ShieldData = { until: string | null; server_now: string; mob?: { id: string; name: string; level: number; hp: number; max_hp: number } | null; duel?: { id: string; opponents: { id: string; login: string; side: string; level: number }[] } | null; online?: boolean; attacked_by?: { id: string; login: string; side: string; level: number } | null };
+export type ShieldData = { until: string | null; server_now: string; mob?: { id: string; name: string; level: number; hp: number; max_hp: number } | null; duel?: { id: string; is_duel?: boolean; is_group?: boolean; finished?: boolean; player?: { id: string; login: string; side: string; level: number }; opponents: { id: string; login: string; side: string; level: number }[] } | null; online?: boolean; attacked_by?: { id: string; login: string; side: string; level: number } | null };

@@ -1,0 +1,145 @@
+import { PGlite } from "@electric-sql/pglite";
+import { readFileSync } from "node:fs";
+import { beforeAll, afterAll, beforeEach, describe, expect, it } from "vitest";
+const db = new PGlite();
+const a="10000000-0000-4000-8000-000000000001", b="10000000-0000-4000-8000-000000000002", c="10000000-0000-4000-8000-000000000003";
+async function asUser(id:string) { await db.query("select set_config('test.user',$1,false)",[id]); }
+async function action(name:string,args:string="") { const r=await db.query<{result:{battle:string}}>(`select pvp_action('${name}'${args}) result`); return r.rows[0]?.result.battle ?? ""; }
+describe("PvP handover and return protection in isolated PostgreSQL", () => {
+  beforeAll(async () => {
+    await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE SCHEMA auth;
+      CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT nullif(current_setting('test.user',true),'')::uuid $$;
+      CREATE TABLE profiles(id uuid PRIMARY KEY,login text,side text,level int,gold int DEFAULT 200000,rank_points int DEFAULT 0,wins int DEFAULT 0,losses int DEFAULT 0,draws int DEFAULT 0);
+      CREATE TABLE mob_battles(user_id uuid,status text); CREATE TABLE dragon_members(user_id uuid,active boolean); CREATE TABLE zombie_members(user_id uuid,active boolean);
+      CREATE TABLE system_messages(user_id uuid,body text); CREATE TABLE player_presence(user_id uuid,last_seen timestamptz);
+      CREATE FUNCTION player_battle_stats(uuid,OUT dmin int,OUT dmax int,OUT hp int,OUT def int,OUT crit int,OUT acrit int,OUT dodge int,OUT adodge int)
+        RETURNS record LANGUAGE sql AS $$ SELECT 10,10,50,0,0,0,0,0 $$;`);
+    await db.exec(readFileSync("drizzle/migrations/0066_pvp_shield_combat.sql","utf8"));
+    await db.exec(readFileSync("drizzle/migrations/0067_pvp_read_alias_correction.sql","utf8"));
+    await db.exec(readFileSync("drizzle/migrations/0068_pvp_simultaneous_hits_and_read_only_grants.sql","utf8"));
+    await db.exec(`CREATE TABLE game_mobs(id uuid PRIMARY KEY,name text,level integer);
+      ALTER TABLE mob_battles ADD COLUMN id uuid DEFAULT gen_random_uuid(), ADD COLUMN mob_id uuid, ADD COLUMN mob_hp integer, ADD COLUMN mob_max integer, ADD COLUMN created_at timestamptz DEFAULT now();`);
+    await db.exec(readFileSync("drizzle/migrations/0069_pvp_level_limit_and_live_arena.sql","utf8"));
+    await db.exec(`CREATE FUNCTION guard_communication_ban() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$;
+      CREATE FUNCTION moderate_chat_insert() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NEW; END $$;`);
+    await db.exec(readFileSync("drizzle/migrations/0070_pvp_room_private_chat.sql","utf8"));
+    await db.exec(readFileSync("drizzle/migrations/0071_pvp_single_fighter_go_handover.sql","utf8"));
+    await db.exec(readFileSync("drizzle/migrations/0076_pvp_offline_protection.sql","utf8"));
+    await db.exec(readFileSync("drizzle/migrations/0082_profile_duels.sql","utf8"));
+    await db.exec(`ALTER TABLE mob_battles ADD COLUMN player_hp integer, ADD COLUMN player_max integer;
+      ALTER TABLE pvp_battles ADD COLUMN is_group boolean DEFAULT false;
+      ALTER TABLE pvp_members ADD COLUMN dead_hp integer;
+      CREATE TABLE vip_castle_runs(id uuid PRIMARY KEY,user_id uuid,level integer,started_at timestamptz,finishes_at timestamptz,claimed_at timestamptz);
+      CREATE TABLE dragon_groups(id uuid PRIMARY KEY);
+      CREATE TABLE dragon_chat(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),group_id uuid,user_id uuid,body text,created_at timestamptz DEFAULT now());
+      CREATE OR REPLACE FUNCTION assert_game_access() RETURNS void LANGUAGE plpgsql AS $$ BEGIN END $$;
+      CREATE FUNCTION dragon_read(_group uuid DEFAULT NULL) RETURNS jsonb LANGUAGE plpgsql AS $$ BEGIN RETURN coalesce((SELECT jsonb_agg(to_jsonb(c)) FROM (SELECT c.id,c.body,c.created_at FROM dragon_chat c WHERE c.group_id=_group ORDER BY c.created_at DESC LIMIT 50)c),'[]'::jsonb); END $$;
+      CREATE FUNCTION dragon_action(_action text,_group uuid DEFAULT NULL,_name text DEFAULT '',_direction integer DEFAULT NULL,_version integer DEFAULT NULL,_body text DEFAULT '',_target uuid DEFAULT NULL,_box integer DEFAULT NULL) RETURNS jsonb LANGUAGE plpgsql AS $$
+      DECLARE uid uuid:=auth.uid(); chat_id uuid; g dragon_groups;
+      BEGIN
+       IF _action='chat' THEN
+        SELECT * INTO g FROM dragon_groups WHERE id=_group;
+        INSERT INTO dragon_chat(group_id,user_id,body) VALUES(g.id,uid,btrim(_body)) RETURNING id INTO chat_id;
+        RETURN jsonb_build_object('message',CASE WHEN chat_id IS NULL THEN 'Mesaj göndərilmədi: çat qaydası pozuldu.' ELSE 'Mesaj göndərildi.' END);
+       END IF;
+       RETURN '{}'::jsonb;
+      END $$;`);
+    await db.exec(readFileSync("drizzle/migrations/0153_arena_vip_spectating_and_direct_assistance.sql","utf8"));
+    await db.exec(readFileSync("drizzle/migrations/0138_pvp_go_resets_round_timer.sql","utf8"));
+    await db.exec(readFileSync("drizzle/migrations/0139_pvp_timeout_keep_hp.sql","utf8"));
+    await db.exec(readFileSync("drizzle/migrations/0163_pvp_handover_and_return_protection.sql","utf8"));
+    await db.exec(readFileSync("drizzle/migrations/0164_pvp_timeout_opponent_snapshot.sql","utf8"));
+  },30000);
+  afterAll(async()=>db.close());
+  beforeEach(async()=>{
+    await db.exec(`TRUNCATE duel_requests,pvp_chat_messages,pvp_invitations,pvp_members,pvp_battles,system_messages,profiles,player_presence,mob_battles,dragon_members,zombie_members,vip_castle_runs,dragon_chat,dragon_groups CASCADE;
+      INSERT INTO profiles(id,login,side,level) VALUES ('${a}','A','insan',5),('${b}','B','vampir',5),('${c}','C','insan',6);
+      INSERT INTO player_presence VALUES('${a}',now()),('${b}',now()),('${c}',now());`);
+    await asUser(a);
+  });
+
+  async function helperBattle(group = false) {
+    const id = await action("start", `,_target=>'${b}'`);
+    await action("invite", `,_battle=>'${id}',_target=>'${c}'`);
+    const invitation = await db.query<{id:string}>("select id from pvp_invitations");
+    await asUser(c); await action("accept", `,_invitation=>'${invitation.rows[0]?.id}'`); await asUser(a);
+    if (group) await db.query("update pvp_battles set is_group=true where id=$1", [id]);
+    return id;
+  }
+  it.each([false,true])("allows post-hit handover for group=%s and clears only replaced choices", async group => {
+    const id = await helperBattle(group);
+    await action("hit", `,_battle=>'${id}',_attack=>0,_defend=>2,_round=>1`);
+    await action("go", `,_battle=>'${id}',_target=>'${c}'`);
+    const members = await db.query<{user_id:string;fighting:boolean;attack:number|null;defend:number|null}>("select user_id,fighting,attack,defend from pvp_members where battle_id=$1 order by user_id", [id]);
+    expect(members.rows).toEqual([
+      {user_id:a,fighting:false,attack:null,defend:null},
+      {user_id:b,fighting:true,attack:null,defend:null},
+      {user_id:c,fighting:true,attack:null,defend:null},
+    ]);
+    await asUser(c); await action("hit", `,_battle=>'${id}',_attack=>1,_defend=>3,_round=>1`);
+    await asUser(b); await action("hit", `,_battle=>'${id}',_attack=>2,_defend=>0,_round=>1`);
+    const round = await db.query<{round:number}>("select round from pvp_battles where id=$1", [id]);
+    expect(round.rows[0]?.round).toBe(2);
+  });
+  it("preserves the 60-second handover limit after a selected hit", async () => {
+    const id = await helperBattle();
+    await action("go", `,_battle=>'${id}',_target=>'${c}'`);
+    await asUser(c); await action("hit", `,_battle=>'${id}',_attack=>0,_defend=>2,_round=>1`);
+    await expect(action("go", `,_battle=>'${id}',_target=>'${a}'`)).rejects.toThrow(/1 dəqiqə/);
+  });
+  it("rejects Go in duel even after a selected hit", async () => {
+    const id = await helperBattle();
+    await db.query("update pvp_battles set is_duel=true where id=$1", [id]);
+    await action("hit", `,_battle=>'${id}',_attack=>0,_defend=>2,_round=>1`);
+    await expect(action("go", `,_battle=>'${id}',_target=>'${c}'`)).rejects.toThrow(/Duelə köməkçi/);
+  });
+  it.each(["attack","duel","group"])("retains absent %s combat until real return, blocks both entry actions", async kind => {
+    const id = await action("start", `,_target=>'${b}'`);
+    await db.query("update pvp_battles set is_duel=$2,is_group=$3 where id=$1", [id,kind==="duel",kind==="group"]);
+    await action("hit", `,_battle=>'${id}',_attack=>0,_defend=>2,_round=>1`);
+    await db.query("update pvp_battles set deadline=now()-interval '1 second' where id=$1", [id]);
+    await db.query("update player_presence set last_seen=now()-interval '2 seconds' where user_id=$1", [b]);
+    await db.query("select pvp_read($1)", [id]);
+    const read = () => db.query<{data:{duel:{id:string;finished:boolean;player:{login:string};opponents:{login:string}[]}|null}}>("select shield_status($1) data", [b]);
+    const profile = await read();
+    expect(profile.rows[0]?.data.duel).toMatchObject({id,finished:true,player:{login:"B"},opponents:[{login:"A"}]});
+    const timed = await db.query<{timed:boolean}>("select timed_out_at is not null timed from pvp_members where battle_id=$1 and user_id=$2", [id,b]);
+    expect(timed.rows[0]?.timed).toBe(true);
+    await expect(action("start", `,_target=>'${b}'`)).rejects.toThrow(/qayıdana qədər/);
+    await expect(db.query("select duel_action('send',_target=>$1)",[b])).rejects.toThrow(/qayıtmayıb/);
+    await db.query("update player_presence set last_seen=now() where user_id=$1", [b]);
+    expect((await read()).rows[0]?.data.duel).toBeNull();
+    expect(await action("start", `,_target=>'${b}'`)).not.toBe("");
+  });
+  it("protects a timed-out attacker, not only the defender", async () => {
+    const id = await action("start", `,_target=>'${b}'`);
+    await asUser(b); await action("hit", `,_battle=>'${id}',_attack=>0,_defend=>2,_round=>1`);
+    await db.query("update pvp_battles set deadline=now()-interval '1 second' where id=$1", [id]);
+    await db.query("update player_presence set last_seen=now()-interval '2 seconds' where user_id=$1", [a]);
+    await db.query("select pvp_read($1)", [id]);
+    const r = await db.query<{data:{duel:{player:{login:string};opponents:{login:string}[]}}}>("select shield_status($1) data", [a]);
+    expect(r.rows[0]?.data.duel).toMatchObject({player:{login:"A"},opponents:[{login:"B"}]});
+    await expect(action("start", `,_target=>'${a}'`)).rejects.toThrow(/qayıdana qədər/);
+  });
+  it("does not mark a fighter who submitted their hit as timed out", async () => {
+    const id = await action("start", `,_target=>'${b}'`);
+    await action("hit", `,_battle=>'${id}',_attack=>0,_defend=>2,_round=>1`);
+    await db.query("update pvp_battles set deadline=now()-interval '1 second' where id=$1", [id]);
+    await db.query("select pvp_read($1)", [id]);
+    const r = await db.query<{pending:unknown}>("select pvp_pending_return($1) pending", [a]);
+    expect(r.rows[0]?.pending).toBeNull();
+  });
+  it("keeps the actual opposing group fighter rather than the rival captain", async () => {
+    const id = await helperBattle(true);
+    const d = "10000000-0000-4000-8000-000000000004";
+    await db.query("insert into profiles(id,login,side,level) values($1,'D','vampir',5)", [d]);
+    await db.query("update pvp_members set fighting=false where battle_id=$1 and user_id=$2", [id,b]);
+    await db.query("insert into pvp_members(battle_id,user_id,team,hp,max_hp,stats,fighting,attack,defend) select battle_id,$2,team,hp,max_hp,stats,true,0,2 from pvp_members where battle_id=$1 and user_id=$3", [id,d,b]);
+    await db.query("update pvp_battles set deadline=now()-interval '1 second' where id=$1", [id]);
+    await db.query("update player_presence set last_seen=now()-interval '2 seconds' where user_id=$1", [a]);
+    await db.query("select pvp_read($1)", [id]);
+    await db.query("select pvp_finish($1,1)", [id]);
+    const r = await db.query<{data:{opponents:{id:string;login:string}[]}}>("select pvp_pending_return($1) data", [a]);
+    expect(r.rows[0]?.data.opponents).toEqual([{id:d,login:"D",side:"vampir",level:5}]);
+  });
+});
