@@ -18,3 +18,4 @@
 - Combat log sentences render through the shared BattleLine parser in every battle view, so damage, zone and evade styling stay identical and unknown lines stay plain.
 
 - PvP log lines receive the battle members so BattleLine draws nicknames through PlayerName; names match only at sentence start or after ", " to avoid colouring ordinary words.
+- Unread mail/system badges refresh on navigation and throttled real taps, never timers; a rising count invalidates its list so new letters open complete without idle polling.

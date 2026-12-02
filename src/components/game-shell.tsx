@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import letterIcon from "@/assets/mektub_1.png.asset.json";
 import systemIcon from "@/assets/mektub-blue.png.asset.json";
@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { WapLogo } from "@/components/wap";
 import { supabase } from "@/integrations/supabase/client";
 import { profileQuery, systemUnreadQuery } from "@/lib/game-data";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { gameAssets } from "@/lib/game-assets";
 import { levelPercent } from "@/lib/level";
 import { mailUnreadQuery } from "@/lib/mail-data";
@@ -28,8 +28,36 @@ export function GameShell({ userId, children, locked = false, bare = false, drag
   const { pathname } = useLocation();
   const systemOptions = systemUnreadQuery(userId);
   const mailOptions = mailUnreadQuery(userId);
-  const { data: unread = 0 } = useQuery({ ...systemOptions, refetchInterval: dragonBackgroundInterval(pathname, 30_000) });
-  const { data: mailUnread = 0 } = useQuery({ ...mailOptions, refetchInterval: dragonBackgroundInterval(pathname, 20_000) });
+  const { data: unreadNow } = useQuery({ ...systemOptions, refetchInterval: dragonBackgroundInterval(pathname, 30_000) });
+  const { data: mailNow } = useQuery({ ...mailOptions, refetchInterval: dragonBackgroundInterval(pathname, 20_000) });
+  const unread = unreadNow ?? 0, mailUnread = mailNow ?? 0;
+  const cache = useQueryClient();
+  const quiet = locked || pathname.startsWith("/castles/dragon/room/");
+  // Badges follow navigation and real taps (never an idle timer): two image-free counts, skipped while still fresh.
+  useEffect(() => {
+    if (quiet) return;
+    const check = (age: number) => {
+      void cache.fetchQuery({ ...systemUnreadQuery(userId), staleTime: age }).catch(() => {});
+      void cache.fetchQuery({ ...mailUnreadQuery(userId), staleTime: age }).catch(() => {});
+    };
+    check(5_000);
+    const onInput = () => check(15_000);
+    document.addEventListener("pointerdown", onInput, { passive: true });
+    return () => document.removeEventListener("pointerdown", onInput);
+  }, [cache, userId, pathname, quiet]);
+  // A rising count means the cached list is missing the new letter: mark it stale so it opens complete.
+  const seen = useRef<{ mail?: number; sys?: number }>({});
+  useEffect(() => {
+    const last = seen.current;
+    if (mailNow !== undefined) {
+      if (last.mail !== undefined && mailNow > last.mail) void cache.invalidateQueries({ predicate: q => q.queryKey[0] === "mail" && q.queryKey[1] === userId && q.queryKey[2] !== "unread" });
+      last.mail = mailNow;
+    }
+    if (unreadNow !== undefined) {
+      if (last.sys !== undefined && unreadNow > last.sys) void cache.invalidateQueries({ queryKey: ["sysmsg", userId, "page"] });
+      last.sys = unreadNow;
+    }
+  }, [cache, userId, mailNow, unreadNow]);
   const [time, setTime] = useState("");
   const navigate = useNavigate();
   const departure = useZombieDeparture();

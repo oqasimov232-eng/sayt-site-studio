@@ -1128,6 +1128,13 @@
       "when": 1796206232914,
       "tag": "0160_vip_price_and_moderator_unban",
       "breakpoints": true
+    },
+    {
+      "idx": 161,
+      "version": "7",
+      "when": 1796208399236,
+      "tag": "0161_ban_shop_transfer_notices",
+      "breakpoints": true
     }
   ]
 }

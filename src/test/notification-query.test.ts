@@ -9,8 +9,8 @@ import { mailUnreadQuery } from "@/lib/mail-data";
 import { shopItemsQuery } from "@/lib/items-data";
 
 function response(result: object) {
-  const chain = { select: vi.fn(), eq: vi.fn(), order: vi.fn(), range: vi.fn() };
-  for (const method of [chain.select, chain.eq, chain.order]) method.mockReturnValue(chain);
+  const chain = { select: vi.fn(), eq: vi.fn(), in: vi.fn(), order: vi.fn(), range: vi.fn() };
+  for (const method of [chain.select, chain.eq, chain.in, chain.order]) method.mockReturnValue(chain);
   chain.range.mockResolvedValue(result);
   Object.assign(chain, { then: (resolve: (value: object) => unknown) => Promise.resolve(result).then(resolve) });
   mock.from.mockReturnValue(chain);
@@ -25,6 +25,7 @@ describe("lightweight game queries", () => {
     expect(chain.select).toHaveBeenCalledWith("id", { count: "exact", head: true });
     expect(chain.eq).toHaveBeenCalledWith("user_id", "player-a");
     expect(chain.eq).toHaveBeenCalledWith("is_read", false);
+    expect(chain.in).toHaveBeenCalledWith("event_kind", ["friend", "auction", "ban", "shop", "transfer"]);
     await cache.invalidateQueries({ queryKey: ["sysmsg", "player-a"] });
     expect(cache.getQueryState(systemUnreadQuery("player-a").queryKey)?.isInvalidated).toBe(true);
     cache.clear();

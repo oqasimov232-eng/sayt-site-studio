@@ -46,10 +46,12 @@ export const equipmentSlots = [
 export function gameHead(title: string, description: string) {
   return { meta: [{ title: `${title} — CLAN.AZ` }, { name: "description", content: description }, { property: "og:title", content: `${title} — CLAN.AZ` }, { property: "og:description", content: description }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] };
 }
+/** Kinds the database keeps (system_notice_kind); every other notice is dropped at insertion. */
+export const SYSTEM_NOTICE_KINDS = ["friend", "auction", "ban", "shop", "transfer"];
 export const systemUnreadQuery = (id: string) => queryOptions({
   queryKey: ["sysmsg", id, "unread"], staleTime: 30_000, refetchInterval: 30_000,
   queryFn: async () => {
-    const { count, error } = await supabase.from("system_messages").select("id", { count: "exact", head: true }).eq("user_id", id).in("event_kind", ["friend", "auction"]).eq("is_read", false);
+    const { count, error } = await supabase.from("system_messages").select("id", { count: "exact", head: true }).eq("user_id", id).in("event_kind", SYSTEM_NOTICE_KINDS).eq("is_read", false);
     if (error) throw error;
     return count ?? 0;
   },
@@ -58,7 +60,7 @@ export const systemMessagesQuery = (id: string, page = 1) => queryOptions({
   queryKey: ["sysmsg", id, "page", page], staleTime: 30_000, refetchInterval: 30000,
   queryFn: async () => {
     const offset = (page - 1) * 20;
-    const { data, error } = await supabase.from("system_messages").select("id,body,is_read,created_at,friend_from").eq("user_id", id).in("event_kind", ["friend", "auction"]).order("created_at", { ascending: false }).order("id").range(offset, offset + 20);
+    const { data, error } = await supabase.from("system_messages").select("id,body,is_read,created_at,friend_from").eq("user_id", id).in("event_kind", SYSTEM_NOTICE_KINDS).order("created_at", { ascending: false }).order("id").range(offset, offset + 20);
     if (error) throw error;
     return { messages: (data ?? []).slice(0, 20), hasNext: (data?.length ?? 0) > 20 };
   },
