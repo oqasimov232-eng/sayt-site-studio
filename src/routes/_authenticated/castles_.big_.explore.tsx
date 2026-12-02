@@ -50,7 +50,7 @@ function Explore() {
   </div> : <div className="castle-explore">
     <div><b>Qalanın adı-</b>Big Castle</div>
     <div><b>Kordinat:</b>X{c.x} , Y{c.y}</div>
-    {c.chest && <div className="big-castle-loot"><BigCastleLootIcon kind="chest" number={c.chest} /><span><b>Sandıq:</b> {c.chest} nömrəli sandıq</span><span><b>Axtarılır:</b></span><BigCastleLootIcon kind="key" number={c.chest} /></div>}
+    {c.chest && <div className="big-castle-loot"><BigCastleLootIcon kind="chest" number={c.chest} /><span><b>Sandıq</b></span><BigCastleLootIcon kind="key" number={c.chest} /><span><b>Axtarılır</b></span></div>}
     <BigCastleMap tiles={c.tiles} layers={owned.filter(o => o.equipped).map(o => ({ key: o.id, ...o.item }))} avatar={avatar?.image_url} pressed={busy} encounter={Boolean(c.mob)} onAction={run} />
     {c.message && <div role="status" className="game-flash big-castle-loot">{c.lootVisual && <BigCastleLootIcon kind={c.lootVisual.kind} number={c.lootVisual.number} />}<span>{c.message}</span></div>}
     {c.mob ? <div className="castle-encounter">
