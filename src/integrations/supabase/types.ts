@@ -1753,6 +1753,7 @@ export type Database = {
           castle_origin: string | null
           completed_at: string | null
           created_at: string
+          drop_gold: number | null
           drop_item: string | null
           drop_note: string | null
           drop_owned_item: string | null
@@ -1777,6 +1778,7 @@ export type Database = {
           castle_origin?: string | null
           completed_at?: string | null
           created_at?: string
+          drop_gold?: number | null
           drop_item?: string | null
           drop_note?: string | null
           drop_owned_item?: string | null
@@ -1800,6 +1802,7 @@ export type Database = {
           castle_origin?: string | null
           completed_at?: string | null
           created_at?: string
+          drop_gold?: number | null
           drop_item?: string | null
           drop_note?: string | null
           drop_owned_item?: string | null

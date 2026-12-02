@@ -1114,6 +1114,13 @@
       "when": 1796150410921,
       "tag": "0158_password_change_revokes_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 159,
+      "version": "7",
+      "when": 1796194187096,
+      "tag": "0159_mob_random_gold_rewards",
+      "breakpoints": true
     }
   ]
 }

@@ -15,6 +15,7 @@ type Result = {
   mob_hp: number; mob_max: number; drop_item: string | null;
   drop_rarity: string | null; drop_note: string | null;
   drop_owned_item?: string | null;
+  drop_gold?: number | null;
   drop: { name: string; icon_url: string | null } | null;
 };
 
@@ -47,7 +48,7 @@ export function BattleResult({ battle: b, lines, levelUp, castleReturn = null, z
     </> : <>
       <div className="game-result-rewards">
         <div><img src={experienceIcon.url} alt="" /> Təcrübə: +{vip ? 32 : 16}{vip && <img className="vip-medal" src={vipMedal.url} alt="VIP" />}</div>
-        <div><img src={coinIcon.url} alt="" /> Qızıl: +10</div>
+        <div><img src={coinIcon.url} alt="" /> Qızıl: +{b.drop_gold ?? 10}</div>
       </div>
       {levelUp && <div className="game-result-victory game-result-level">Təbriklər! Siz {levelUp} səviyyəyə keçdiniz!</div>}
       <div className="game-result-loot" role="status">
