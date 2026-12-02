@@ -61,7 +61,7 @@ export function PvpRoom({ id,userId,view="room" }: { id:string;userId:string;vie
   return <GameShell userId={userId} locked={active} battleRoom={active&&!b.is_duel?id:null} bare={Boolean(b.is_group && view==="strike")}><div className={b.is_group || !b.is_duel || view!=="strike" ? `group-reference group-combat group-combat-${view}` : undefined}>
     {b.is_group&&view==="room"&&message==="Qeyd etdiyiniz şəxs döyüşə göndərildi."&&<div role="status" className="group-feedback group-feedback-success">✓{message}</div>}
     {b.is_group&&view==="room"&&canSwitch&&switchSeconds>0&&<div className="group-feedback group-feedback-cooldown">{switchSeconds} san. sonra oyunçunu dəyişə bilərsiniz</div>}
-    {view==="room" && active && <div className="pvp-timer">{own.fighting&&own.attack===null?<>Rəqibə zərbə atmaq üçün {remaining} saniyə vaxt qalıb.<Link to="/pvp/$id/strike" params={{id}} className="pvp-enter-link">döyüşə daxil olun</Link></>:pvpTurnNotice(turnMine,turnTheirs,remaining)}{!b.is_group&&canSwitch&&switchSeconds>0&&<div>Növbəni dəyişməyə {switchSeconds} saniyə qalıb.</div>}</div>}
+    {view==="room" && active && <div className="pvp-timer">{own.fighting&&own.attack===null?<>Rəqibə zərbə atmaq üçün {remaining} saniyə vaxt qalıb.</>:pvpTurnNotice(turnMine,turnTheirs,remaining)}{own.fighting&&own.hp>0&&<> <Link to="/pvp/$id/strike" params={{id}} className="game-text-link">Döyüşə gir</Link></>}{!b.is_group&&canSwitch&&switchSeconds>0&&<div>Növbəni dəyişməyə {switchSeconds} saniyə qalıb.</div>}</div>}
     {view!=="room" && view!=="strike" && <div className="wap-title">{view==="history"?"Oyunun gedişatı":"Kömək çağır"}</div>}
     {!active && <div className={`game-inset ${b.winner===own.team?"game-result-victory":"game-result-defeat"}`}>{b.winner===null?"Heç-heçə!":b.winner===own.team?(b.is_group?"Qrupunuz qalib gəldi!":"Siz qalib gəldiniz!"):"Siz məğlub oldunuz!"} <div>Rank: +{b.winner===own.team?b.rank_reward:0}</div></div>}
     {waiting ? <div className="pvp-wait" aria-live="polite">
@@ -69,7 +69,7 @@ export function PvpRoom({ id,userId,view="room" }: { id:string;userId:string;vie
       <Button variant="ghost" className="pvp-wait-refresh game-text-link" disabled={busy} onClick={refreshBattle}>Yenilə</Button>
       {!b.is_duel&&<Link className="pvp-wait-room" to="/pvp/$id" params={{id}}>Döyüş otağı</Link>}
     </div>:view==="strike" ? <div className="game-battle pvp-strike">
-      {(!b.is_duel||active)&&<div className="pvp-strike-title">{b.is_duel?"DUEL":"Döyüş otağı"}</div>}{b.is_group&&<Link className="group-strike-helpers" to="/pvp/$id" params={{id}}>{data.members.filter(p=>p.team===own.team&&p.user_id!==userId&&p.hp>0).length} Köməkçi</Link>}
+      {(!b.is_duel||active)&&<div className="pvp-strike-title">{b.is_duel?"DUEL":<Link className="game-text-link" to="/pvp/$id" params={{id}}>Döyüş otağı</Link>}</div>}{b.is_group&&<Link className="group-strike-helpers" to="/pvp/$id" params={{id}}>{data.members.filter(p=>p.team===own.team&&p.user_id!==userId&&p.hp>0).length} Köməkçi</Link>}
       {lost.map((line,i)=><div className="pvp-strike-line" key={i}><PvpStrikeLine line={line} players={data.members}/></div>)}
       {active && <div className="game-battle-round">{remaining} saniyə ərzində zərbə atmasanız məğlub olacaqsınız.</div>}
       {[own.team,own.team===0?1:0].map((team,i)=><div className="w-full" key={team}>{i===1&&<div className="game-battle-vs">VS</div>}{fighters.filter(p=>p.team===team).map(p=><div className="game-inset pvp-strike-member" key={p.user_id}><PlayerName id={p.user_id} player={{login:p.login,side:p.side}}>{p.login}</PlayerName>[{p.level}]<div className="pvp-hp"><progress aria-label={`${p.login} can`} value={p.hp} max={p.max_hp}/><span>{p.hp}/{p.max_hp}</span></div></div>)}</div>)}
@@ -79,7 +79,7 @@ export function PvpRoom({ id,userId,view="room" }: { id:string;userId:string;vie
       <div className="wap-title pvp-group-title">Rəqib qrupun üzvləri</div><div className="group-combat-members">{data.members.filter(p=>p.team!==own.team).map(p=><Member key={p.user_id} player={p} reference captain={b.is_group&&p.user_id===(p.team===0?b.attacker_id:b.defender_id)}/>)}</div>
     </>:null}
     {view==="history"&&b.is_duel&&<div className="game-row"><Link to="/pvp/$id/strike" params={{id}}>Duelə qayıt</Link></div>}
-    {!b.is_duel && view!=="room" && !waiting && <div className="game-row"><Link to="/pvp/$id" params={{id}}>Otağa qayıt</Link></div>}
+    {!b.is_duel && view!=="room" && view!=="strike" && !waiting && <div className="game-row"><Link to="/pvp/$id" params={{id}}>Otağa qayıt</Link></div>}
     {view==="history" && <div className="game-inset">{b.log.length===0?<p>Hələ zərbə vurulmayıb.</p>:b.log.map(r=><div key={r.round}><b>Raund {r.round}</b>{r.lines.map((line,i)=><div key={i}><PvpStrikeLine line={line} players={data.members}/></div>)}</div>)}</div>}
     {view==="help" && <div className="game-inset">{b.is_group?"Qrup döyüşündə kömək çağırmaq olmaz.":!active?"Döyüş bitib.":data.candidates.length===0?"Uyğun köməkçi yoxdur.":data.candidates.map(p=><div key={p.id}><PlayerName player={p}/><CombatInviteButton status={sentInvites.find(i=>i.recipient_id===p.id)?.status} onInvite={()=>run(p.id)} /></div>)}</div>}
     {view==="room" && !b.is_duel && <>

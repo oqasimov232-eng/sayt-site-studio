@@ -1,4 +1,5 @@
 # Tasks
+- [x] Raundda aşağı otaq keçidini sil, adi döyüşdə yuxarı başlığı otaq keçidi et; otaqda rəqibi gözləyən aktiv döyüşçü üçün «Döyüşə gir» keçidini saxla. Dueldə otağa giriş qadağası dəyişmir.
 - [x] Profilin Hücum/Duel düymələrində yalnız seçilənə reaksiya ver, çərçivəni sil və aranı 4px aç; oflayn hədəfə klikdə xəbərdarlıq göstər, qalan şərtləri saxla. 22 sınaq keçdi; hesaba giriş qadağasına görə oyun daxilində yoxlanılmadı, canlıya çıxarılması gözlənilir.
 - [x] Dueldə gözləmə otağı keçidini və mesaj sahəsini gizlət, otağa giriş əvəzinə raunda yönləndir; raund/gözləmə başlığını DUEL et. Hesaba girərək yoxlama istifadəçi qadağasına görə aparılmır.
 - [x] Mob qələbəsində VIP-dən asılı olmayan təsadüfi 10–15 Qızıl canlı qaydada tətbiq edildi; nəticə saxlanmış məbləği göstərir, 10 sınaq keçdi. Hesaba giriş qadağasına görə oyun daxilində yoxlanılmadı; nəticə ekranının canlıya çıxarılması gözlənilir.
