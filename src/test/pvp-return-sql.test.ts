@@ -50,6 +50,7 @@ describe("PvP handover and return protection in isolated PostgreSQL", () => {
     await db.exec(readFileSync("drizzle/migrations/0163_pvp_handover_and_return_protection.sql","utf8"));
     await db.exec(readFileSync("drizzle/migrations/0164_pvp_timeout_opponent_snapshot.sql","utf8"));
     await db.exec(readFileSync("drizzle/migrations/0169_pvp_dead_captain_go.sql","utf8"));
+    await db.exec(readFileSync("drizzle/migrations/0171_pvp_captain_return_and_living_team_assist.sql","utf8"));
   },30000);
   afterAll(async()=>db.close());
   beforeEach(async()=>{
@@ -142,6 +143,45 @@ describe("PvP handover and return protection in isolated PostgreSQL", () => {
     await db.query("select pvp_read($1)", [id]);
     const r = await db.query<{pending:unknown}>("select pvp_pending_return($1) pending", [a]);
     expect(r.rows[0]?.pending).toBeNull();
+  });
+  it("returns a living captain when the sent helper loses", async () => {
+    const id = await helperBattle();
+    await action("go", `,_battle=>'${id}',_target=>'${c}'`);
+    await db.exec(`UPDATE pvp_members SET hp=0,fighting=false WHERE battle_id='${id}' AND user_id='${c}';
+      UPDATE pvp_members SET attack=0,defend=2 WHERE battle_id='${id}' AND user_id='${b}';
+      UPDATE pvp_battles SET deadline=now()-interval '1 second' WHERE id='${id}';`);
+    await db.query("select pvp_resolve($1)", [id]);
+    const r = await db.query<{user_id:string}>("select user_id from pvp_members where battle_id=$1 and team=0 and fighting", [id]);
+    expect(r.rows[0]?.user_id).toBe(a);
+  });
+  it("promotes the helper directly above a dead captain, then the next one upward", async () => {
+    const id = await helperBattle();
+    const d = "10000000-0000-4000-8000-000000000004";
+    await db.exec(`INSERT INTO profiles(id,login,side,level) VALUES ('${d}','D','insan',5);
+      INSERT INTO pvp_members(battle_id,user_id,team,hp,max_hp,stats) SELECT battle_id,'${d}',team,hp,max_hp,stats FROM pvp_members WHERE battle_id='${id}' AND user_id='${c}';
+      UPDATE pvp_members SET hp=0,fighting=false WHERE battle_id='${id}' AND user_id='${a}';
+      UPDATE pvp_members SET attack=0,defend=2 WHERE battle_id='${id}' AND user_id='${b}';
+      UPDATE pvp_battles SET deadline=now()-interval '1 second' WHERE id='${id}';`);
+    await db.query("select pvp_resolve($1)", [id]);
+    let r = await db.query<{user_id:string}>("select user_id from pvp_members where battle_id=$1 and team=0 and fighting", [id]);
+    expect(r.rows[0]?.user_id).toBe(d);
+    await db.exec(`UPDATE pvp_members SET hp=0,fighting=false WHERE battle_id='${id}' AND user_id='${d}';
+      UPDATE pvp_members SET attack=0,defend=2 WHERE battle_id='${id}' AND user_id='${b}';
+      UPDATE pvp_battles SET deadline=now()-interval '1 second' WHERE id='${id}';`);
+    await db.query("select pvp_resolve($1)", [id]);
+    r = await db.query<{user_id:string}>("select user_id from pvp_members where battle_id=$1 and team=0 and fighting", [id]);
+    expect(r.rows[0]?.user_id).toBe(c);
+  });
+  it("allows direct help to a dead captain's side while a teammate is alive", async () => {
+    const id = await helperBattle();
+    const e = "10000000-0000-4000-8000-000000000005";
+    await db.exec(`INSERT INTO profiles(id,login,side,level) VALUES ('${e}','E','insan',5);
+      UPDATE pvp_members SET hp=0,fighting=false WHERE battle_id='${id}' AND user_id='${a}';
+      UPDATE pvp_members SET fighting=true WHERE battle_id='${id}' AND user_id='${c}';`);
+    await asUser(e);
+    await db.query("select pvp_assist_join($1,$2)", [id,a]);
+    const r = await db.query<{team:number;fighting:boolean}>("select team,fighting from pvp_members where battle_id=$1 and user_id=$2", [id,e]);
+    expect(r.rows[0]).toEqual({team:0,fighting:false});
   });
   it("keeps the actual opposing group fighter rather than the rival captain", async () => {
     const id = await helperBattle(true);

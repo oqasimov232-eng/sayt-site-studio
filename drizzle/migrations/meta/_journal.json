@@ -1198,6 +1198,13 @@
       "when": 1796236744978,
       "tag": "0170_pvp_arena_attack_principals",
       "breakpoints": true
+    },
+    {
+      "idx": 171,
+      "version": "7",
+      "when": 1796237834595,
+      "tag": "0171_pvp_captain_return_and_living_team_assist",
+      "breakpoints": true
     }
   ]
 }

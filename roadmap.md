@@ -1,4 +1,6 @@
 # Tasks
+- [x] Hücum/qrup döyüşündə sağ rəhbər köməkçi uduzanda özü qayıdır; ölü rəhbərin üstündəki sağ köməkçilər sıra ilə çıxır. İzolə SQL sınaqları keçdi.
+- [x] Qrup döyüşləri səhifəsindən ölü rəhbərin tərəfinə, komandasında sağ üzv olduqda köməkçi qoşulması düzəldildi; mövqe/səviyyə qaydaları saxlandı.
 - [x] Günlük düşmən liderlərinin ilk üçlüyündə avatarı yalnız görünüşdə gizlət; üçlükdən çıxanda saxlanmış avatar yenidən görünsün, əşyalar və göstəricilər dəyişməsin.
 - [x] İlk üç günlük düşmən liderinə şəffaf qılınc nişanı və profil fonu əlavə edildi; əşya/güc qaydaları saxlandı, 8 sınaq və telefon ölçüsündə fonların açılması yoxlandı. Hesaba giriş istifadəçi qadağasına görə yoxlanılmadı; dərc tələb olunur.
 - [x] Şəkil, ikon və avatarların uzun basma/yükləmə menyusunu və sürüklənməsini bağla; adi klik, mətn sahələri və sürətli keçidləri saxla.
