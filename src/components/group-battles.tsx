@@ -8,6 +8,8 @@ import { GameShell, GameRow } from "./game-shell";
 import { PlayerName } from "./player-name";
 import { Button } from "./ui/button";
 import { groupsQuery } from "@/lib/group-battles-data";
+import { pvpArenaQuery } from "@/lib/pvp-data";
+import { pvpAttackBattles } from "@/lib/pvp-rules";
 import { groupAction, type GroupRoom } from "@/lib/group-battles.functions";
 import { gameAssets } from "@/lib/game-assets";
 import { groupLeft } from "./group-access-guard";
@@ -22,6 +24,7 @@ export function GroupBattles({ userId, mode, roomId }: { userId: string; mode: "
   const [busy, setBusy] = useState(false); const [msg, setMsg] = useState("");
   const [form, setForm] = useState({ name: "", capacity: 4, min: "", max: "", gold: 0, mode: "vs" as "vs" | "mixed" });
   const [inviting, setInviting] = useState(false);
+  const { data: arena = [] } = useQuery({ ...pvpArenaQuery, enabled: mode === "list" }); const attacks = pvpAttackBattles(arena);
   const { data: online = [] } = useQuery({ ...onlineQuery, enabled: inviting }); const [elapsed, setElapsed] = useState(0);
   useEffect(() => { setElapsed(0); const t = setInterval(() => setElapsed(v => v + 1000), 1000); return () => clearInterval(t); }, [data.server_now]);
   useEffect(() => { if (data.active_battle) void navigate({ to: "/pvp/$id", params: { id: data.active_battle }, replace: true }); }, [data.active_battle, navigate]);
@@ -37,6 +40,9 @@ export function GroupBattles({ userId, mode, roomId }: { userId: string; mode: "
       <h2 className="group-list-title">Qrup Döyüşləri</h2>
       {data.rooms.map(r => <div className="group-list-room" key={r.id}>
         <img src={gameAssets.group} alt="" /><Link to="/groups/$id" params={{ id: r.id }}>{r.name} ({r.members.length}/{r.capacity})</Link>
+      </div>)}
+      {attacks.map(a => <div className="group-list-room group-list-attack" key={a.id}>
+        <img src={gameAssets.arena} alt="" /><Link to="/pvp/$id/assist" params={{ id: a.id }}><PlayerName id={a.attacker.id} player={a.attacker}>{a.attacker.login}</PlayerName> vs <PlayerName id={a.defender.id} player={a.defender}>{a.defender.login}</PlayerName> ({a.size})</Link>
       </div>)}
       <div className="group-list-action">{data.mine ? <Link to="/groups/$id" params={{ id: data.mine }}>Öz qrupuma qayıt</Link> : <Link to="/groups/create">[Yeni Qrup Yarad]</Link>}</div>
       {err}

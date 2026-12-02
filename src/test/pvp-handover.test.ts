@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pvpCanHandover, pvpCanSwitch, pvpRoomOrder } from "@/lib/pvp-rules";
+import { pvpCanHandover, pvpCanSwitch, pvpRoomOrder, pvpAttackBattles } from "@/lib/pvp-rules";
 
 describe("Döyüşçü dəyişmə", () => {
   it("öz zərbəsi seçilib rəqib gözləniləndə dəyişə bilir", () => {
@@ -24,5 +24,10 @@ describe("Döyüşçü dəyişmə", () => {
   it("hücum edən/olunan siyahıda ən aşağıda, köməkçilər üstündə", () => {
     const list = [{ user_id: "lider" }, { user_id: "k1" }, { user_id: "k2" }];
     expect(pvpRoomOrder(list, "lider").map(m => m.user_id)).toEqual(["k1", "k2", "lider"]);
+  });
+  it("qrup səhifəsində yalnız hücum döyüşləri göstərilir, duel və qrup yox", () => {
+    const a = { id: "a", login: "A", side: "insan", level: 5 }, d = { id: "d", login: "D", side: "vampir", level: 5 };
+    const list = [{ id: "1", members: [], attacker: a, defender: d, size: 3 }, { id: "2", members: [], is_duel: true, attacker: a, defender: d }, { id: "3", members: [], is_group: true, attacker: a, defender: d }];
+    expect(pvpAttackBattles(list)).toEqual([{ id: "1", size: 3, attacker: a, defender: d }]);
   });
 });

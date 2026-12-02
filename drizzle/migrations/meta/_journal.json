@@ -1191,6 +1191,13 @@
       "when": 1796236606267,
       "tag": "0169_pvp_dead_captain_go",
       "breakpoints": true
+    },
+    {
+      "idx": 170,
+      "version": "7",
+      "when": 1796236744978,
+      "tag": "0170_pvp_arena_attack_principals",
+      "breakpoints": true
     }
   ]
 }

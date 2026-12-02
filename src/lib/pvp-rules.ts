@@ -34,7 +34,11 @@ export type PvpMember = { user_id: string; team: number; hp: number; dead_hp?: n
 export type PvpBattle = { is_duel?: boolean; is_group?: boolean; id: string; attacker_id: string; defender_id: string; status: string; winner: number | null; round: number; deadline: string; rank_reward: number; log: { round: number; lines: string[] }[] };
 export type DuelRequest = { id: string; sender_id: string; recipient_id: string; login: string; expires_at: string };
 export type PvpData = { active_is_duel?: boolean; duel_requests?: DuelRequest[]; last_finished?: string | null; server_now: string; active: string | null; battle: PvpBattle | null; members: PvpMember[]; candidates: { id: string; login: string; side: string; level: number }[]; invitations: { id: string; battle_id: string; login: string }[] };
-export type PvpArenaBattle = { id: string; members: PvpMember[] };
+type PvpPrincipal = { id: string; login: string; side: string; level: number };
+export type PvpArenaBattle = { id: string; members: PvpMember[]; is_duel?: boolean; is_group?: boolean; size?: number; attacker?: PvpPrincipal | null; defender?: PvpPrincipal | null };
+export type PvpAttackBattle = { id: string; size: number; attacker: PvpPrincipal; defender: PvpPrincipal };
+// Only ordinary attacks accept direct helpers; duels and group battles never appear in the joinable list.
+export const pvpAttackBattles = (battles: readonly PvpArenaBattle[]): PvpAttackBattle[] => battles.flatMap(b => !b.is_duel && !b.is_group && b.attacker && b.defender ? [{ id: b.id, size: b.size ?? 2, attacker: b.attacker, defender: b.defender }] : []);
 export type PvpWatchMember = Omit<PvpMember, "attack" | "defend">;
 export type PvpWatchData = { server_now: string; battle: PvpBattle; members: PvpWatchMember[] };
 export type ArenaEntry = { id: string; user_id: string; player_hp: number | null; player_max: number | null; mob_hp: number | null; mob_max: number | null; vip: boolean; created_at: string; profile: { id: string; login: string; level: number; side: string }; mob: { id: string; name: string; level: number } };
