@@ -25,6 +25,7 @@ import { PlayerActivityGuard } from "@/components/player-activity-guard";
 import { VersionGuard } from "@/components/version-guard";
 import { WapFooter, WapSeoText } from "@/components/wap";
 import { sessionTransitions } from "@/lib/session-transitions";
+import { protectImageTouch } from "@/lib/image-touch";
 
 function NotFoundComponent() {
   return (
@@ -82,6 +83,7 @@ function RootComponent() {
   const { pathname } = useLocation();
   const pending = useRouterState({ select: s => s.status === "pending" || s.isLoading });
   const [flash, setFlash] = useState(0);
+  useEffect(() => protectImageTouch(document), []);
   useEffect(() => {
     let t: ReturnType<typeof setTimeout> | undefined;
     const onClick = (e: MouseEvent) => {

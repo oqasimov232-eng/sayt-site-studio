@@ -82,6 +82,14 @@
   h1, h2, h3 { font-family: var(--font-display); }
 }
 
+img, svg, canvas, picture, [role="img"], .game-figure-frame,
+a:has(img), a:has(svg), a:has(canvas), a:has([role="img"]) {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
 @utility panel {
   background-color: var(--card);
   border: 1px solid var(--border);

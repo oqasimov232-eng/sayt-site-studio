@@ -1,4 +1,5 @@
 # Tasks
+- [x] Şəkil, ikon və avatarların uzun basma/yükləmə menyusunu və sürüklənməsini bağla; adi klik, mətn sahələri və sürətli keçidləri saxla.
 - [x] Big Castle təkrar axtarışı 30 saniyə edildi; beş real sandıq/açar cütü və düzgün tapıntı şəkli əlavə edildi, nümunə hazırlandı; 8 sınaq və canlı qayda yoxlaması keçdi. Hesaba girərək görünüş yoxlaması istifadəçi qadağasına görə aparılmadı.
 - [x] Hücum/qrup döyüşündə zərbədən sonra Go ilə növbəni dəyiş; duel köməksiz qalır. Vaxtında oynamayanın son hücum/duel/qrup döyüşü qayıdana qədər profildə görünür və yeni hücum/duel serverdə qadağandır; oyun daxilində yoxlama istifadəçinin giriş qadağasına görə aparılmır.
 - [x] Raundda aşağı otaq keçidini sil, adi döyüşdə yuxarı başlığı otaq keçidi et; otaqda rəqibi gözləyən aktiv döyüşçü üçün «Döyüşə gir» keçidini saxla. Dueldə otağa giriş qadağası dəyişmir.
