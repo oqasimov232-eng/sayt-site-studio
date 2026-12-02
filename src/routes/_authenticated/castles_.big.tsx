@@ -18,7 +18,7 @@ function BigCastle() {
   }, []);
   return <GameShell userId={user.id}><div className="castle-intro big-castle-intro">
     <div><b>Big Castle</b></div><div><b>Qalanın adı:</b> Big Castle</div>
-    <div><b>Haqqında:</b> Siz bu qalada sandıqlar axtaracaqsınız. Sandığın içində əşya, 5% və ya 10%-lik sehirli məcun, yaxud nadir Ağ Almaz olacaq. Bunun üçün maneələrin üstünə vurmalısınız. Əvvəl sandığı, sonra isə onun kilidini açan açarı tapmalısınız. Bu halda qalanı qoruyan moblar sizə hücum edəcək.</div>
+    <div><b>Haqqında:</b> Siz bu qalada sandıqlar axtaracaqsınız. Sandığın içində əşya, 5% və ya 10%-lik sehirli məcun, nadir Ağ Almaz, yaxud 30, 40, 50 və ya 100 təcrübədən biri olacaq; bəzən sandıq boş da çıxa bilər. Bunun üçün maneələrin üstünə vurmalısınız. Əvvəl sandığı, sonra isə onun kilidini açan açarı tapmalısınız. Bu halda qalanı qoruyan moblar sizə hücum edəcək.</div>
     <div><b>Qala gün ərzində hər zaman aktiv olur</b></div>
     <div className="big-castle-clock">Hazırki saat {time}</div>
     <Link to="/castles/big/explore" className="castle-entry">Qalaya Giriş</Link>

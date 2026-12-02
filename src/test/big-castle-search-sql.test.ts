@@ -1,15 +1,17 @@
 import { PGlite } from "@electric-sql/pglite";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { beforeAll, afterAll, describe, expect, it } from "vitest";
 
 const db = new PGlite();
+const CHEST_MIGRATION = "drizzle/migrations/" + readdirSync("drizzle/migrations").find((f) => f.endsWith("big_castle_chest_exp_and_empty.sql"));
 const uid = "10000000-0000-4000-8000-000000000001";
 describe("Big Castle search rules", () => {
   beforeAll(async () => {
     await db.exec(`CREATE ROLE authenticated;
       CREATE SCHEMA auth;
       CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT '${uid}'::uuid $$;
-      CREATE TABLE profiles(id uuid PRIMARY KEY, level int);
+      CREATE TABLE profiles(id uuid PRIMARY KEY, level int, exp int NOT NULL DEFAULT 0);
+      CREATE FUNCTION apply_level_up(uuid) RETURNS int LANGUAGE sql AS $$ SELECT 1 $$;
       INSERT INTO profiles VALUES('${uid}',1);
       CREATE TABLE player_big_castle(user_id uuid PRIMARY KEY, x int DEFAULT 1, y int DEFAULT 1, chest int, encounter_mob uuid, message text);
       CREATE TABLE mob_battles(id uuid, user_id uuid, status text, castle_origin text);
@@ -21,6 +23,7 @@ describe("Big Castle search rules", () => {
     await db.exec(readFileSync("drizzle/migrations/0113_big_castle_fast_white_stone.sql", "utf8"));
     await db.exec(readFileSync("drizzle/migrations/0146_big_castle_remove_water_search_cooldown.sql", "utf8"));
     await db.exec(readFileSync("drizzle/migrations/0165_big_castle_30s_loot_visuals.sql", "utf8"));
+    await db.exec(readFileSync(CHEST_MIGRATION, "utf8"));
   }, 30000);
   afterAll(async () => { await db.close(); });
 
@@ -59,4 +62,33 @@ describe("Big Castle search rules", () => {
     const result = await db.query<{ wait: string | null }>(`SELECT castle_big_action('search')->>'wait_seconds' AS wait`);
     expect(result.rows[0]?.wait).toBeNull();
   });
+
+  it("opens chests to nothing or to one of 30, 40, 50 or 100 experience, credited once", async () => {
+    await db.exec(`CREATE TABLE chest_log(message text, gained int, chest_left int);
+      DO $$
+      DECLARE before_exp int; after_exp int; m text; left_chest int;
+      BEGIN
+        FOR i IN 1..6000 LOOP
+          UPDATE player_big_castle SET chest=1+(i%5), search_times='{}'::jsonb WHERE user_id='${uid}';
+          SELECT exp INTO before_exp FROM profiles WHERE id='${uid}';
+          PERFORM castle_big_action('search');
+          SELECT exp INTO after_exp FROM profiles WHERE id='${uid}';
+          SELECT message, chest INTO m, left_chest FROM player_big_castle WHERE user_id='${uid}';
+          INSERT INTO chest_log VALUES(m, after_exp-before_exp, left_chest);
+        END LOOP;
+      END $$;`);
+    const rows = (await db.query<{ message: string | null; gained: number; chest_left: number | null }>(`SELECT * FROM chest_log`)).rows;
+    const opened = rows.filter((r) => r.message?.startsWith("Sandıq açıldı"));
+    const empty = opened.filter((r) => r.message === "Sandıq açıldı, lakin içi boş çıxdı.");
+    const exp = opened.filter((r) => r.message?.endsWith(" təcrübə"));
+    expect(empty.length).toBeGreaterThan(0);
+    expect(exp.length).toBeGreaterThan(0);
+    expect(opened.length).toBeGreaterThan(empty.length + exp.length);
+    for (const r of opened) expect(r.chest_left).toBeNull();
+    for (const r of exp) {
+      expect([30, 40, 50, 100]).toContain(r.gained);
+      expect(r.message).toBe(`Sandıq açıldı! Siz qazandınız: ${r.gained} təcrübə`);
+    }
+    for (const r of rows.filter((x) => !exp.includes(x))) expect(r.gained).toBe(0);
+  }, 60000);
 });
