@@ -2052,6 +2052,7 @@ export type Database = {
         Row: {
           chest: number | null
           encounter_mob: string | null
+          loot_visual: Json | null
           message: string | null
           search_times: NonNullable<Json>
           user_id: string
@@ -2062,6 +2063,7 @@ export type Database = {
         Insert: {
           chest?: number | null
           encounter_mob?: string | null
+          loot_visual?: Json | null
           message?: string | null
           search_times?: NonNullable<Json>
           user_id: string
@@ -2071,6 +2073,7 @@ export type Database = {
         Update: {
           chest?: number | null
           encounter_mob?: string | null
+          loot_visual?: Json | null
           message?: string | null
           search_times?: NonNullable<Json>
           user_id?: string

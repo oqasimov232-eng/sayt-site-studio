@@ -20,6 +20,7 @@ describe("Big Castle search rules", () => {
       CREATE FUNCTION big_castle_tile(integer,integer) RETURNS text LANGUAGE sql AS $$ SELECT 'empty'::text $$;`);
     await db.exec(readFileSync("drizzle/migrations/0113_big_castle_fast_white_stone.sql", "utf8"));
     await db.exec(readFileSync("drizzle/migrations/0146_big_castle_remove_water_search_cooldown.sql", "utf8"));
+    await db.exec(readFileSync("drizzle/migrations/0165_big_castle_30s_loot_visuals.sql", "utf8"));
   }, 30000);
   afterAll(async () => { await db.close(); });
 
@@ -31,22 +32,22 @@ describe("Big Castle search rules", () => {
     expect(result.rows[0]?.open).toBe("empty");
   });
 
-  it("blocks the same obstacle for 60 seconds without extending the wait on retries", async () => {
+  it("blocks the same obstacle for 30 seconds without extending the wait on retries", async () => {
     const tile = await db.query<{ x: number; y: number }>(`SELECT x,y FROM generate_series(1,10) x,generate_series(1,12) y WHERE big_castle_tile(x,y) NOT IN ('empty','12') LIMIT 1`);
     const spot = tile.rows[0];
     if (!spot) throw new Error("No obstacle available");
     await db.query(`INSERT INTO player_big_castle(user_id,x,y,search_times) VALUES($1,$2::int,$3::int,jsonb_build_object($2::int::text||':'||$3::int::text,clock_timestamp()))`, [uid,spot.x,spot.y]);
     const first = await db.query<{ seconds: number }>(`SELECT (castle_big_action('search')->>'wait_seconds')::int AS seconds`);
-    expect(first.rows[0]?.seconds).toBe(60);
-    await db.query(`UPDATE player_big_castle SET search_times=jsonb_build_object(x||':'||y,clock_timestamp()-interval '32 seconds') WHERE user_id=$1`,[uid]);
+    expect(first.rows[0]?.seconds).toBe(30);
+    await db.query(`UPDATE player_big_castle SET search_times=jsonb_build_object(x||':'||y,clock_timestamp()-interval '12 seconds') WHERE user_id=$1`,[uid]);
     const later = await db.query<{ seconds: number }>(`SELECT (castle_big_action('search')->>'wait_seconds')::int AS seconds`);
-    expect(later.rows[0]?.seconds).toBe(28);
+    expect(later.rows[0]?.seconds).toBe(18);
     const again = await db.query<{ seconds: number }>(`SELECT (castle_big_action('search')->>'wait_seconds')::int AS seconds`);
-    expect(again.rows[0]?.seconds).toBe(28);
+    expect(again.rows[0]?.seconds).toBe(18);
   });
 
-  it("permits searching after 60 seconds and records a new timestamp", async () => {
-    await db.query(`UPDATE player_big_castle SET search_times=jsonb_build_object(x||':'||y,clock_timestamp()-interval '60 seconds') WHERE user_id=$1`,[uid]);
+  it("permits searching after 30 seconds and records a new timestamp", async () => {
+    await db.query(`UPDATE player_big_castle SET search_times=jsonb_build_object(x||':'||y,clock_timestamp()-interval '30 seconds') WHERE user_id=$1`,[uid]);
     const result = await db.query<{ wait: string | null }>(`SELECT castle_big_action('search')->>'wait_seconds' AS wait`);
     expect(result.rows[0]?.wait).toBeNull();
     const saved = await db.query<{ fresh: boolean }>(`SELECT (search_times->>(x||':'||y))::timestamptz > clock_timestamp()-interval '1 second' AS fresh FROM player_big_castle WHERE user_id=$1`,[uid]);

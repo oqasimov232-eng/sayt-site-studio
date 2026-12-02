@@ -15,14 +15,14 @@ export const lightCastleAction = createServerFn({ method: "POST" }).middleware([
     if (error) throw new Error(error.message);
     return result as CastleState;
   });
-export type BigCastleState = { x: number; y: number; chest: number | null; mob: string | null; message: string | null; tiles: (string | null)[][] };
+export type BigCastleState = { x: number; y: number; chest: number | null; mob: string | null; message: string | null; lootVisual: { kind: "chest" | "key"; number: number } | null; tiles: (string | null)[][] };
 export const readBigCastle = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
-  const { data, error } = await context.supabase.from("player_big_castle").select("x,y,chest,encounter_mob,message").eq("user_id", context.userId).maybeSingle();
+  const { data, error } = await context.supabase.from("player_big_castle").select("x,y,chest,encounter_mob,message,loot_visual").eq("user_id", context.userId).maybeSingle();
   if (error) throw new Error("Qala məlumatları açılmadı.");
   const x = data?.x ?? 1, y = data?.y ?? 1;
   const { data: t } = await context.supabase.rpc("big_castle_tiles", { _x: x, _y: y });
   const tiles = (t as (string | null)[][] | null) ?? [];
-  return { x, y, chest: data?.chest ?? null, mob: data?.encounter_mob ?? null, message: data?.message ?? null, tiles } as BigCastleState;
+  return { x, y, chest: data?.chest ?? null, mob: data?.encounter_mob ?? null, message: data?.message ?? null, lootVisual: data?.loot_visual ?? null, tiles } as BigCastleState;
 });
 export const bigCastleAction = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator(z.object({ action: z.enum(["enter", "up", "down", "left", "right", "search", "search_up", "search_down", "search_left", "search_right", "change", "attack"]) }))

@@ -9,6 +9,7 @@ import { bigCastleQuery } from "@/lib/castles-data";
 import { bigCastleAction } from "@/lib/castles.functions";
 import { mobQuery } from "@/lib/mobs-data";
 import { BigCastleMap } from "@/components/big-castle-map";
+import { BigCastleLootIcon } from "@/components/big-castle-loot-icon";
 import { equippedItemsQuery } from "@/lib/items-data";
 import { playerAvatarQuery } from "@/lib/visual-products-data";
 import { NavigationError } from "@/components/navigation-error";
@@ -49,9 +50,9 @@ function Explore() {
   </div> : <div className="castle-explore">
     <div><b>Qalanın adı-</b>Big Castle</div>
     <div><b>Kordinat:</b>X{c.x} , Y{c.y}</div>
-    {c.chest && <div><b>Sandıq:</b> {c.chest} nömrəli sandıq (açarı axtarılır)</div>}
+    {c.chest && <div className="big-castle-loot"><BigCastleLootIcon kind="chest" number={c.chest} /><span><b>Sandıq:</b> {c.chest} nömrəli sandıq (açarı axtarılır)</span><BigCastleLootIcon kind="key" number={c.chest} /></div>}
     <BigCastleMap tiles={c.tiles} layers={owned.filter(o => o.equipped).map(o => ({ key: o.id, ...o.item }))} avatar={avatar?.image_url} pressed={busy} encounter={Boolean(c.mob)} onAction={run} />
-    {c.message && <p role="status" className="game-flash">{c.message}</p>}
+    {c.message && <div role="status" className="game-flash big-castle-loot">{c.lootVisual && <BigCastleLootIcon kind={c.lootVisual.kind} number={c.lootVisual.number} />}<span>{c.message}</span></div>}
     {c.mob ? <div className="castle-encounter">
       {mob?.image_url && <img className="castle-mob-image" src={mob.image_url} alt={mob.name} width={44 * (mob.image_scale ?? 100) / 100} height={44 * (mob.image_scale ?? 100) / 100} />}
       {mob && <div><Link to="/mob/$id" params={{ id: mob.id }}>{mob.name}</Link><b>[{mob.level}]</b> sizin qarşınızı kəsdi.</div>}

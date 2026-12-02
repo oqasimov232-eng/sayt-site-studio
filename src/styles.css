@@ -665,6 +665,10 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .clan-name-emblem-link { cursor:pointer; }
 :root { --castle-grass:#127a24; --castle-grass-image:url("/__l5e/assets-v1/85063d82-1633-44f9-a937-5f53fa9af095/big-castle-grass.jpg"); --castle-arrow:#da171b; --castle-arrow-shadow:0 1px 3px #473c28; --castle-arrow-pressed:color-mix(in srgb, var(--game-link-pressed) 28%, transparent); }
 .big-castle-intro { padding-bottom:22px; }
+.big-castle-loot { display:flex; align-items:center; justify-content:center; gap:6px; margin:4px auto; }
+.big-castle-loot > span:last-child { min-width:0; overflow-wrap:anywhere; }
+.big-castle-loot-icon { display:inline-flex; flex:none; flex-direction:column; align-items:center; width:48px; line-height:14px; color:var(--primary); }
+.big-castle-loot-icon img { display:block; width:48px; height:48px; object-fit:contain; }
 .big-castle-clock { margin-top:18px; }
 .big-castle-wait { text-align:center; padding:12px 3px 0; color:var(--primary); line-height:20px; }
 .big-castle-wait p { margin:0; }

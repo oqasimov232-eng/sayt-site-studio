@@ -1156,6 +1156,13 @@
       "when": 1796215654088,
       "tag": "0164_pvp_timeout_opponent_snapshot",
       "breakpoints": true
+    },
+    {
+      "idx": 165,
+      "version": "7",
+      "when": 1796216777417,
+      "tag": "0165_big_castle_30s_loot_visuals",
+      "breakpoints": true
     }
   ]
 }
