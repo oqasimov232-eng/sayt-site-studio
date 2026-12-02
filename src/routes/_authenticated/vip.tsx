@@ -1,3 +1,4 @@
+import { positionClass } from "@/lib/player-position";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -41,7 +42,7 @@ function Vip() {
     <div className="vip-details">
     <div className="game-section-title">⭐ Vip istifadəçilərin xususiyyetleri</div>
     <div className="vip-perks">
-      <div><span className="dot" />Vip Nick: <span className="vip-nick">{p.login}[{p.level}]</span></div>
+      <div><span className="dot" />Vip Nick: <span className={`${positionClass(p.side)} vip-nick`}>{p.login}[{p.level}]</span></div>
       <div><span className="dot" />Tecrübe: <span className="vip-blue">+100%</span></div>
       <div><span className="dot" />Auto Bot Qalasına giriş: <span className="vip-blue">Pulsuz</span></div>
       <div><span className="dot" />Avatar: <span className="vip-blue">Pulsuz</span></div>
