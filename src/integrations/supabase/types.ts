@@ -14,6 +14,85 @@ export type Database = {
   }
   public: {
     Tables: {
+      arena_deploys: {
+        Row: {
+          at_ms: number
+          card: string
+          created_at: string
+          id: number
+          lane: number
+          match_id: string
+          spent_ms: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          at_ms: number
+          card: string
+          created_at?: string
+          id?: never
+          lane: number
+          match_id: string
+          spent_ms: number
+          user_id: string
+        }
+        Update: {
+          at_ms?: number
+          card?: string
+          created_at?: string
+          id?: never
+          lane?: number
+          match_id?: string
+          spent_ms?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arena_deploys_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "arena_matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      arena_matches: {
+        Row: {
+          created_at: string
+          finished_at: string | null
+          id: string
+          p1: string
+          p2: string | null
+          seen_at: string
+          started_at: string | null
+          status: string
+          winner: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          finished_at?: string | null
+          id?: string
+          p1: string
+          p2?: string | null
+          seen_at?: string
+          started_at?: string | null
+          status?: string
+          winner?: string | null
+        }
+        Update: {
+          created_at?: string
+          finished_at?: string | null
+          id?: string
+          p1?: string
+          p2?: string | null
+          seen_at?: string
+          started_at?: string | null
+          status?: string
+          winner?: string | null
+        }
+        Relationships: []
+      }
       auction_lots: {
         Row: {
           bid: number
@@ -3475,7 +3554,19 @@ export type Database = {
       }
       apply_level_up: { Args: { _uid: string }; Returns: number }
       are_friends: { Args: { _a: string; _b: string }; Returns: boolean }
+      arena_deploy: {
+        Args: { _card: string; _lane: number; _match: string }
+        Returns: Json
+      }
+      arena_finish: {
+        Args: { _match: string; _winner: number }
+        Returns: undefined
+      }
+      arena_join: { Args: Record<PropertyKey, never>; Returns: string }
+      arena_leave: { Args: { _match: string }; Returns: undefined }
+      arena_mana_gain: { Args: { _a: number; _b: number }; Returns: number }
       arena_read: { Args: Record<PropertyKey, never>; Returns: Json }
+      arena_state: { Args: { _after?: number; _match: string }; Returns: Json }
       assert_game_access: {
         Args: Record<PropertyKey, never>
         Returns: undefined

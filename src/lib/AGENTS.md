@@ -23,3 +23,4 @@
 - System notice kinds are decided by system_notice_kind at insertion and mirrored once in SYSTEM_NOTICE_KINDS; add a kind in both, since unlisted bodies are dropped by the insert trigger.
 
 - pvp_read exposes other members only a boolean `struck`, never their zones; room teammates derive turn notices from it without extra reads or polling.
+- Royal Castle arena replays a deterministic pure simulation from server-ordered card rows; energy is validated in caller-scoped SQL, clients only report the outcome, so recompute results on the server before attaching any reward.

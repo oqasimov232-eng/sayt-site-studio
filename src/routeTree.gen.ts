@@ -67,6 +67,7 @@ import { Route as AuthenticatedVipRouteImport } from './routes/_authenticated/vi
 import { Route as AuthenticatedWarriorRouteImport } from './routes/_authenticated/warrior'
 import { Route as AuthenticatedAuctionIdRouteImport } from './routes/_authenticated/auction_.$id'
 import { Route as AuthenticatedBattleIdRouteImport } from './routes/_authenticated/battle.$id'
+import { Route as AuthenticatedCastlesArenaRouteImport } from './routes/_authenticated/castles_.arena'
 import { Route as AuthenticatedCastlesBigRouteImport } from './routes/_authenticated/castles_.big'
 import { Route as AuthenticatedCastlesDragonRouteImport } from './routes/_authenticated/castles_.dragon'
 import { Route as AuthenticatedCastlesLightRouteImport } from './routes/_authenticated/castles_.light'
@@ -88,6 +89,7 @@ import { Route as AuthenticatedPvpIdRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedRankingKindRouteImport } from './routes/_authenticated/ranking_.$kind'
 import { Route as AuthenticatedSharedItemIdRouteImport } from './routes/_authenticated/shared-item.$id'
 import { Route as ApiPublicGameBatchRouteImport } from './routes/api/public/game-batch'
+import { Route as AuthenticatedCastlesArenaPlayRouteImport } from './routes/_authenticated/castles_.arena_.play'
 import { Route as AuthenticatedCastlesBigExploreRouteImport } from './routes/_authenticated/castles_.big_.explore'
 import { Route as AuthenticatedCastlesDragonCreateRouteImport } from './routes/_authenticated/castles_.dragon_.create'
 import { Route as AuthenticatedCastlesLightExploreRouteImport } from './routes/_authenticated/castles_.light_.explore'
@@ -412,6 +414,12 @@ const AuthenticatedBattleIdRoute = AuthenticatedBattleIdRouteImport.update({
   path: '/battle/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCastlesArenaRoute =
+  AuthenticatedCastlesArenaRouteImport.update({
+    id: '/castles_/arena',
+    path: '/castles/arena',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCastlesBigRoute = AuthenticatedCastlesBigRouteImport.update({
   id: '/castles_/big',
   path: '/castles/big',
@@ -526,6 +534,12 @@ const ApiPublicGameBatchRoute = ApiPublicGameBatchRouteImport.update({
   path: '/api/public/game-batch',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedCastlesArenaPlayRoute =
+  AuthenticatedCastlesArenaPlayRouteImport.update({
+    id: '/castles_/arena_/play',
+    path: '/castles/arena/play',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCastlesBigExploreRoute =
   AuthenticatedCastlesBigExploreRouteImport.update({
     id: '/castles_/big_/explore',
@@ -714,6 +728,7 @@ export interface FileRoutesByFullPath {
   '/warrior': typeof AuthenticatedWarriorRoute
   '/auction/$id': typeof AuthenticatedAuctionIdRoute
   '/battle/$id': typeof AuthenticatedBattleIdRoute
+  '/castles/arena': typeof AuthenticatedCastlesArenaRoute
   '/castles/big': typeof AuthenticatedCastlesBigRoute
   '/castles/dragon': typeof AuthenticatedCastlesDragonRoute
   '/castles/light': typeof AuthenticatedCastlesLightRoute
@@ -735,6 +750,7 @@ export interface FileRoutesByFullPath {
   '/ranking/$kind': typeof AuthenticatedRankingKindRoute
   '/shared-item/$id': typeof AuthenticatedSharedItemIdRoute
   '/api/public/game-batch': typeof ApiPublicGameBatchRoute
+  '/castles/arena/play': typeof AuthenticatedCastlesArenaPlayRoute
   '/castles/big/explore': typeof AuthenticatedCastlesBigExploreRoute
   '/castles/dragon/create': typeof AuthenticatedCastlesDragonCreateRoute
   '/castles/light/explore': typeof AuthenticatedCastlesLightExploreRoute
@@ -816,6 +832,7 @@ export interface FileRoutesByTo {
   '/warrior': typeof AuthenticatedWarriorRoute
   '/auction/$id': typeof AuthenticatedAuctionIdRoute
   '/battle/$id': typeof AuthenticatedBattleIdRoute
+  '/castles/arena': typeof AuthenticatedCastlesArenaRoute
   '/castles/big': typeof AuthenticatedCastlesBigRoute
   '/castles/dragon': typeof AuthenticatedCastlesDragonRoute
   '/castles/light': typeof AuthenticatedCastlesLightRoute
@@ -837,6 +854,7 @@ export interface FileRoutesByTo {
   '/ranking/$kind': typeof AuthenticatedRankingKindRoute
   '/shared-item/$id': typeof AuthenticatedSharedItemIdRoute
   '/api/public/game-batch': typeof ApiPublicGameBatchRoute
+  '/castles/arena/play': typeof AuthenticatedCastlesArenaPlayRoute
   '/castles/big/explore': typeof AuthenticatedCastlesBigExploreRoute
   '/castles/dragon/create': typeof AuthenticatedCastlesDragonCreateRoute
   '/castles/light/explore': typeof AuthenticatedCastlesLightExploreRoute
@@ -920,6 +938,7 @@ export interface FileRoutesById {
   '/_authenticated/warrior': typeof AuthenticatedWarriorRoute
   '/_authenticated/auction_/$id': typeof AuthenticatedAuctionIdRoute
   '/_authenticated/battle/$id': typeof AuthenticatedBattleIdRoute
+  '/_authenticated/castles_/arena': typeof AuthenticatedCastlesArenaRoute
   '/_authenticated/castles_/big': typeof AuthenticatedCastlesBigRoute
   '/_authenticated/castles_/dragon': typeof AuthenticatedCastlesDragonRoute
   '/_authenticated/castles_/light': typeof AuthenticatedCastlesLightRoute
@@ -941,6 +960,7 @@ export interface FileRoutesById {
   '/_authenticated/ranking_/$kind': typeof AuthenticatedRankingKindRoute
   '/_authenticated/shared-item/$id': typeof AuthenticatedSharedItemIdRoute
   '/api/public/game-batch': typeof ApiPublicGameBatchRoute
+  '/_authenticated/castles_/arena_/play': typeof AuthenticatedCastlesArenaPlayRoute
   '/_authenticated/castles_/big_/explore': typeof AuthenticatedCastlesBigExploreRoute
   '/_authenticated/castles_/dragon_/create': typeof AuthenticatedCastlesDragonCreateRoute
   '/_authenticated/castles_/light_/explore': typeof AuthenticatedCastlesLightExploreRoute
@@ -1024,6 +1044,7 @@ export interface FileRouteTypes {
     | '/warrior'
     | '/auction/$id'
     | '/battle/$id'
+    | '/castles/arena'
     | '/castles/big'
     | '/castles/dragon'
     | '/castles/light'
@@ -1045,6 +1066,7 @@ export interface FileRouteTypes {
     | '/ranking/$kind'
     | '/shared-item/$id'
     | '/api/public/game-batch'
+    | '/castles/arena/play'
     | '/castles/big/explore'
     | '/castles/dragon/create'
     | '/castles/light/explore'
@@ -1126,6 +1148,7 @@ export interface FileRouteTypes {
     | '/warrior'
     | '/auction/$id'
     | '/battle/$id'
+    | '/castles/arena'
     | '/castles/big'
     | '/castles/dragon'
     | '/castles/light'
@@ -1147,6 +1170,7 @@ export interface FileRouteTypes {
     | '/ranking/$kind'
     | '/shared-item/$id'
     | '/api/public/game-batch'
+    | '/castles/arena/play'
     | '/castles/big/explore'
     | '/castles/dragon/create'
     | '/castles/light/explore'
@@ -1229,6 +1253,7 @@ export interface FileRouteTypes {
     | '/_authenticated/warrior'
     | '/_authenticated/auction_/$id'
     | '/_authenticated/battle/$id'
+    | '/_authenticated/castles_/arena'
     | '/_authenticated/castles_/big'
     | '/_authenticated/castles_/dragon'
     | '/_authenticated/castles_/light'
@@ -1250,6 +1275,7 @@ export interface FileRouteTypes {
     | '/_authenticated/ranking_/$kind'
     | '/_authenticated/shared-item/$id'
     | '/api/public/game-batch'
+    | '/_authenticated/castles_/arena_/play'
     | '/_authenticated/castles_/big_/explore'
     | '/_authenticated/castles_/dragon_/create'
     | '/_authenticated/castles_/light_/explore'
@@ -1691,6 +1717,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBattleIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/castles_/arena': {
+      id: '/_authenticated/castles_/arena'
+      path: '/castles/arena'
+      fullPath: '/castles/arena'
+      preLoaderRoute: typeof AuthenticatedCastlesArenaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/castles_/big': {
       id: '/_authenticated/castles_/big'
       path: '/castles/big'
@@ -1837,6 +1870,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/game-batch'
       preLoaderRoute: typeof ApiPublicGameBatchRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/castles_/arena_/play': {
+      id: '/_authenticated/castles_/arena_/play'
+      path: '/castles/arena/play'
+      fullPath: '/castles/arena/play'
+      preLoaderRoute: typeof AuthenticatedCastlesArenaPlayRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/castles_/big_/explore': {
       id: '/_authenticated/castles_/big_/explore'
@@ -2049,6 +2089,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedWarriorRoute: typeof AuthenticatedWarriorRoute
   AuthenticatedAuctionIdRoute: typeof AuthenticatedAuctionIdRoute
   AuthenticatedBattleIdRoute: typeof AuthenticatedBattleIdRoute
+  AuthenticatedCastlesArenaRoute: typeof AuthenticatedCastlesArenaRoute
   AuthenticatedCastlesBigRoute: typeof AuthenticatedCastlesBigRoute
   AuthenticatedCastlesDragonRoute: typeof AuthenticatedCastlesDragonRoute
   AuthenticatedCastlesLightRoute: typeof AuthenticatedCastlesLightRoute
@@ -2069,6 +2110,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPvpIdRoute: typeof AuthenticatedPvpIdRoute
   AuthenticatedRankingKindRoute: typeof AuthenticatedRankingKindRoute
   AuthenticatedSharedItemIdRoute: typeof AuthenticatedSharedItemIdRoute
+  AuthenticatedCastlesArenaPlayRoute: typeof AuthenticatedCastlesArenaPlayRoute
   AuthenticatedCastlesBigExploreRoute: typeof AuthenticatedCastlesBigExploreRoute
   AuthenticatedCastlesDragonCreateRoute: typeof AuthenticatedCastlesDragonCreateRoute
   AuthenticatedCastlesLightExploreRoute: typeof AuthenticatedCastlesLightExploreRoute
@@ -2147,6 +2189,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedWarriorRoute: AuthenticatedWarriorRoute,
   AuthenticatedAuctionIdRoute: AuthenticatedAuctionIdRoute,
   AuthenticatedBattleIdRoute: AuthenticatedBattleIdRoute,
+  AuthenticatedCastlesArenaRoute: AuthenticatedCastlesArenaRoute,
   AuthenticatedCastlesBigRoute: AuthenticatedCastlesBigRoute,
   AuthenticatedCastlesDragonRoute: AuthenticatedCastlesDragonRoute,
   AuthenticatedCastlesLightRoute: AuthenticatedCastlesLightRoute,
@@ -2167,6 +2210,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPvpIdRoute: AuthenticatedPvpIdRoute,
   AuthenticatedRankingKindRoute: AuthenticatedRankingKindRoute,
   AuthenticatedSharedItemIdRoute: AuthenticatedSharedItemIdRoute,
+  AuthenticatedCastlesArenaPlayRoute: AuthenticatedCastlesArenaPlayRoute,
   AuthenticatedCastlesBigExploreRoute: AuthenticatedCastlesBigExploreRoute,
   AuthenticatedCastlesDragonCreateRoute: AuthenticatedCastlesDragonCreateRoute,
   AuthenticatedCastlesLightExploreRoute: AuthenticatedCastlesLightExploreRoute,

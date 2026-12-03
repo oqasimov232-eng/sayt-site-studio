@@ -1205,6 +1205,13 @@
       "when": 1796237834595,
       "tag": "0171_pvp_captain_return_and_living_team_assist",
       "breakpoints": true
+    },
+    {
+      "idx": 172,
+      "version": "7",
+      "when": 1796322235993,
+      "tag": "0172_royal_castle_arena",
+      "breakpoints": true
     }
   ]
 }

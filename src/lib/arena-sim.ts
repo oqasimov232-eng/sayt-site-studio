@@ -1,0 +1,157 @@
+// Royal Castle arena: a pure, deterministic simulation. Both players replay the same
+// ordered card list, so the field stays identical without streaming unit positions.
+export type CardId = "skeleton" | "archer" | "knight" | "vampire" | "golem" | "fireball";
+export type Side = 0 | 1;
+export type Lane = 0 | 1;
+export type Deploy = { id: number; side: Side; card: CardId; lane: Lane; at: number; spent?: number | null };
+type UnitCard = Exclude<CardId, "fireball">;
+type UnitSpec = { hp: number; dmg: number; cd: number; speed: number; range: number; count: number; buildingsOnly?: boolean; lifesteal?: boolean };
+
+export const TICK = 100;
+export const MATCH_MS = 180000;
+export const CARD_IDS: CardId[] = ["knight", "archer", "skeleton", "vampire", "golem", "fireball"];
+export const CARDS: Record<CardId, { name: string; cost: number }> = {
+  skeleton: { name: "Skelet", cost: 2 },
+  archer: { name: "Oxatan", cost: 3 },
+  knight: { name: "Cəngavər", cost: 3 },
+  vampire: { name: "Qaniçən", cost: 4 },
+  golem: { name: "Qolem", cost: 5 },
+  fireball: { name: "Alov Şarı", cost: 4 },
+};
+const UNITS: Record<UnitCard, UnitSpec> = {
+  skeleton: { hp: 90, dmg: 45, cd: 10, speed: 6, range: 40, count: 3 },
+  archer: { hp: 230, dmg: 70, cd: 11, speed: 4.5, range: 220, count: 2 },
+  knight: { hp: 1100, dmg: 130, cd: 12, speed: 4.5, range: 40, count: 1 },
+  vampire: { hp: 750, dmg: 150, cd: 10, speed: 6, range: 40, count: 1, lifesteal: true },
+  golem: { hp: 2600, dmg: 180, cd: 20, speed: 2.8, range: 40, count: 1, buildingsOnly: true },
+};
+export const LANE_X = [205, 795] as const;
+const AGGRO = 200, BLAST_DELAY = 10, BLAST_RADIUS = 140, BLAST_UNIT = 350, BLAST_BUILDING = 180;
+
+export type Unit = { id: number; side: Side; lane: Lane; card: UnitCard; x: number; y: number; hp: number; max: number; cd: number; hit: number; atk: number };
+export type Building = { id: number; side: Side; kind: "tower" | "king"; lane: Lane | -1; x: number; y: number; hp: number; max: number; cd: number; hit: number; atk: number };
+export type Blast = { id: number; side: Side; x: number; y: number; tick: number };
+export type ArenaState = { tick: number; units: Unit[]; buildings: Building[]; blasts: Blast[]; nextId: number; cursor: number; lastId: number; winner: Side | 2 | null };
+
+const flip = (side: Side, y: number) => (side === 0 ? y : 1000 - y);
+export const sortDeploys = (list: Deploy[]) => [...list].sort((a, b) => a.at - b.at || a.id - b.id);
+
+export function createArena(): ArenaState {
+  const buildings: Building[] = [];
+  let id = 0;
+  for (const side of [0, 1] as const) {
+    for (const lane of [0, 1] as const) buildings.push({ id: ++id, side, kind: "tower", lane, x: LANE_X[lane], y: flip(side, 790), hp: 1000, max: 1000, cd: 0, hit: -9, atk: -9 });
+    buildings.push({ id: ++id, side, kind: "king", lane: -1, x: 500, y: flip(side, 900), hp: 2500, max: 2500, cd: 0, hit: -9, atk: -9 });
+  }
+  return { tick: 0, units: [], buildings, blasts: [], nextId: id, cursor: 0, lastId: 0, winner: null };
+}
+
+const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
+const enemyGoal = (s: ArenaState, side: Side, lane: Lane) => {
+  const tower = s.buildings.find((b) => b.side !== side && b.kind === "tower" && b.lane === lane && b.hp > 0);
+  return tower ?? s.buildings.find((b) => b.side !== side && b.kind === "king")!;
+};
+
+function spawn(s: ArenaState, d: Deploy) {
+  if (d.card === "fireball") {
+    // Lands on the most advanced enemy on the caster's half of that lane, otherwise on the lane's building.
+    let aim: { x: number; y: number } | null = null;
+    for (const u of s.units) {
+      if (u.side === d.side || u.lane !== d.lane || u.hp <= 0) continue;
+      const onMyHalf = d.side === 0 ? u.y > 500 : u.y < 500;
+      if (onMyHalf && (!aim || (d.side === 0 ? u.y > aim.y : u.y < aim.y))) aim = u;
+    }
+    const goal = aim ?? enemyGoal(s, d.side, d.lane);
+    s.blasts.push({ id: ++s.nextId, side: d.side, x: goal.x, y: goal.y, tick: s.tick + BLAST_DELAY });
+    return;
+  }
+  const spec = UNITS[d.card];
+  for (let i = 0; i < spec.count; i++) {
+    const offset = (i - (spec.count - 1) / 2) * 44;
+    s.units.push({ id: ++s.nextId, side: d.side, lane: d.lane, card: d.card, x: LANE_X[d.lane] + offset, y: flip(d.side, 660 + (i % 2) * 22), hp: spec.hp, max: spec.hp, cd: 0, hit: -9, atk: -9 });
+  }
+}
+
+function step(s: ArenaState, deploys: Deploy[]) {
+  const tick = ++s.tick;
+  while (s.cursor < deploys.length && deploys[s.cursor]!.at <= tick * TICK) {
+    const d = deploys[s.cursor++]!;
+    s.lastId = d.id;
+    spawn(s, d);
+  }
+  for (const blast of s.blasts) {
+    if (blast.tick !== tick) continue;
+    for (const u of s.units) if (u.side !== blast.side && u.hp > 0 && dist(u, blast) <= BLAST_RADIUS) { u.hp -= BLAST_UNIT; u.hit = tick; }
+    for (const b of s.buildings) if (b.side !== blast.side && b.hp > 0 && dist(b, blast) <= BLAST_RADIUS) { b.hp = Math.max(0, b.hp - BLAST_BUILDING); b.hit = tick; }
+  }
+  s.blasts = s.blasts.filter((b) => b.tick + 6 > tick);
+
+  for (const u of s.units) {
+    if (u.hp <= 0) continue;
+    const spec = UNITS[u.card];
+    if (u.cd > 0) u.cd--;
+    let target: Unit | Building | null = null, best = Math.max(AGGRO, spec.range + 20);
+    if (!spec.buildingsOnly) for (const e of s.units) {
+      if (e.side === u.side || e.hp <= 0) continue;
+      const d = dist(u, e);
+      if (d < best) { best = d; target = e; }
+    }
+    target ??= enemyGoal(s, u.side, u.lane);
+    const radius = "kind" in target ? (target.kind === "king" ? 70 : 45) : 0;
+    const d = dist(u, target);
+    if (d <= spec.range + radius) {
+      if (u.cd === 0 && target.hp > 0) {
+        target.hp = Math.max(0, target.hp - spec.dmg);
+        target.hit = tick; u.atk = tick; u.cd = spec.cd;
+        if (spec.lifesteal) u.hp = Math.min(u.max, u.hp + spec.dmg / 2);
+      }
+      continue;
+    }
+    // Stay on the lane (and its bridge) until the river is crossed.
+    const crossed = u.side === 0 ? u.y < 440 : u.y > 560;
+    const across = u.side === 0 ? target.y < 500 : target.y > 500;
+    const dest = !crossed && across ? { x: LANE_X[u.lane], y: u.side === 0 ? 430 : 570 } : target;
+    const gap = dist(u, dest);
+    if (gap > 0) { const move = Math.min(spec.speed, gap); u.x += ((dest.x - u.x) / gap) * move; u.y += ((dest.y - u.y) / gap) * move; }
+  }
+  for (const b of s.buildings) {
+    if (b.hp <= 0) continue;
+    if (b.cd > 0) { b.cd--; continue; }
+    const king = b.kind === "king";
+    let target: Unit | null = null, best = king ? 280 : 260;
+    for (const e of s.units) {
+      if (e.side === b.side || e.hp <= 0) continue;
+      const d = dist(b, e);
+      if (d < best) { best = d; target = e; }
+    }
+    if (target) { target.hp -= king ? 80 : 70; target.hit = tick; b.atk = tick; b.cd = king ? 10 : 8; }
+  }
+  s.units = s.units.filter((u) => u.hp > 0);
+
+  const kingDown = (side: Side) => s.buildings.some((b) => b.side === side && b.kind === "king" && b.hp <= 0);
+  if (kingDown(0) || kingDown(1)) s.winner = kingDown(0) && kingDown(1) ? 2 : kingDown(0) ? 1 : 0;
+  else if (tick * TICK >= MATCH_MS) {
+    const towers = (side: Side) => s.buildings.filter((b) => b.side === side && b.kind === "tower" && b.hp > 0).length;
+    const health = (side: Side) => s.buildings.reduce((sum, b) => sum + (b.side === side ? b.hp : 0), 0);
+    const diff = towers(0) - towers(1) || health(0) - health(1);
+    s.winner = diff > 0 ? 0 : diff < 0 ? 1 : 2;
+  }
+}
+
+/** Advances to `toTick`; `deploys` must be sorted. Rebuilds from the start when a card arrives late. */
+export function simulate(deploys: Deploy[], toTick: number, prev?: ArenaState): ArenaState {
+  let s = prev;
+  const stale = !s || s.tick > toTick || (s.cursor > 0 && deploys[s.cursor - 1]?.id !== s.lastId) || (s.cursor < deploys.length && deploys[s.cursor]!.at <= s.tick * TICK);
+  if (stale || !s) s = createArena();
+  while (s.tick < toTick && s.winner === null) step(s, deploys);
+  return s;
+}
+
+const gain = (a: number, b: number) =>
+  (Math.max(Math.min(b, 120000) - Math.min(a, 120000), 0) * 5) / 14 + (Math.max(Math.max(b, 120000) - Math.max(a, 120000), 0) * 5) / 7;
+/** Energy in thousandths: starts at 5, +1 every 2.8s, doubled in the last minute, capped at 10. Mirrors arena_deploy. */
+export function manaAt(spends: { spent: number; card: CardId }[], elapsed: number) {
+  let mana = 5000, t = 0;
+  for (const s of spends) { mana = Math.min(10000, mana + gain(t, s.spent)) - CARDS[s.card].cost * 1000; t = s.spent; }
+  return Math.min(10000, mana + gain(t, Math.max(elapsed, t)));
+}
