@@ -24,6 +24,8 @@ export type Database = {
           match_id: string
           spent_ms: number
           user_id: string
+          x: number | null
+          y: number | null
         }
         ComputedFields: never
         Insert: {
@@ -35,6 +37,8 @@ export type Database = {
           match_id: string
           spent_ms: number
           user_id: string
+          x?: number | null
+          y?: number | null
         }
         Update: {
           at_ms?: number
@@ -45,6 +49,8 @@ export type Database = {
           match_id?: string
           spent_ms?: number
           user_id?: string
+          x?: number | null
+          y?: number | null
         }
         Relationships: [
           {
@@ -3555,7 +3561,13 @@ export type Database = {
       apply_level_up: { Args: { _uid: string }; Returns: number }
       are_friends: { Args: { _a: string; _b: string }; Returns: boolean }
       arena_deploy: {
-        Args: { _card: string; _lane: number; _match: string }
+        Args: {
+          _card: string
+          _lane: number
+          _match: string
+          _x?: number
+          _y?: number
+        }
         Returns: Json
       }
       arena_finish: {

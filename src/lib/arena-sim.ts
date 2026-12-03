@@ -3,7 +3,7 @@
 export type CardId = "skeleton" | "archer" | "knight" | "vampire" | "golem" | "fireball";
 export type Side = 0 | 1;
 export type Lane = 0 | 1;
-export type Deploy = { id: number; side: Side; card: CardId; lane: Lane; at: number; spent?: number | null };
+export type Deploy = { id: number; side: Side; card: CardId; lane: Lane; at: number; spent?: number | null; x?: number | null; y?: number | null };
 type UnitCard = Exclude<CardId, "fireball">;
 type UnitSpec = { hp: number; dmg: number; cd: number; speed: number; range: number; count: number; buildingsOnly?: boolean; lifesteal?: boolean };
 
@@ -26,6 +26,13 @@ const UNITS: Record<UnitCard, UnitSpec> = {
   golem: { hp: 2600, dmg: 180, cd: 20, speed: 2.8, range: 40, count: 1, buildingsOnly: true },
 };
 export const LANE_X = [205, 795] as const;
+/** Where a card may be dropped, in field units: fighters only on the owner's half, the fireball anywhere. Mirrors arena_deploy. */
+export function dropSpot(side: Side, card: CardId, x: number, y: number): { x: number; y: number; lane: Lane } | null {
+  if (card !== "fireball" && (side === 0 ? y < 500 : y > 500)) return null;
+  const px = Math.round(Math.min(950, Math.max(50, x)));
+  const [lo, hi] = card === "fireball" ? [40, 960] : side === 0 ? [540, 960] : [40, 460];
+  return { x: px, y: Math.round(Math.min(hi, Math.max(lo, y))), lane: px < 500 ? 0 : 1 };
+}
 const AGGRO = 200, BLAST_DELAY = 10, BLAST_RADIUS = 140, BLAST_UNIT = 350, BLAST_BUILDING = 180;
 
 export type Unit = { id: number; side: Side; lane: Lane; card: UnitCard; x: number; y: number; hp: number; max: number; cd: number; hit: number; atk: number; mv: number; tx: number; ty: number };
@@ -66,14 +73,15 @@ function spawn(s: ArenaState, d: Deploy) {
       const onMyHalf = d.side === 0 ? u.y > 500 : u.y < 500;
       if (onMyHalf && (!aim || (d.side === 0 ? u.y > aim.y : u.y < aim.y))) aim = u;
     }
-    const goal = aim ?? enemyGoal(s, d.side, d.lane);
+    const goal = d.x != null && d.y != null ? { x: d.x, y: d.y } : aim ?? enemyGoal(s, d.side, d.lane);
     s.blasts.push({ id: ++s.nextId, side: d.side, x: goal.x, y: goal.y, tick: s.tick + BLAST_DELAY });
     return;
   }
   const spec = UNITS[d.card];
+  const bx = d.x ?? LANE_X[d.lane], by = d.y ?? flip(d.side, 660), back = d.side === 0 ? 1 : -1;
   for (let i = 0; i < spec.count; i++) {
     const offset = (i - (spec.count - 1) / 2) * 44;
-    s.units.push({ id: ++s.nextId, side: d.side, lane: d.lane, card: d.card, x: LANE_X[d.lane] + offset, y: flip(d.side, 660 + (i % 2) * 22), hp: spec.hp, max: spec.hp, cd: 0, hit: -9, atk: -9, mv: -9, tx: 0, ty: 0 });
+    s.units.push({ id: ++s.nextId, side: d.side, lane: d.lane, card: d.card, x: Math.min(970, Math.max(30, bx + offset)), y: by + back * (i % 2) * 22, hp: spec.hp, max: spec.hp, cd: 0, hit: -9, atk: -9, mv: -9, tx: 0, ty: 0 });
   }
 }
 

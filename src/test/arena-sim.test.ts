@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { manaAt, simulate, sortDeploys, type Deploy } from "@/lib/arena-sim";
+import { dropSpot, manaAt, simulate, sortDeploys, type Deploy } from "@/lib/arena-sim";
 
 describe("Royal Castle arena", () => {
   it("starts with 5 energy, gains 1 every 2.8s, doubles in the last minute and caps at 10", () => {
@@ -26,5 +26,19 @@ describe("Royal Castle arena", () => {
     const partial = simulate(sortDeploys(first), 100);
     const resumed = simulate(sortDeploys([...first, late]), 400, partial);
     expect(resumed).toEqual(simulate(sortDeploys([...first, late]), 400));
+  });
+  it("lets a fighter be dropped only on the owner's half, and the fireball anywhere", () => {
+    expect(dropSpot(0, "knight", 500, 930)).toEqual({ x: 500, y: 930, lane: 1 });
+    expect(dropSpot(0, "knight", 300, 400)).toBeNull();
+    expect(dropSpot(1, "knight", 300, 400)).toEqual({ x: 300, y: 400, lane: 0 });
+    expect(dropSpot(1, "knight", 300, 700)).toBeNull();
+    expect(dropSpot(0, "fireball", 300, 200)).toEqual({ x: 300, y: 200, lane: 0 });
+  });
+  it("starts a dropped fighter from the chosen point", () => {
+    const s = simulate([{ id: 1, side: 0, card: "knight", lane: 1, at: 1000, x: 500, y: 930 }], 10);
+    const u = s.units[0]!;
+    expect(u.lane).toBe(1);
+    expect(Math.abs(u.x - 500)).toBeLessThan(5);
+    expect(Math.abs(u.y - 930)).toBeLessThan(5);
   });
 });

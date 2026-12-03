@@ -19,9 +19,9 @@ export const arenaState = createServerFn({ method: "POST" }).middleware([require
     return result as ArenaSnapshot;
   });
 export const arenaDeploy = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ match: z.string().uuid(), card, lane: z.union([z.literal(0), z.literal(1)]) }))
+  .inputValidator(z.object({ match: z.string().uuid(), card, lane: z.union([z.literal(0), z.literal(1)]), x: z.number().int().min(50).max(950), y: z.number().int().min(40).max(960) }))
   .handler(async ({ data, context }) => {
-    const { data: result, error } = await context.supabase.rpc("arena_deploy", { _match: data.match, _card: data.card, _lane: data.lane });
+    const { data: result, error } = await context.supabase.rpc("arena_deploy", { _match: data.match, _card: data.card, _lane: data.lane, _x: data.x, _y: data.y });
     if (error) throw new Error(error.message);
     return result as Deploy;
   });

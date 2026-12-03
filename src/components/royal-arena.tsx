@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { arenaDeploy, arenaFinish, arenaJoin, arenaLeave, arenaState } from "@/lib/arena.functions";
-import { arenaBuildings, arenaCards, arenaField } from "@/lib/arena-assets";
-import { CARD_IDS, CARDS, MATCH_MS, TICK, createArena, manaAt, simulate, sortDeploys, type ArenaState, type CardId, type Deploy, type Lane, type Side } from "@/lib/arena-sim";
+import { arenaBacks, arenaBuildings, arenaCards, arenaField } from "@/lib/arena-assets";
+import { CARD_IDS, CARDS, MATCH_MS, TICK, createArena, dropSpot, manaAt, simulate, sortDeploys, type ArenaState, type CardId, type Deploy, type Side } from "@/lib/arena-sim";
 
 type Phase = "lobby" | "waiting" | "play" | "result";
 type Game = { match: string | null; live: boolean; side: Side; names: [string, string]; deploys: Deploy[]; sim: ArenaState; offset: number; lastId: number; localId: number; botAt: number; botCard: CardId; result: Side | 2 | null; busy: boolean; polling: boolean };
@@ -19,6 +19,10 @@ export function RoyalArena() {
   const [selected, setSelected] = useState<CardId | null>(null);
   const [notice, setNotice] = useState("");
   const game = useRef<Game>(freshGame());
+  const fieldRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ card: CardId; sx: number; sy: number; moved: boolean } | null>(null);
+  const dragged = useRef(false);
+  const [ghost, setGhost] = useState<{ card: CardId; x: number; y: number } | null>(null);
   const phaseRef = useRef<Phase>("lobby");
   phaseRef.current = phase;
   const elapsed = () => performance.now() + game.current.offset;
@@ -72,7 +76,7 @@ export function RoyalArena() {
           const spends = g.deploys.filter((d) => d.side === 1).map((d) => ({ spent: d.spent ?? d.at, card: d.card })).sort((a, b) => a.spent - b.spent);
           if (manaAt(spends, now) >= CARDS[g.botCard].cost * 1000) {
             const threat = g.sim.units.filter((u) => u.side === 0 && u.y < 500).sort((a, b) => a.y - b.y)[0];
-            const lane: Lane = threat ? threat.lane : Math.random() < 0.5 ? 0 : 1;
+            const lane = threat ? threat.lane : Math.random() < 0.5 ? 0 : 1;
             g.deploys = sortDeploys([...g.deploys, { id: ++g.localId, side: 1, card: g.botCard, lane, at: Math.round(now) + 1000, spent: Math.round(now) }]);
             g.botCard = randomCard(); g.botAt = now + 1500 + Math.random() * 2500;
           } else g.botAt = now + 500;
@@ -97,20 +101,49 @@ export function RoyalArena() {
   const mana = phase === "play" && now > 0 ? manaAt(mySpends, now) : 5000;
   const hand = queue.slice(0, 4), next = queue[4];
 
-  const play = async (viewLane: Lane) => {
-    const card = selected;
-    if (!card || phase !== "play" || now < 0 || g.busy) return;
+  // `px`/`py` are the dropped point as the player sees it (0..1000, own side at the bottom).
+  const play = async (card: CardId, px: number, py: number) => {
+    if (phase !== "play" || now < 0 || g.busy) return;
     if (mana < CARDS[card].cost * 1000) { setNotice("Enerji çatmır."); return; }
-    const lane: Lane = g.side === 0 ? viewLane : viewLane === 0 ? 1 : 0;
+    const spot = g.side === 0 ? dropSpot(0, card, px, py) : dropSpot(1, card, 1000 - px, 1000 - py);
+    if (!spot) { setNotice("Döyüşçünü yalnız öz ərazinizə buraxa bilərsiniz."); return; }
+    const { lane, x, y } = spot;
     setSelected(null); setNotice("");
     setQueue((q) => [...q.filter((c) => c !== card), card]);
-    if (!g.live) { g.deploys = sortDeploys([...g.deploys, { id: ++g.localId, side: 0, card, lane, at: Math.round(now) + 1000, spent: Math.round(now) }]); return; }
+    if (!g.live) { g.deploys = sortDeploys([...g.deploys, { id: ++g.localId, side: 0, card, lane, x, y, at: Math.round(now) + 1000, spent: Math.round(now) }]); return; }
     if (!g.match) return;
     g.busy = true;
     try {
-      const d = await sendCard({ data: { match: g.match, card, lane } });
+      const d = await sendCard({ data: { match: g.match, card, lane, x, y } });
       if (game.current === g && !g.deploys.some((old) => old.id === d.id)) g.deploys = sortDeploys([...g.deploys, d]);
     } catch (error) { setNotice(error instanceof Error ? error.message : "Kart göndərilmədi."); } finally { g.busy = false; }
+  };
+
+  const fieldPoint = (cx: number, cy: number) => {
+    const r = fieldRef.current?.getBoundingClientRect();
+    if (!r || cx < r.left || cx > r.right || cy < r.top || cy > r.bottom) return null;
+    return { px: ((cx - r.left) / r.width) * 1000, py: ((cy - r.top) / r.height) * 1000 };
+  };
+  const cardDown = (card: CardId, e: ReactPointerEvent<HTMLButtonElement>) => {
+    if (phase !== "play") return;
+    dragged.current = false;
+    drag.current = { card, sx: e.clientX, sy: e.clientY, moved: false };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const cardMove = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const d = drag.current;
+    if (!d) return;
+    if (!d.moved && Math.abs(e.clientX - d.sx) + Math.abs(e.clientY - d.sy) < 8) return;
+    if (!d.moved) { d.moved = true; dragged.current = true; setNotice(""); setSelected(d.card); }
+    setGhost({ card: d.card, x: e.clientX, y: e.clientY });
+  };
+  const cardUp = (e: ReactPointerEvent<HTMLButtonElement>, cancelled: boolean) => {
+    const d = drag.current;
+    drag.current = null;
+    setGhost(null);
+    if (!d?.moved) return;
+    const p = cancelled ? null : fieldPoint(e.clientX, e.clientY);
+    if (p) void play(d.card, p.px, p.py); else setSelected(null);
   };
 
   if (phase === "lobby" || phase === "waiting") return <div className="arena-lobby">
@@ -143,7 +176,7 @@ export function RoyalArena() {
 
   return <div className="arena">
     <div className="arena-bar"><span className="arena-foe-name">{g.names[foe]}</span><b>{clock}{left <= 60000 && phase === "play" ? " ×2" : ""}</b><span className="arena-my-name">{g.names[me]}</span></div>
-    <div className="arena-field" style={{ backgroundImage: `url(${arenaField})` }}>
+    <div ref={fieldRef} className="arena-field" style={{ backgroundImage: `url(${arenaField})` }} onClick={(e) => { if (!selected || phase !== "play") return; const p = fieldPoint(e.clientX, e.clientY); if (p) void play(selected, p.px, p.py); }}>
       {sim.buildings.map((b) => <div key={b.id} className={`arena-building arena-${b.kind}${b.hp <= 0 ? " down" : ""}${sim.tick - b.hit < 2 ? " hit" : ""}${sim.tick - b.atk < 2 ? " atk" : ""}`} style={view(b.x, b.y)}>
         <img src={arenaBuildings[b.kind][b.side === me ? 0 : 1]} alt="" draggable={false} />
         {b.hp > 0 ? <i className={b.side === me ? "mine" : "foe"}><u style={{ width: `${(b.hp / b.max) * 100}%` }} /><em>{Math.ceil(b.hp)}</em></i> : null}
@@ -152,12 +185,12 @@ export function RoyalArena() {
         const attacking = sim.tick - u.atk < 3, dir = attacking ? aim(u.x, u.y, u.tx, u.ty) : null;
         return <div key={u.id} className={`arena-unit arena-unit-${u.card} ${u.side === me ? "mine" : "foe"}${attacking ? " atk" : ""}${sim.tick - u.mv < 2 ? " walk" : ""}${sim.tick - u.hit < 2 ? " hit" : ""}`} style={{ ...view(u.x, u.y), "--ax": dir?.ax ?? 0, "--ay": dir?.ay ?? 0 } as CSSProperties}>
           <i className={u.side === me ? "mine" : "foe"}><u style={{ width: `${Math.max(0, u.hp / u.max) * 100}%` }} /></i>
-          <span><img src={arenaCards[u.card]} alt="" draggable={false} /></span>
+          <span><img src={(u.side === me ? arenaBacks : arenaCards)[u.card]} alt="" draggable={false} /></span>
         </div>;
       })}
       {sim.blasts.map((b) => <div key={b.id} className={`arena-blast${b.tick <= sim.tick ? " boom" : ""}`} style={view(b.x, b.y)}><img src={arenaCards.fireball} alt="" draggable={false} /></div>)}
       {sim.fx.map((f) => {
-        if (f.kind === "die") return <div key={f.id} className={`arena-die arena-unit-${f.card ?? "knight"}`} style={view(f.x, f.y)}><img src={arenaCards[f.card ?? "knight"]} alt="" draggable={false} /></div>;
+        if (f.kind === "die") return <div key={f.id} className={`arena-die arena-unit-${f.card ?? "knight"}`} style={view(f.x, f.y)}><img src={(f.side === me ? arenaBacks : arenaCards)[f.card ?? "knight"]} alt="" draggable={false} /></div>;
         const flying = f.kind === "arrow" || f.kind === "ball";
         const number = <div key={`n${f.id}`} className={`arena-num ${f.side === me ? "foe" : "mine"}${flying ? " late" : ""}`} style={{ left: `${vx(f.tx)}%`, top: `${vy(f.ty)}%` }}>-{f.n}</div>;
         if (f.kind === "num") return number;
@@ -169,10 +202,7 @@ export function RoyalArena() {
           number,
         ];
       })}
-      {selected && phase === "play" ? <div className="arena-lanes">
-        <button type="button" onClick={() => void play(0)}>Sol cığır</button>
-        <button type="button" onClick={() => void play(1)}>Sağ cığır</button>
-      </div> : null}
+      {selected && phase === "play" ? <div className={`arena-zone${selected === "fireball" ? " all" : ""}`} /> : null}
       {phase === "play" && now < 0 ? <div className="arena-overlay"><b>{Math.ceil(-now / 1000)}</b><span>Döyüş başlayır</span></div> : null}
       {phase === "result" ? <div className="arena-overlay"><b>{outcome}</b>
         <button type="button" className="arena-button" onClick={() => setPhase("lobby")}>Yenidən döyüş</button>
@@ -181,12 +211,13 @@ export function RoyalArena() {
     </div>
     <div className="arena-mana"><span>{Math.floor(mana / 1000)}</span><div><u style={{ width: `${mana / 100}%` }} /></div></div>
     <div className="arena-hand">
-      {hand.map((id) => <button type="button" key={id} className={`arena-card${selected === id ? " picked" : ""}${mana < CARDS[id].cost * 1000 ? " poor" : ""}`} onClick={() => { setNotice(""); setSelected(selected === id ? null : id); }}>
+      {hand.map((id) => <button type="button" key={id} className={`arena-card${selected === id ? " picked" : ""}${mana < CARDS[id].cost * 1000 ? " poor" : ""}`} onPointerDown={(e) => cardDown(id, e)} onPointerMove={cardMove} onPointerUp={(e) => cardUp(e, false)} onPointerCancel={(e) => cardUp(e, true)} onClick={() => { if (dragged.current) { dragged.current = false; return; } setNotice(""); setSelected(selected === id ? null : id); }}>
         <b>{CARDS[id].cost}</b><img src={arenaCards[id]} alt="" draggable={false} /><span>{CARDS[id].name}</span>
       </button>)}
       {next ? <div className="arena-next"><span>Növbəti</span><img src={arenaCards[next]} alt={CARDS[next].name} draggable={false} /></div> : null}
     </div>
-    <div className="arena-hint">{notice || (selected ? "Cığırı seçin: sol və ya sağ." : "Kartı seçin, sonra cığıra basın.")}</div>
+    <div className="arena-hint">{notice || (selected ? (selected === "fireball" ? "Meydanda istədiyiniz yerə buraxın." : "Öz ərazinizdə istədiyiniz yerə buraxın.") : "Kartı sürüşdürüb öz ərazinizə buraxın.")}</div>
+    {ghost ? <img className="arena-ghost" src={arenaBacks[ghost.card]} alt="" draggable={false} style={{ left: ghost.x, top: ghost.y }} /> : null}
     {phase === "play" ? <button type="button" className="arena-quit" onClick={quit}>Təslim ol</button> : null}
   </div>;
 }
