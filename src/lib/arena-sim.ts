@@ -28,10 +28,12 @@ const UNITS: Record<UnitCard, UnitSpec> = {
 export const LANE_X = [205, 795] as const;
 const AGGRO = 200, BLAST_DELAY = 10, BLAST_RADIUS = 140, BLAST_UNIT = 350, BLAST_BUILDING = 180;
 
-export type Unit = { id: number; side: Side; lane: Lane; card: UnitCard; x: number; y: number; hp: number; max: number; cd: number; hit: number; atk: number };
+export type Unit = { id: number; side: Side; lane: Lane; card: UnitCard; x: number; y: number; hp: number; max: number; cd: number; hit: number; atk: number; mv: number; tx: number; ty: number };
 export type Building = { id: number; side: Side; kind: "tower" | "king"; lane: Lane | -1; x: number; y: number; hp: number; max: number; cd: number; hit: number; atk: number };
 export type Blast = { id: number; side: Side; x: number; y: number; tick: number };
-export type ArenaState = { tick: number; units: Unit[]; buildings: Building[]; blasts: Blast[]; nextId: number; cursor: number; lastId: number; winner: Side | 2 | null };
+/** Presentation-only effects (shots, slashes, damage numbers, deaths); nothing in the simulation reads them. */
+export type Fx = { id: number; kind: "arrow" | "ball" | "slash" | "num" | "die"; side: Side; card: UnitCard | null; x: number; y: number; tx: number; ty: number; n: number; tick: number };
+export type ArenaState = { fx: Fx[]; fxId: number; tick: number; units: Unit[]; buildings: Building[]; blasts: Blast[]; nextId: number; cursor: number; lastId: number; winner: Side | 2 | null };
 
 const flip = (side: Side, y: number) => (side === 0 ? y : 1000 - y);
 export const sortDeploys = (list: Deploy[]) => [...list].sort((a, b) => a.at - b.at || a.id - b.id);
@@ -43,9 +45,12 @@ export function createArena(): ArenaState {
     for (const lane of [0, 1] as const) buildings.push({ id: ++id, side, kind: "tower", lane, x: LANE_X[lane], y: flip(side, 790), hp: 1000, max: 1000, cd: 0, hit: -9, atk: -9 });
     buildings.push({ id: ++id, side, kind: "king", lane: -1, x: 500, y: flip(side, 900), hp: 2500, max: 2500, cd: 0, hit: -9, atk: -9 });
   }
-  return { tick: 0, units: [], buildings, blasts: [], nextId: id, cursor: 0, lastId: 0, winner: null };
+  return { fx: [], fxId: 0, tick: 0, units: [], buildings, blasts: [], nextId: id, cursor: 0, lastId: 0, winner: null };
 }
 
+const addFx = (s: ArenaState, kind: Fx["kind"], side: Side, card: UnitCard | null, from: { x: number; y: number }, to: { x: number; y: number }, n: number) => {
+  s.fx.push({ id: ++s.fxId, kind, side, card, x: from.x, y: from.y, tx: to.x, ty: to.y, n, tick: s.tick });
+};
 const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
 const enemyGoal = (s: ArenaState, side: Side, lane: Lane) => {
   const tower = s.buildings.find((b) => b.side !== side && b.kind === "tower" && b.lane === lane && b.hp > 0);
@@ -68,7 +73,7 @@ function spawn(s: ArenaState, d: Deploy) {
   const spec = UNITS[d.card];
   for (let i = 0; i < spec.count; i++) {
     const offset = (i - (spec.count - 1) / 2) * 44;
-    s.units.push({ id: ++s.nextId, side: d.side, lane: d.lane, card: d.card, x: LANE_X[d.lane] + offset, y: flip(d.side, 660 + (i % 2) * 22), hp: spec.hp, max: spec.hp, cd: 0, hit: -9, atk: -9 });
+    s.units.push({ id: ++s.nextId, side: d.side, lane: d.lane, card: d.card, x: LANE_X[d.lane] + offset, y: flip(d.side, 660 + (i % 2) * 22), hp: spec.hp, max: spec.hp, cd: 0, hit: -9, atk: -9, mv: -9, tx: 0, ty: 0 });
   }
 }
 
@@ -81,10 +86,11 @@ function step(s: ArenaState, deploys: Deploy[]) {
   }
   for (const blast of s.blasts) {
     if (blast.tick !== tick) continue;
-    for (const u of s.units) if (u.side !== blast.side && u.hp > 0 && dist(u, blast) <= BLAST_RADIUS) { u.hp -= BLAST_UNIT; u.hit = tick; }
-    for (const b of s.buildings) if (b.side !== blast.side && b.hp > 0 && dist(b, blast) <= BLAST_RADIUS) { b.hp = Math.max(0, b.hp - BLAST_BUILDING); b.hit = tick; }
+    for (const u of s.units) if (u.side !== blast.side && u.hp > 0 && dist(u, blast) <= BLAST_RADIUS) { u.hp -= BLAST_UNIT; u.hit = tick; addFx(s, "num", blast.side, null, u, u, BLAST_UNIT); }
+    for (const b of s.buildings) if (b.side !== blast.side && b.hp > 0 && dist(b, blast) <= BLAST_RADIUS) { b.hp = Math.max(0, b.hp - BLAST_BUILDING); b.hit = tick; addFx(s, "num", blast.side, null, b, b, BLAST_BUILDING); }
   }
   s.blasts = s.blasts.filter((b) => b.tick + 6 > tick);
+  s.fx = s.fx.filter((f) => f.tick + 8 > tick);
 
   for (const u of s.units) {
     if (u.hp <= 0) continue;
@@ -102,7 +108,8 @@ function step(s: ArenaState, deploys: Deploy[]) {
     if (d <= spec.range + radius) {
       if (u.cd === 0 && target.hp > 0) {
         target.hp = Math.max(0, target.hp - spec.dmg);
-        target.hit = tick; u.atk = tick; u.cd = spec.cd;
+        target.hit = tick; u.atk = tick; u.cd = spec.cd; u.tx = target.x; u.ty = target.y;
+        addFx(s, spec.range > 100 ? "arrow" : "slash", u.side, u.card, u, target, spec.dmg);
         if (spec.lifesteal) u.hp = Math.min(u.max, u.hp + spec.dmg / 2);
       }
       continue;
@@ -112,7 +119,7 @@ function step(s: ArenaState, deploys: Deploy[]) {
     const across = u.side === 0 ? target.y < 500 : target.y > 500;
     const dest = !crossed && across ? { x: LANE_X[u.lane], y: u.side === 0 ? 430 : 570 } : target;
     const gap = dist(u, dest);
-    if (gap > 0) { const move = Math.min(spec.speed, gap); u.x += ((dest.x - u.x) / gap) * move; u.y += ((dest.y - u.y) / gap) * move; }
+    if (gap > 0) { const move = Math.min(spec.speed, gap); u.x += ((dest.x - u.x) / gap) * move; u.y += ((dest.y - u.y) / gap) * move; u.mv = tick; }
   }
   for (const b of s.buildings) {
     if (b.hp <= 0) continue;
@@ -124,8 +131,9 @@ function step(s: ArenaState, deploys: Deploy[]) {
       const d = dist(b, e);
       if (d < best) { best = d; target = e; }
     }
-    if (target) { target.hp -= king ? 80 : 70; target.hit = tick; b.atk = tick; b.cd = king ? 10 : 8; }
+    if (target) { target.hp -= king ? 80 : 70; target.hit = tick; b.atk = tick; b.cd = king ? 10 : 8; addFx(s, "ball", b.side, null, b, target, king ? 80 : 70); }
   }
+  for (const u of s.units) if (u.hp <= 0) addFx(s, "die", u.side, u.card, u, u, 0);
   s.units = s.units.filter((u) => u.hp > 0);
 
   const kingDown = (side: Side) => s.buildings.some((b) => b.side === side && b.kind === "king" && b.hp <= 0);

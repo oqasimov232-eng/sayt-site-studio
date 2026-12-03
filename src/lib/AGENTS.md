@@ -24,3 +24,4 @@
 
 - pvp_read exposes other members only a boolean `struck`, never their zones; room teammates derive turn notices from it without extra reads or polling.
 - Royal Castle arena replays a deterministic pure simulation from server-ordered card rows; energy is validated in caller-scoped SQL, clients only report the outcome, so recompute results on the server before attaching any reward.
+- Arena visuals (walk, lunge, shots, damage numbers, deaths) come from the simulation's presentation-only `fx` list and CSS keyframes; gameplay code never reads `fx`, so both players stay in sync.

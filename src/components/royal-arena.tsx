@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { arenaDeploy, arenaFinish, arenaJoin, arenaLeave, arenaState } from "@/lib/arena.functions";
@@ -130,7 +130,13 @@ export function RoyalArena() {
   </div>;
 
   const sim = g.sim, me = g.side, foe: Side = me === 0 ? 1 : 0;
-  const view = (x: number, y: number) => ({ left: `${(me === 0 ? x : 1000 - x) / 10}%`, top: `${(me === 0 ? y : 1000 - y) / 10}%`, zIndex: Math.round(me === 0 ? y : 1000 - y) });
+  const vx = (x: number) => (me === 0 ? x : 1000 - x) / 10, vy = (y: number) => (me === 0 ? y : 1000 - y) / 10;
+  const view = (x: number, y: number) => ({ left: `${vx(x)}%`, top: `${vy(y)}%`, zIndex: Math.round(vy(y) * 10) });
+  // On-screen direction between two field points; the field is 640:907, so percentages are scaled before use.
+  const aim = (x: number, y: number, tx: number, ty: number) => {
+    const dx = (vx(tx) - vx(x)) * 6.4, dy = (vy(ty) - vy(y)) * 9.07, len = Math.sqrt(dx * dx + dy * dy) || 1;
+    return { ax: dx / len, ay: dy / len, rot: (Math.atan2(dy, dx) * 180) / Math.PI };
+  };
   const left = Math.max(0, MATCH_MS - Math.max(now, 0));
   const clock = `${Math.floor(left / 60000)}:${String(Math.floor((left % 60000) / 1000)).padStart(2, "0")}`;
   const outcome = g.result === null ? "" : g.result === 2 ? "Heç-heçə" : g.result === me ? "Qələbə!" : "Məğlubiyyət";
@@ -138,15 +144,31 @@ export function RoyalArena() {
   return <div className="arena">
     <div className="arena-bar"><span className="arena-foe-name">{g.names[foe]}</span><b>{clock}{left <= 60000 && phase === "play" ? " ×2" : ""}</b><span className="arena-my-name">{g.names[me]}</span></div>
     <div className="arena-field" style={{ backgroundImage: `url(${arenaField})` }}>
-      {sim.buildings.map((b) => <div key={b.id} className={`arena-building arena-${b.kind}${b.hp <= 0 ? " down" : ""}${b.hit === sim.tick ? " hit" : ""}`} style={view(b.x, b.y)}>
+      {sim.buildings.map((b) => <div key={b.id} className={`arena-building arena-${b.kind}${b.hp <= 0 ? " down" : ""}${sim.tick - b.hit < 2 ? " hit" : ""}${sim.tick - b.atk < 2 ? " atk" : ""}`} style={view(b.x, b.y)}>
         <img src={arenaBuildings[b.kind][b.side === me ? 0 : 1]} alt="" draggable={false} />
         {b.hp > 0 ? <i className={b.side === me ? "mine" : "foe"}><u style={{ width: `${(b.hp / b.max) * 100}%` }} /><em>{Math.ceil(b.hp)}</em></i> : null}
       </div>)}
-      {sim.units.map((u) => <div key={u.id} className={`arena-unit arena-unit-${u.card} ${u.side === me ? "mine" : "foe"}${u.atk === sim.tick ? " atk" : ""}${u.hit === sim.tick ? " hit" : ""}`} style={view(u.x, u.y)}>
-        <i className={u.side === me ? "mine" : "foe"}><u style={{ width: `${Math.max(0, u.hp / u.max) * 100}%` }} /></i>
-        <img src={arenaCards[u.card]} alt="" draggable={false} />
-      </div>)}
+      {sim.units.map((u) => {
+        const attacking = sim.tick - u.atk < 3, dir = attacking ? aim(u.x, u.y, u.tx, u.ty) : null;
+        return <div key={u.id} className={`arena-unit arena-unit-${u.card} ${u.side === me ? "mine" : "foe"}${attacking ? " atk" : ""}${sim.tick - u.mv < 2 ? " walk" : ""}${sim.tick - u.hit < 2 ? " hit" : ""}`} style={{ ...view(u.x, u.y), "--ax": dir?.ax ?? 0, "--ay": dir?.ay ?? 0 } as CSSProperties}>
+          <i className={u.side === me ? "mine" : "foe"}><u style={{ width: `${Math.max(0, u.hp / u.max) * 100}%` }} /></i>
+          <span><img src={arenaCards[u.card]} alt="" draggable={false} /></span>
+        </div>;
+      })}
       {sim.blasts.map((b) => <div key={b.id} className={`arena-blast${b.tick <= sim.tick ? " boom" : ""}`} style={view(b.x, b.y)}><img src={arenaCards.fireball} alt="" draggable={false} /></div>)}
+      {sim.fx.map((f) => {
+        if (f.kind === "die") return <div key={f.id} className={`arena-die arena-unit-${f.card ?? "knight"}`} style={view(f.x, f.y)}><img src={arenaCards[f.card ?? "knight"]} alt="" draggable={false} /></div>;
+        const flying = f.kind === "arrow" || f.kind === "ball";
+        const number = <div key={`n${f.id}`} className={`arena-num ${f.side === me ? "foe" : "mine"}${flying ? " late" : ""}`} style={{ left: `${vx(f.tx)}%`, top: `${vy(f.ty)}%` }}>-{f.n}</div>;
+        if (f.kind === "num") return number;
+        const rot = aim(f.x, f.y, f.tx, f.ty).rot;
+        return [
+          flying
+            ? <div key={f.id} className={`arena-shot arena-shot-${f.kind}`} style={{ "--fx": `${vx(f.x)}%`, "--fy": `${vy(f.y) - 4}%`, "--tx": `${vx(f.tx)}%`, "--ty": `${vy(f.ty) - 3}%`, "--rot": `${rot}deg` } as CSSProperties} />
+            : <div key={f.id} className={`arena-slash arena-slash-${f.card ?? "knight"}`} style={{ left: `${vx(f.tx)}%`, top: `${vy(f.ty) - 3}%`, "--rot": `${rot}deg` } as CSSProperties} />,
+          number,
+        ];
+      })}
       {selected && phase === "play" ? <div className="arena-lanes">
         <button type="button" onClick={() => void play(0)}>Sol cığır</button>
         <button type="button" onClick={() => void play(1)}>Sağ cığır</button>
