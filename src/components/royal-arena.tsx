@@ -14,7 +14,6 @@ import { CARD_IDS, CARDS, MATCH_MS, TICK, createArena, dropSpot, manaAt, simulat
 
 type Phase = "lobby" | "tour" | "play" | "result";
 const boxImages = [box1.url, box2.url, box3.url, box4.url, box5.url];
-const mmss = (ms: number) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 type Game = { match: string | null; live: boolean; watch: boolean; side: Side; names: [string, string]; deploys: Deploy[]; sim: ArenaState; offset: number; lastId: number; localId: number; botAt: number; botCard: CardId; result: Side | 2 | null; busy: boolean; polling: boolean };
 const freshGame = (): Game => ({ match: null, live: false, watch: false, side: 0, names: ["Siz", "Rəqib"], deploys: [], sim: createArena(), offset: -Infinity, lastId: 0, localId: 0, botAt: 2500, botCard: "knight", result: null, busy: false, polling: false });
 const randomCard = () => CARD_IDS[Math.floor(Math.random() * CARD_IDS.length)] ?? "knight";
@@ -179,8 +178,7 @@ export function RoyalArena() {
     <div className="arena-gate" style={{ backgroundImage: `url(${arenaGate})` }}><b>Royal Castle</b></div>
     <div className="arena-stone">Rəqibin Şah Qalasını dağıt. Hər tərəfdə 2 qüllə və 1 Şah Qalası var; döyüş 3 dəqiqə çəkir.</div>
     <div className="arena-lobby-cards">{CARD_IDS.map((id) => <div key={id}><img src={arenaCards[id]} alt={CARDS[id].name} width={44} height={44} draggable={false} /><span>{CARDS[id].name}</span><b>{CARDS[id].cost}</b></div>)}</div>
-    <button type="button" className="arena-button" onClick={() => { setNotice(""); setPhase("tour"); }}>Real döyüş — Turnir</button>
-    <button type="button" className="arena-button arena-button-alt" onClick={startBot}>Məşq döyüşü</button>
+    <div className="arena-wap-actions"><button type="button" className="pvp-attack-btn arena-wap-btn" onClick={() => { setNotice(""); setPhase("tour"); }}>Real döyüş turniri</button><button type="button" className="pvp-attack-btn arena-wap-btn" onClick={startBot}>Məşq turniri</button></div>
     {notice ? <div className="arena-notice">{notice}</div> : null}
     <Link to="/castles" className="arena-back">Qalalara qayıt</Link>
   </div>;
@@ -192,10 +190,10 @@ export function RoyalArena() {
       <div className="arena-gate" style={{ backgroundImage: `url(${arenaGate})` }}><b>Royal Castle Turniri</b></div>
       {t ? <>
         {t.status === "none" || t.status === "joining" ? <div className="arena-stone">
-          {at < t.starts ? <>Turnir hər gün saat 18:00-da başlayır. Otağa qoşulma 18:15-dək açıqdır.<div className="arena-count">{mmss(t.starts - at)}</div></>
+          {at < t.starts ? <>Turnir hər gün saat 18:00-da başlayır. Otağa qoşulma 18:15-dək açıqdır.</>
             : joining ? <>
               <div><b>Otaqda: {t.count} oyunçu</b></div>
-              <div>Turların başlamasına qalıb</div><div className="arena-count">{mmss(t.join_until - at)}</div>
+              <div>Turlar saat 18:15-də başlayır.</div>
               {t.joined ? <div>Otaqdasınız. Vaxt bitəndə rəqibiniz təsadüfi seçiləcək.</div> : null}
             </> : t.status === "joining" ? <>Rəqiblər seçilir…</> : <>Bugünkü qoşulma vaxtı bitdi. Növbəti turnir sabah saat 18:00-da.</>}
         </div> : null}

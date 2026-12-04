@@ -406,6 +406,7 @@ export type Database = {
           created_at: string
           id: string
           message_color: string
+          system_link: string | null
           user_id: string
         }
         ComputedFields: never
@@ -414,6 +415,7 @@ export type Database = {
           created_at?: string
           id?: string
           message_color?: string
+          system_link?: string | null
           user_id: string
         }
         Update: {
@@ -421,6 +423,7 @@ export type Database = {
           created_at?: string
           id?: string
           message_color?: string
+          system_link?: string | null
           user_id?: string
         }
         Relationships: [
@@ -3695,6 +3698,10 @@ export type Database = {
       apply_level_up: { Args: { _uid: string }; Returns: number }
       are_friends: { Args: { _a: string; _b: string }; Returns: boolean }
       arena_assert_access: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      arena_chat_reminder: {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }

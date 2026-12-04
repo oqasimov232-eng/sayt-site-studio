@@ -24,7 +24,7 @@ export const onlineQuery = queryOptions({
 export const chatQuery = queryOptions({
   queryKey: ["chat"], refetchInterval: 5000,
   queryFn: async () => {
-    const { data, error } = await supabase.from("chat_messages").select("id,user_id,body,message_color,created_at,profiles(id,login,level,side,vip_until)").order("created_at", { ascending: false }).limit(50);
+    const { data, error } = await supabase.from("chat_messages").select("id,user_id,body,message_color,created_at,system_link,profiles(id,login,level,side,vip_until)").order("created_at", { ascending: false }).limit(50);
     if (error) throw error;
     return data;
   },
