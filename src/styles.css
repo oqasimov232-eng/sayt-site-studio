@@ -938,7 +938,6 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 
 /* Royal Castle arena */
 :root { --arena-blue:#2f7df6; --arena-red:#e23b3b; --arena-gold:#f2c14e; --arena-ink:#141a2b; --arena-panel:#262f4d; --arena-mana:#d14bf0; --arena-light:#ffffff; }
-.castle-list-note { font-size:11px; color:var(--wap-rule); }
 .arena-lobby { padding:0 6px 16px; text-align:center; line-height:17px; }
 .arena-lobby-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:10px 0; }
 .arena-lobby-cards > div { position:relative; display:flex; flex-direction:column; align-items:center; padding:5px 2px 3px; border:1px solid var(--arena-gold); border-radius:6px; background:var(--arena-panel); color:var(--arena-light); font-size:11px; }
