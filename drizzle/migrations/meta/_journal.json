@@ -1254,6 +1254,13 @@
       "when": 1796362071876,
       "tag": "0178_arena_chat_reminder",
       "breakpoints": true
+    },
+    {
+      "idx": 179,
+      "version": "7",
+      "when": 1796362318478,
+      "tag": "0179_arena_time_2230",
+      "breakpoints": true
     }
   ]
 }

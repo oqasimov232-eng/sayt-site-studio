@@ -190,12 +190,12 @@ export function RoyalArena() {
       <div className="arena-gate" style={{ backgroundImage: `url(${arenaGate})` }}><b>Royal Castle Turniri</b></div>
       {t ? <>
         {t.status === "none" || t.status === "joining" ? <div className="arena-stone">
-          {at < t.starts ? <>Turnir hər gün saat 18:00-da başlayır. Otağa qoşulma 18:15-dək açıqdır.</>
+          {at < t.starts ? <>Turnir hər gün saat 22:30-da başlayır. Otağa qoşulma 22:45-dək açıqdır.</>
             : joining ? <>
               <div><b>Otaqda: {t.count} oyunçu</b></div>
-              <div>Turlar saat 18:15-də başlayır.</div>
+              <div>Turlar saat 22:45-də başlayır.</div>
               {t.joined ? <div>Otaqdasınız. Vaxt bitəndə rəqibiniz təsadüfi seçiləcək.</div> : null}
-            </> : t.status === "joining" ? <>Rəqiblər seçilir…</> : <>Bugünkü qoşulma vaxtı bitdi. Növbəti turnir sabah saat 18:00-da.</>}
+            </> : t.status === "joining" ? <>Rəqiblər seçilir…</> : <>Bugünkü qoşulma vaxtı bitdi. Növbəti turnir sabah saat 22:30-da.</>}
         </div> : null}
         {joining && !t.joined ? <button type="button" className="arena-button" disabled={working} onClick={() => void act(() => joinTour())}>Döyüşə qoşul</button> : null}
         {joining && t.players.length ? <div className="arena-roster">{t.players.map((name) => <span key={name}>{name}</span>)}</div> : null}
@@ -282,6 +282,6 @@ export function RoyalArena() {
     <div className="arena-hint">{notice || (selected ? (selected === "fireball" ? "Meydanda istədiyiniz yerə buraxın." : "Öz ərazinizdə istədiyiniz yerə buraxın.") : "Kartı sürüşdürüb öz ərazinizə buraxın.")}</div>
     </>}
     {ghost ? <img className="arena-ghost" src={arenaBacks[ghost.card]} alt="" draggable={false} style={{ left: ghost.x, top: ghost.y }} /> : null}
-    {phase === "play" ? <button type="button" className="arena-quit" onClick={quit}>{g.watch ? "İzləmədən çıx" : "Təslim ol"}</button> : null}
+    {phase === "play" ? <div className="arena-wap-actions"><button type="button" className="pvp-attack-btn arena-wap-btn" onClick={quit}>{g.watch ? "İzləmədən çıx" : "Təslim ol"}</button></div> : null}
   </div>;
 }
