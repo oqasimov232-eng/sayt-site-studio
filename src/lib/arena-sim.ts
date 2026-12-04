@@ -171,3 +171,9 @@ export function manaAt(spends: { spent: number; card: CardId }[], elapsed: numbe
   for (const s of spends) { mana = Math.min(10000, mana + gain(t, s.spent)) - CARDS[s.card].cost * 1000; t = s.spent; }
   return Math.min(10000, mana + gain(t, Math.max(elapsed, t)));
 }
+
+/** A tournament battle must have a winner: an exact draw is decided by a coin fixed by the battle's id. */
+export function arenaTourWinner(winner: Side | 2, matchId: string): Side {
+  if (winner !== 2) return winner;
+  return (parseInt(matchId.replace(/-/g, "").slice(0, 8), 16) % 2) as Side;
+}

@@ -1,23 +1,36 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { arenaDeploy, arenaFinish, arenaJoin, arenaLeave, arenaState } from "@/lib/arena.functions";
-import { arenaBacks, arenaBuildings, arenaCards, arenaField } from "@/lib/arena-assets";
+import { useQueryClient } from "@tanstack/react-query";
+import { arenaDeploy, arenaFinish, arenaLeave, arenaState, arenaTour, arenaTourBox, arenaTourJoin, type ArenaTour } from "@/lib/arena.functions";
+import { dragonBoxContents } from "@/lib/dragon-rules";
+import box1 from "@/assets/zombie/box-1.png.asset.json";
+import box2 from "@/assets/zombie/box-2.png.asset.json";
+import box3 from "@/assets/zombie/box-3.png.asset.json";
+import box4 from "@/assets/zombie/box-4.png.asset.json";
+import box5 from "@/assets/zombie/box-5.png.asset.json";
+import { arenaBacks, arenaBuildings, arenaCards, arenaField, arenaGate } from "@/lib/arena-assets";
 import { CARD_IDS, CARDS, MATCH_MS, TICK, createArena, dropSpot, manaAt, simulate, sortDeploys, type ArenaState, type CardId, type Deploy, type Side } from "@/lib/arena-sim";
 
-type Phase = "lobby" | "waiting" | "play" | "result";
-type Game = { match: string | null; live: boolean; side: Side; names: [string, string]; deploys: Deploy[]; sim: ArenaState; offset: number; lastId: number; localId: number; botAt: number; botCard: CardId; result: Side | 2 | null; busy: boolean; polling: boolean };
-const freshGame = (): Game => ({ match: null, live: false, side: 0, names: ["Siz", "Rəqib"], deploys: [], sim: createArena(), offset: -Infinity, lastId: 0, localId: 0, botAt: 2500, botCard: "knight", result: null, busy: false, polling: false });
+type Phase = "lobby" | "tour" | "play" | "result";
+const boxImages = [box1.url, box2.url, box3.url, box4.url, box5.url];
+const mmss = (ms: number) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+type Game = { match: string | null; live: boolean; watch: boolean; side: Side; names: [string, string]; deploys: Deploy[]; sim: ArenaState; offset: number; lastId: number; localId: number; botAt: number; botCard: CardId; result: Side | 2 | null; busy: boolean; polling: boolean };
+const freshGame = (): Game => ({ match: null, live: false, watch: false, side: 0, names: ["Siz", "Rəqib"], deploys: [], sim: createArena(), offset: -Infinity, lastId: 0, localId: 0, botAt: 2500, botCard: "knight", result: null, busy: false, polling: false });
 const randomCard = () => CARD_IDS[Math.floor(Math.random() * CARD_IDS.length)] ?? "knight";
 const shuffled = () => { const list = [...CARD_IDS]; for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const a = list[i]!; list[i] = list[j]!; list[j] = a; } return list; };
 
 export function RoyalArena() {
-  const join = useServerFn(arenaJoin), readState = useServerFn(arenaState), sendCard = useServerFn(arenaDeploy), finish = useServerFn(arenaFinish), leave = useServerFn(arenaLeave);
+  const readTour = useServerFn(arenaTour), joinTour = useServerFn(arenaTourJoin), openBox = useServerFn(arenaTourBox), cache = useQueryClient(), readState = useServerFn(arenaState), sendCard = useServerFn(arenaDeploy), finish = useServerFn(arenaFinish), leave = useServerFn(arenaLeave);
   const [phase, setPhase] = useState<Phase>("lobby");
   const [, setFrame] = useState(0);
   const [queue, setQueue] = useState<CardId[]>(CARD_IDS);
   const [selected, setSelected] = useState<CardId | null>(null);
   const [notice, setNotice] = useState("");
+  const [tour, setTour] = useState<ArenaTour | null>(null);
+  const [working, setWorking] = useState(false);
+  const tourOffset = useRef(0);
+  const closed = useRef(new Set<string>());
   const game = useRef<Game>(freshGame());
   const fieldRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ card: CardId; sx: number; sy: number; moved: boolean } | null>(null);
@@ -29,20 +42,40 @@ export function RoyalArena() {
 
   const begin = (live: boolean) => { game.current = { ...freshGame(), live }; setQueue(shuffled()); setSelected(null); setNotice(""); };
   const startBot = () => { begin(false); game.current.offset = -performance.now() - 3000; game.current.names = ["Siz", "Məşq rəqibi"]; setPhase("play"); };
-  const startLive = async () => {
-    begin(true);
-    try { game.current.match = await join(); setPhase("waiting"); }
-    catch (error) { setNotice(error instanceof Error ? error.message : "Arena açılmadı."); }
+  const enter = (match: string, watch: boolean) => { begin(true); game.current.match = match; game.current.watch = watch; setPhase("play"); };
+  const loadTour = async () => {
+    try {
+      const t = await readTour();
+      tourOffset.current = t.now - Date.now();
+      setTour(t);
+      if (phaseRef.current === "tour" && t.my_match && !closed.current.has(t.my_match)) enter(t.my_match, false);
+    } catch (error) { setNotice(error instanceof Error ? error.message : "Turnir açılmadı."); }
+  };
+  const act = async (run: () => Promise<unknown>) => {
+    if (working) return;
+    setWorking(true); setNotice("");
+    try { const message = await run(); if (typeof message === "string") setNotice(message); await loadTour(); }
+    catch (error) { setNotice(error instanceof Error ? error.message : "Alınmadı."); } finally { setWorking(false); }
   };
   const quit = () => {
     const g = game.current;
-    if (g.live && g.match) void leave({ data: { match: g.match } }).catch(() => undefined);
+    if (g.watch) { setPhase("tour"); return; }
+    if (g.live && g.match) { closed.current.add(g.match); void leave({ data: { match: g.match } }).catch(() => undefined); }
     if (phaseRef.current === "play" && g.result === null) { g.result = g.side === 0 ? 1 : 0; setPhase("result"); } else setPhase("lobby");
   };
 
+  // Tournament room: the room and the rounds are read every few seconds only while this view is open.
+  useEffect(() => {
+    if (phase !== "tour") return;
+    void loadTour();
+    const reader = setInterval(() => void loadTour(), 3000), clock = setInterval(() => setFrame((n) => n + 1), 1000);
+    return () => { clearInterval(reader); clearInterval(clock); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
+
   // Live matches: read the opponent's cards and keep the shared clock in step.
   useEffect(() => {
-    if (!game.current.live || (phase !== "waiting" && phase !== "play")) return;
+    if (!game.current.live || phase !== "play") return;
     const poll = async () => {
       const g = game.current;
       if (g.polling || !g.match) return;
@@ -50,19 +83,18 @@ export function RoyalArena() {
       try {
         const snap = await readState({ data: { match: g.match, after: g.lastId } });
         if (game.current !== g) return;
-        if (snap.status === "gone") { setNotice("Otaq bağlandı."); setPhase("lobby"); return; }
+        if (snap.status === "gone") { setNotice("Döyüş bağlandı."); setPhase("tour"); return; }
         g.side = snap.side ?? 0;
         g.names = [snap.names?.[0] ?? "Oyunçu", snap.names?.[1] ?? "Rəqib"];
         if (typeof snap.elapsed === "number") g.offset = Math.max(g.offset, snap.elapsed - performance.now());
         const added = (snap.deploys ?? []).filter((d) => !g.deploys.some((old) => old.id === d.id));
         if (added.length) g.deploys = sortDeploys([...g.deploys, ...added]);
         for (const d of snap.deploys ?? []) g.lastId = Math.max(g.lastId, d.id);
-        if (snap.status === "active" && phaseRef.current === "waiting") setPhase("play");
-        if (snap.status === "finished" && g.result === null) { g.result = snap.winner ?? 2; setPhase("result"); }
+        if (snap.status === "finished" && g.result === null) { g.result = snap.winner ?? 2; closed.current.add(g.match); setPhase("result"); }
       } catch { /* a missed read is repeated by the next one */ } finally { g.polling = false; }
     };
     void poll();
-    const timer = setInterval(poll, phase === "waiting" ? 2000 : 1000);
+    const timer = setInterval(poll, 1000);
     return () => clearInterval(timer);
   }, [phase, readState]);
 
@@ -83,7 +115,7 @@ export function RoyalArena() {
         }
         if (g.sim.winner !== null && g.result === null) {
           g.result = g.sim.winner;
-          if (g.live && g.match) void finish({ data: { match: g.match, winner: g.sim.winner } }).catch(() => undefined);
+          if (g.live && g.match) { closed.current.add(g.match); void finish({ data: { match: g.match } }).catch(() => undefined); }
           setPhase("result");
         }
       }
@@ -91,9 +123,6 @@ export function RoyalArena() {
     }, TICK);
     return () => clearInterval(timer);
   }, [phase, finish]);
-
-  // Leaving the page while still waiting frees the room; a started battle stays resumable.
-  useEffect(() => () => { const g = game.current; if (g.live && g.match && phaseRef.current === "waiting") void leave({ data: { match: g.match } }).catch(() => undefined); }, [leave]);
 
   const g = game.current;
   const now = phase === "play" || phase === "result" ? elapsed() : 0;
@@ -103,7 +132,7 @@ export function RoyalArena() {
 
   // `px`/`py` are the dropped point as the player sees it (0..1000, own side at the bottom).
   const play = async (card: CardId, px: number, py: number) => {
-    if (phase !== "play" || now < 0 || g.busy) return;
+    if (phase !== "play" || now < 0 || g.busy || g.watch) return;
     if (mana < CARDS[card].cost * 1000) { setNotice("Enerji çatmır."); return; }
     const spot = g.side === 0 ? dropSpot(0, card, px, py) : dropSpot(1, card, 1000 - px, 1000 - py);
     if (!spot) { setNotice("Döyüşçünü yalnız öz ərazinizə buraxa bilərsiniz."); return; }
@@ -146,21 +175,56 @@ export function RoyalArena() {
     if (p) void play(d.card, p.px, p.py); else setSelected(null);
   };
 
-  if (phase === "lobby" || phase === "waiting") return <div className="arena-lobby">
-    <div><b>Royal Castle</b></div>
-    {phase === "lobby" ? <>
-      <div>Rəqibin Şah Qalasını dağıt. Hər tərəfdə 2 qüllə və 1 Şah Qalası var; döyüş 3 dəqiqə çəkir.</div>
-      <div className="arena-lobby-cards">{CARD_IDS.map((id) => <div key={id}><img src={arenaCards[id]} alt={CARDS[id].name} width={44} height={44} draggable={false} /><span>{CARDS[id].name}</span><b>{CARDS[id].cost}</b></div>)}</div>
-      <button type="button" className="arena-button" onClick={() => void startLive()}>Rəqib axtar</button>
-      <button type="button" className="arena-button arena-button-alt" onClick={startBot}>Məşq döyüşü</button>
-    </> : <>
-      <div className="arena-waiting">Rəqib gözlənilir…</div>
-      <div>Başqa oyunçu arenaya girən kimi döyüş başlayacaq.</div>
-      <button type="button" className="arena-button arena-button-alt" onClick={quit}>Gözləməni dayandır</button>
-    </>}
+  if (phase === "lobby") return <div className="arena-lobby">
+    <div className="arena-gate" style={{ backgroundImage: `url(${arenaGate})` }}><b>Royal Castle</b></div>
+    <div className="arena-stone">Rəqibin Şah Qalasını dağıt. Hər tərəfdə 2 qüllə və 1 Şah Qalası var; döyüş 3 dəqiqə çəkir.</div>
+    <div className="arena-lobby-cards">{CARD_IDS.map((id) => <div key={id}><img src={arenaCards[id]} alt={CARDS[id].name} width={44} height={44} draggable={false} /><span>{CARDS[id].name}</span><b>{CARDS[id].cost}</b></div>)}</div>
+    <button type="button" className="arena-button" onClick={() => { setNotice(""); setPhase("tour"); }}>Real döyüş — Turnir</button>
+    <button type="button" className="arena-button arena-button-alt" onClick={startBot}>Məşq döyüşü</button>
     {notice ? <div className="arena-notice">{notice}</div> : null}
     <Link to="/castles" className="arena-back">Qalalara qayıt</Link>
   </div>;
+
+  if (phase === "tour") {
+    const t = tour, at = Date.now() + tourOffset.current;
+    const joining = t !== null && (t.status === "none" || t.status === "joining") && at >= t.starts && at < t.join_until;
+    return <div className="arena-lobby">
+      <div className="arena-gate" style={{ backgroundImage: `url(${arenaGate})` }}><b>Royal Castle Turniri</b></div>
+      {t ? <>
+        {t.status === "none" || t.status === "joining" ? <div className="arena-stone">
+          {at < t.starts ? <>Turnir hər gün saat 18:00-da başlayır. Otağa qoşulma 18:15-dək açıqdır.<div className="arena-count">{mmss(t.starts - at)}</div></>
+            : joining ? <>
+              <div><b>Otaqda: {t.count} oyunçu</b></div>
+              <div>Turların başlamasına qalıb</div><div className="arena-count">{mmss(t.join_until - at)}</div>
+              {t.joined ? <div>Otaqdasınız. Vaxt bitəndə rəqibiniz təsadüfi seçiləcək.</div> : null}
+            </> : t.status === "joining" ? <>Rəqiblər seçilir…</> : <>Bugünkü qoşulma vaxtı bitdi. Növbəti turnir sabah saat 18:00-da.</>}
+        </div> : null}
+        {joining && !t.joined ? <button type="button" className="arena-button" disabled={working} onClick={() => void act(() => joinTour())}>Döyüşə qoşul</button> : null}
+        {joining && t.players.length ? <div className="arena-roster">{t.players.map((name) => <span key={name}>{name}</span>)}</div> : null}
+        {t.status === "running" ? <>
+          <div className="arena-stone"><b>{t.round}-ci tur</b> · Qalan: {t.alive} oyunçu
+            <div>{t.my_match ? "Döyüşünüz başlayır." : !t.joined ? "Döyüşləri canlı izləyə bilərsiniz." : !t.me_alive ? "Turnirdən çıxdınız. Döyüşləri canlı izləyə bilərsiniz." : t.matches.some((m) => !m.done) ? "Bu turda döyüşünüz yoxdur. Növbəti turu gözləyin." : "Növbəti tur hazırlanır…"}</div>
+          </div>
+          {t.my_match ? <button type="button" className="arena-button" onClick={() => enter(t.my_match!, false)}>Döyüşə gir</button> : null}
+          <div className="arena-bracket">{t.matches.map((m) => <div key={m.id}>
+            <span>{m.a ?? "Oyunçu"} <i>vs</i> {m.b ?? "Oyunçu"}</span>
+            {m.done ? <em>Qalib: {(m.winner === 0 ? m.a : m.b) ?? "—"}</em> : m.id === t.my_match ? null : <button type="button" onClick={() => enter(m.id, true)}>İzlə</button>}
+          </div>)}</div>
+        </> : null}
+        {t.status === "finished" ? <div className="arena-stone">{t.champion ? <><div>Bugünkü turnir bitdi.</div><div className="arena-count">Çempion: {t.champion}</div></> : "Bugünkü turnir keçirilmədi: ən azı 2 oyunçu lazımdır."}</div> : null}
+        {t.prize ? <div className="arena-prize">
+          <div><b>Çempion qutuları</b></div>
+          {boxImages.map((src, i) => { const got = t.boxes.find((b) => b.box === i + 1); return <div key={src} className="arena-box">
+            <img src={src} alt={`${i + 1}-ci qutu`} width={50} height={50} draggable={false} />
+            <span>{got ? <>Açılıb: <b>{got.reward_name}</b></> : dragonBoxContents[i]}</span>
+            {got ? null : <button type="button" disabled={working} onClick={() => void act(async () => { const message = await openBox({ data: { box: i + 1 } }); void cache.invalidateQueries({ queryKey: ["owned"] }); void cache.invalidateQueries({ queryKey: ["consumables-owned"] }); return message; })}>Aç</button>}
+          </div>; })}
+        </div> : null}
+      </> : null}
+      {notice ? <div className="arena-notice">{notice}</div> : null}
+      <button type="button" className="arena-button arena-button-alt" onClick={() => { setNotice(""); setPhase("lobby"); }}>Geri</button>
+    </div>;
+  }
 
   const sim = g.sim, me = g.side, foe: Side = me === 0 ? 1 : 0;
   const vx = (x: number) => (me === 0 ? x : 1000 - x) / 10, vy = (y: number) => (me === 0 ? y : 1000 - y) / 10;
@@ -172,7 +236,7 @@ export function RoyalArena() {
   };
   const left = Math.max(0, MATCH_MS - Math.max(now, 0));
   const clock = `${Math.floor(left / 60000)}:${String(Math.floor((left % 60000) / 1000)).padStart(2, "0")}`;
-  const outcome = g.result === null ? "" : g.result === 2 ? "Heç-heçə" : g.result === me ? "Qələbə!" : "Məğlubiyyət";
+  const outcome = g.result === null ? "" : g.result === 2 ? "Heç-heçə" : g.watch ? `Qalib: ${g.names[g.result]}` : g.result === me ? "Qələbə!" : "Məğlubiyyət";
 
   return <div className="arena">
     <div className="arena-bar"><span className="arena-foe-name">{g.names[foe]}</span><b>{clock}{left <= 60000 && phase === "play" ? " ×2" : ""}</b><span className="arena-my-name">{g.names[me]}</span></div>
@@ -203,12 +267,13 @@ export function RoyalArena() {
         ];
       })}
       {selected && phase === "play" ? <div className={`arena-zone${selected === "fireball" ? " all" : ""}`} /> : null}
-      {phase === "play" && now < 0 ? <div className="arena-overlay"><b>{Math.ceil(-now / 1000)}</b><span>Döyüş başlayır</span></div> : null}
+      {phase === "play" && now < 0 ? <div className="arena-overlay"><b>{Number.isFinite(now) ? Math.ceil(-now / 1000) : ""}</b><span>Döyüş başlayır</span></div> : null}
       {phase === "result" ? <div className="arena-overlay"><b>{outcome}</b>
-        <button type="button" className="arena-button" onClick={() => setPhase("lobby")}>Yenidən döyüş</button>
+        <button type="button" className="arena-button" onClick={() => setPhase(g.live ? "tour" : "lobby")}>{g.live ? "Turnirə qayıt" : "Yenidən döyüş"}</button>
         <Link to="/castles" className="arena-back">Qalalara qayıt</Link>
       </div> : null}
     </div>
+    {g.watch ? <div className="arena-hint">Canlı izləmə</div> : <>
     <div className="arena-mana"><span>{Math.floor(mana / 1000)}</span><div><u style={{ width: `${mana / 100}%` }} /></div></div>
     <div className="arena-hand">
       {hand.map((id) => <button type="button" key={id} className={`arena-card${selected === id ? " picked" : ""}${mana < CARDS[id].cost * 1000 ? " poor" : ""}`} onPointerDown={(e) => cardDown(id, e)} onPointerMove={cardMove} onPointerUp={(e) => cardUp(e, false)} onPointerCancel={(e) => cardUp(e, true)} onClick={() => { if (dragged.current) { dragged.current = false; return; } setNotice(""); setSelected(selected === id ? null : id); }}>
@@ -217,7 +282,8 @@ export function RoyalArena() {
       {next ? <div className="arena-next"><span>Növbəti</span><img src={arenaCards[next]} alt={CARDS[next].name} draggable={false} /></div> : null}
     </div>
     <div className="arena-hint">{notice || (selected ? (selected === "fireball" ? "Meydanda istədiyiniz yerə buraxın." : "Öz ərazinizdə istədiyiniz yerə buraxın.") : "Kartı sürüşdürüb öz ərazinizə buraxın.")}</div>
+    </>}
     {ghost ? <img className="arena-ghost" src={arenaBacks[ghost.card]} alt="" draggable={false} style={{ left: ghost.x, top: ghost.y }} /> : null}
-    {phase === "play" ? <button type="button" className="arena-quit" onClick={quit}>Təslim ol</button> : null}
+    {phase === "play" ? <button type="button" className="arena-quit" onClick={quit}>{g.watch ? "İzləmədən çıx" : "Təslim ol"}</button> : null}
   </div>;
 }

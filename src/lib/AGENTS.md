@@ -23,6 +23,7 @@
 - System notice kinds are decided by system_notice_kind at insertion and mirrored once in SYSTEM_NOTICE_KINDS; add a kind in both, since unlisted bodies are dropped by the insert trigger.
 
 - pvp_read exposes other members only a boolean `struck`, never their zones; room teammates derive turn notices from it without extra reads or polling.
-- Royal Castle arena replays a deterministic pure simulation from server-ordered card rows; energy is validated in caller-scoped SQL, clients only report the outcome, so recompute results on the server before attaching any reward.
+- Royal Castle arena replays a deterministic pure simulation from server-ordered card rows; energy is validated in caller-scoped SQL, and results are written only by settleArenaMatch (server replay → service-role arena_settle), never by a browser.
 - Arena visuals (walk, lunge, shots, damage numbers, deaths) come from the simulation's presentation-only `fx` list and CSS keyframes; gameplay code never reads `fx`, so both players stay in sync.
 - Arena card drops carry field x/y; `dropSpot` mirrors the `arena_deploy` zone check (fighters on own half, fireball anywhere) so the server stays the authority, and own fighters render back-view sprites via `arenaBacks`.
+\n- Arena tournaments advance lazily inside arena_tour_read/arena_settle under a non-waiting try-lock (no cron, no blocking); abandoned battles are replayed by whichever reader sees them stale, and champion boxes are unique per tournament/box.\n

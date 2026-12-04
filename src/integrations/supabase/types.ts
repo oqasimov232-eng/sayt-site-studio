@@ -69,9 +69,11 @@ export type Database = {
           id: string
           p1: string
           p2: string | null
+          round: number | null
           seen_at: string
           started_at: string | null
           status: string
+          tournament_id: string | null
           winner: string | null
         }
         ComputedFields: never
@@ -81,9 +83,11 @@ export type Database = {
           id?: string
           p1: string
           p2?: string | null
+          round?: number | null
           seen_at?: string
           started_at?: string | null
           status?: string
+          tournament_id?: string | null
           winner?: string | null
         }
         Update: {
@@ -92,10 +96,126 @@ export type Database = {
           id?: string
           p1?: string
           p2?: string | null
+          round?: number | null
           seen_at?: string
           started_at?: string | null
           status?: string
+          tournament_id?: string | null
           winner?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arena_matches_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "arena_tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      arena_tournament_players: {
+        Row: {
+          alive: boolean
+          byes: number
+          joined_at: string
+          out_round: number | null
+          tournament_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          alive?: boolean
+          byes?: number
+          joined_at?: string
+          out_round?: number | null
+          tournament_id: string
+          user_id: string
+        }
+        Update: {
+          alive?: boolean
+          byes?: number
+          joined_at?: string
+          out_round?: number | null
+          tournament_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arena_tournament_players_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "arena_tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      arena_tournament_rewards: {
+        Row: {
+          box: number
+          created_at: string
+          id: number
+          reward_name: string
+          tournament_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          box: number
+          created_at?: string
+          id?: never
+          reward_name: string
+          tournament_id: string
+          user_id: string
+        }
+        Update: {
+          box?: number
+          created_at?: string
+          id?: never
+          reward_name?: string
+          tournament_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arena_tournament_rewards_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "arena_tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      arena_tournaments: {
+        Row: {
+          champion: string | null
+          created_at: string
+          day: string
+          id: string
+          join_until: string
+          round: number
+          starts_at: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          champion?: string | null
+          created_at?: string
+          day: string
+          id?: string
+          join_until: string
+          round?: number
+          starts_at: string
+          status?: string
+        }
+        Update: {
+          champion?: string | null
+          created_at?: string
+          day?: string
+          id?: string
+          join_until?: string
+          round?: number
+          starts_at?: string
+          status?: string
         }
         Relationships: []
       }
@@ -3578,7 +3698,20 @@ export type Database = {
       arena_leave: { Args: { _match: string }; Returns: undefined }
       arena_mana_gain: { Args: { _a: number; _b: number }; Returns: number }
       arena_read: { Args: Record<PropertyKey, never>; Returns: Json }
+      arena_settle: {
+        Args: { _match: string; _winner: number }
+        Returns: undefined
+      }
       arena_state: { Args: { _after?: number; _match: string }; Returns: Json }
+      arena_tour_advance: { Args: { _t: string }; Returns: undefined }
+      arena_tour_box: { Args: { _box: number }; Returns: Json }
+      arena_tour_join: { Args: Record<PropertyKey, never>; Returns: undefined }
+      arena_tour_pair: {
+        Args: { _round: number; _t: string }
+        Returns: undefined
+      }
+      arena_tour_read: { Args: Record<PropertyKey, never>; Returns: Json }
+      arena_tour_start: { Args: Record<PropertyKey, never>; Returns: string }
       assert_game_access: {
         Args: Record<PropertyKey, never>
         Returns: undefined

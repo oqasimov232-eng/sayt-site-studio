@@ -14,9 +14,11 @@ import archerBack from "@/assets/arena/archer-back.webp.asset.json";
 import knightBack from "@/assets/arena/knight-back.webp.asset.json";
 import vampireBack from "@/assets/arena/vampire-back.webp.asset.json";
 import golemBack from "@/assets/arena/golem-back.webp.asset.json";
+import gate from "@/assets/arena/gate.webp.asset.json";
 import type { CardId } from "@/lib/arena-sim";
 
 export const arenaField = field.url;
+export const arenaGate = gate.url;
 export const arenaBuildings = { king: [kingBlue.url, kingRed.url], tower: [towerBlue.url, towerRed.url] } as const;
 export const arenaCards: Record<CardId, string> = { skeleton: skeleton.url, archer: archer.url, knight: knight.url, vampire: vampire.url, golem: golem.url, fireball: fireball.url };
 /** Back views, shown for the viewer's own fighters, which walk away from the camera. */

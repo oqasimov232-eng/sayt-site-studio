@@ -42,3 +42,13 @@ describe("Royal Castle arena", () => {
     expect(Math.abs(u.y - 930)).toBeLessThan(5);
   });
 });
+
+describe("Royal Castle tournament", () => {
+  it("keeps a decided result and always names a winner for an exact draw", async () => {
+    const { arenaTourWinner } = await import("@/lib/arena-sim");
+    expect(arenaTourWinner(0, "00000001-0000-4000-8000-000000000000")).toBe(0);
+    expect(arenaTourWinner(1, "00000000-0000-4000-8000-000000000000")).toBe(1);
+    expect(arenaTourWinner(2, "00000000-0000-4000-8000-000000000000")).toBe(0);
+    expect(arenaTourWinner(2, "00000001-0000-4000-8000-000000000000")).toBe(1);
+  });
+});
