@@ -192,6 +192,8 @@ export type Database = {
           day: string
           id: string
           join_until: string
+          opening_retry_match: string | null
+          opening_waiter: string | null
           round: number
           starts_at: string
           status: string
@@ -203,6 +205,8 @@ export type Database = {
           day: string
           id?: string
           join_until: string
+          opening_retry_match?: string | null
+          opening_waiter?: string | null
           round?: number
           starts_at: string
           status?: string
@@ -213,11 +217,21 @@ export type Database = {
           day?: string
           id?: string
           join_until?: string
+          opening_retry_match?: string | null
+          opening_waiter?: string | null
           round?: number
           starts_at?: string
           status?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "arena_tournaments_opening_retry_match_fkey"
+            columns: ["opening_retry_match"]
+            isOneToOne: false
+            referencedRelation: "arena_matches"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       auction_lots: {
         Row: {

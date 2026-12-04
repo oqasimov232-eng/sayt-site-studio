@@ -203,9 +203,9 @@ export function RoyalArena() {
         {joining && t.players.length ? <div className="arena-roster">{t.players.map((name) => <span key={name}>{name}</span>)}</div> : null}
         {t.status === "running" ? <>
           <div className="arena-stone"><b>{t.round}-ci tur</b> · Qalan: {t.alive} oyunçu
-            <div>{t.my_match ? "Döyüşünüz başlayır." : !t.joined ? "Döyüşləri canlı izləyə bilərsiniz." : !t.me_alive ? "Turnirdən çıxdınız. Döyüşləri canlı izləyə bilərsiniz." : t.matches.some((m) => !m.done) ? "Bu turda döyüşünüz yoxdur. Növbəti turu gözləyin." : "Növbəti tur hazırlanır…"}</div>
+            <div>{t.my_match ? "Döyüşünüz başlayır." : !t.joined ? "Döyüşləri canlı izləyə bilərsiniz." : !t.me_alive ? "Turnirdən çıxdınız. Döyüşləri canlı izləyə bilərsiniz." : t.round === 1 && t.count % 2 === 1 && !t.matches.some((m) => m.done) ? "İlk məğlub olan rəqibinizi gözləyirsiniz." : t.matches.some((m) => !m.done) ? "Bu turda döyüşünüz yoxdur. Növbəti turu gözləyin." : "Növbəti tur hazırlanır…"}</div>
           </div>
-          {t.my_match ? <button type="button" className="arena-button" onClick={() => enter(t.my_match!, false)}>Döyüşə gir</button> : null}
+          {t.my_match ? <button type="button" className="arena-button" onClick={() => { if (t.my_match) enter(t.my_match, false); }}>Döyüşə gir</button> : null}
           <div className="arena-bracket">{t.matches.map((m) => <div key={m.id}>
             <span>{m.a ?? "Oyunçu"} <i>vs</i> {m.b ?? "Oyunçu"}</span>
             {m.done ? <em>Qalib: {(m.winner === 0 ? m.a : m.b) ?? "—"}</em> : m.id === t.my_match ? null : <button type="button" onClick={() => enter(m.id, true)}>İzlə</button>}
