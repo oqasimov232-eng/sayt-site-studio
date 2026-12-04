@@ -1,4 +1,5 @@
 # Tasks
+- [x] Royal Castle girişini 4-cü səviyyədən aç; beş canlı SQL yolu qorunur, giriş seçimləri qızılı/bordo rənglərdə yeniləndi; 8 sınaq və 390/1280px görünüş yoxlaması keçdi. Hesaba giriş istifadəçi qadağasına görə yoxlanılmadı.
 - [x] Royal Castle: rəqibin orta qalasının canı görünür, alov şarı atan tərəfin öz qalasından hədəfə uçur; döyüş qaydaları dəyişməyib. Altı sınaq və 390/1280px müstəqil məşq görünüşü yoxlanıb; hesaba giriş qadağasına görə canlı iki oyunçulu yoxlama aparılmayıb.
 - [x] Hücum/qrup döyüşündə sağ rəhbər köməkçi uduzanda özü qayıdır; ölü rəhbərin üstündəki sağ köməkçilər sıra ilə çıxır. İzolə SQL sınaqları keçdi.
 - [x] Qrup döyüşləri səhifəsindən ölü rəhbərin tərəfinə, komandasında sağ üzv olduqda köməkçi qoşulması düzəldildi; mövqe/səviyyə qaydaları saxlandı.

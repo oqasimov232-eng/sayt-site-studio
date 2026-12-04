@@ -1040,13 +1040,18 @@ i.foe u { background:var(--arena-red); }
 .arena-quit { display:block; margin:10px auto 0; color:var(--primary); font-size:12px; background:none; border:0; cursor:pointer; }
 
 /* Royal Castle lobby and tournament room */
-:root { --arena-stone:#6b7280; --arena-stone-dark:#3a3f4b; }
+:root { --arena-stone:var(--wap-input); --arena-stone-dark:var(--border); --arena-lobby-shadow:color-mix(in srgb, var(--wap-maroon) 24%, transparent); }
 .arena-gate { position:relative; height:0; margin:0 0 8px; padding-top:50%; border:2px solid var(--arena-gold); border-radius:8px; overflow:hidden; background-size:cover; background-position:center; }
 .arena-gate b { position:absolute; left:0; right:0; bottom:0; padding:14px 6px 5px; background:linear-gradient(transparent, var(--arena-ink)); color:var(--arena-gold); font-size:17px; letter-spacing:.5px; text-shadow:0 1px 2px var(--arena-ink); }
-.arena-stone { margin:8px 0; padding:8px; border:2px solid var(--arena-stone-dark); border-radius:6px; background:linear-gradient(var(--arena-stone), var(--arena-stone-dark)); color:var(--arena-light); box-shadow:inset 0 1px 0 color-mix(in srgb, var(--arena-light) 35%, transparent), inset 0 -2px 0 color-mix(in srgb, var(--arena-ink) 45%, transparent); }
+.arena-stone { margin:8px 0; padding:10px 8px; border:1px solid var(--arena-stone-dark); border-left:3px solid var(--primary); border-radius:6px; background:var(--arena-stone); color:var(--foreground); box-shadow:0 2px 3px var(--arena-lobby-shadow); }
 .arena-count { margin-top:3px; color:var(--arena-gold); font:bold 20px/26px Arial,sans-serif; }
-.arena-lobby-cards > div { border:2px solid var(--arena-stone-dark); border-radius:8px 8px 14px 14px; background:linear-gradient(var(--arena-stone), var(--arena-panel) 70%); box-shadow:inset 0 1px 0 color-mix(in srgb, var(--arena-light) 35%, transparent), 0 2px 0 var(--arena-ink); }
-.arena-lobby-cards > div span { margin-top:2px; padding:1px 4px; border-radius:3px; background:var(--arena-ink); color:var(--arena-gold); font-weight:bold; }
+.arena-lobby-cards { gap:9px; margin:12px 0; }
+.arena-lobby-cards > div { min-width:0; padding:8px 2px 0; overflow:visible; border:1px solid var(--arena-stone-dark); border-radius:6px; background:var(--wap-input); color:var(--foreground); box-shadow:inset 0 0 0 2px var(--background), 0 2px 3px var(--arena-lobby-shadow); }
+.arena-lobby-cards img { width:58px; height:58px; filter:drop-shadow(0 2px 1px var(--arena-lobby-shadow)); }
+.arena-lobby-cards > div span { align-self:stretch; margin-top:4px; padding:4px 1px; border-radius:0 0 5px 5px; background:var(--wap-maroon); color:var(--background); font-size:11px; font-weight:bold; overflow-wrap:anywhere; }
+.arena-lobby-cards b { background:var(--primary); border-color:var(--wap-gold); color:var(--primary-foreground); }
+.arena-lobby .arena-button { border-color:var(--border); background:var(--wap-gold); color:var(--foreground); box-shadow:0 2px 3px var(--arena-lobby-shadow); }
+.arena-lobby .arena-button-alt { background:var(--wap-maroon); color:var(--background); }
 .arena-button:disabled { opacity:.6; }
 .arena-roster { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; margin:8px 0; }
 .arena-roster span { padding:2px 7px; border:1px solid var(--arena-stone-dark); border-radius:10px; background:var(--arena-panel); color:var(--arena-light); font-size:12px; }

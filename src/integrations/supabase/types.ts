@@ -3680,6 +3680,10 @@ export type Database = {
       }
       apply_level_up: { Args: { _uid: string }; Returns: number }
       are_friends: { Args: { _a: string; _b: string }; Returns: boolean }
+      arena_assert_access: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       arena_deploy: {
         Args: {
           _card: string
@@ -3696,6 +3700,7 @@ export type Database = {
       }
       arena_join: { Args: Record<PropertyKey, never>; Returns: string }
       arena_leave: { Args: { _match: string }; Returns: undefined }
+      arena_level_allowed: { Args: { _level: number }; Returns: boolean }
       arena_mana_gain: { Args: { _a: number; _b: number }; Returns: number }
       arena_read: { Args: Record<PropertyKey, never>; Returns: Json }
       arena_settle: {
