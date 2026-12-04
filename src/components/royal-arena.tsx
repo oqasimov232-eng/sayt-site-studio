@@ -177,7 +177,7 @@ export function RoyalArena() {
   return <div className="arena">
     <div className="arena-bar"><span className="arena-foe-name">{g.names[foe]}</span><b>{clock}{left <= 60000 && phase === "play" ? " ×2" : ""}</b><span className="arena-my-name">{g.names[me]}</span></div>
     <div ref={fieldRef} className="arena-field" style={{ backgroundImage: `url(${arenaField})` }} onClick={(e) => { if (!selected || phase !== "play") return; const p = fieldPoint(e.clientX, e.clientY); if (p) void play(selected, p.px, p.py); }}>
-      {sim.buildings.map((b) => <div key={b.id} className={`arena-building arena-${b.kind}${b.hp <= 0 ? " down" : ""}${sim.tick - b.hit < 2 ? " hit" : ""}${sim.tick - b.atk < 2 ? " atk" : ""}`} style={view(b.x, b.y)}>
+      {sim.buildings.map((b) => <div key={b.id} className={`arena-building arena-${b.kind} ${b.side === me ? "mine" : "foe"}${b.hp <= 0 ? " down" : ""}${sim.tick - b.hit < 2 ? " hit" : ""}${sim.tick - b.atk < 2 ? " atk" : ""}`} style={view(b.x, b.y)}>
         <img src={arenaBuildings[b.kind][b.side === me ? 0 : 1]} alt="" draggable={false} />
         {b.hp > 0 ? <i className={b.side === me ? "mine" : "foe"}><u style={{ width: `${(b.hp / b.max) * 100}%` }} /><em>{Math.ceil(b.hp)}</em></i> : null}
       </div>)}
@@ -188,7 +188,7 @@ export function RoyalArena() {
           <span><img src={(u.side === me ? arenaBacks : arenaCards)[u.card]} alt="" draggable={false} /></span>
         </div>;
       })}
-      {sim.blasts.map((b) => <div key={b.id} className={`arena-blast${b.tick <= sim.tick ? " boom" : ""}`} style={view(b.x, b.y)}><img src={arenaCards.fireball} alt="" draggable={false} /></div>)}
+      {sim.blasts.map((b) => <div key={b.id} className={`arena-blast${b.tick <= sim.tick ? " boom" : ""}`} style={{ ...view(b.x, b.y), "--launch-x": "50%", "--launch-y": b.side === me ? "90%" : "10%", "--target-x": `${vx(b.x)}%`, "--target-y": `${vy(b.y)}%` } as CSSProperties}><img src={arenaCards.fireball} alt="" draggable={false} /></div>)}
       {sim.fx.map((f) => {
         if (f.kind === "die") return <div key={f.id} className={`arena-die arena-unit-${f.card ?? "knight"}`} style={view(f.x, f.y)}><img src={(f.side === me ? arenaBacks : arenaCards)[f.card ?? "knight"]} alt="" draggable={false} /></div>;
         const flying = f.kind === "arrow" || f.kind === "ball";

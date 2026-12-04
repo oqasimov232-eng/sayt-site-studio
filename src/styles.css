@@ -967,6 +967,7 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 i.mine u { background:var(--arena-blue); }
 i.foe u { background:var(--arena-red); }
 .arena-building i em { position:absolute; inset:0; color:var(--arena-light); font:bold 8px/8px Arial,sans-serif; text-align:center; font-style:normal; }
+.arena-king.foe i { top:auto; bottom:0; }
 .arena-unit { width:11%; transition:left .1s linear, top .1s linear; }
 .arena-unit-skeleton { width:8%; }
 .arena-unit-archer { width:10%; }
@@ -1017,7 +1018,7 @@ i.foe u { background:var(--arena-red); }
 @keyframes arena-puff { from { transform:scale(.5); opacity:1; } to { transform:scale(2.2); opacity:0; } }
 .arena-blast { width:16%; z-index:1200 !important; animation:arena-fall 1s ease-in forwards; }
 .arena-blast.boom { animation:arena-boom .5s ease-out forwards; }
-@keyframes arena-fall { from { transform:translate(-50%,-420%) scale(.6); opacity:.7; } to { transform:translate(-50%,-62%) scale(1); opacity:1; } }
+@keyframes arena-fall { from { left:var(--launch-x); top:var(--launch-y); transform:translate(-50%,-62%) scale(.6); opacity:.7; } to { left:var(--target-x); top:var(--target-y); transform:translate(-50%,-62%) scale(1); opacity:1; } }
 @keyframes arena-boom { from { transform:translate(-50%,-55%) scale(1); opacity:1; } to { transform:translate(-50%,-55%) scale(2.6); opacity:0; } }
 .arena-zone { position:absolute; left:3%; right:3%; top:53%; bottom:3%; z-index:1300; pointer-events:none; border:2px dashed var(--arena-gold); border-radius:8px; background:color-mix(in srgb, var(--arena-gold) 22%, transparent); }
 .arena-zone.all { top:3%; }
