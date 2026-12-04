@@ -4003,6 +4003,15 @@ export type Database = {
         Args: { _battle: string; _target: string }
         Returns: Json
       }
+      pvp_battle_help_allowed: {
+        Args: {
+          _battle: string
+          _helper_level: number
+          _helper_side: string
+          _side: string
+        }
+        Returns: boolean
+      }
       pvp_chat_send: { Args: { _battle: string; _body: string }; Returns: Json }
       pvp_current: { Args: { _user: string }; Returns: string }
       pvp_finish: {

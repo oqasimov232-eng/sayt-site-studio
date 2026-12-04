@@ -24,6 +24,11 @@ describe("PvP user rules", () => {
     expect(pvpCanHelp("insan",5,"insan",7)).toBe(false);
     expect(pvpCanHelp("insan",5,"vampir",5)).toBe(false);
   });
+  it.each([[9,10],[10,9]])("gives both principals %i vs %i the same 8–11 helper range", (level, opponentLevel) => {
+    for (const helper of [8,9,10,11]) expect(pvpCanHelp("insan",level,"insan",helper,opponentLevel)).toBe(true);
+    for (const helper of [7,12]) expect(pvpCanHelp("insan",level,"insan",helper,opponentLevel)).toBe(false);
+    expect(pvpCanHelp("insan",level,"vampir",11,opponentLevel)).toBe(false);
+  });
   it("confines every participant to their exact battle room", () => {
     expect(pvpAllowsPath("one","/pvp/one")).toBe(true);
     for(const path of ["/pvp/one/strike","/pvp/one/history","/pvp/one/help"]) expect(pvpAllowsPath("one",path)).toBe(true);

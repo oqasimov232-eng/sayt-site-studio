@@ -51,6 +51,7 @@ describe("PvP handover and return protection in isolated PostgreSQL", () => {
     await db.exec(readFileSync("drizzle/migrations/0164_pvp_timeout_opponent_snapshot.sql","utf8"));
     await db.exec(readFileSync("drizzle/migrations/0169_pvp_dead_captain_go.sql","utf8"));
     await db.exec(readFileSync("drizzle/migrations/0171_pvp_captain_return_and_living_team_assist.sql","utf8"));
+    await db.exec(readFileSync("drizzle/migrations/0180_pvp_shared_principal_help_levels.sql","utf8"));
   },30000);
   afterAll(async()=>db.close());
   beforeEach(async()=>{
@@ -68,6 +69,51 @@ describe("PvP handover and return protection in isolated PostgreSQL", () => {
     if (group) await db.query("update pvp_battles set is_group=true where id=$1", [id]);
     return id;
   }
+  it.each([[9,10],[10,9]])("lists, invites and accepts level 11 for both sides of %i vs %i", async (attacker, defender) => {
+    await db.query("update profiles set level=case when id=$1 then $2::integer else $3::integer end where id in($1,$4)", [a,attacker,defender,b]);
+    const id = await action("start", `,_target=>'${b}'`);
+    for (const principal of [a,b]) {
+      await db.query("update profiles set side=(select side from profiles where id=$1),level=11 where id=$2", [principal,c]);
+      await asUser(principal);
+      const read = await db.query<{data:{candidates:{id:string}[]}}>("select pvp_read($1) data", [id]);
+      expect(read.rows[0]?.data.candidates.map(x=>x.id)).toContain(c);
+      await action("invite", `,_battle=>'${id}',_target=>'${c}'`);
+      const inv = await db.query<{id:string}>("select id from pvp_invitations where recipient_id=$1",[c]);
+      await asUser(c);
+      await action("accept", `,_invitation=>'${inv.rows[0]?.id}'`);
+      const member = await db.query<{team:number;fighting:boolean}>("select team,fighting from pvp_members where battle_id=$1 and user_id=$2",[id,c]);
+      expect(member.rows[0]).toEqual({team:principal===a?0:1,fighting:false});
+      await db.query("delete from pvp_members where user_id=$1;",[c]);
+      await db.query("delete from pvp_invitations where recipient_id=$1",[c]);
+    }
+  });
+  it.each([a,b])("allows direct level-11 help to principal %s without expanding the range", async principal => {
+    await db.exec(`UPDATE profiles SET level=9 WHERE id='${a}'; UPDATE profiles SET level=10 WHERE id='${b}';`);
+    const id=await action("start", `,_target=>'${b}'`);
+    await db.query("update profiles set side=(select side from profiles where id=$1),level=11 where id=$2",[principal,c]);
+    await asUser(c); await db.query("select pvp_assist_join($1,$2)",[id,principal]);
+    const r=await db.query<{team:number}>("select team from pvp_members where battle_id=$1 and user_id=$2",[id,c]);
+    expect(r.rows[0]?.team).toBe(principal===a?0:1);
+    const d="10000000-0000-4000-8000-000000000004";
+    await db.query("insert into profiles(id,login,side,level) select $1,'D',side,12 from profiles where id=$2",[d,principal]);
+    await asUser(principal);
+    await expect(action("invite", `,_battle=>'${id}',_target=>'${d}'`)).rejects.toThrow("Uyğun köməkçi deyil");
+    await asUser(d);
+    await expect(db.query("select pvp_assist_join($1,$2)",[id,principal])).rejects.toThrow(/səviyyə/);
+  });
+  it.each([7,12])("rejects level %i in list, invitation, acceptance and direct help", async level => {
+    await db.exec(`UPDATE profiles SET level=9 WHERE id='${a}'; UPDATE profiles SET level=10 WHERE id='${b}';`);
+    const id=await action("start", `,_target=>'${b}'`);
+    await db.query("update profiles set level=$1 where id=$2",[level,c]);
+    const read=await db.query<{data:{candidates:{id:string}[]}}>("select pvp_read($1) data",[id]);
+    expect(read.rows[0]?.data.candidates.map(x=>x.id)).not.toContain(c);
+    await expect(action("invite", `,_battle=>'${id}',_target=>'${c}'`)).rejects.toThrow("Uyğun köməkçi deyil");
+    await db.query("insert into pvp_invitations(battle_id,sender_id,recipient_id,team) values($1,$2,$3,0)",[id,a,c]);
+    const inv=await db.query<{id:string}>("select id from pvp_invitations where recipient_id=$1",[c]);
+    await asUser(c);
+    await expect(action("accept", `,_invitation=>'${inv.rows[0]?.id}'`)).rejects.toThrow("Döyüşə qoşulmaq mümkün deyil");
+    await expect(db.query("select pvp_assist_join($1,$2)",[id,a])).rejects.toThrow(/səviyyə/);
+  });
   it("lets a dead captain send a living helper in, but not a dead helper", async () => {
     const id = await helperBattle();
     const d = "10000000-0000-4000-8000-000000000004";

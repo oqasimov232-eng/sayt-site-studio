@@ -12,7 +12,7 @@ export const shieldOpening = [
 ] as const;
 export const pvpRank = (a: string, b: string) => a === b ? 1 : 4;
 export const pvpLevelAllowed = (level: number, opponentLevel: number) => Math.abs(level - opponentLevel) <= 1;
-export const pvpCanHelp = (side: string, level: number, helperSide: string, helperLevel: number) => side === helperSide && Math.abs(level - helperLevel) <= 1;
+export const pvpCanHelp = (side: string, level: number, helperSide: string, helperLevel: number, opponentLevel = level) => side === helperSide && helperLevel >= Math.min(level, opponentLevel) - 1 && helperLevel <= Math.max(level, opponentLevel) + 1;
 export const pvpAllowsPath = (battle: string, path: string) => ["", "/", "/strike", "/history", "/help"].some(suffix => path === `/pvp/${battle}${suffix}`) || path === "/warrior" || path === "/mail" || path.startsWith("/mail/") || isSharedItemPath(path);
 // Duelists stay on their strike or history pages, never the room/chat or help page.
 export const duelAllowsPath = (battle: string, path: string) => ["/strike", "/history"].some(suffix => path === `/pvp/${battle}${suffix}`);

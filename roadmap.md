@@ -1,4 +1,5 @@
 # Tasks
+- [x] PvP: 9 vs 10 döyüşündə hər iki tərəfə 8–11 səviyyəli köməkçi; siyahı, dəvət, qəbul və birbaşa qoşulmada eyni qorunan hədd. 38 sınaq və canlı funksiya yoxlaması keçdi; qalan döyüş qaydaları saxlanır. Hesaba giriş istifadəçi qadağasına görə real oyun daxilində yoxlanmadı.
 - [x] Royal Castle: fərqli hərəkət, meydana çıxma, zərbə, ölüm, alov şarı və qala dağılma səsləri; səs aç/bağla seçimi saxlanır. 15 sınaq və brauzerdə altı kartın səsi, səssiz rejim, gizli səhifə və bağlanma yoxlandı; hesaba giriş qadağasına görə canlı turnirdə yoxlanmadı.
 - [x] Royal Castle: başlanğıcda tək qalan yalnız serverdə ilk məğlubiyyəti qeydə alınanla avtomatik döyüşür; ikinci şans bir dəfədir, sonrakı turlar dəyişmir. 11/10/5/3 oyunçu, təkrar nəticə, təslim olma və icazə sınaqları daxil 17 sınaq keçdi, canlı qoruyucular təsdiqləndi. Hesaba giriş qadağasına görə real iki oyunçulu yoxlama aparılmadı.
 - [x] Royal Castle girişini 4-cü səviyyədən aç; beş canlı SQL yolu qorunur, giriş seçimləri qızılı/bordo rənglərdə yeniləndi; 8 sınaq və 390/1280px görünüş yoxlaması keçdi. Hesaba giriş istifadəçi qadağasına görə yoxlanılmadı.
