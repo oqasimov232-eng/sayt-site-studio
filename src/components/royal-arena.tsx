@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { Link } from "@tanstack/react-router";
+import { Volume2, VolumeX } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ArenaAudio, ArenaSoundCursor } from "@/lib/arena-audio";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
 import { arenaDeploy, arenaFinish, arenaLeave, arenaState, arenaTour, arenaTourBox, arenaTourJoin, type ArenaTour } from "@/lib/arena.functions";
@@ -28,6 +31,24 @@ export function RoyalArena() {
   const [notice, setNotice] = useState("");
   const [tour, setTour] = useState<ArenaTour | null>(null);
   const [working, setWorking] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const audio = useRef<ArenaAudio | null>(null);
+  const soundCursor = useRef(new ArenaSoundCursor());
+  useEffect(() => {
+    const player = new ArenaAudio();
+    audio.current = player;
+    try { const enabled = localStorage.getItem("arena-sound") !== "off"; player.setEnabled(enabled); setSoundEnabled(enabled); } catch { /* storage is optional */ }
+    const visibility = () => player.setVisible(!document.hidden);
+    visibility(); document.addEventListener("visibilitychange", visibility);
+    return () => { document.removeEventListener("visibilitychange", visibility); player.dispose(); audio.current = null; };
+  }, []);
+  const unlockSound = () => { void audio.current?.unlock(); };
+  const toggleSound = () => {
+    const enabled = !soundEnabled;
+    setSoundEnabled(enabled); audio.current?.setEnabled(enabled);
+    try { localStorage.setItem("arena-sound", enabled ? "on" : "off"); } catch { /* storage is optional */ }
+    if (enabled) void audio.current?.unlock().then((ready) => { if (!ready) setNotice("Bu brauzerdə səs açıla bilmədi."); });
+  };
   const tourOffset = useRef(0);
   const closed = useRef(new Set<string>());
   const game = useRef<Game>(freshGame());
@@ -39,7 +60,7 @@ export function RoyalArena() {
   phaseRef.current = phase;
   const elapsed = () => performance.now() + game.current.offset;
 
-  const begin = (live: boolean) => { game.current = { ...freshGame(), live }; setQueue(shuffled()); setSelected(null); setNotice(""); };
+  const begin = (live: boolean) => { unlockSound(); soundCursor.current = new ArenaSoundCursor(); game.current = { ...freshGame(), live }; setQueue(shuffled()); setSelected(null); setNotice(""); };
   const startBot = () => { begin(false); game.current.offset = -performance.now() - 3000; game.current.names = ["Siz", "Məşq rəqibi"]; setPhase("play"); };
   const enter = (match: string, watch: boolean) => { begin(true); game.current.match = match; game.current.watch = watch; setPhase("play"); };
   const loadTour = async () => {
@@ -103,6 +124,7 @@ export function RoyalArena() {
       const g = game.current, now = elapsed();
       if (now >= 0 && Number.isFinite(now)) {
         g.sim = simulate(g.deploys, Math.floor(now / TICK), g.sim);
+        for (const sound of soundCursor.current.read(g.sim)) audio.current?.play(sound);
         if (!g.live && now >= g.botAt) {
           const spends = g.deploys.filter((d) => d.side === 1).map((d) => ({ spent: d.spent ?? d.at, card: d.card })).sort((a, b) => a.spent - b.spent);
           if (manaAt(spends, now) >= CARDS[g.botCard].cost * 1000) {
@@ -236,8 +258,8 @@ export function RoyalArena() {
   const clock = `${Math.floor(left / 60000)}:${String(Math.floor((left % 60000) / 1000)).padStart(2, "0")}`;
   const outcome = g.result === null ? "" : g.result === 2 ? "Heç-heçə" : g.watch ? `Qalib: ${g.names[g.result]}` : g.result === me ? "Qələbə!" : "Məğlubiyyət";
 
-  return <div className="arena">
-    <div className="arena-bar"><span className="arena-foe-name">{g.names[foe]}</span><b>{clock}{left <= 60000 && phase === "play" ? " ×2" : ""}</b><span className="arena-my-name">{g.names[me]}</span></div>
+  return <div className="arena" onPointerDownCapture={unlockSound} onKeyDownCapture={unlockSound}>
+    <div className="arena-bar"><span className="arena-foe-name">{g.names[foe]}</span><b>{clock}{left <= 60000 && phase === "play" ? " ×2" : ""}</b><span className="arena-my-name">{g.names[me]}</span><Button type="button" variant="ghost" size="icon" className="size-7 shrink-0 text-inherit" title={soundEnabled ? "Səsi bağla" : "Səsi aç"} aria-label={soundEnabled ? "Səsi bağla" : "Səsi aç"} aria-pressed={soundEnabled} onClick={toggleSound}>{soundEnabled ? <Volume2 /> : <VolumeX />}</Button></div>
     <div ref={fieldRef} className="arena-field" style={{ backgroundImage: `url(${arenaField})` }} onClick={(e) => { if (!selected || phase !== "play") return; const p = fieldPoint(e.clientX, e.clientY); if (p) void play(selected, p.px, p.py); }}>
       {sim.buildings.map((b) => <div key={b.id} className={`arena-building arena-${b.kind} ${b.side === me ? "mine" : "foe"}${b.hp <= 0 ? " down" : ""}${sim.tick - b.hit < 2 ? " hit" : ""}${sim.tick - b.atk < 2 ? " atk" : ""}`} style={view(b.x, b.y)}>
         <img src={arenaBuildings[b.kind][b.side === me ? 0 : 1]} alt="" draggable={false} />

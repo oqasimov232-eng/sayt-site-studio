@@ -20,3 +20,4 @@
 - PvP log lines receive the battle members so BattleLine draws nicknames through PlayerName; names match only at sentence start or after ", " to avoid colouring ordinary words.
 - Unread mail/system badges refresh on navigation and throttled real taps, never timers; a rising count invalidates its list so new letters open complete without idle polling.
 - Groups list shows joinable ordinary attacks through pvpAttackBattles over the shared arena read; the assist page lists both teams and joins via pvp_assist_join, so help rules stay in SQL.
+- Arena audio observes recent presentation snapshots through a bounded cursor and gesture-unlocked synthesizer; mute, hidden tabs and unmount silence it without networking or changing combat.
