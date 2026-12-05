@@ -14,8 +14,9 @@ import { levelPercent } from "@/lib/level";
 import { mailUnreadQuery } from "@/lib/mail-data";
 import { VipPlayersProvider } from "./player-name";
 import { useZombieDeparture } from "./zombie-access-guard";
-import { usePvpNotices } from "./pvp-access-guard";
-import { useGroupNotices } from "./group-access-guard";
+import { usePvpHomeRoom, usePvpNotices } from "./pvp-access-guard";
+import { useGroupHomeRoom, useGroupNotices } from "./group-access-guard";
+import { gameHome } from "@/lib/game-home";
 import { bakuClock } from "@/lib/game-time";
 import { LanguageSwitch, useT } from "@/lib/i18n";
 import { DragonInvitations } from "./dragon-invitations";
@@ -27,6 +28,9 @@ import { MobConfirmation } from "./mob-confirmation";
 export function GameShell({ userId, children, locked = false, bare = false, dragonReturn = null, battleRoom = null }: { battleRoom?: string | null; dragonReturn?: string | null; userId: string; children: ReactNode; locked?: boolean; bare?: boolean }) {
   const { data: p } = useSuspenseQuery(profileQuery(userId));
   const { pathname } = useLocation();
+  const pvpHomeRoom = usePvpHomeRoom();
+  const groupHomeRoom = useGroupHomeRoom();
+  const home = gameHome(battleRoom ?? pvpHomeRoom, groupHomeRoom);
   const systemOptions = systemUnreadQuery(userId);
   const mailOptions = mailUnreadQuery(userId);
   const { data: unreadNow } = useQuery({ ...systemOptions, refetchInterval: dragonBackgroundInterval(pathname, 30_000) });
@@ -73,7 +77,7 @@ export function GameShell({ userId, children, locked = false, bare = false, drag
     return () => clearInterval(timer);
   }, [serverTime]);
   return <VipPlayersProvider userId={userId}><GameRouteWarmup enabled={!locked && !bare && !dragonReturn && !pathname.startsWith("/castles/dragon/room/")} /><div className="wap-shell game-shell">
-    {!bare && <>{battleRoom ? <Link to="/pvp/$id" params={{ id: battleRoom }} aria-label="CLAN.AZ — Döyüş otağı" className="game-logo-link"><WapLogo /></Link> : locked ? <div className="game-logo-link"><WapLogo /></div> : <Link to="/game" aria-label="CLAN.AZ — Menu" className="game-logo-link"><WapLogo /></Link>}
+    {!bare && <>{home.to !== "/game" || !locked ? <Link {...home} aria-label={home.to === "/game" ? "CLAN.AZ — Menu" : "CLAN.AZ — Döyüş otağı"} className="game-logo-link"><WapLogo /></Link> : <div className="game-logo-link"><WapLogo /></div>}
     <div className="wap-divider" />
     {notices}
      <div className="game-currency"><span><img src={gameAssets.coin} alt="Qızıl" /> {p.gold}</span> <span><img src={gameAssets.diamond} alt="Brilliant" /> {p.brilliant}</span> {locked ? <span><img src={gameAssets.energy} alt="Enerji" /> {p.energy}</span> : <Link to="/energy" className="game-energy-link" aria-label={`Enerji al (${p.energy})`}><img src={gameAssets.energy} alt="Enerji" /> {p.energy}</Link>}{!locked && unread > 0 && <Link to="/messages" className="game-mail-link" aria-label={`Sistem mesajı (${unread})`}><img src={systemIcon.url} alt="" width={16} height={16} /><span className="game-mail-count">+{unread}</span></Link>}{!locked && mailUnread > 0 && <Link to="/mail" className="game-mail-link" aria-label={`Yeni məktub (${mailUnread})`}><img src={letterIcon.url} alt="" width={16} height={16} /><span className="game-mail-count">+{mailUnread}</span></Link>}</div>
@@ -83,7 +87,7 @@ export function GameShell({ userId, children, locked = false, bare = false, drag
     {children}
     {dragonReturn && <GameRow><Link to="/castles/dragon/room/$id" params={{ id: dragonReturn }}>Qalaya qayıt</Link></GameRow>}
     {!locked && !bare && !dragonReturn && <footer className="game-footer">
-      <nav aria-label="Oyun keçidləri" className="game-footer-nav"><Link to="/game">{t("[Menu]")}</Link><Link to="/search" search={{}}>{t("[Axtarış]")}</Link><Link to="/forum" search={{}}>{t("[Forum]")}</Link><Link to="/settings" search={{}}>{t("[Qurğular]")}</Link></nav>
+      <nav aria-label="Oyun keçidləri" className="game-footer-nav"><Link {...home}>{t("[Menu]")}</Link><Link to="/search" search={{}}>{t("[Axtarış]")}</Link><Link to="/forum" search={{}}>{t("[Forum]")}</Link><Link to="/settings" search={{}}>{t("[Qurğular]")}</Link></nav>
       <div className="game-footer-clock"><svg className="game-footer-clock-icon" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" strokeWidth="1.2" /><path d="M6 3.2 V6 L8.2 7.4" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /></svg> {time}</div>
       <Button variant="ghost" className="game-exit" onClick={async () => { if (!await departure()) return; await Promise.allSettled([supabase.rpc("player_offline"), supabase.rpc("browser_entry_leave", { _key: getBrowserKey() })]); await supabase.auth.signOut({ scope: "local" }); localStorage.removeItem(activityKey(userId)); await navigate({ to: "/" }); }}>{t("Çıxış")} ({p.login})</Button>
       <LanguageSwitch className="game-footer-language" />

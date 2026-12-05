@@ -1,4 +1,5 @@
 - Image-bearing catalog queries (avatars, emblems, clan badges, smileys, visual products) use long staleTime and no polling because their rows hold data-URL images and polling them saturated the small database instance.
+- Shared logo/footer destinations derive from existing PvP/group guard contexts through gameHome (active PvP first, waiting group second); this keeps profile returns immediate without new reads or weakening duel confinement.
 - All authenticated browser PostgREST reads/RPCs and JSON server-function calls share the bounded, token-isolated streaming game-batch transport; auth, uploads and table writes bypass it, local function dispatch retains middleware, and transport never retries committed operations.
 - Shared list helpers page chat at the database boundary and date-sort combined inventory before paging, so stones never trail an unbounded equipment list.
 - Intent preloading stays disabled and progress follows actual router navigation, so scrolling over links never starts speculative requests.

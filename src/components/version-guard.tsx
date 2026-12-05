@@ -42,8 +42,10 @@ export function VersionGuard() {
     check.current = () => { void run(); };
     const onVisible = () => { if (document.visibilityState === "visible") void run(); };
     document.addEventListener("visibilitychange", onVisible);
+    document.addEventListener("pointerdown", check.current, { passive: true });
     window.addEventListener("pageshow", onVisible);
-    return () => { document.removeEventListener("visibilitychange", onVisible); window.removeEventListener("pageshow", onVisible); };
+    const onInput = check.current;
+    return () => { document.removeEventListener("visibilitychange", onVisible); document.removeEventListener("pointerdown", onInput); window.removeEventListener("pageshow", onVisible); };
   }, []);
   useEffect(() => { check.current(); }, [pathname]);
   return null;

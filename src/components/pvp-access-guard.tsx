@@ -3,6 +3,8 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 // Duel/help notices render under the logo inside GameShell.
 const PvpNotices = createContext<ReactNode>(null);
 export const usePvpNotices = () => useContext(PvpNotices);
+const PvpHomeRoom = createContext<string | null>(null);
+export const usePvpHomeRoom = () => useContext(PvpHomeRoom);
 import { useBlocker, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -82,8 +84,8 @@ export function PvpAccessGuard({ children }: { children: ReactNode }) {
     </div>)}
     {!active && state.data?.invitations.map(i => <div className="game-inset" key={i.id}><b>{i.login}</b> sizi döyüşə köməyə çağırır.<div><Button variant="wap" disabled={busy} onClick={() => answer(i.id,true)}>Qəbul et</Button> <Button variant="wap" disabled={busy} onClick={() => answer(i.id,false)}>İmtina et</Button></div></div>)}
   </>;
-  return <PvpNotices.Provider value={notices}>
+  return <PvpHomeRoom.Provider value={active && !state.data?.active_is_duel ? active : null}><PvpNotices.Provider value={notices}>
     {!waiting && allowed ? children : <div className="wap-shell">{state.isError && <><p role="alert" className="game-inset">Döyüş statusu yoxlanılmadı.</p><Button variant="wap" onClick={() => state.refetch()}>Yenidən yoxla</Button></>}</div>}
     {error && <p role="alert" className="wap-error">{error}</p>}
-  </PvpNotices.Provider>;
+  </PvpNotices.Provider></PvpHomeRoom.Provider>;
 }

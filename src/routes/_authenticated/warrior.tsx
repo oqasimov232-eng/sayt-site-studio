@@ -31,6 +31,7 @@ import { WarriorActivity, WarriorGifts, WarriorMedals, WarriorMembership, Warrio
 import { NavigationError } from "@/components/navigation-error";
 import { myRolesQuery } from "@/lib/staff-data";
 import { canModerate } from "@/lib/staff-rules";
+import { canShowOwnBag } from "@/lib/game-home";
 
 export const Route = createFileRoute("/_authenticated/warrior")({
   staticData: { sitemap: false },
@@ -87,7 +88,7 @@ function Warrior() {
     <div className="game-equipment-list game-inset">{itemSlots.map(e => { const o = inSlot(e.slot); if (!o) return null; return <div key={e.slot}><strong>•{e.label}: </strong><><Link to="/item/$id" params={{ id: o.item.id }} search={target === user.id ? { own: o.id } : { own: o.id, from: target }} className={`game-item-name ${rarityText(o.rarity)}`}>{o.item.name} [{o.item.level}]</Link> {target === user.id && <Button disabled={busy === o.id} variant="ghost" className="game-text-link" onClick={async () => { setBusy(o.id); setError(""); const { error: err } = await supabase.rpc("unequip_item", { _id: o.id }); if (err) setError(err.message); else await cache.invalidateQueries({ queryKey: ["owned", target] }); setBusy(""); }}>[Çıxart]</Button>}</></div>; })}</div>
     {target !== user.id && canModerate(roles ?? []) && <><GameRow icon={a.chat}><Link to="/moderator" search={{ player: target, view: "mail" }}>Məktubları oxu</Link></GameRow><GameRow icon={a.rules}><Link to="/moderator" search={{ player: target }}>Ban ver</Link></GameRow></>}
     {error && <p role="alert" className="wap-error">{error}</p>}
-    {!dragonGroup && <><div className="wap-divider" /><GameRow icon={a.bag}><Link to="/bag">Menim çantam</Link></GameRow><div className="wap-divider" /></>}
+    {!dragonGroup && canShowOwnBag(user.id, target) && <><div className="wap-divider" /><GameRow icon={a.bag}><Link to="/bag">Menim çantam</Link></GameRow><div className="wap-divider" /></>}
     <div className="game-inset game-profile-lines"><div>🔰Rank: <span className="game-stat">{base.rank_points}</span></div><div>⬆️ Qelebeler: <span className="game-stat">{p.wins}</span></div><div>⬇️ Meglubiyyetler: <span className="game-stat">{p.losses}</span></div><div>↪️ Heç-heçeler: <span className="game-stat">{p.draws}</span></div><div>❌ Cemi döyüşler: <span className="game-stat">{p.wins + p.losses + p.draws}</span></div></div>
     <div className="wap-divider" /><div className="game-inset game-profile-lines"><Suspense fallback={null}><WarriorActivity target={target} createdAt={base.created_at} /></Suspense></div>
     {!dragonGroup && <div className="game-profile-bottom"><GameRow icon={a.online}><Link to="/online">Online döyüşçüler</Link></GameRow></div>}
