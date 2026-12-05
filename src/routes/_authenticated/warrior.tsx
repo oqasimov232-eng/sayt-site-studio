@@ -89,8 +89,9 @@ function Warrior() {
     {target !== user.id && canModerate(roles ?? []) && <><GameRow icon={a.chat}><Link to="/moderator" search={{ player: target, view: "mail" }}>Məktubları oxu</Link></GameRow><GameRow icon={a.rules}><Link to="/moderator" search={{ player: target }}>Ban ver</Link></GameRow></>}
     {error && <p role="alert" className="wap-error">{error}</p>}
     {!dragonGroup && canShowOwnBag(user.id, target) && <><div className="wap-divider" /><GameRow icon={a.bag}><Link to="/bag">Menim çantam</Link></GameRow><div className="wap-divider" /></>}
+    {target !== user.id && <div className="wap-divider h-[9px]!" />}
     <div className="game-inset game-profile-lines"><div>🔰Rank: <span className="game-stat">{base.rank_points}</span></div><div>⬆️ Qelebeler: <span className="game-stat">{p.wins}</span></div><div>⬇️ Meglubiyyetler: <span className="game-stat">{p.losses}</span></div><div>↪️ Heç-heçeler: <span className="game-stat">{p.draws}</span></div><div>❌ Cemi döyüşler: <span className="game-stat">{p.wins + p.losses + p.draws}</span></div></div>
-    <div className="wap-divider" /><div className="game-inset game-profile-lines"><Suspense fallback={null}><WarriorActivity target={target} createdAt={base.created_at} /></Suspense></div>
+    <div className={target !== user.id ? "wap-divider h-[9px]!" : "wap-divider"} /><div className="game-inset game-profile-lines"><Suspense fallback={null}><WarriorActivity target={target} createdAt={base.created_at} /></Suspense></div>
     {!dragonGroup && <div className="game-profile-bottom"><GameRow icon={a.online}><Link to="/online">Online döyüşçüler</Link></GameRow></div>}
   </GameShell>;
 }
