@@ -27,7 +27,7 @@ export function PvpRoom({ id,userId,view="room" }: { id:string;userId:string;vie
   const {data}=useSuspenseQuery(pvpQuery(userId,id)); const b=data.battle; const own=data.members.find(m=>m.user_id===userId); const cache=useQueryClient();
   const navigate=useNavigate();
   const action=useServerFn(pvpAction); const send=useServerFn(sendPvpChat); const read=useServerFn(readPvp);
-  const [attack,setAttack]=useState(0); const [defend,setDefend]=useState(0); const [busy,setBusy]=useState(false); const [refreshing,setRefreshing]=useState(false); const [sending,setSending]=useState(false); const refreshGate=useRef(false), sendGate=useRef(false); const [message,setMessage]=useState(""); const [body,setBody]=useState(""); const [elapsed,setElapsed]=useState(0); const [chatPage,setChatPage]=useState(1);
+  const [attack,setAttack]=useState(0); const [logPage,setLogPage]=useState(1); const [defend,setDefend]=useState(0); const [busy,setBusy]=useState(false); const [refreshing,setRefreshing]=useState(false); const [sending,setSending]=useState(false); const refreshGate=useRef(false), sendGate=useRef(false); const [message,setMessage]=useState(""); const [body,setBody]=useState(""); const [elapsed,setElapsed]=useState(0); const [chatPage,setChatPage]=useState(1);
   const {data:chat}=useSuspenseQuery(pvpChatQuery(id));
   const { data: sentInvites = [] } = useQuery({ ...combatInvitesQuery(userId, "pvp", id), enabled: view === "help" });
   useEffect(()=>{setAttack(0);setDefend(0);},[b?.round]); // each round starts from default choices
@@ -77,7 +77,7 @@ export function PvpRoom({ id,userId,view="room" }: { id:string;userId:string;vie
     </>:null}
     {view==="history"&&b.is_duel&&<div className="game-row"><Link to="/pvp/$id/strike" params={{id}}>Duelə qayıt</Link></div>}
     {!b.is_duel && view!=="room" && view!=="strike" && !waiting && <div className="game-row"><Link to="/pvp/$id" params={{id}}>Otağa qayıt</Link></div>}
-    {view==="history" && <div className="game-inset">{b.log.length===0?<p>Hələ zərbə vurulmayıb.</p>:b.log.map(r=><div key={r.round}><b>Raund {r.round}</b>{r.lines.map((line,i)=><div key={i}><PvpStrikeLine line={line} players={data.members}/></div>)}</div>)}</div>}
+    {view==="history" && <div className="game-inset">{b.log.length===0?<p>Hələ zərbə vurulmayıb.</p>:b.log.slice((logPage-1)*5,logPage*5).map(r=><div key={r.round}><b>Raund {r.round}</b>{r.lines.map((line,i)=><div key={i}><PvpStrikeLine line={line} players={data.members}/></div>)}</div>)}<GamePagination classic page={logPage} pages={Math.ceil(b.log.length/5)} onChange={setLogPage}/></div>}
     {view==="help" && <div className="game-inset">{b.is_group?"Qrup döyüşündə kömək çağırmaq olmaz.":!active?"Döyüş bitib.":data.candidates.length===0?"Uyğun köməkçi yoxdur.":data.candidates.map(p=><div key={p.id}><PlayerName player={p}/><CombatInviteButton status={sentInvites.find(i=>i.recipient_id===p.id)?.status} onInvite={()=>run(p.id)} /></div>)}</div>}
     {view==="room" && !b.is_duel && <>
       <div className="pvp-room-links"><Button variant="ghost" className="game-text-link" disabled={refreshing} onClick={refreshBattle}>Yenilə</Button> | <Link to="/pvp/$id/history" params={{id}}>Oyunun gedişatı</Link>{!b.is_group&&!b.is_duel&&<> | <Link to="/pvp/$id/help" params={{id}}>Kömək çağır</Link></>}</div>

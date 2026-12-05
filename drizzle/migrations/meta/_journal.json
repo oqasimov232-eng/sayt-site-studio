@@ -1268,6 +1268,13 @@
       "when": 1796370030860,
       "tag": "0180_pvp_shared_principal_help_levels",
       "breakpoints": true
+    },
+    {
+      "idx": 181,
+      "version": "7",
+      "when": 1796455901540,
+      "tag": "0181_pvp_block_attack_during_pending_duel",
+      "breakpoints": true
     }
   ]
 }

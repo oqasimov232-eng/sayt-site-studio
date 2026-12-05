@@ -43,13 +43,25 @@ describe("PvP SQL in isolated PostgreSQL", () => {
        RETURN '{}'::jsonb;
       END $$;`);
     await db.exec(readFileSync("drizzle/migrations/0153_arena_vip_spectating_and_direct_assistance.sql","utf8"));
+    await db.exec(`CREATE TABLE duel_requests(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),sender_id uuid,recipient_id uuid,status text DEFAULT 'pending',expires_at timestamptz DEFAULT now()+interval '180 seconds');`);
+    await db.exec(readFileSync("drizzle/migrations/0181_pvp_block_attack_during_pending_duel.sql","utf8"));
   },30000);
   afterAll(async()=>db.close());
   beforeEach(async()=>{
-    await db.exec(`TRUNCATE pvp_chat_messages,pvp_invitations,pvp_members,pvp_battles,system_messages,profiles,player_presence,mob_battles,dragon_members,zombie_members,vip_castle_runs,dragon_chat,dragon_groups CASCADE;
+    await db.exec(`TRUNCATE pvp_chat_messages,pvp_invitations,pvp_members,pvp_battles,system_messages,profiles,player_presence,mob_battles,dragon_members,zombie_members,vip_castle_runs,dragon_chat,dragon_groups,duel_requests CASCADE;
       INSERT INTO profiles(id,login,side,level) VALUES ('${a}','A','insan',5),('${b}','B','vampir',5),('${c}','C','insan',6);
       INSERT INTO player_presence VALUES('${c}',now());`);
     await asUser(a);
+  });
+  it("blocks an attack while either side has an unanswered duel offer",async()=>{
+    await db.exec(`INSERT INTO duel_requests(sender_id,recipient_id) VALUES('${c}','${b}')`);
+    await expect(action("start",`,_target=>'${b}'`)).rejects.toThrow(/duel təklifi/);
+    await db.exec(`UPDATE duel_requests SET sender_id='${a}',recipient_id='${c}'`);
+    await expect(action("start",`,_target=>'${b}'`)).rejects.toThrow(/duel təklifi/);
+  });
+  it.each([["expired","expires_at=now()-interval '1 second'"],["declined","status='declined'"]])("allows the attack once the duel offer is %s",async(_n,change)=>{
+    await db.exec(`INSERT INTO duel_requests(sender_id,recipient_id) VALUES('${c}','${b}'); UPDATE duel_requests SET ${change}`);
+    expect(await action("start",`,_target=>'${b}'`)).not.toBe("");
   });
   it.each([[1,5000,3600],[3,50000,10800],[24,50000,86400]])("charges %i-hour protection in gold and sets duration",async(hours,cost,seconds)=>{
     await db.query("select shield_action('buy',$1)",[hours]);

@@ -191,3 +191,5 @@
 - [x] Otaq Nəzarətçisi rütbəsi: admin paneldə ləqəblə vermə/geri alma, İdarə heyəti siyahısı, çatda [Sil]/[Ban], anketdə «Məktubları oxu» və «Ban ver». Hesaba girərək yoxlama istifadəçi tərəfindən qadağandır.
 
 - [x] Royal Castle turniri: 18:00–18:15 toplanma otağı, təsadüfi 1vs1 turlar (tək qalan döyüşsüz keçir), canlı izləmə, nəticəni server təsdiqləyir, çempiona 5 qutu; qala üslublu giriş və yeni siyahı şəkli. Hesaba girərək yoxlama istifadəçi tərəfindən qadağandır; canlı turnir real oyunçularla yoxlanmayıb.
+
+- [x] Döyüş otağı gedişatı və arenadan izləmə son 5 raundu səhifələmə ilə göstərir; cavab gözləyən duel təklifi olan tərəflə adi hücum serverdə qadağandır; döyüşçüm səhifəsinin üç sarı xətti menyudakı ölçüdədir. Hesaba giriş qadağasına görə oyun daxilində yoxlanılmadı.
