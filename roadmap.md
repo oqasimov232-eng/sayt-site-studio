@@ -1,4 +1,6 @@
 # Tasks
+- [x] Yolka ağacında VIP-siz niklər öz rəngində (İnsan yaşıl, Vampir qırmızı); xal nişanının rəngi nikə keçmir. Brauzerdə rənglər ölçüldü.
+- [x] 15 lvl Obsidian dəsti kətana tam sığdırıldı, kəsilən buynuz/çiyin/qılınc ucu düzəldi, qılıncın sapı əlcəyə oturdu; X:0, Y:0, 100%.
 - [x] Çatda son 10 mesaj və aşağıda səhifələmə; smaylik kodları yadda qalan indekslə işlənir. Sınaq nümunəsində 795 ms → 4 ms; hesaba giriş qadağasına görə oyun daxilində sürət yoxlanılmır.
 - [x] Menyuda Şaxta Babalı Yeni İl Yolkası elanı və hər oyunçu üçün «Oxudum» ilə bağlanma.
 - [x] Yeni İl Yolkası: moblardan 20% bəzək, Şaxta Babaya təhvil, yolkada ilk 10, 31 dekabr 23:59 avtomatik mükafat; menyuda Onlayn linkinin altında. Köhnə buraxılışda qalan brauzerlər üçün yenilənmə təkrar cəhdi.
