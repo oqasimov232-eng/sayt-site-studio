@@ -18,5 +18,5 @@ export const Snowfall = memo(function Snowfall() {
     return () => document.removeEventListener("visibilitychange", update);
   }, []);
   if (!enabled) return null;
-  return <div className={`game-snow${hidden ? " game-snow-paused" : ""}`} aria-hidden="true">{Array.from({ length: 22 }, (_, index) => <span key={index}>❄</span>)}</div>;
+  return <div className={`game-snow${hidden ? " game-snow-paused" : ""}`} aria-hidden="true">{Array.from({ length: 22 }, (_, index) => <span key={index} />)}</div>;
 });

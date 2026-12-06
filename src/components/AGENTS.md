@@ -21,4 +21,4 @@
 - Unread mail/system badges refresh on navigation and throttled real taps, never timers; a rising count invalidates its list so new letters open complete without idle polling.
 - Groups list shows joinable ordinary attacks through pvpAttackBattles over the shared arena read; the assist page lists both teams and joins via pvp_assist_join, so help rules stay in SQL.
 - Arena audio observes recent presentation snapshots through a bounded cursor and gesture-unlocked synthesizer; mute, hidden tabs and unmount silence it without networking or changing combat.
-- Mount memoized Snowfall once in the root, outside page guards, so navigation preserves CSS animations without network requests or route-driven particle renders.
+- Mount memoized Snowfall once in the root, outside page guards; animate only compositor-promoted small CSS particles with stable viewport height, no glyphs, shadows, frame timers or networking, so navigation avoids repainting snow.

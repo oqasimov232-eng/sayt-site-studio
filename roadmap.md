@@ -1,4 +1,5 @@
 # Tasks
+- [x] Qarın mətn/kölgə hissələrini yüngül, ayrıca hərəkət edən dənəciklərlə əvəz et; səhifə keçidlərində daimi qat və Qurğular seçimi saxlanır.
 - [x] Qarı daimi əsas görünüşə köçür; səhifə keçidlərində yenidən yaranmır, CSS animasiyası və Qurğularda seçim saxlanır, əlavə şəbəkə sorğusu yoxdur.
 - [x] Qar yağışı və Qurğularda yadda qalan yandır/söndür seçimi; sınaq və mobil/masaüstü animasiya, klik və azaldılmış hərəkət yoxlaması keçdi. Hesaba giriş qadağasına görə oyun daxilində yoxlanmadı.
 - [x] Ağ/Qara/Sarı almaz: ilk gücləndirmə 100%, ikinci 75%, üçüncüdən standart şans; Yaşıl dəyişmir. Onlayn linkinin üst/alt sarı xətti və 10 niklik səhifələmə; 32 sınaq keçdi, canlı qorunan funksiya təsdiqləndi. Hesaba giriş qadağasına görə oyun daxilində yoxlanılmadı.
