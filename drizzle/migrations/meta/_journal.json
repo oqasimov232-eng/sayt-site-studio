@@ -1303,6 +1303,13 @@
       "when": 1796555092884,
       "tag": "0185_ban_status_own_only",
       "breakpoints": true
+    },
+    {
+      "idx": 186,
+      "version": "7",
+      "when": 1796565853708,
+      "tag": "0186_arena_box_three_stones",
+      "breakpoints": true
     }
   ]
 }

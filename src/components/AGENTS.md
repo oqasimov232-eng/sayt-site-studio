@@ -21,3 +21,5 @@
 - Unread mail/system badges refresh on navigation and throttled real taps, never timers; a rising count invalidates its list so new letters open complete without idle polling.
 - Groups list shows joinable ordinary attacks through pvpAttackBattles over the shared arena read; the assist page lists both teams and joins via pvp_assist_join, so help rules stay in SQL.
 - Arena audio observes recent presentation snapshots through a bounded cursor and gesture-unlocked synthesizer; mute, hidden tabs and unmount silence it without networking or changing combat.
+
+- Earned boxes open through the shared ChestOpener (three taps from chest-rules); DragonChestGate in GameShell reads pending boxes once per visit and again only when a dead dragon is seen, so forced opening adds no timers or shot traffic.

@@ -6,7 +6,8 @@ import { ArenaAudio, ArenaSoundCursor } from "@/lib/arena-audio";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
 import { arenaDeploy, arenaFinish, arenaLeave, arenaState, arenaTour, arenaTourBox, arenaTourJoin, type ArenaTour } from "@/lib/arena.functions";
-import { dragonBoxContents } from "@/lib/dragon-rules";
+import { arenaBoxContents, chestReward } from "@/lib/chest-rules";
+import { ChestOpener } from "./chest-opener";
 import box1 from "@/assets/zombie/box-1.png.asset.json";
 import box2 from "@/assets/zombie/box-2.png.asset.json";
 import box3 from "@/assets/zombie/box-3.png.asset.json";
@@ -232,12 +233,14 @@ export function RoyalArena() {
           </div>)}</div>
         </> : null}
         {t.status === "finished" ? <div className="arena-stone">{t.champion ? <><div>Bugünkü turnir bitdi.</div><div className="arena-count">Çempion: {t.champion}</div></> : "Bugünkü turnir keçirilmədi: ən azı 2 oyunçu lazımdır."}</div> : null}
+        {t.prize ? <ChestOpener title="Royal Castle — Çempion" boxes={boxImages.flatMap((image, i) => t.boxes.some((b) => b.box === i + 1) ? [] : [{ box: i + 1, image }])}
+          open={async (box) => { const message = await openBox({ data: { box } }); void cache.invalidateQueries({ queryKey: ["owned"] }); void cache.invalidateQueries({ queryKey: ["consumables-owned"] }); return chestReward(message); }}
+          onDone={() => void loadTour()} /> : null}
         {t.prize ? <div className="arena-prize">
           <div><b>Çempion qutuları</b></div>
           {boxImages.map((src, i) => { const got = t.boxes.find((b) => b.box === i + 1); return <div key={src} className="arena-box">
             <img src={src} alt={`${i + 1}-ci qutu`} width={50} height={50} draggable={false} />
-            <span>{got ? <>Açılıb: <b>{got.reward_name}</b></> : dragonBoxContents[i]}</span>
-            {got ? null : <button type="button" disabled={working} onClick={() => void act(async () => { const message = await openBox({ data: { box: i + 1 } }); void cache.invalidateQueries({ queryKey: ["owned"] }); void cache.invalidateQueries({ queryKey: ["consumables-owned"] }); return message; })}>Aç</button>}
+            <span>{got ? <>Açılıb: <b>{got.reward_name}</b></> : arenaBoxContents[i]}</span>
           </div>; })}
         </div> : null}
       </> : null}

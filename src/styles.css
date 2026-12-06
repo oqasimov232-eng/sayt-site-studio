@@ -1091,3 +1091,32 @@ i.foe u { background:var(--arena-red); }
 .yolka-notice p { margin:0; }
 .yolka-notice a { font-weight:bold; }
 .yolka-notice-read { display:block; margin:4px 0 0 auto; font-weight:bold; }
+
+/* Tap-to-open chest: transform/opacity animations only, so it stays light on phones. */
+.chest-veil { --chest-gold:#f5c542; --chest-ink:#1a0f05; position:fixed; inset:0; z-index:1000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:16px; background:rgb(10 6 2 / .88); color:#fff3cf; font:bold 14px Arial,sans-serif; text-align:center; touch-action:manipulation; user-select:none; }
+.chest-head { display:flex; flex-direction:column; gap:4px; }
+.chest-head b { color:var(--chest-gold); font-size:16px; }
+.chest-stage { position:relative; display:flex; align-items:center; justify-content:center; width:220px; height:220px; }
+.chest-box { position:relative; padding:0; border:0; background:none; cursor:pointer; animation:chest-bob 1.6s ease-in-out infinite; }
+.chest-box img { display:block; width:150px; height:150px; object-fit:contain; }
+.chest-tap-1, .chest-tap-2 { animation:chest-shake .45s ease-out; }
+.chest-tap-1 img { filter:drop-shadow(0 0 10px var(--chest-gold)); }
+.chest-tap-2 img { filter:drop-shadow(0 0 22px var(--chest-gold)) brightness(1.2); }
+.chest-tap-3 { animation:chest-shake .3s linear infinite; }
+.chest-tap-3 img { filter:drop-shadow(0 0 30px #fff) brightness(1.45); }
+.chest-opened { animation:chest-burst .5s ease-out forwards; cursor:default; }
+.chest-rays { position:absolute; inset:-30px; border-radius:50%; background:repeating-conic-gradient(rgb(245 197 66 / .55) 0 12deg, transparent 12deg 30deg); mask-image:radial-gradient(circle, #000 25%, transparent 70%); animation:chest-spin 6s linear infinite; }
+.chest-reward { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; animation:chest-pop .55s cubic-bezier(.2,1.6,.4,1) both; }
+.chest-reward img { width:72px; height:72px; object-fit:contain; padding:6px; border:2px solid var(--chest-gold); border-radius:10px; background:#fcf6d4; }
+.chest-reward b { padding:4px 12px; border-radius:12px; background:var(--chest-gold); color:var(--chest-ink); font-size:16px; }
+.chest-pips { display:flex; gap:8px; }
+.chest-pips i { width:14px; height:14px; border:2px solid var(--chest-gold); border-radius:50%; }
+.chest-pips i.on { background:var(--chest-gold); }
+.chest-hint { min-height:18px; }
+.chest-next { padding:9px 26px; border:2px solid var(--chest-ink); border-radius:8px; background:var(--chest-gold); color:var(--chest-ink); font:bold 15px Arial,sans-serif; cursor:pointer; }
+@keyframes chest-bob { 0%,100% { transform:translateY(0) scale(1); } 50% { transform:translateY(-6px) scale(1.04); } }
+@keyframes chest-shake { 0% { transform:rotate(0) scale(1); } 20% { transform:rotate(-11deg) scale(1.14); } 45% { transform:rotate(10deg) scale(1.1); } 70% { transform:rotate(-6deg) scale(1.05); } 100% { transform:rotate(0) scale(1); } }
+@keyframes chest-burst { 0% { transform:scale(1.25); opacity:1; } 100% { transform:scale(1.7) translateY(30px); opacity:.25; } }
+@keyframes chest-pop { from { transform:scale(.2) translateY(40px); opacity:0; } to { transform:scale(1) translateY(0); opacity:1; } }
+@keyframes chest-spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .chest-box, .chest-rays, .chest-reward { animation:none; } }

@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GameShell, GameRow } from "./game-shell";
 import { Button } from "./ui/button";
 import { PlayerName } from "./player-name";
@@ -33,6 +33,9 @@ export function DragonCastle({ userId, mode, groupId }: { userId: string; mode: 
   const [leaving,setLeaving] = useState(false); const [shown,setShown] = useState<number|null>(null);
   const { data: online = [] } = useQuery({ ...onlineQuery, enabled: mode === "invite" });
   const { data: sentInvites = [] } = useQuery({ ...combatInvitesQuery(userId, "dragon", groupId), enabled: mode === "invite" && !!groupId });
+  const dragonDead = !!own && group?.hp === 0;
+  // The chest gate re-reads only when this dragon is dead, so live shots carry no extra traffic.
+  useEffect(() => { if (dragonDead) void cache.invalidateQueries({ queryKey: ["dragon-pending", userId] }); }, [dragonDead, group?.id, cache, userId]);
   async function run(input: Parameters<typeof action>[0]["data"]) {
     if (!inFlight.current.begin()) return false;
     setBusy(true); setShooting(input.action === "shoot"); setMessage("");

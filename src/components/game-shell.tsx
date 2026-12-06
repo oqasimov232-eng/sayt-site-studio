@@ -4,6 +4,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import letterIcon from "@/assets/mektub_1.png.asset.json";
 import systemIcon from "@/assets/mektub-blue.png.asset.json";
 import { Button } from "@/components/ui/button";
+import { DragonChestGate } from "@/components/dragon-chest-gate";
 import { WapLogo } from "@/components/wap";
 import { getBrowserKey } from "@/lib/browser-entry";
 import { supabase } from "@/integrations/supabase/client";
@@ -76,7 +77,7 @@ export function GameShell({ userId, children, locked = false, bare = false, drag
     tick(); const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
   }, [serverTime]);
-  return <VipPlayersProvider userId={userId}><GameRouteWarmup enabled={!locked && !bare && !dragonReturn && !pathname.startsWith("/castles/dragon/room/")} /><div className="wap-shell game-shell">
+  return <VipPlayersProvider userId={userId}><GameRouteWarmup enabled={!locked && !bare && !dragonReturn && !pathname.startsWith("/castles/dragon/room/")} />{!locked && <DragonChestGate userId={userId} />}<div className="wap-shell game-shell">
     {!bare && <>{home.to !== "/game" || !locked ? <Link {...home} aria-label={home.to === "/game" ? "CLAN.AZ — Menu" : "CLAN.AZ — Döyüş otağı"} className="game-logo-link"><WapLogo /></Link> : <div className="game-logo-link"><WapLogo /></div>}
     <div className="wap-divider" />
     {notices}
