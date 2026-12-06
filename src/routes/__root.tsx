@@ -27,6 +27,7 @@ import { VersionGuard } from "@/components/version-guard";
 import { WapFooter, WapSeoText } from "@/components/wap";
 import { sessionTransitions } from "@/lib/session-transitions";
 import { protectImageTouch } from "@/lib/image-touch";
+import { Snowfall } from "@/components/snowfall";
 
 function NotFoundComponent() {
   return (
@@ -122,6 +123,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <Snowfall />
       {navigating && <div key={flash} className={pending ? "nav-progress" : "nav-progress nav-progress-quick"} role="progressbar" aria-label="Səhifə açılır" />}
       <PlayerActivityGuard><ZombieAccessGuard><DragonAccessGuard><PvpAccessGuard><GroupAccessGuard><BrowserEntryGuard><Outlet /></BrowserEntryGuard></GroupAccessGuard></PvpAccessGuard></DragonAccessGuard></ZombieAccessGuard></PlayerActivityGuard>
       {(pathname === "/" || pathname === "/index") && <div className="wap-shell"><WapSeoText /><WapFooter /></div>}

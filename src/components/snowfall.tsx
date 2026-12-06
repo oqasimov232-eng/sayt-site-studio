@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { Snowflake } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { setSnowEnabled, useSnowEnabled } from "@/lib/snow-preference";
@@ -8,7 +8,7 @@ export function SnowToggle() {
   return <Button type="button" variant="wap" aria-pressed={enabled} onClick={() => setSnowEnabled(!enabled)}><Snowflake aria-hidden="true" />Qar yağışı: {enabled ? "Söndür" : "Aktiv et"}</Button>;
 }
 
-export function Snowfall() {
+export const Snowfall = memo(function Snowfall() {
   const enabled = useSnowEnabled();
   const [hidden, setHidden] = useState(false);
   useEffect(() => {
@@ -19,4 +19,4 @@ export function Snowfall() {
   }, []);
   if (!enabled) return null;
   return <div className={`game-snow${hidden ? " game-snow-paused" : ""}`} aria-hidden="true">{Array.from({ length: 22 }, (_, index) => <span key={index}>❄</span>)}</div>;
-}
+});
