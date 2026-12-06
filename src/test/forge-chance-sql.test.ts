@@ -20,17 +20,18 @@ describe("protected tiered forge chance", () => {
     if (!forge) throw new Error("Missing forge fixture");
     await db.exec(forge);
     await db.exec(readFileSync("drizzle/migrations/0182_forge_tiered_stone_chance.sql", "utf8"));
+    await db.exec(readFileSync("drizzle/migrations/0188_forge_second_guaranteed.sql", "utf8"));
   }, 30000);
   afterAll(async () => { await db.close(); });
-  it.each(["Ag Almaz", "Qara Almaz", "Sari Almaz"])("matches 100/75/standard for %s", async name => {
-    for (const [step, expected] of [[0, 100], [1, 75], [2, 50], [9, 50]] as const) {
+  it.each(["Ag Almaz", "Qara Almaz", "Sari Almaz"])("matches 100/100/standard for %s", async name => {
+    for (const [step, expected] of [[0, 100], [1, 100], [2, 50], [9, 50]] as const) {
       const result = await db.query<{ chance: number }>("SELECT forge_success_chance($1,50,$2) chance", [name, step]);
       expect(result.rows[0]?.chance).toBe(expected);
       expect(forgeSuccessChance(name, 50, step)).toBe(expected);
     }
   });
-  it("keeps green unchanged", async () => {
-    const result = await db.query<{ chance: number }>("SELECT forge_success_chance('Yaşıl Almaz',100,n) chance FROM generate_series(0,12) n");
+  it.each(["Yaşıl Almaz", "Göy Almaz"])("keeps %s guaranteed", async name => {
+    const result = await db.query<{ chance: number }>("SELECT forge_success_chance($1,100,n) chance FROM generate_series(0,12) n", [name]);
     expect(result.rows.map(row => row.chance)).toEqual(Array(13).fill(100));
   });
   it("guarantees a fresh item enhancement while spending exactly one stone and the item gold fee", async () => {
@@ -45,5 +46,11 @@ describe("protected tiered forge chance", () => {
     expect((await db.query("SELECT * FROM player_consumables")).rows).toHaveLength(0);
     expect((await db.query<{ enhancement_count: number }>("SELECT enhancement_count FROM player_items")).rows[0]?.enhancement_count).toBe(1);
     await expect(db.query("SELECT forge_item('30000000-0000-4000-8000-000000000001','50000000-0000-4000-8000-000000000001')")).rejects.toThrow("Almaz daş tapılmadı");
+    await db.exec("INSERT INTO player_consumables VALUES('50000000-0000-4000-8000-000000000002',auth.uid(),'stone','40000000-0000-4000-8000-000000000001');");
+    const second = await db.query<{ result: { success: boolean; total_pct: number } }>("SELECT forge_item('30000000-0000-4000-8000-000000000001','50000000-0000-4000-8000-000000000002') result");
+    expect(second.rows[0]?.result).toMatchObject({ success: true, total_pct: 20 });
+    expect((await db.query<{ gold: number }>("SELECT gold FROM profiles")).rows[0]?.gold).toBe(800);
+    expect((await db.query<{ enhancement_count: number }>("SELECT enhancement_count FROM player_items")).rows[0]?.enhancement_count).toBe(2);
+    expect((await db.query("SELECT * FROM player_consumables")).rows).toHaveLength(0);
   });
 });

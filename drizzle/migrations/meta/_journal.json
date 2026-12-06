@@ -1317,6 +1317,13 @@
       "when": 1796567155916,
       "tag": "0187_admin_announcements",
       "breakpoints": true
+    },
+    {
+      "idx": 188,
+      "version": "7",
+      "when": 1796570126684,
+      "tag": "0188_forge_second_guaranteed",
+      "breakpoints": true
     }
   ]
 }

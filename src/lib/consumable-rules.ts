@@ -6,7 +6,7 @@ export function enhancedStat(base: number, pct: number) { return base === 0 ? 0 
 export function canEnhance(current: number, added: number) { return added > 0 && current + added <= maxEnhancement; }
 export function forgeSuccessChance(name: string, standardChance: number, enhancementCount: number) {
   if (!["ag almaz", "ağ almaz", "sari almaz", "sarı almaz", "qara almaz"].includes(name.trim().toLowerCase())) return standardChance;
-  return enhancementCount <= 0 ? 100 : enhancementCount === 1 ? 75 : standardChance;
+  return enhancementCount <= 1 ? 100 : standardChance;
 }
 export function occupiedSlots(items: number, stones: number, _potions = 0) { return items + stones; }
 export type PotionEffect = { stat: string; name: string; boost_pct: number; expires_at: string };
