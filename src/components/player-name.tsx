@@ -12,7 +12,7 @@ import { enemyHonorAssets } from "@/lib/enemy-honor-assets";
 
 const VipPlayers = createContext<Map<string, string | null>>(new Map());
 const ClanBadges = createContext<Map<string, { clan_id: string; clan_name: string; image_url: string | null }>>(new Map());
-const NeutralPlayers = createContext<Set<string>>(new Set());
+const PlayerSides = createContext<Map<string, string>>(new Map());
 export const EnemyHonors = createContext<Map<string, EnemyPlace>>(new Map());
 export function VipPlayersProvider({ children, userId }: { children: ReactNode; userId: string }) {
   const { pathname } = useLocation();
@@ -25,8 +25,8 @@ export function VipPlayersProvider({ children, userId }: { children: ReactNode; 
   }, [cache, userId, pathname, quiet, day]);
   const refetchInterval = dragonBackgroundInterval(pathname, 30_000);
   const { data: badges } = useQuery(clanBadgesQuery);
-  const { data: neutral } = useQuery({ queryKey: ["neutral-players"], refetchInterval, queryFn: async () => {
-    const { data, error } = await supabase.from("profiles").select("id").eq("side", "neytral");
+  const { data: sides } = useQuery({ queryKey: ["player-sides"], refetchInterval, queryFn: async () => {
+    const { data, error } = await supabase.from("profiles").select("id,side").neq("side", "insan").limit(10000);
     if (error) throw error;
     return data;
   } });
@@ -35,16 +35,16 @@ export function VipPlayersProvider({ children, userId }: { children: ReactNode; 
     if (error) throw error;
     return data;
   } });
-  return <EnemyHonors.Provider value={enemyHonors(leaders ?? [])}><NeutralPlayers.Provider value={new Set(neutral?.map(p => p.id))}><VipPlayers.Provider value={new Map(data?.map(p => [p.id, p.vip_until]))}><ClanBadges.Provider value={new Map(badges?.map(b => [b.user_id, b]))}>{children}</ClanBadges.Provider></VipPlayers.Provider></NeutralPlayers.Provider></EnemyHonors.Provider>;
+  return <EnemyHonors.Provider value={enemyHonors(leaders ?? [])}><PlayerSides.Provider value={new Map(sides?.map(p => [p.id, p.side]))}><VipPlayers.Provider value={new Map(data?.map(p => [p.id, p.vip_until]))}><ClanBadges.Provider value={new Map(badges?.map(b => [b.user_id, b]))}>{children}</ClanBadges.Provider></VipPlayers.Provider></PlayerSides.Provider></EnemyHonors.Provider>;
 }
 export function PlayerName({ player, id, children }: { player?: { id?: string; login?: string; level?: number; side?: string; vip_until?: string | null } | null | undefined; id?: string | undefined; children?: ReactNode }) {
   const players = useContext(VipPlayers);
   const place = useContext(EnemyHonors).get(id ?? player?.id ?? "");
-  const neutral = useContext(NeutralPlayers);
+  const sides = useContext(PlayerSides);
   const navigate = useNavigate();
   const badges = useContext(ClanBadges);
   const badge = badges.get(id ?? player?.id ?? "");
   const until = player?.vip_until ?? players.get(id ?? player?.id ?? "");
-  const side = positionClass(player?.side ?? (neutral.has(id ?? player?.id ?? "") ? "neytral" : "insan"));
+  const side = positionClass(player?.side ?? sides.get(id ?? player?.id ?? "") ?? "insan");
   return <span className={`${side}${isVip(until) ? " vip-nick" : ""}`}>{badge?.image_url && <img className="clan-name-emblem clan-name-emblem-link" role="link" tabIndex={0} src={badge.image_url} alt={badge.clan_name} onClick={e => { e.preventDefault(); e.stopPropagation(); void navigate({ to: "/clan/$id", params: { id: badge.clan_id } }); }} />}{children ?? <>{player?.login}{player?.level !== undefined && <> [{player.level}]</>}</>}{place && <img className="enemy-honor-badge" src={enemyHonorAssets[place].badge} alt={`${place}-ci yer`} title={`Günün ən çox düşmən öldürənləri: ${place}-ci yer`} width={16} height={18} />}</span>;
 }
