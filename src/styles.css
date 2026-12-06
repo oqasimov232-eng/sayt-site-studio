@@ -1090,6 +1090,7 @@ i.foe u { background:var(--arena-red); }
 .yolka-notice > img { float:left; width:74px; height:80px; margin:0 6px 2px 0; object-fit:contain; }
 .yolka-notice p { margin:0; }
 .yolka-notice a { font-weight:bold; }
+.announcement-body { white-space:pre-line; overflow-wrap:anywhere; text-align:left; }
 .yolka-notice-read { display:block; margin:4px 0 0 auto; font-weight:bold; }
 
 /* Tap-to-open chest: transform/opacity animations only, so it stays light on phones. */

@@ -1307,6 +1307,65 @@ export type Database = {
           },
         ]
       }
+      game_announcement_reads: {
+        Row: {
+          announcement_id: string
+          read_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          announcement_id: string
+          read_at?: string
+          user_id: string
+        }
+        Update: {
+          announcement_id?: string
+          read_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_announcement_reads_announcement_id_fkey"
+            columns: ["announcement_id"]
+            isOneToOne: false
+            referencedRelation: "game_announcements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "game_announcement_reads_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      game_announcements: {
+        Row: {
+          active: boolean
+          body: string
+          created_at: string
+          created_by: string | null
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          body: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+        }
+        Update: {
+          active?: boolean
+          body?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+        }
+        Relationships: []
+      }
       game_consumables: {
         Row: {
           affiliation: string
@@ -3695,6 +3754,7 @@ export type Database = {
     }
     Functions: {
       accept_side_swap: { Args: { _id: string }; Returns: undefined }
+      admin_announcement_set: { Args: { _body: string }; Returns: string }
       admin_clear_general_chat: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -3757,6 +3817,8 @@ export type Database = {
         Args: { _n: number; _stat: string }
         Returns: undefined
       }
+      announcement_current: { Args: Record<PropertyKey, never>; Returns: Json }
+      announcement_mark_read: { Args: { _id: string }; Returns: undefined }
       answer_friend_request: {
         Args: { _accept: boolean; _msg: string }
         Returns: undefined
