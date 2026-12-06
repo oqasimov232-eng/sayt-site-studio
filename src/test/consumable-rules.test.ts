@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { enhancedStat, canEnhance, occupiedSlots, canDrink, applyPotions, potionDurationMs, timedPotionStats, matchesPotionShop } from "@/lib/consumable-rules";
+import { enhancedStat, canEnhance, occupiedSlots, canDrink, applyPotions, potionDurationMs, timedPotionStats, matchesPotionShop, forgeSuccessChance } from "@/lib/consumable-rules";
 describe("consumable rules", () => {
+  it.each(["Ag Almaz", "Ağ Almaz", "Qara Almaz", "Sari Almaz", "Sarı Almaz"])("guarantees first enhancement for %s", name => expect(forgeSuccessChance(name, 50, 0)).toBe(100));
+  it.each(["Ag Almaz", "Qara Almaz", "Sari Almaz"])("gives second enhancement 75 percent for %s", name => expect(forgeSuccessChance(name, 50, 1)).toBe(75));
+  it("uses the configured chance from the third enhancement onward", () => { expect(forgeSuccessChance("Qara Almaz", 50, 2)).toBe(50); expect(forgeSuccessChance("Ag Almaz", 60, 3)).toBe(60); });
+  it("preserves green diamond chance at every step", () => { for (const step of [0, 1, 2, 10]) expect(forgeSuccessChance("Yaşıl Almaz", 100, step)).toBe(100); });
+  it("restarts guaranteed enhancement after a reset to zero", () => expect(forgeSuccessChance("Qara Almaz", 50, 0)).toBe(100));
   it("excludes battle healing potions from all timed shop lists", () => { expect(matchesPotionShop("heal")).toBe(false); expect(matchesPotionShop("heal", "hp")).toBe(false); expect(timedPotionStats).toEqual(["damage", "defense", "hp"]); });
   it("battle healing category contains healing potions only", () => { expect(matchesPotionShop("heal", "heal")).toBe(true); expect(matchesPotionShop("hp", "heal")).toBe(false); });
   it("keeps timed health potions separate", () => { expect(matchesPotionShop("hp", "hp")).toBe(true); expect(matchesPotionShop("defense", "hp")).toBe(false); });

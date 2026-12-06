@@ -10,7 +10,7 @@ import { gameHead, profileQuery } from "@/lib/game-data";
 import { ownedItemsQuery, ownedStat, enhancementLabel, rarityText, rarityClass } from "@/lib/items-data";
 import { ownedConsumablesQuery } from "@/lib/consumables-data";
 import { strengthenItem } from "@/lib/consumables.functions";
-import { enhancedStat, canEnhance } from "@/lib/consumable-rules";
+import { enhancedStat, canEnhance, forgeSuccessChance } from "@/lib/consumable-rules";
 import smith from "@/assets/forge-smith.png.asset.json";
 import { PlayerName } from "@/components/player-name";
 export const Route = createFileRoute("/_authenticated/blacksmith")({
@@ -29,7 +29,7 @@ function Forge() {
     {stage === "stones" && <>{greeting}{stones.length ? <>{pageSlice(stones, bsPage).map(s => <div className="game-bag-box" key={s.id}>{s.item?.icon_url && <img src={s.item.icon_url} alt="" />}<div>{s.item?.name}<div><Button variant="ghost" className="game-text-link bonus-link" onClick={() => { setStone(s.id); setStage("stone-ok"); }}>Seç</Button></div></div></div>)}<ListPager total={stones.length} page={bsPage} onPage={setBsPage} /></> : <p className="game-item-block">Sizin çantanızda qiymetli daş yoxdur!</p>}</>}
     {stage === "stone-ok" && <><div className="forge-success" role="status">İstifade olunacaq daş seçildi</div><Button variant="ghost" className="game-text-link bonus-link" onClick={() => setStage("preview")}>✔ OK</Button></>}
     {stage === "preview" && item && stone && <><div className="forge-greeting"><img src={smith.url} alt="Dəmirçi" /><p>Siz {item.item.name} adlı eşyanın güclendirilmesi üçün mene {stone.name} verdiniz. Bu halda men sizin eşyanızı {stone.boost_pct}% faiz güclendire bilerem. Bunun üçün mene {item.item.price_gold} qızıl lazımdır.</p></div>
-      <div className="game-bag-box">{stone.icon_url && <img src={stone.icon_url} alt="" />}<div>{stone.name}<div>{stone.description}</div><div>Uğurlu olma şansı: {stone.success_pct}%</div></div></div>
+      <div className="game-bag-box">{stone.icon_url && <img src={stone.icon_url} alt="" />}<div>{stone.name}<div>{stone.description}</div><div>Uğurlu olma şansı: {forgeSuccessChance(stone.name, stone.success_pct, item.enhancement_count ?? 0)}%</div></div></div>
       <div className="game-bag-box"><span className={`rarity-frame ${rarityClass(item.rarity)}`}><RarityIcon src={item.item.icon_url} rarity={item.rarity} alt="" /></span><div><b>{item.item.name}</b>{([['damage_min', 'Mini.zerbe'], ['damage_max', 'Maks.zerbe'], ['hp', 'Can'], ['defense', 'Mudafie']] as const).filter(([key]) => !key.startsWith('damage') || ['sword', 'ring'].includes(item.item.slot)).map(([key, label]) => { const before = ownedStat(item, key); const after = enhancedStat(item.stats?.[key] ?? item.item[key], (item.enhancement_pct ?? 0) + stone.boost_pct); return <div key={key}>{label}: {before} <span className="game-player-name">+ {after - before}</span></div>; })}<div>Status: {item.enhancement_pct ? `+${item.enhancement_pct}%` : 'Güclendirilmeyib!'}</div></div></div>
       <div className="game-item-block"><div>Teleb olunan Brilliant: 0</div><div>Teleb olunan qızıl: {item.item.price_gold}</div></div>
       {!canEnhance(item.enhancement_pct ?? 0, stone.boost_pct) && <p className="wap-error">Əşya maksimum 120% gücləndirilə bilər.</p>}

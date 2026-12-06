@@ -3,6 +3,11 @@ import { paginationNumbers } from "./pagination";
 import { PAGE_SIZE, pageSlice } from "../components/list-pager";
 
 describe("pagination", () => {
+  it("shows ten online players before moving the rest to another page", () => {
+    const players = Array.from({ length: 11 }, (_, i) => `Nik${i + 1}`);
+    expect(pageSlice(players, 0)).toEqual(["Nik1", "Nik2", "Nik3", "Nik4", "Nik5", "Nik6", "Nik7", "Nik8", "Nik9", "Nik10"]);
+    expect(pageSlice(players, 1)).toEqual(["Nik11"]);
+  });
   it("keeps the first three and last three page numbers", () => {
     expect(paginationNumbers(1, 20)).toEqual([1, 2, 3, 18, 19, 20]);
   });
