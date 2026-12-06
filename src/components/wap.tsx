@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import logo from "@/assets/clan-horse-logo.png.asset.json";
+import logo from "@/assets/clan-winter-logo.png.asset.json";
 import registerLogo from "@/assets/clan-register-logo.png.asset.json";
 
 export function useLinkPress() {
