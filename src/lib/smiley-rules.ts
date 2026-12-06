@@ -10,14 +10,44 @@ export const smileySchema = z.object({
 export type Smiley = { id: string; code: string; category: string; image_url: string };
 export type SmileyPart = { text: string; smiley?: Smiley };
 
-/** Literal, case-sensitive matching; longest code wins, with no HTML interpretation. */
-export function splitSmileys(text: string, smileys: Smiley[]): SmileyPart[] {
-  const codes = [...smileys].filter(s => s.code.length > 0).sort((a, b) => b.code.length - a.code.length);
+type CodeNode = { children: Map<string, CodeNode>; smiley?: Smiley };
+const codeIndexes = new WeakMap<readonly Smiley[], CodeNode>();
+function codeIndex(smileys: readonly Smiley[]) {
+  const cached = codeIndexes.get(smileys);
+  if (cached) return cached;
+  const root: CodeNode = { children: new Map() };
+  for (const smiley of smileys) {
+    if (!smiley.code) continue;
+    let node = root;
+    for (let i = 0; i < smiley.code.length; i++) {
+      const char = smiley.code.charAt(i);
+      let next = node.children.get(char);
+      if (!next) { next = { children: new Map() }; node.children.set(char, next); }
+      node = next;
+    }
+    node.smiley ??= smiley;
+  }
+  codeIndexes.set(smileys, root);
+  return root;
+}
+
+/** Cached literal-code index; longest code wins without scanning the whole catalog per character. */
+export function splitSmileys(text: string, smileys: readonly Smiley[]): SmileyPart[] {
+  if (!text) return [];
+  if (!smileys.length) return [{ text }];
+  const root = codeIndex(smileys);
   const parts: SmileyPart[] = [];
   let start = 0;
   let index = 0;
   while (index < text.length) {
-    const found = codes.find(s => text.startsWith(s.code, index));
+    let node = root;
+    let found: Smiley | undefined;
+    for (let cursor = index; cursor < text.length; cursor++) {
+      const next = node.children.get(text.charAt(cursor));
+      if (!next) break;
+      node = next;
+      if (node.smiley) found = node.smiley;
+    }
     if (!found) { index++; continue; }
     if (index > start) parts.push({ text: text.slice(start, index) });
     parts.push({ text: found.code, smiley: found });

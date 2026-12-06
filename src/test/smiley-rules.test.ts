@@ -18,6 +18,20 @@ describe("smaylik kodları", () => {
   it("keeps unknown codes and HTML as plain text", () => {
     expect(splitSmileys("<script> .unknown.", [laugh])).toEqual([{ text: "<script> .unknown." }]);
   });
+  it("reuses a large catalog without re-reading every code for each message", () => {
+    let reads = 0;
+    const catalog = Array.from({ length: 2000 }, (_, i): Smiley => ({ ...laugh, id: `${i}`, get code() { reads++; return `.g${i}.`; } }));
+    expect(splitSmileys("Salam .g1999.", catalog).at(-1)?.smiley?.id).toBe("1999");
+    reads = 0;
+    expect(splitSmileys(".g1999. .g14.", catalog).filter(p => p.smiley)).toHaveLength(2);
+    expect(reads).toBeLessThan(20);
+  });
+  it("uses the refreshed catalog rather than retaining an old image", () => {
+    const old = [laugh];
+    const replacement = { ...laugh, image_url: "data:image/png;base64,AAAA" };
+    expect(splitSmileys(".g14.", old)[0]?.smiley).toBe(laugh);
+    expect(splitSmileys(".g14.", [replacement])[0]?.smiley).toBe(replacement);
+  });
   it("counts uploads within their selected category", () => {
     expect(categoryCounts([laugh, { ...laugh, id: "two", code: ".hihi." }]).find(c => c.name === "Gülmek")?.count).toBe(2);
   });

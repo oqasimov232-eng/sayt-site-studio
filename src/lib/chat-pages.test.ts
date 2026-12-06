@@ -23,13 +23,25 @@ beforeEach(() => {
 });
 
 describe("cleared chat pagination", () => {
+  it.each([undefined, "clan-one"])("reads ten messages per page for channel %s", async clan => {
+    const client = new QueryClient();
+    mock.response.data = Array.from({ length: 10 }, (_, i) => ({ id: `message-${i}` }));
+    mock.response.count = 21;
+    const first = await client.fetchQuery(chatPageQuery(1, clan));
+    expect(first.messages).toHaveLength(10);
+    expect(first.pages).toBe(3);
+    expect(mock.chain.range).toHaveBeenLastCalledWith(0, 9);
+    await client.fetchQuery(chatPageQuery(2, clan));
+    expect(mock.chain.range).toHaveBeenLastCalledWith(10, 19);
+    client.clear();
+  });
   it.each([undefined, "clan-one"])("uses the exact message count for channel %s", async clan => {
     const client = new QueryClient();
     mock.response.data = [{ id: "message-one" }];
     mock.response.count = 31;
     const result = await client.fetchQuery(chatPageQuery(1, clan));
     expect(mock.chain.select).toHaveBeenCalledWith(expect.any(String), { count: "exact" });
-    expect(result.pages).toBe(3);
+    expect(result.pages).toBe(4);
     client.clear();
   });
 

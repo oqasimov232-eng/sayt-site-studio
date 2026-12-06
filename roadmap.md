@@ -1,4 +1,5 @@
 # Tasks
+- [x] Çatda son 10 mesaj və aşağıda səhifələmə; smaylik kodları yadda qalan indekslə işlənir. Sınaq nümunəsində 795 ms → 4 ms; hesaba giriş qadağasına görə oyun daxilində sürət yoxlanılmır.
 - [x] Menyuda Şaxta Babalı Yeni İl Yolkası elanı və hər oyunçu üçün «Oxudum» ilə bağlanma.
 - [x] Yeni İl Yolkası: moblardan 20% bəzək, Şaxta Babaya təhvil, yolkada ilk 10, 31 dekabr 23:59 avtomatik mükafat; menyuda Onlayn linkinin altında. Köhnə buraxılışda qalan brauzerlər üçün yenilənmə təkrar cəhdi.
 - [x] Qar yağışını, Qurğulardakı düyməni və qarın bütün hərəkət/seçim kodlarını sil; digər qurğular dəyişmir.
