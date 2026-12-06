@@ -3877,6 +3877,10 @@ export type Database = {
       equip_item: { Args: { _id: string }; Returns: undefined }
       experience_level: { Args: { _exp: number }; Returns: number }
       forge_item: { Args: { _item: string; _stone: string }; Returns: Json }
+      forge_success_chance: {
+        Args: { _count: number; _name: string; _standard: number }
+        Returns: number
+      }
       format_bonuses: { Args: Record<PropertyKey, never>; Returns: undefined }
       game_account_blocked: { Args: { _user: string }; Returns: boolean }
       game_entry_blocked: {
