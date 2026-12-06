@@ -1981,6 +1981,7 @@ export type Database = {
           drop_gold: number | null
           drop_item: string | null
           drop_note: string | null
+          drop_ornament: number | null
           drop_owned_item: string | null
           drop_potion: string | null
           drop_rarity: string | null
@@ -2006,6 +2007,7 @@ export type Database = {
           drop_gold?: number | null
           drop_item?: string | null
           drop_note?: string | null
+          drop_ornament?: number | null
           drop_owned_item?: string | null
           drop_potion?: string | null
           drop_rarity?: string | null
@@ -2030,6 +2032,7 @@ export type Database = {
           drop_gold?: number | null
           drop_item?: string | null
           drop_note?: string | null
+          drop_ornament?: number | null
           drop_owned_item?: string | null
           drop_potion?: string | null
           drop_rarity?: string | null
@@ -3435,6 +3438,73 @@ export type Database = {
           },
         ]
       }
+      yolka_players: {
+        Row: {
+          o1: number
+          o2: number
+          o3: number
+          o4: number
+          o5: number
+          points: number
+          points_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          o1?: number
+          o2?: number
+          o3?: number
+          o4?: number
+          o5?: number
+          points?: number
+          points_at?: string
+          user_id: string
+        }
+        Update: {
+          o1?: number
+          o2?: number
+          o3?: number
+          o4?: number
+          o5?: number
+          points?: number
+          points_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "yolka_players_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      yolka_rewards: {
+        Row: {
+          created_at: string
+          exp_bonus: number
+          place: number
+          points: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          exp_bonus: number
+          place: number
+          points: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          exp_bonus?: number
+          place?: number
+          points?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       zombie_chat: {
         Row: {
           body: string
@@ -4132,6 +4202,19 @@ export type Database = {
       }
       use_battle_potion: { Args: { _id: string }; Returns: undefined }
       vip_castle_action: { Args: { _action?: string }; Returns: Json }
+      yolka_ends_at: { Args: Record<PropertyKey, never>; Returns: string }
+      yolka_exp_bonus: { Args: { _level: number }; Returns: number }
+      yolka_give: { Args: Record<PropertyKey, never>; Returns: Json }
+      yolka_ranked: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          place: number
+          points: number
+          user_id: string
+        }[]
+      }
+      yolka_read: { Args: Record<PropertyKey, never>; Returns: Json }
+      yolka_settle: { Args: Record<PropertyKey, never>; Returns: undefined }
       zombie_action: {
         Args: {
           _action: string

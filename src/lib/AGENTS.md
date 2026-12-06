@@ -28,3 +28,5 @@
 - Arena visuals (walk, lunge, shots, damage numbers, deaths) come from the simulation's presentation-only `fx` list and CSS keyframes; gameplay code never reads `fx`, so both players stay in sync.
 - Arena card drops carry field x/y; `dropSpot` mirrors the `arena_deploy` zone check (fighters on own half, fireball anywhere) so the server stays the authority, and own fighters render back-view sprites via `arenaBacks`.
 \n- Arena tournaments advance lazily inside arena_tour_read/arena_settle under a non-waiting try-lock (no cron, no blocking); abandoned battles are replayed by whichever reader sees them stale, and champion boxes are unique per tournament/box.\n- System chat notices post through SECURITY DEFINER SQL that sets chat_messages.system_link; a trigger nulls it for ordinary writers, so players cannot forge system lines or links.
+
+- Seasonal ornament events keep counts and points in a read-only table changed only by a mob-battle trigger and caller-locked hand-in SQL; a one-time pg_cron settle writes unique winner rows, so prizes cannot be forged or paid twice.

@@ -74,6 +74,7 @@ function Bag() {
       <div><Button variant="ghost" className="game-text-link" onClick={() => setView("items")}><strong>Eşyalar</strong></Button> ({bag.length + stones.length}/{bagCapacity})</div>
       <div><Button variant="ghost" className="game-text-link" onClick={() => setView("potions")}><strong>Mecunlar</strong></Button> ({potions.length})</div>
       <div><Button variant="ghost" className="game-text-link" onClick={() => toast("Digər əşyalar hələ yoxdur")}><strong>Diger</strong></Button> (0/10)</div>
+      <div><Link to="/yolka" className="game-text-link"><strong>Yolka bəzəkləri</strong></Link></div>
     </div>
     {footer}
   </GameShell>;

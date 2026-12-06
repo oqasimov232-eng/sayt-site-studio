@@ -11,3 +11,12 @@ export function shouldReload(current: string | null, latest: string | null, relo
 }
 
 export const VERSION_CHECK_GAP_MS = 60_000;
+
+export const MAX_RELOAD_TRIES = 3;
+/** How many reloads were already spent on this build, read from the saved "tries|build" note. */
+export function reloadTries(saved: string | null, latest: string | null): number {
+  if (!saved || !latest) return 0;
+  const cut = saved.indexOf("|");
+  if (cut < 0) return saved === latest ? 1 : 0;
+  return saved.slice(cut + 1) === latest ? Number(saved.slice(0, cut)) || 0 : 0;
+}

@@ -1,4 +1,6 @@
 # Tasks
+- [x] Menyuda Şaxta Babalı Yeni İl Yolkası elanı və hər oyunçu üçün «Oxudum» ilə bağlanma.
+- [x] Yeni İl Yolkası: moblardan 20% bəzək, Şaxta Babaya təhvil, yolkada ilk 10, 31 dekabr 23:59 avtomatik mükafat; menyuda Onlayn linkinin altında. Köhnə buraxılışda qalan brauzerlər üçün yenilənmə təkrar cəhdi.
 - [x] Qar yağışını, Qurğulardakı düyməni və qarın bütün hərəkət/seçim kodlarını sil; digər qurğular dəyişmir.
 - [x] Qarın mətn/kölgə hissələrini yüngül, ayrıca hərəkət edən dənəciklərlə əvəz et; səhifə keçidlərində daimi qat və Qurğular seçimi saxlanır.
 - [x] Qarı daimi əsas görünüşə köçür; səhifə keçidlərində yenidən yaranmır, CSS animasiyası və Qurğularda seçim saxlanır, əlavə şəbəkə sorğusu yoxdur.

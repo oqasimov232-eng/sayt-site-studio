@@ -8,6 +8,8 @@ import { RarityIcon } from "@/components/rarity-icon";
 import experienceIcon from "@/assets/battle-experience.png.asset.json";
 import vipMedal from "@/assets/vip-medal.png.asset.json";
 import coinIcon from "@/assets/battle-coin.png.asset.json";
+import { yolkaAssets } from "@/lib/yolka-assets";
+import { yolkaOrnaments } from "@/lib/yolka-rules";
 import { CastleResultDirections } from "@/components/castle-result-directions";
 
 type Result = {
@@ -16,6 +18,7 @@ type Result = {
   drop_rarity: string | null; drop_note: string | null;
   drop_owned_item?: string | null;
   drop_gold?: number | null;
+  drop_ornament?: number | null;
   drop: { name: string; icon_url: string | null } | null;
 };
 
@@ -33,6 +36,7 @@ export function BattleResult({ battle: b, lines, levelUp, castleReturn = null, z
   const [rewards, setRewards] = useState(false);
   const won = b.status === "won";
   const note = battleDropNotice(b.drop_note);
+  const ornament = b.drop_ornament ? yolkaOrnaments[b.drop_ornament - 1] : undefined;
   return <section className="game-result">
     <h1 className={`wap-title game-result-title ${won ? "game-result-victory" : b.status === "lost" ? "game-result-defeat" : ""}`}>
       {won ? "Siz Qalib Gəldiz!" : b.status === "lost" ? "Siz Məğlub Oldunuz!" : "Heç-heçə!"}
@@ -55,8 +59,9 @@ export function BattleResult({ battle: b, lines, levelUp, castleReturn = null, z
         {b.drop && b.drop_item ? <div className="game-result-item">
           {b.drop.icon_url && <span className={`rarity-frame ${rarityClass(b.drop_rarity ?? undefined)}`}><RarityIcon src={b.drop.icon_url} rarity={b.drop_rarity} alt="" /></span>}
           <span><Link to="/item/$id" params={{ id: b.drop_item }} search={{ own: b.drop_owned_item ?? undefined }} className={rarityText(b.drop_rarity ?? undefined)}>{b.drop.name}</Link> çantanıza göndərildi.</span>
-        </div> : !note ? "Siz heç bir əşya əldə etmədiniz!" : null}
+        </div> : !note && !ornament ? "Siz heç bir əşya əldə etmədiniz!" : null}
         {potion && <div className="game-result-item"><span className="rarity-frame"><img src={potion.icon_url} alt="" width={40} height={40} /></span><span><Link to="/bag" search={{ view: "potions" }}>{potion.name}</Link> çantanıza göndərildi.</span></div>}
+        {ornament && <div className="game-result-item"><span className="rarity-frame"><img src={yolkaAssets.ornaments[b.drop_ornament! - 1]} alt="" width={40} height={40} /></span><span><Link to="/yolka">{ornament}</Link> yolka bəzəyi qazandınız.</span></div>}
         {note && <div>{note}</div>}
       </div>
     </>}

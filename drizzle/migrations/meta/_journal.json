@@ -1282,6 +1282,13 @@
       "when": 1796516273326,
       "tag": "0182_forge_tiered_stone_chance",
       "breakpoints": true
+    },
+    {
+      "idx": 183,
+      "version": "7",
+      "when": 1796552408306,
+      "tag": "0183_yolka_new_year_event",
+      "breakpoints": true
     }
   ]
 }

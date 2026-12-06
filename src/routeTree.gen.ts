@@ -65,6 +65,7 @@ import { Route as AuthenticatedSmileysRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedStaffRouteImport } from './routes/_authenticated/staff'
 import { Route as AuthenticatedVipRouteImport } from './routes/_authenticated/vip'
 import { Route as AuthenticatedWarriorRouteImport } from './routes/_authenticated/warrior'
+import { Route as AuthenticatedYolkaRouteImport } from './routes/_authenticated/yolka'
 import { Route as AuthenticatedAuctionIdRouteImport } from './routes/_authenticated/auction_.$id'
 import { Route as AuthenticatedBattleIdRouteImport } from './routes/_authenticated/battle.$id'
 import { Route as AuthenticatedCastlesArenaRouteImport } from './routes/_authenticated/castles_.arena'
@@ -404,6 +405,11 @@ const AuthenticatedWarriorRoute = AuthenticatedWarriorRouteImport.update({
   path: '/warrior',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedYolkaRoute = AuthenticatedYolkaRouteImport.update({
+  id: '/yolka',
+  path: '/yolka',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAuctionIdRoute = AuthenticatedAuctionIdRouteImport.update({
   id: '/auction_/$id',
   path: '/auction/$id',
@@ -726,6 +732,7 @@ export interface FileRoutesByFullPath {
   '/staff': typeof AuthenticatedStaffRoute
   '/vip': typeof AuthenticatedVipRoute
   '/warrior': typeof AuthenticatedWarriorRoute
+  '/yolka': typeof AuthenticatedYolkaRoute
   '/auction/$id': typeof AuthenticatedAuctionIdRoute
   '/battle/$id': typeof AuthenticatedBattleIdRoute
   '/castles/arena': typeof AuthenticatedCastlesArenaRoute
@@ -830,6 +837,7 @@ export interface FileRoutesByTo {
   '/staff': typeof AuthenticatedStaffRoute
   '/vip': typeof AuthenticatedVipRoute
   '/warrior': typeof AuthenticatedWarriorRoute
+  '/yolka': typeof AuthenticatedYolkaRoute
   '/auction/$id': typeof AuthenticatedAuctionIdRoute
   '/battle/$id': typeof AuthenticatedBattleIdRoute
   '/castles/arena': typeof AuthenticatedCastlesArenaRoute
@@ -936,6 +944,7 @@ export interface FileRoutesById {
   '/_authenticated/staff': typeof AuthenticatedStaffRoute
   '/_authenticated/vip': typeof AuthenticatedVipRoute
   '/_authenticated/warrior': typeof AuthenticatedWarriorRoute
+  '/_authenticated/yolka': typeof AuthenticatedYolkaRoute
   '/_authenticated/auction_/$id': typeof AuthenticatedAuctionIdRoute
   '/_authenticated/battle/$id': typeof AuthenticatedBattleIdRoute
   '/_authenticated/castles_/arena': typeof AuthenticatedCastlesArenaRoute
@@ -1042,6 +1051,7 @@ export interface FileRouteTypes {
     | '/staff'
     | '/vip'
     | '/warrior'
+    | '/yolka'
     | '/auction/$id'
     | '/battle/$id'
     | '/castles/arena'
@@ -1146,6 +1156,7 @@ export interface FileRouteTypes {
     | '/staff'
     | '/vip'
     | '/warrior'
+    | '/yolka'
     | '/auction/$id'
     | '/battle/$id'
     | '/castles/arena'
@@ -1251,6 +1262,7 @@ export interface FileRouteTypes {
     | '/_authenticated/staff'
     | '/_authenticated/vip'
     | '/_authenticated/warrior'
+    | '/_authenticated/yolka'
     | '/_authenticated/auction_/$id'
     | '/_authenticated/battle/$id'
     | '/_authenticated/castles_/arena'
@@ -1703,6 +1715,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWarriorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/yolka': {
+      id: '/_authenticated/yolka'
+      path: '/yolka'
+      fullPath: '/yolka'
+      preLoaderRoute: typeof AuthenticatedYolkaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/auction_/$id': {
       id: '/_authenticated/auction_/$id'
       path: '/auction/$id'
@@ -2087,6 +2106,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedStaffRoute: typeof AuthenticatedStaffRoute
   AuthenticatedVipRoute: typeof AuthenticatedVipRoute
   AuthenticatedWarriorRoute: typeof AuthenticatedWarriorRoute
+  AuthenticatedYolkaRoute: typeof AuthenticatedYolkaRoute
   AuthenticatedAuctionIdRoute: typeof AuthenticatedAuctionIdRoute
   AuthenticatedBattleIdRoute: typeof AuthenticatedBattleIdRoute
   AuthenticatedCastlesArenaRoute: typeof AuthenticatedCastlesArenaRoute
@@ -2187,6 +2207,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedStaffRoute: AuthenticatedStaffRoute,
   AuthenticatedVipRoute: AuthenticatedVipRoute,
   AuthenticatedWarriorRoute: AuthenticatedWarriorRoute,
+  AuthenticatedYolkaRoute: AuthenticatedYolkaRoute,
   AuthenticatedAuctionIdRoute: AuthenticatedAuctionIdRoute,
   AuthenticatedBattleIdRoute: AuthenticatedBattleIdRoute,
   AuthenticatedCastlesArenaRoute: AuthenticatedCastlesArenaRoute,

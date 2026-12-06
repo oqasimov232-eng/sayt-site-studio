@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "@tanstack/react-router";
-import { entryScript, shouldReload, VERSION_CHECK_GAP_MS } from "@/lib/version-check";
+import { entryScript, MAX_RELOAD_TRIES, reloadTries, shouldReload, VERSION_CHECK_GAP_MS } from "@/lib/version-check";
 
 const KEY = "version-reloaded-for";
 
@@ -20,10 +20,12 @@ export function VersionGuard() {
     let busy = false;
     let latest: string | null = null;
     const apply = () => {
-      let done: string | null = null;
-      try { done = window.sessionStorage.getItem(KEY); } catch { /* storage unavailable */ }
-      if (!shouldReload(current, latest, done) || typing()) return;
-      try { window.sessionStorage.setItem(KEY, latest ?? ""); } catch { return; }
+      let saved: string | null = null;
+      try { saved = window.sessionStorage.getItem(KEY); } catch { /* storage unavailable */ }
+      const tries = reloadTries(saved, latest);
+      // A reload that still got the old build is retried a few times, so nobody stays on a stale copy.
+      if (!shouldReload(current, latest, tries >= MAX_RELOAD_TRIES ? latest : null) || typing()) return;
+      try { window.sessionStorage.setItem(KEY, `${tries + 1}|${latest ?? ""}`); } catch { return; }
       window.location.reload();
     };
     const run = async () => {
