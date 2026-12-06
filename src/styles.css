@@ -65,7 +65,6 @@
   --wap-pill: #e3d9b0;
   --wap-gold: #E1B530;
   --wap-logo: #e01b1b;
-  --snow-foreground: #ffffff;
   --game-neutral: #003b8e;
   --game-neutral-glow: #65c7ff;
   --gradient-blood: linear-gradient(180deg, oklch(0.2 0.05 22), oklch(0.12 0.015 20));
@@ -82,36 +81,6 @@
   }
   h1, h2, h3 { font-family: var(--font-display); }
 }
-
-.game-snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 60; contain: strict; isolation: isolate; }
-.game-snow span { position: absolute; top: -12px; width: 5px; height: 5px; border-radius: 50%; background: var(--snow-foreground); opacity: .85; will-change: transform; animation: game-snow-fall 14s linear infinite; }
-.game-snow span:nth-child(3n) { width: 3px; height: 3px; opacity: .65; }
-.game-snow span:nth-child(4n) { width: 7px; height: 7px; }
-.game-snow span:nth-child(1) { left: 3%; animation-delay: -2s; }
-.game-snow span:nth-child(2) { left: 8%; animation-delay: -11s; }
-.game-snow span:nth-child(3) { left: 12%; animation-delay: -6s; }
-.game-snow span:nth-child(4) { left: 17%; animation-delay: -13s; }
-.game-snow span:nth-child(5) { left: 21%; animation-delay: -4s; }
-.game-snow span:nth-child(6) { left: 26%; animation-delay: -9s; }
-.game-snow span:nth-child(7) { left: 30%; animation-delay: -1s; }
-.game-snow span:nth-child(8) { left: 35%; animation-delay: -7s; }
-.game-snow span:nth-child(9) { left: 39%; animation-delay: -12s; }
-.game-snow span:nth-child(10) { left: 44%; animation-delay: -5s; }
-.game-snow span:nth-child(11) { left: 48%; animation-delay: -10s; }
-.game-snow span:nth-child(12) { left: 53%; animation-delay: -3s; }
-.game-snow span:nth-child(13) { left: 57%; animation-delay: -8s; }
-.game-snow span:nth-child(14) { left: 62%; animation-delay: -13.5s; }
-.game-snow span:nth-child(15) { left: 66%; animation-delay: -6.5s; }
-.game-snow span:nth-child(16) { left: 71%; animation-delay: -2.5s; }
-.game-snow span:nth-child(17) { left: 75%; animation-delay: -11.5s; }
-.game-snow span:nth-child(18) { left: 80%; animation-delay: -4.5s; }
-.game-snow span:nth-child(19) { left: 84%; animation-delay: -9.5s; }
-.game-snow span:nth-child(20) { left: 89%; animation-delay: -1.5s; }
-.game-snow span:nth-child(21) { left: 93%; animation-delay: -7.5s; }
-.game-snow span:nth-child(22) { left: 97%; animation-delay: -12.5s; }
-.game-snow-paused span { animation-play-state: paused; }
-@keyframes game-snow-fall { from { transform: translate3d(-8px, 0, 0); } to { transform: translate3d(18px, calc(100svh + 24px), 0); } }
-@media (prefers-reduced-motion: reduce) { .game-snow { display: none; } }
 
 img, svg, canvas, picture, [role="img"], .game-figure-frame,
 a:has(img), a:has(svg), a:has(canvas), a:has([role="img"]) {
