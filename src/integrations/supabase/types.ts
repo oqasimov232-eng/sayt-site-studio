@@ -3953,6 +3953,7 @@ export type Database = {
       }
       format_bonuses: { Args: Record<PropertyKey, never>; Returns: undefined }
       game_account_blocked: { Args: { _user: string }; Returns: boolean }
+      game_account_blocked_any: { Args: { _user: string }; Returns: boolean }
       game_entry_blocked: {
         Args: { _device: string; _ip: unknown; _user?: string }
         Returns: boolean

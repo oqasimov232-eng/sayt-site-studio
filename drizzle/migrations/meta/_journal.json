@@ -1289,6 +1289,20 @@
       "when": 1796552408306,
       "tag": "0183_yolka_new_year_event",
       "breakpoints": true
+    },
+    {
+      "idx": 184,
+      "version": "7",
+      "when": 1796555061062,
+      "tag": "0184_former_members_chat_and_friend_check",
+      "breakpoints": true
+    },
+    {
+      "idx": 185,
+      "version": "7",
+      "when": 1796555092884,
+      "tag": "0185_ban_status_own_only",
+      "breakpoints": true
     }
   ]
 }
