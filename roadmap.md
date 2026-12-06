@@ -1,4 +1,5 @@
 # Tasks
+- [x] Qar yağışı və Qurğularda yadda qalan yandır/söndür seçimi; sınaq və mobil/masaüstü animasiya, klik və azaldılmış hərəkət yoxlaması keçdi. Hesaba giriş qadağasına görə oyun daxilində yoxlanmadı.
 - [x] Ağ/Qara/Sarı almaz: ilk gücləndirmə 100%, ikinci 75%, üçüncüdən standart şans; Yaşıl dəyişmir. Onlayn linkinin üst/alt sarı xətti və 10 niklik səhifələmə; 32 sınaq keçdi, canlı qorunan funksiya təsdiqləndi. Hesaba giriş qadağasına görə oyun daxilində yoxlanılmadı.
 - [x] Hücum/qrup profilində loqo və Menu aktiv otağa qayıdır; başqa profildə şəxsi çanta keçidi gizlənir. Mövcud buraxılış yoxlaması real klikdə də işləyir; hesaba giriş istifadəçi qadağasına görə yoxlanmır.
 - [x] PvP: 9 vs 10 döyüşündə hər iki tərəfə 8–11 səviyyəli köməkçi; siyahı, dəvət, qəbul və birbaşa qoşulmada eyni qorunan hədd. 38 sınaq və canlı funksiya yoxlaması keçdi; qalan döyüş qaydaları saxlanır. Hesaba giriş istifadəçi qadağasına görə real oyun daxilində yoxlanmadı.
