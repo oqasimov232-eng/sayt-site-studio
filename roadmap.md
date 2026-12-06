@@ -1,4 +1,5 @@
 # Tasks
+- [x] Telefonda qayıdışda dərhal təzə versiya yoxlaması, keşsiz HTML və cari səhifəni saxlayan yenilənmə; kliklər və şəkil keşi dəyişmir.
 - [x] Yolka ağacında VIP-siz niklər öz rəngində (İnsan yaşıl, Vampir qırmızı); xal nişanının rəngi nikə keçmir. Brauzerdə rənglər ölçüldü.
 - [x] 15 lvl Obsidian dəsti kətana tam sığdırıldı, kəsilən buynuz/çiyin/qılınc ucu düzəldi, qılıncın sapı əlcəyə oturdu; X:0, Y:0, 100%.
 - [x] Çatda son 10 mesaj və aşağıda səhifələmə; smaylik kodları yadda qalan indekslə işlənir. Sınaq nümunəsində 795 ms → 4 ms; hesaba giriş qadağasına görə oyun daxilində sürət yoxlanılmır.

@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { entryScript, reloadTries, shouldReload } from "@/lib/version-check";
+import { entryScript, freshVersionUrl, reloadTries, shouldReload } from "@/lib/version-check";
 
 describe("version check", () => {
+  it("bypasses old HTML while retaining the player's exact page", () => {
+    expect(freshVersionUrl("https://clan.az/pvp/12?round=3#hits", "new-1")).toBe("https://clan.az/pvp/12?round=3&_clan_build=new-1#hits");
+    expect(freshVersionUrl("https://clan.az/?_clan_build=old", "new-2")).toBe("https://clan.az/?_clan_build=new-2");
+  });
   it("reads the entry script from published HTML", () => {
     expect(entryScript('<link href="/assets/a-1.js"><script type="module" async="" src="/assets/index-QRKKOKCy.js"></script>')).toBe("/assets/index-QRKKOKCy.js");
     expect(entryScript("<html></html>")).toBeNull();

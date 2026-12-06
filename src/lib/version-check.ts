@@ -13,6 +13,14 @@ export function shouldReload(current: string | null, latest: string | null, relo
 export const VERSION_CHECK_GAP_MS = 60_000;
 
 export const MAX_RELOAD_TRIES = 3;
+export const VERSION_CACHE_PARAM = "_clan_build";
+
+/** Bypass a stale document cache without losing the current game path, query or hash. */
+export function freshVersionUrl(href: string, stamp: string): string {
+  const url = new URL(href);
+  url.searchParams.set(VERSION_CACHE_PARAM, stamp);
+  return url.href;
+}
 /** How many reloads were already spent on this build, read from the saved "tries|build" note. */
 export function reloadTries(saved: string | null, latest: string | null): number {
   if (!saved || !latest) return 0;
