@@ -5,5 +5,5 @@ export function rememberZombieBattle(access: ZombieAccess | undefined, room: str
 export function zombieAllowsPath(access: ZombieAccess, pathname: string) {
   if (!access) return true;
   const base = `/castles/zombie/room/${access.room}`;
-  return [base, `${base}/info`, `${base}/invite`, ...access.battles.map(id => `/battle/${id}`)].includes(pathname.replace(/\/$/, ""));
+  return ["/energy", base, `${base}/info`, `${base}/invite`, ...access.battles.map(id => `/battle/${id}`)].includes(pathname.replace(/\/$/, ""));
 }

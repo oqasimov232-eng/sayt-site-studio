@@ -38,7 +38,7 @@
 - Big Castle's reusable map renders original terrain assets and the shared equipped CharacterFigure; object clicks invoke existing movement/search actions so presentation never mutates protected state.
 - Big Castle loot icons use CDN-backed numbered pairs and a presentation-only SQL snapshot, so matching keys remain identifiable after a chest opens without changing reward logic.
 - Zombie Castle uses read-only group tables and caller-locked SQL actions; standard mob battle triggers enforce hit deadlines and award points once, while shared views reuse original raster references across room pages.
-- Zombie Castle departure is guarded at the root using fresh caller-scoped membership and exact own-room/battle paths, so full-page loads and battle results cannot bypass confirmation.
+- Zombie departure uses fresh caller-scoped membership and exact own-room/battle paths plus /energy, allowing energy purchases without leaving while guarding other exits.
 - Presence displays use server time and distinct boolean-mail/detail query keys; force the Baku h23 clock to avoid device-clock and cache-shape errors.
 - Admin position changes use a caller-only role-checked SQL function; neutral transitions require an admin caller and target, while shared PlayerName styling gives neutral precedence over VIP coloring.
 - VIP Castle uses caller-locked persistent expeditions and atomic one-time reward claims; run-scoped item provenance permits only verified castle rewards to overflow bag capacity, and countdowns advance from server time.

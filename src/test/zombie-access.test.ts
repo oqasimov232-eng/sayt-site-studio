@@ -22,7 +22,14 @@ describe("Zombie Castle departure boundaries", () => {
     expect(rememberZombieBattle(current, "room-two", "new-battle").battles).toEqual(["new-battle"]);
   });
   it("requires departure for every outside link including the battle-result homepage", () => {
-    for (const path of ["/", "/auth", "/game", "/chat", "/online", "/warrior", "/bag", "/energy", "/castles", "/castles/zombie", "/castles/zombie/create", "/castles/zombie/history"]) expect(zombieAllowsPath(access, path)).toBe(false);
+    for (const path of ["/", "/auth", "/game", "/chat", "/online", "/warrior", "/bag", "/castles", "/castles/zombie", "/castles/zombie/create", "/castles/zombie/history"]) expect(zombieAllowsPath(access, path)).toBe(false);
+  });
+  it("allows energy purchases without leaving the zombie group and keeps unrelated pages guarded", () => {
+    expect(zombieAllowsPath(access, "/energy")).toBe(true);
+    expect(zombieAllowsPath(access, "/energy/")).toBe(true);
+    expect(zombieAllowsPath(access, "/energy/other")).toBe(false);
+    expect(zombieAllowsPath(access, "/shop")).toBe(false);
+    expect(zombieAllowsPath(access, "/castles/zombie/room/room-one")).toBe(true);
   });
   it("allows only the player's own room, information and invitations", () => {
     expect(zombieAllowsPath(access, "/castles/zombie/room/room-one")).toBe(true);
