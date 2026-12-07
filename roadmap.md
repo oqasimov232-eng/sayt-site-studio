@@ -1,4 +1,5 @@
 # Tasks
+- [x] Hücum, qrup və dueldə 2-ci və sonrakı raundlar 60 saniyə; ilk raund dəyişmir, qorunan qayda və təcrid sınaqları.
 - [x] Telefonda qayıdışda dərhal təzə versiya yoxlaması, keşsiz HTML və cari səhifəni saxlayan yenilənmə; kliklər və şəkil keşi dəyişmir.
 - [x] Yolka ağacında VIP-siz niklər öz rəngində (İnsan yaşıl, Vampir qırmızı); xal nişanının rəngi nikə keçmir. Brauzerdə rənglər ölçüldü.
 - [x] 15 lvl Obsidian dəsti kətana tam sığdırıldı, kəsilən buynuz/çiyin/qılınc ucu düzəldi, qılıncın sapı əlcəyə oturdu; X:0, Y:0, 100%.

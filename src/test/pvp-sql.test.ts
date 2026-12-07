@@ -45,6 +45,8 @@ describe("PvP SQL in isolated PostgreSQL", () => {
     await db.exec(readFileSync("drizzle/migrations/0153_arena_vip_spectating_and_direct_assistance.sql","utf8"));
     await db.exec(`CREATE TABLE duel_requests(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),sender_id uuid,recipient_id uuid,status text DEFAULT 'pending',expires_at timestamptz DEFAULT now()+interval '180 seconds');`);
     await db.exec(readFileSync("drizzle/migrations/0181_pvp_block_attack_during_pending_duel.sql","utf8"));
+    await db.exec(readFileSync("drizzle/migrations/0123_group_round_60s.sql","utf8"));
+    await db.exec(readFileSync("drizzle/migrations/0189_pvp_following_rounds_60_seconds.sql","utf8"));
   },30000);
   afterAll(async()=>db.close());
   beforeEach(async()=>{
@@ -52,6 +54,18 @@ describe("PvP SQL in isolated PostgreSQL", () => {
       INSERT INTO profiles(id,login,side,level) VALUES ('${a}','A','insan',5),('${b}','B','vampir',5),('${c}','C','insan',6);
       INSERT INTO player_presence VALUES('${c}',now());`);
     await asUser(a);
+  });
+  it.each([false,true])("uses 60 seconds from round two (group=%s), preserving the first round",async(group)=>{
+    const id=await action("start",`,_target=>'${b}'`);
+    if(group) await db.query("UPDATE pvp_battles SET is_group=true,deadline=now()+interval '60 seconds' WHERE id=$1",[id]);
+    const initial=await db.query<{seconds:number}>("SELECT round(extract(epoch from deadline-now()))::int seconds FROM pvp_battles WHERE id=$1",[id]);
+    expect(initial.rows[0]?.seconds).toBe(group?60:120);
+    for(const round of [1,2]) {
+      await asUser(a); await action("hit",`,_battle=>'${id}',_attack=>0,_defend=>0,_round=>${round}`);
+      await asUser(b); await action("hit",`,_battle=>'${id}',_attack=>0,_defend=>0,_round=>${round}`);
+      const next=await db.query<{round:number;seconds:number}>("SELECT round,round(extract(epoch from deadline-now()))::int seconds FROM pvp_battles WHERE id=$1",[id]);
+      expect(next.rows[0]).toEqual({round:round+1,seconds:60});
+    }
   });
   it("blocks an attack while either side has an unanswered duel offer",async()=>{
     await db.exec(`INSERT INTO duel_requests(sender_id,recipient_id) VALUES('${c}','${b}')`);

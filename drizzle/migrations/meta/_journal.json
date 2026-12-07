@@ -1324,6 +1324,13 @@
       "when": 1796570126684,
       "tag": "0188_forge_second_guaranteed",
       "breakpoints": true
+    },
+    {
+      "idx": 189,
+      "version": "7",
+      "when": 1796625456013,
+      "tag": "0189_pvp_following_rounds_60_seconds",
+      "breakpoints": true
     }
   ]
 }
