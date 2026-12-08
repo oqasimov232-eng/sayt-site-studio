@@ -3991,6 +3991,10 @@ export type Database = {
       }
       dragon_read: { Args: { _group?: string }; Returns: Json }
       drink_potion: { Args: { _id: string }; Returns: undefined }
+      duel_accepting: {
+        Args: { _recipient: string; _sender: string }
+        Returns: boolean
+      }
       duel_action: {
         Args: { _action: string; _request?: string; _target?: string }
         Returns: Json
