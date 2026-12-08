@@ -514,7 +514,7 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .consumable-list-row { padding:4px 0; overflow-wrap:anywhere; }
 .forge-greeting { display:flex; align-items:flex-start; gap:5px; margin:8px 3px; line-height:16px; }
 .stat-icon { display:inline-block; width:16px; height:16px; vertical-align:-3px; margin-right:2px; }
-.potion-hp { color:#e00000; } .potion-defense { color:#0000dd; } .potion-damage { color:#ee44cc; }
+.potion-hp { color:#e00000; } .potion-defense { color:#0000dd; } .potion-damage { color:#ee44cc; } .potion-exp { color:#b06a00; }
 .forge-count { margin:4px 3px; }
 .forge-greeting img { width:46px; height:60px; object-fit:contain; flex:none; }
 .forge-greeting p { margin:0; min-width:0; overflow-wrap:anywhere; }

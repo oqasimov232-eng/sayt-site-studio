@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { enhancedStat, canEnhance, occupiedSlots, canDrink, applyPotions, potionDurationMs, timedPotionStats, matchesPotionShop, forgeSuccessChance } from "@/lib/consumable-rules";
+import { enhancedStat, canEnhance, occupiedSlots, canDrink, applyPotions, potionDurationMs, timedPotionStats, matchesPotionShop, forgeSuccessChance, boostedExp } from "@/lib/consumable-rules";
 describe("consumable rules", () => {
   it.each(["Ag Almaz", "Ağ Almaz", "Qara Almaz", "Sari Almaz", "Sarı Almaz"])("guarantees first enhancement for %s", name => expect(forgeSuccessChance(name, 50, 0)).toBe(100));
   it.each(["Ag Almaz", "Ağ Almaz", "Qara Almaz", "Sari Almaz", "Sarı Almaz"])("guarantees second enhancement for %s", name => expect(forgeSuccessChance(name, 50, 1)).toBe(100));
@@ -12,6 +12,8 @@ describe("consumable rules", () => {
   it("lasts exactly three hours", () => expect(potionDurationMs).toBe(10800000));
   it("counts stones but not potions in the 24 slots", () => expect(occupiedSlots(23, 1, 100)).toBe(24));
   it("caps enhancement at 120 percent", () => { expect(canEnhance(110, 10)).toBe(true); expect(canEnhance(120, 5)).toBe(false); });
+  it("raises mob experience by the active experience potion", () => { expect(boostedExp(16, 0)).toBe(16); expect(boostedExp(16, 50)).toBe(24); expect(boostedExp(32, 20)).toBe(38); });
+  it("lists experience among timed shop potions", () => { expect(timedPotionStats).toContain("exp"); expect(matchesPotionShop("exp", "exp")).toBe(true); expect(matchesPotionShop("exp", "heal")).toBe(false); });
   it("leaves zero base parameters zero", () => expect(enhancedStat(0, 120)).toBe(0));
   it("raises nonzero parameters", () => expect(enhancedStat(100, 10)).toBe(110));
   const expires = new Date(10800000).toISOString();

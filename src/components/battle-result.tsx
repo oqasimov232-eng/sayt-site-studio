@@ -18,6 +18,7 @@ type Result = {
   drop_rarity: string | null; drop_note: string | null;
   drop_owned_item?: string | null;
   drop_gold?: number | null;
+  drop_exp?: number | null;
   drop_ornament?: number | null;
   drop: { name: string; icon_url: string | null } | null;
 };
@@ -51,7 +52,7 @@ export function BattleResult({ battle: b, lines, levelUp, castleReturn = null, z
       {won && <Button variant="ghost" className="game-result-rewards-link" onClick={() => setRewards(true)}><span aria-hidden="true">✔</span> Əldə etdikləriniz</Button>}
     </> : <>
       <div className="game-result-rewards">
-        <div><img src={experienceIcon.url} alt="" /> Təcrübə: +{vip ? 32 : 16}{vip && <img className="vip-medal" src={vipMedal.url} alt="VIP" />}</div>
+        <div><img src={experienceIcon.url} alt="" /> Təcrübə: +{b.drop_exp ?? (vip ? 32 : 16)}{vip && <img className="vip-medal" src={vipMedal.url} alt="VIP" />}</div>
         <div><img src={coinIcon.url} alt="" /> Qızıl: +{b.drop_gold ?? 10}</div>
       </div>
       {levelUp && <div className="game-result-victory game-result-level">Təbriklər! Siz {levelUp} səviyyəyə keçdiniz!</div>}

@@ -1,7 +1,8 @@
 export const potionDurationMs = 3 * 60 * 60 * 1000;
 export const maxEnhancement = 120;
-export type PotionStat = "damage" | "defense" | "hp" | "heal";
-export const potionLabels: Record<PotionStat, string> = { damage: "Zərbə", defense: "Müdafiə", hp: "Can", heal: "Döyüş can məcunu" };
+export type PotionStat = "damage" | "defense" | "hp" | "heal" | "exp";
+export const potionLabels: Record<PotionStat, string> = { damage: "Zərbə", defense: "Müdafiə", hp: "Can", heal: "Döyüş can məcunu", exp: "Təcrübə" };
+export function boostedExp(base: number, pct: number) { return Math.round(base * (100 + pct) / 100); }
 export function enhancedStat(base: number, pct: number) { return base === 0 ? 0 : Math.round(base * (100 + pct) / 100); }
 export function canEnhance(current: number, added: number) { return added > 0 && current + added <= maxEnhancement; }
 export function forgeSuccessChance(name: string, standardChance: number, enhancementCount: number) {
@@ -21,7 +22,7 @@ export function applyPotions<T extends { damage_min: number; damage_max: number;
   }
   return out;
 }
-export const timedPotionStats = ["damage", "defense", "hp"] as const;
+export const timedPotionStats = ["damage", "defense", "hp", "exp"] as const;
 export function matchesPotionShop(stat: string | null, selected?: PotionStat) {
   return selected === "heal" ? stat === "heal" : stat !== "heal" && (!selected || stat === selected);
 }
