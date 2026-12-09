@@ -15,5 +15,5 @@ export function BattlePotions({ userId, hp, max, onUsed }: { userId: string; hp:
     try { const { error } = await supabase.rpc("use_battle_potion", { _id: id }); if (!error) await Promise.all([onUsed(), cache.invalidateQueries({ queryKey: ["consumables-owned", userId] })]); }
     finally { setBusy(false); }
   }
-  return <div className="battle-potions-text">{[...groups.values()].map(g => { const ok = !busy && max - hp >= Math.ceil(max * g.pct / 100); return <div key={g.ids[0]}>{ok ? <a href="#" onClick={e => { e.preventDefault(); void use(g.ids[0]!); }}>{g.name} x{g.ids.length}</a> : <span>{g.name} x{g.ids.length}</span>}</div>; })}</div>;
+  return <div className="battle-potions-text mt-4">{[...groups.values()].map(g => { const id = g.ids[0]; if (!id) return null; const ok = !busy && max - hp >= Math.ceil(max * g.pct / 100); return <div key={id}>{ok ? <a href="#" onClick={e => { e.preventDefault(); void use(id); }}>{g.name} x{g.ids.length}</a> : <span>{g.name} x{g.ids.length}</span>}</div>; })}</div>;
 }

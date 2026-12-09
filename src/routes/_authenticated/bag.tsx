@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { GameShell, GameRow } from "@/components/game-shell";
@@ -17,6 +17,7 @@ import { canDrink } from "@/lib/consumable-rules";
 import { GamePagination } from "@/components/game-pagination";
 import { BAG_PAGE_SIZE, newestFirst, paginate } from "@/lib/list-rules";
 import { RarityIcon } from "@/components/rarity-icon";
+import { completeBagSale } from "@/lib/bag-sale";
 
 export const Route = createFileRoute("/_authenticated/bag")({
   staticData: { sitemap: false }, validateSearch: (s: Record<string, unknown>): { view?: "items" | "potions"; page?: number } => { const o: { view?: "items" | "potions"; page?: number } = {}; if (s["view"] === "items" || s["view"] === "potions") o.view = s["view"]; const n = Number(s["page"]); if (Number.isInteger(n) && n > 1) o.page = n; return o; }, loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(ownedItemsQuery(context.user.id)), context.queryClient.ensureQueryData(ownedConsumablesQuery(context.user.id)), context.queryClient.ensureQueryData(potionEffectsQuery(context.user.id)), context.queryClient.ensureQueryData(bagUpgradeQuery(context.user.id))]); }, head: () => gameHead("Eşya Çantası", "Döyüşçünün əşyaları və təchizatı."), component: Bag });
@@ -31,6 +32,7 @@ function Bag() {
   const setPage = (n: number) => navBag({ to: "/bag", search: { ...(view === "menu" ? {} : { view }), ...(n > 1 ? { page: n } : {}) } });
   const setView = (v: "menu" | "items" | "potions") => { setViewState(v); navBag({ to: "/bag", search: v === "menu" ? {} : { view: v }, replace: true }); };
   const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(""); const [sell, setSell] = useState<(typeof data)[number] | null>(null);
+  const salePending = useRef(false);
   const { data: consumables } = useSuspenseQuery(ownedConsumablesQuery(user.id)); const { data: effects } = useSuspenseQuery(potionEffectsQuery(user.id)); const drink = useServerFn(consumePotion);
   const [sellStone, setSellStone] = useState<(typeof consumables)[number] | null>(null);
   const stones = consumables.filter(c => c.kind === "stone"); const potions = consumables.filter(c => c.kind === "potion");
@@ -39,12 +41,33 @@ function Bag() {
   const itemPage = paginate(combined, page, BAG_PAGE_SIZE);
   const potionPage = paginate(potions, page, BAG_PAGE_SIZE);
   async function act(fn: "equip_item" | "sell_item", id: string, ok: string) {
+    if (salePending.current) return;
+    salePending.current = true;
     setBusy(id);
-    const { error } = await supabase.rpc(fn, { _id: id });
-    setBusy("");
-    if (error) { toast(error.message); return; }
-    await Promise.all([cache.invalidateQueries({ queryKey: ["owned", user.id] }), cache.invalidateQueries({ queryKey: ["profile", user.id] }), cache.invalidateQueries({ queryKey: ["sysmsg", user.id] })]);
-    setMsg(ok);
+    try {
+      const { error } = await supabase.rpc(fn, { _id: id });
+      if (error) { toast(error.message); return; }
+      if (fn === "sell_item") {
+        completeBagSale(cache, user.id, "item", id);
+        setSell(null);
+        setMsg(ok);
+      } else {
+        await Promise.all([cache.invalidateQueries({ queryKey: ["owned", user.id] }), cache.invalidateQueries({ queryKey: ["profile", user.id] }), cache.invalidateQueries({ queryKey: ["sysmsg", user.id] })]);
+        setMsg(ok);
+      }
+    } catch (error) { toast(error instanceof Error ? error.message : "Əməliyyat tamamlanmadı"); }
+    finally { salePending.current = false; setBusy(""); }
+  }
+  async function sellConsumable(id: string) {
+    if (salePending.current) return;
+    salePending.current = true; setBusy(id);
+    try {
+      const { error } = await supabase.rpc("sell_consumable", { _id: id });
+      if (error) { toast(error.message); return; }
+      completeBagSale(cache, user.id, "stone", id);
+      setSellStone(null); setMsg("Daş 0 qızıla satıldı.");
+    } catch (error) { toast(error instanceof Error ? error.message : "Satış tamamlanmadı"); }
+    finally { salePending.current = false; setBusy(""); }
   }
   const footer = <div className="game-bag-footer">
     <div className="wap-divider" />
@@ -58,13 +81,13 @@ function Bag() {
   </GameShell>;
   if (sell) return <GameShell userId={user.id}>
     <div className="game-inset">"{sell.item.name}" eşyasını <b>{sellPrice(sell.price_paid, sell.sell_percent)} qızıla</b> satmaq istəyirsiz?</div>
-    <div className="game-confirm"><Button className="wap-btn" disabled={busy === sell.id} onClick={async () => { const s = sell; await act("sell_item", s.id, `Eşya ${sellPrice(s.price_paid, s.sell_percent)} qızıla satıldı.`); setSell(null); }}>Bəli, sat</Button>
+    <div className="game-confirm"><Button className="wap-btn" disabled={busy === sell.id} onClick={() => act("sell_item", sell.id, `Eşya ${sellPrice(sell.price_paid, sell.sell_percent)} qızıla satıldı.`)}>Bəli, sat</Button>
     <Button className="wap-btn" onClick={() => setSell(null)}>Xeyr</Button></div>
     {footer}
   </GameShell>;
   if (sellStone) return <GameShell userId={user.id}>
     <div className="game-inset">"{sellStone.item?.name}" daşını <b>0 qızıla</b> dükana satmaq istəyirsiz?</div>
-    <div className="game-confirm"><Button className="wap-btn" disabled={!!busy} onClick={async () => { const s = sellStone; setBusy(s.id); const { error } = await supabase.rpc("sell_consumable", { _id: s.id }); setBusy(""); setSellStone(null); if (error) { toast(error.message); return; } await cache.invalidateQueries({ queryKey: ["consumables-owned", user.id] }); setMsg("Daş 0 qızıla satıldı."); }}>Bəli, sat</Button>
+    <div className="game-confirm"><Button className="wap-btn" disabled={!!busy} onClick={() => sellConsumable(sellStone.id)}>Bəli, sat</Button>
     <Button className="wap-btn" onClick={() => setSellStone(null)}>Xeyr</Button></div>
     {footer}
   </GameShell>;
