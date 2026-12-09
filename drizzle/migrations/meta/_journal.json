@@ -1345,6 +1345,13 @@
       "when": 1796717512679,
       "tag": "0191_exp_potion",
       "breakpoints": true
+    },
+    {
+      "idx": 192,
+      "version": "7",
+      "when": 1796787894627,
+      "tag": "0192_unequipped_item_bag_arrival",
+      "breakpoints": true
     }
   ]
 }

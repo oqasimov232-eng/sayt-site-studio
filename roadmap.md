@@ -1,4 +1,5 @@
 # Tasks
+- [x] Çıxarılan və əvəzlənən geyim çantanın birinci səhifəsində ən yuxarıya qayıdır; giriş qadağasına görə real hesabla yoxlama aparılmır.
 - [x] Satış təsdiqindən sonrakı əlavə gözləmə silindi; mob/duel/hücum/qrup raundlarında məcun 16px aşağı endirildi. Hesaba giriş istifadəçi qadağasına görə real satış yoxlanılmadı.
 - [x] Hücum, qrup və dueldə 2-ci və sonrakı raundlar 60 saniyə; ilk raund dəyişmir, qorunan qayda və təcrid sınaqları.
 - [x] Telefonda qayıdışda dərhal təzə versiya yoxlaması, keşsiz HTML və cari səhifəni saxlayan yenilənmə; kliklər və şəkil keşi dəyişmir.
