@@ -1352,6 +1352,13 @@
       "when": 1796787894627,
       "tag": "0192_unequipped_item_bag_arrival",
       "breakpoints": true
+    },
+    {
+      "idx": 193,
+      "version": "7",
+      "when": 1796788451562,
+      "tag": "0193_daily_quest_coord_reward",
+      "breakpoints": true
     }
   ]
 }

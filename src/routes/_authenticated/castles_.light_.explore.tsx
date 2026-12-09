@@ -10,6 +10,7 @@ import { lightCastleQuery } from "@/lib/castles-data";
 import { lightCastleAction } from "@/lib/castles.functions";
 import { castleDirections, LIGHT_CASTLE } from "@/lib/castle-rules";
 import { mobQuery } from "@/lib/mobs-data";
+import { questNotice } from "@/lib/daily-quests-rules";
 import { rememberBattleEntry } from "@/lib/battle-entry";
 
 export const Route = createFileRoute("/_authenticated/castles_/light_/explore")({
@@ -24,16 +25,18 @@ function Explore() {
   const { data: mob } = useQuery({ ...mobQuery(c.mob ?? ""), enabled: Boolean(c.mob) });
   const action = useServerFn(lightCastleAction);
   const cache = useQueryClient(); const navigate = useNavigate();
-  const [busy, setBusy] = useState(false); const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const [notice, setNotice] = useState("");
   const directions = castleDirections(c.coordinate);
   async function run(kind: "forward" | "back" | "change" | "attack") {
     if (busy) return;
-    setBusy(true); setError("");
+    setBusy(true); setError(""); setNotice("");
     try {
       const result = await action({ data: { action: kind } });
       // Go straight to the round; updating the castle first flashes the direction links.
       if (result.battle) { rememberBattleEntry(cache, user.id, result.battle); await navigate({ to: "/battle/$id", params: { id: result.battle } }); cache.setQueryData(lightCastleQuery(user.id).queryKey, result); return; }
       cache.setQueryData(lightCastleQuery(user.id).queryKey, result);
+      // The server already paid the quest; refresh the balance in the background, never blocking the next step.
+      if (result.quest?.length) { setNotice(questNotice(result.quest)); void cache.invalidateQueries({ queryKey: ["profile", user.id] }); void cache.invalidateQueries({ queryKey: ["daily-quests", user.id] }); }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Yenidən cəhd edin.");
       // A blocked attack may mean the 50-win confirmation is due; show it without a reload.
@@ -55,6 +58,7 @@ function Explore() {
       {directions.forward && <Button variant="ghost" className="game-text-link" disabled={busy} onClick={() => run("forward")}>İreli »</Button>}
       {directions.back && <Button variant="ghost" className="game-text-link" disabled={busy} onClick={() => run("back")}>« Geri</Button>}
     </div>}
+    {notice && <p role="status" className="game-flash">{notice}</p>}
     {error && <p role="status" className="game-flash">{error}</p>}
   </div></GameShell>;
 }

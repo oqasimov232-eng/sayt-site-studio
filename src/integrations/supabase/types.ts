@@ -3956,6 +3956,10 @@ export type Database = {
         Args: { _challenge: string; _device: string }
         Returns: undefined
       }
+      daily_quest_coord_award: {
+        Args: { _cur: number; _from: number; _uid: string }
+        Returns: Json
+      }
       daily_quests_read: { Args: Record<PropertyKey, never>; Returns: Json }
       daily_top_compute: { Args: { _day: string }; Returns: Json }
       daily_top_read: { Args: Record<PropertyKey, never>; Returns: Json }
