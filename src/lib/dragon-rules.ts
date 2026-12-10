@@ -32,3 +32,4 @@ export function dragonUnopenedBoxes(damage: number, hp: number, rewards: DragonR
   return dragonBoxes.flatMap((_, i) => dragonCanOpenBox(damage, i + 1, hp, rewards.map(r => r.box)) ? [i + 1] : []);
 }
 export type DragonData = { is_open: boolean; groups: DragonGroup[]; group: DragonGroup | null; own: DragonOwn | null; members: DragonPlayer[]; chat: { id: string; body: string; user_id: string; login: string; level: number; side: string; created_at: string }[]; rewards: DragonReward[]; pending_rewards?: DragonPendingGroup[] };
+export type DragonShotSnapshot = Pick<DragonData, "group" | "own" | "members">;

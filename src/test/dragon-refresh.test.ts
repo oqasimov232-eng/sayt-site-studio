@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { expect, it, vi } from "vitest";
-import { applyDragonSnapshot, createDragonInteractionGate, dragonBackgroundInterval, dragonManualRefresh, dragonSelectionAfter } from "../lib/dragon-refresh";
+import { applyDragonShot, applyDragonSnapshot, createDragonInteractionGate, dragonBackgroundInterval, dragonManualRefresh, dragonSelectionAfter } from "../lib/dragon-refresh";
 import type { DragonData } from "../lib/dragon-rules";
 
 const snapshot: DragonData = {
@@ -8,6 +8,20 @@ const snapshot: DragonData = {
   group: { id: "group", name: "Group", leader_id: "player", hp: 499800, status: "active", created_at: "2026-11-21T17:00:00Z" },
   own: { group_id: "group", user_id: "player", hp: 2000, damage: 200, spent: 0, active: true, direction: 2, version: 1 },
 };
+
+it("merges a light shot immediately while preserving chat, rewards and other groups without reads", () => {
+  const cache = new QueryClient();
+  const original = { ...snapshot, chat: [{ id: "chat", body: "Salam", user_id: "player", login: "Test", level: 5, side: "insan", created_at: "2026-12-10" }], rewards: [{ box: 1, reward_name: "Əşya", created_at: "2026-12-10" }] };
+  cache.setQueryData(["dragon", "player", "group"], original);
+  const refetch = vi.spyOn(cache, "invalidateQueries");
+  applyDragonShot(cache, "player", "group", { group: snapshot.group, own: snapshot.own, members: snapshot.members });
+  const updated = cache.getQueryData<DragonData>(["dragon", "player", "group"]);
+  expect(updated?.own?.damage).toBe(200);
+  expect(updated?.chat).toEqual(original.chat);
+  expect(updated?.rewards).toEqual(original.rewards);
+  expect(refetch).not.toHaveBeenCalled();
+  cache.clear();
+});
 
 it("returns to the first position after a confirmed shot", () => {
   for (const selected of [0, 1, 2, 3]) expect(dragonSelectionAfter("shoot", selected)).toBe(0);

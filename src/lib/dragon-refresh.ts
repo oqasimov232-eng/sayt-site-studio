@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import type { DragonData } from "./dragon-rules";
+import type { DragonData, DragonShotSnapshot } from "./dragon-rules";
 
 export function dragonSelectionAfter(action: string, selected: number): number {
   return action === "shoot" || action === "refresh" ? 0 : selected;
@@ -37,4 +37,10 @@ export async function applyDragonSnapshot(cache: QueryClient, userId: string, gr
   await cache.invalidateQueries({ queryKey: ["dragon", userId], refetchType: "none" });
   cache.setQueryData(["dragon", userId, groupId], snapshot);
   cache.setQueryData(["dragon-access", userId], snapshot.own?.active && snapshot.group?.status === "active" ? groupId : null);
+}
+
+// Merge only confirmed combat values; chat, boxes and entry lists remain cached.
+export function applyDragonShot(cache: QueryClient, userId: string, groupId: string, shot: DragonShotSnapshot) {
+  cache.setQueryData<DragonData>(["dragon", userId, groupId], previous => previous ? { ...previous, ...shot } : undefined);
+  cache.setQueryData(["dragon-access", userId], shot.own?.active && shot.group?.status === "active" ? groupId : null);
 }

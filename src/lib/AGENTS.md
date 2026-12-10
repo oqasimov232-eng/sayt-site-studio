@@ -33,3 +33,4 @@
 
 - Admin announcements keep one active row written only by role-checked admin_announcement_set; players read the unread one through announcement_current and "Oxudum" is a per-player server row, so it stays hidden on every device without polling.
 - Experience potions use potion_stat=exp; only mob_battle_hit applies them and stores the granted amount in mob_battles.drop_exp, so the result view never recomputes EXP.
+- Dragon shots return only confirmed own-room combat values in one RPC and merge them into cached data; stable joined_at/user_id ordering puts the creator last without re-reading chat, rewards or other rooms.

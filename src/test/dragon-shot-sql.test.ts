@@ -36,6 +36,7 @@ beforeAll(async () => {
   await db.exec("ALTER TABLE game_consumables ADD COLUMN potion_stat text;");
   const boxes = readFileSync("drizzle/migrations/0155_chat_level_three_dragon_box_potions.sql", "utf8");
   await db.exec(boxes.slice(boxes.indexOf("DO $dragon$")));
+  await db.exec(readFileSync("drizzle/migrations/0194_dragon_light_shot_snapshot.sql", "utf8"));
 }, 30000);
 
 beforeEach(async () => {
@@ -51,6 +52,11 @@ it("accepts a shot without waiting and without reading the whole room inside the
   const result = await db.query<{ result: Record<string, unknown> }>(
     "SELECT dragon_action('shoot',_group=>$1,_direction=>0,_version=>0) result", [group]);
   expect(result.rows[0]?.result["snapshot"]).toBeUndefined();
+  const shot = result.rows[0]?.result["shot"] as { own: { version: number; damage: number }; group: { hp: number }; members: unknown[] };
+  expect(shot.own.version).toBe(1);
+  expect(shot.group.hp).toBe(500000 - shot.own.damage);
+  expect(shot.members).toHaveLength(1);
+  expect(Object.keys(shot).sort()).toEqual(["group", "members", "own"]);
   const own = (await db.query<{ version: number; damage: number }>("SELECT version,damage FROM dragon_members")).rows[0];
   expect(own?.version).toBe(1);
   expect(own?.damage).toBeGreaterThanOrEqual(111);
@@ -75,6 +81,27 @@ it("a wrong position still costs exactly 200 health", async () => {
 it("denies anonymous shots", async () => {
   await db.exec("SELECT set_config('test.user','',false)");
   await expect(db.query("SELECT dragon_action('shoot',_group=>$1,_direction=>0,_version=>0)", [group])).rejects.toThrow("Giriş tələb olunur");
+});
+
+it("keeps joiners above the creator in stable arrival order regardless of damage", async () => {
+  const first = "10000000-0000-4000-8000-000000000002";
+  const second = "10000000-0000-4000-8000-000000000003";
+  await db.exec(`INSERT INTO profiles VALUES('${first}','First',5,'insan'),('${second}','Second',5,'insan');
+    INSERT INTO dragon_members(group_id,user_id,joined_at,damage) VALUES('${group}','${first}','2026-12-10 17:01:00+00',100),('${group}','${second}','2026-12-10 17:02:00+00',500);
+    UPDATE dragon_members SET damage=1000 WHERE user_id='${player}';`);
+  for (const reader of ["dragon_read", "dragon_shot_snapshot"]) {
+    const result = await db.query<{ result: { members: { id: string; damage: number }[] } }>(`SELECT ${reader}($1) result`, [group]);
+    expect(result.rows[0]?.result.members.map(m => m.id)).toEqual([first, second, player]);
+  }
+  await db.exec(`UPDATE dragon_members SET damage=2000 WHERE user_id='${first}'`);
+  const shot = await db.query<{ result: { shot: { members: { id: string; damage: number }[] } } }>("SELECT dragon_action('shoot',_group=>$1,_direction=>0,_version=>0) result", [group]);
+  expect(shot.rows[0]?.result.shot.members.map(m => m.id)).toEqual([first, second, player]);
+  expect(shot.rows[0]?.result.shot.members[0]?.damage).toBe(2000);
+});
+
+it("does not expose another room through the light snapshot", async () => {
+  await db.exec("SELECT set_config('test.user','10000000-0000-4000-8000-000000000099',false)");
+  await expect(db.query("SELECT dragon_shot_snapshot($1)", [group])).rejects.toThrow("Qrup üzvü deyilsiniz");
 });
 
 it("keeps one pending Dragon invitation until the recipient refuses it", async () => {
