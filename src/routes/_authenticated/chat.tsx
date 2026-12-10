@@ -41,7 +41,7 @@ function Chat() {
   const { data: membership } = useQuery(membershipQuery(user.id));
   const [channel, setChannel] = useState<"general" | "clan">("general");
   const [page, setPage] = useState(1);
-  const { data: chatPage } = useQuery(chatPageQuery(page, channel === "clan" ? membership?.clan_id : undefined));
+  const { data: chatPage, isPlaceholderData } = useQuery(chatPageQuery(page, channel === "clan" ? membership?.clan_id : undefined));
   const input = useRef<HTMLInputElement>(null);
   const shown = chatPage?.messages ?? [];
   const cache = useQueryClient(); const send = useServerFn(sendMessage);
@@ -66,7 +66,7 @@ function Chat() {
       <Button variant="wap" type="submit" disabled={busy || sending.isPending}>Göndər</Button>
       {error && <p role="alert" className="wap-error">{error}</p>}
     </form>
-    <SmileyCodesProvider><ChatItemProvider messages={shown} userId={user.id}><div className="game-chat-messages">{chatPage ? shown.map(m => <ChatLine key={m.id} m={m} level={p.level} isAdmin={isAdmin} isStaff={isStaff} busy={busy} channel={channel} setError={setError} setBody={setBody} input={input} moderate={moderate} cache={cache} />) : null}</div></ChatItemProvider></SmileyCodesProvider>
+    <SmileyCodesProvider><ChatItemProvider messages={shown} userId={user.id}><div className="game-chat-messages" aria-busy={isPlaceholderData} style={isPlaceholderData ? { opacity: 0.45 } : undefined}>{chatPage ? shown.map(m => <ChatLine key={m.id} m={m} level={p.level} isAdmin={isAdmin} isStaff={isStaff} busy={busy} channel={channel} setError={setError} setBody={setBody} input={input} moderate={moderate} cache={cache} />) : null}</div></ChatItemProvider></SmileyCodesProvider>
     {chatPage && <GamePagination classic page={page} pages={chatPage.pages} onChange={setPage} />}
   </GameShell>;
 }
