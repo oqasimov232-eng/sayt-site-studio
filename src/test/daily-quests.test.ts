@@ -7,7 +7,7 @@ describe("daily quests", () => {
   it("550 kordinat → 400 təcrübə", () => expect(dailyQuests.find(q => q.key === "coord550")).toMatchObject({ target: 550, exp: 400 }));
   it("hədəf kordinat oyunçunun başlanğıcına görə dəqiq yazılır", () => {
     const q = dailyQuests.find(x => x.key === "coord100")!;
-    expect(questText(q, 245)).toBe("The Castle of Light-da 345 və ya 145 kordinatına çatmaq.");
+    expect(questText(q, 245)).toBe("The Castle of Light-da 345 kordinatına çatmaq.");
     expect(questText(q, 40)).toBe("The Castle of Light-da 140 kordinatına çatmaq.");
   });
   it("keçənlər hər tapşırıq üzrə ayrıca sayılır, keçən yoxdursa 0", () => {

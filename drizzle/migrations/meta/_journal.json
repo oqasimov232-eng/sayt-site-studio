@@ -1366,6 +1366,13 @@
       "when": 1796874820675,
       "tag": "0194_dragon_light_shot_snapshot",
       "breakpoints": true
+    },
+    {
+      "idx": 195,
+      "version": "7",
+      "when": 1796875652706,
+      "tag": "0195_daily_quest_single_coord",
+      "breakpoints": true
     }
   ]
 }

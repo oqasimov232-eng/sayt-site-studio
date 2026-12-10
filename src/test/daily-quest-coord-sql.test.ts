@@ -19,6 +19,7 @@ describe("coordinate quest reward on arrival", () => {
     await db.exec(readFileSync(dir + "0156_light_castle_above_900.sql", "utf8"));
     await db.exec(readFileSync(dir + "0058_daily_quests.sql", "utf8"));
     await db.exec(readFileSync(dir + readdirSync(dir).find(f => f.endsWith("_daily_quest_coord_reward.sql"))!, "utf8"));
+    await db.exec(readFileSync(dir + readdirSync(dir).find(f => f.endsWith("_daily_quest_single_coord.sql"))!, "utf8"));
     await db.exec(`INSERT INTO profiles(id,level) VALUES('${user}',5); INSERT INTO game_mobs VALUES('20000000-0000-4000-8000-000000000001',5);
       INSERT INTO player_castles(user_id,coordinate) VALUES('${user}',245);`);
   }, 30000);
@@ -35,6 +36,12 @@ describe("coordinate quest reward on arrival", () => {
     await step("back"); expect((await step("forward")).quest).toBeUndefined();
     await db.exec("SELECT daily_quests_read()");
     expect(await gold()).toBe(800);
+  }, 60000);
+  it("going back from the start never pays: only the single forward coordinate counts", async () => {
+    await db.exec(`DELETE FROM daily_quest_completions; DELETE FROM daily_quest_starts; UPDATE profiles SET gold=0; UPDATE player_castles SET coordinate=245, previous_coordinate=245;`);
+    for (let i = 0; i < 100; i++) expect((await step("back")).quest).toBeUndefined();
+    await db.exec("SELECT daily_quests_read()");
+    expect(await gold()).toBe(0);
   }, 60000);
   it("players cannot call the reward helper directly", async () => {
     const r = await db.query<{ ok: boolean }>("SELECT has_function_privilege('authenticated','daily_quest_coord_award(uuid,integer,integer)','EXECUTE') ok");

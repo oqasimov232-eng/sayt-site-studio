@@ -6,11 +6,9 @@ export const dailyQuests: { key: QuestKey; text: string; target: number; kind: "
   { key: "coord550", text: "The Castle of Light-da 550 kordinat keçmək.", target: 550, kind: "coord", gold: 0, exp: 400 },
 ];
 export const questPercent = (value: number, target: number) => Math.min(100, Math.floor((Math.max(0, value) / target) * 100));
-/** Exact goal coordinates for one player: the day's start plus or minus the target; coordinates below 1 do not exist. */
+/** One exact goal coordinate per player: the day's start plus the target (the castle has no upper limit). */
 export function questText(q: { text: string; target: number; kind: "mobs" | "coord" }, start: number) {
-  if (q.kind !== "coord") return q.text;
-  const forward = start + q.target, back = start - q.target;
-  return back >= 1 ? `The Castle of Light-da ${forward} və ya ${back} kordinatına çatmaq.` : `The Castle of Light-da ${forward} kordinatına çatmaq.`;
+  return q.kind === "coord" ? `The Castle of Light-da ${start + q.target} kordinatına çatmaq.` : q.text;
 }
 export const questNotice = (won: { gold: number; exp: number }[]) => `Təbriklər! Günün tapşırığı yerinə yetirildi: ${won.map(w => w.gold > 0 ? `+${w.gold} Qızıl` : `+${w.exp} Təcrübə`).join(", ")}`;
 /** Players who finished one quest today, in the order the server returned them. */
