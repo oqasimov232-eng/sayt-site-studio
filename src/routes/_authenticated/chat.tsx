@@ -14,6 +14,7 @@ import { sendMessage } from "@/lib/game.functions";
 import { membershipQuery } from "@/lib/clans-data";
 import { ChatItemProvider, ChatItemText } from "@/components/chat-item-text";
 import { smileysQuery } from "@/lib/smileys-data";
+import { SmileyCodesProvider } from "@/components/smiley-text";
 import { myRolesQuery } from "@/lib/staff-data";
 import { canModerate } from "@/lib/staff-rules";
 import { moderationAction, clearGeneralChat } from "@/lib/moderation.functions";
@@ -23,7 +24,13 @@ import { GamePagination } from "@/components/game-pagination";
 import { adminBanAndRelease } from "@/lib/game-ban.functions";
 
 export const Route = createFileRoute("/_authenticated/chat")({
-  staticData: { sitemap: false }, loader: async ({ context }) => { await context.queryClient.ensureQueryData(profileQuery(context.user.id)); void context.queryClient.prefetchQuery(chatPageQuery()); void context.queryClient.prefetchQuery(smileysQuery); }, head: () => gameHead("Çat Söhbət", "CLAN.AZ döyüşçülərinin ümumi söhbəti."), component: Chat });
+  staticData: { sitemap: false }, loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(profileQuery(context.user.id)),
+      context.queryClient.ensureQueryData(chatPageQuery()),
+      context.queryClient.prefetchQuery(smileysQuery),
+    ]);
+  }, head: () => gameHead("Çat Söhbət", "CLAN.AZ döyüşçülərinin ümumi söhbəti."), component: Chat });
 function Chat() {
   const { user } = Route.useRouteContext();
   const { data: p } = useSuspenseQuery(profileQuery(user.id));
@@ -59,7 +66,7 @@ function Chat() {
       <Button variant="wap" type="submit" disabled={busy || sending.isPending}>Göndər</Button>
       {error && <p role="alert" className="wap-error">{error}</p>}
     </form>
-    <ChatItemProvider messages={shown} userId={user.id}><div className="game-chat-messages">{chatPage ? shown.map(m => <ChatLine key={m.id} m={m} level={p.level} isAdmin={isAdmin} isStaff={isStaff} busy={busy} channel={channel} setError={setError} setBody={setBody} input={input} moderate={moderate} cache={cache} />) : null}</div></ChatItemProvider>
+    <SmileyCodesProvider><ChatItemProvider messages={shown} userId={user.id}><div className="game-chat-messages">{chatPage ? shown.map(m => <ChatLine key={m.id} m={m} level={p.level} isAdmin={isAdmin} isStaff={isStaff} busy={busy} channel={channel} setError={setError} setBody={setBody} input={input} moderate={moderate} cache={cache} />) : null}</div></ChatItemProvider></SmileyCodesProvider>
     {chatPage && <GamePagination classic page={page} pages={chatPage.pages} onChange={setPage} />}
   </GameShell>;
 }

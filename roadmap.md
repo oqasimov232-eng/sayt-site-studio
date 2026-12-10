@@ -1,4 +1,5 @@
 # Tasks
+- [x] Çatın ilk mesajları profil və yüngül smaylik kodları ilə paralel hazırlanır; bütün mesajlar bir ortaq smaylik abunəliyindən istifadə edir. Hesaba giriş qadağasına görə real telefonda ilk açılış müddəti yoxlanılmır.
 - [x] Draqonda zərbənin ağır ümumi oxuması çıxarıldı; otağın canlı xalları və canı tək cavabda gəlir, yaradan aşağıda və gələnlər sabit gəlmə sırasında üstündədir. 36 sınaq və canlı funksiya/icazə yoxlaması keçdi; real hesabla sürət yoxlaması istifadəçinin giriş qadağasına görə aparılmadı. Əlaqəsiz köhnə daş-göndəriş görünüş sınağı uğursuzdur və dəyişdirilmədi.
 - [x] Çıxarılan və əvəzlənən geyim çantanın birinci səhifəsində ən yuxarıya qayıdır; giriş qadağasına görə real hesabla yoxlama aparılmır.
 - [x] Satış təsdiqindən sonrakı əlavə gözləmə silindi; mob/duel/hücum/qrup raundlarında məcun 16px aşağı endirildi. Hesaba giriş istifadəçi qadağasına görə real satış yoxlanılmadı.
