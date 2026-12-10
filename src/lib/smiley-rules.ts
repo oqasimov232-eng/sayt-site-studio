@@ -8,14 +8,15 @@ export const smileySchema = z.object({
   image_url: z.string().max(550000).regex(/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/, "Smaylik şəkli seçin"),
 });
 export type Smiley = { id: string; code: string; category: string; image_url: string };
-export type SmileyPart = { text: string; smiley?: Smiley };
+export type SmileyCode = { id: string; code: string };
+export type SmileyPart<T extends SmileyCode = Smiley> = { text: string; smiley?: T };
 
-type CodeNode = { children: Map<string, CodeNode>; smiley?: Smiley };
-const codeIndexes = new WeakMap<readonly Smiley[], CodeNode>();
-function codeIndex(smileys: readonly Smiley[]) {
-  const cached = codeIndexes.get(smileys);
+type CodeNode<T> = { children: Map<string, CodeNode<T>>; smiley?: T };
+const codeIndexes = new WeakMap<readonly SmileyCode[], CodeNode<SmileyCode>>();
+function codeIndex<T extends SmileyCode>(smileys: readonly T[]): CodeNode<T> {
+  const cached = codeIndexes.get(smileys) as CodeNode<T> | undefined;
   if (cached) return cached;
-  const root: CodeNode = { children: new Map() };
+  const root: CodeNode<T> = { children: new Map() };
   for (const smiley of smileys) {
     if (!smiley.code) continue;
     let node = root;
@@ -32,16 +33,16 @@ function codeIndex(smileys: readonly Smiley[]) {
 }
 
 /** Cached literal-code index; longest code wins without scanning the whole catalog per character. */
-export function splitSmileys(text: string, smileys: readonly Smiley[]): SmileyPart[] {
+export function splitSmileys<T extends SmileyCode>(text: string, smileys: readonly T[]): SmileyPart<T>[] {
   if (!text) return [];
   if (!smileys.length) return [{ text }];
   const root = codeIndex(smileys);
-  const parts: SmileyPart[] = [];
+  const parts: SmileyPart<T>[] = [];
   let start = 0;
   let index = 0;
   while (index < text.length) {
     let node = root;
-    let found: Smiley | undefined;
+    let found: T | undefined;
     for (let cursor = index; cursor < text.length; cursor++) {
       const next = node.children.get(text.charAt(cursor));
       if (!next) break;
@@ -57,7 +58,7 @@ export function splitSmileys(text: string, smileys: readonly Smiley[]): SmileyPa
   if (start < text.length) parts.push({ text: text.slice(start) });
   return parts;
 }
-export function categoryCounts(smileys: Smiley[]) {
+export function categoryCounts(smileys: readonly { category: string }[]) {
   const names = [...smileyCategories, ...new Set(smileys.map(s => s.category))];
   return [...new Set(names)].map(name => ({ name, count: smileys.filter(s => s.category === name).length }));
 }

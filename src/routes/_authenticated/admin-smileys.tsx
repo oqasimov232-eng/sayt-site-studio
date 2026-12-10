@@ -6,13 +6,13 @@ import { GameShell } from "@/components/game-shell";
 import { Button } from "@/components/ui/button";
 import { gameHead, profileQuery } from "@/lib/game-data";
 import { isAdminQuery } from "@/lib/items-data";
-import { smileysQuery } from "@/lib/smileys-data";
+import { smileyCatalogQuery } from "@/lib/smileys-data";
 import { categoryCounts, smileyCategories, smileySchema } from "@/lib/smiley-rules";
 import { saveSmiley, deleteSmiley } from "@/lib/smileys.functions";
 
 export const Route = createFileRoute("/_authenticated/admin-smileys")({
   staticData: { sitemap: false },
-  loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(isAdminQuery(context.user.id)), context.queryClient.ensureQueryData(smileysQuery)]); },
+  loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(isAdminQuery(context.user.id)), context.queryClient.ensureQueryData(smileyCatalogQuery)]); },
   head: () => gameHead("Smaylik əlavə et", "CLAN.AZ administrator smaylik şəkilləri, kodları və kateqoriyalarını idarə edir."), component: AdminSmileys,
 });
 function AdminSmileys() {
@@ -20,7 +20,7 @@ function AdminSmileys() {
   return <GameShell userId={user.id}>{admin ? <SmileyForm /> : <p className="game-inset">Bu bölmə yalnız administrator üçündür.</p>}</GameShell>;
 }
 function SmileyForm() {
-  const { data } = useSuspenseQuery(smileysQuery); const cache = useQueryClient(); const save = useServerFn(saveSmiley); const remove = useServerFn(deleteSmiley);
+  const { data } = useSuspenseQuery(smileyCatalogQuery); const cache = useQueryClient(); const save = useServerFn(saveSmiley); const remove = useServerFn(deleteSmiley);
   const [code, setCode] = useState(""); const [category, setCategory] = useState<string>(smileyCategories[0]); const [custom, setCustom] = useState(""); const [image, setImage] = useState(""); const [editing, setEditing] = useState<string>(); const [message, setMessage] = useState(""); const [busy, setBusy] = useState(false); const [fileKey, setFileKey] = useState(0);
   const reset = () => { setCode(""); setImage(""); setEditing(undefined); setFileKey(k => k + 1); };
   const readImage = (file?: File) => {

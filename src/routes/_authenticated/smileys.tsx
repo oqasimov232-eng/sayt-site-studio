@@ -5,6 +5,7 @@ import { GameShell } from "@/components/game-shell";
 import { Button } from "@/components/ui/button";
 import { gameHead, profileQuery } from "@/lib/game-data";
 import { smileysQuery } from "@/lib/smileys-data";
+import { SmileyImage } from "@/components/smiley-text";
 import { categoryCounts } from "@/lib/smiley-rules";
 
 export const Route = createFileRoute("/_authenticated/smileys")({
@@ -24,7 +25,7 @@ function Smileys() {
   return <GameShell userId={user.id}>
     <div className="smiley-heading">{category ? `${category} smayıllar` : `Smayıllar (${data.length})`}</div>
     {category ? <>
-      <div className="smiley-list">{rows.slice((current - 1) * 20, current * 20).map(s => <div key={s.id}><div className="smiley-row"><img src={s.image_url} alt={s.code} /><b>{s.code}</b></div><div className="wap-divider" /></div>)}</div>
+      <div className="smiley-list">{rows.slice((current - 1) * 20, current * 20).map(s => <div key={s.id}><div className="smiley-row"><SmileyImage id={s.id} code="" /><b>{s.code}</b></div><div className="wap-divider" /></div>)}</div>
       {rows.length === 0 && <p className="mail-empty">Smaylik yoxdur.</p>}
       {pages > 0 && <nav className="smiley-pages" aria-label="Səhifələr">{Array.from({ length: pages }, (_, i) => <FragmentPage key={i} number={i + 1} current={current} category={category} mail={mail} />)}</nav>}
     </> : <nav className="smiley-categories" aria-label="Smaylik kateqoriyaları">{categoryCounts(data).map((c, i) => <div key={c.name}>{i + 1}) <Link to="/smileys" search={{ category: c.name, mail }}>{c.name}</Link> ({c.count})</div>)}</nav>}
