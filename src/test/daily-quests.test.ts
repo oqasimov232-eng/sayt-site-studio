@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { dailyQuests, questPercent, questText } from "@/lib/daily-quests-rules";
+import { dailyQuests, questCompleters, questPercent, questText } from "@/lib/daily-quests-rules";
 describe("daily quests", () => {
   it("300 mob → 1500 qızıl", () => expect(dailyQuests.find(q => q.key === "mobs300")).toMatchObject({ target: 300, gold: 1500 }));
   it("100 kordinat → 800 qızıl", () => expect(dailyQuests.find(q => q.key === "coord100")).toMatchObject({ target: 100, gold: 800 }));
@@ -9,6 +9,11 @@ describe("daily quests", () => {
     const q = dailyQuests.find(x => x.key === "coord100")!;
     expect(questText(q, 245)).toBe("The Castle of Light-da 345 və ya 145 kordinatına çatmaq.");
     expect(questText(q, 40)).toBe("The Castle of Light-da 140 kordinatına çatmaq.");
+  });
+  it("keçənlər hər tapşırıq üzrə ayrıca sayılır, keçən yoxdursa 0", () => {
+    const all = [{ quest: "coord100", login: "a" }, { quest: "coord250", login: "a" }, { quest: "coord100", login: "b" }];
+    expect(questCompleters(all, "coord100").map(c => c.login)).toEqual(["a", "b"]);
+    expect(questCompleters(all, "coord550")).toHaveLength(0);
   });
   it("percent capped", () => expect(questPercent(700, 550)).toBe(100));
 });

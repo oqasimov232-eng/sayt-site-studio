@@ -13,3 +13,5 @@ export function questText(q: { text: string; target: number; kind: "mobs" | "coo
   return back >= 1 ? `The Castle of Light-da ${forward} və ya ${back} kordinatına çatmaq.` : `The Castle of Light-da ${forward} kordinatına çatmaq.`;
 }
 export const questNotice = (won: { gold: number; exp: number }[]) => `Təbriklər! Günün tapşırığı yerinə yetirildi: ${won.map(w => w.gold > 0 ? `+${w.gold} Qızıl` : `+${w.exp} Təcrübə`).join(", ")}`;
+/** Players who finished one quest today, in the order the server returned them. */
+export const questCompleters = <T extends { quest: string }>(all: T[], key: string) => all.filter(c => c.quest === key);

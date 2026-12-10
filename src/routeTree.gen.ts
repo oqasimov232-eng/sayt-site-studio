@@ -87,6 +87,7 @@ import { Route as AuthenticatedMedalIdRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedMobIdRouteImport } from './routes/_authenticated/mob.$id'
 import { Route as AuthenticatedPlayerGiftsIdRouteImport } from './routes/_authenticated/player-gifts.$id'
 import { Route as AuthenticatedPvpIdRouteImport } from './routes/_authenticated/pvp.$id'
+import { Route as AuthenticatedQuestsQuestRouteImport } from './routes/_authenticated/quests_.$quest'
 import { Route as AuthenticatedRankingKindRouteImport } from './routes/_authenticated/ranking_.$kind'
 import { Route as AuthenticatedSharedItemIdRouteImport } from './routes/_authenticated/shared-item.$id'
 import { Route as ApiPublicGameBatchRouteImport } from './routes/api/public/game-batch'
@@ -523,6 +524,12 @@ const AuthenticatedPvpIdRoute = AuthenticatedPvpIdRouteImport.update({
   path: '/pvp/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedQuestsQuestRoute =
+  AuthenticatedQuestsQuestRouteImport.update({
+    id: '/quests_/$quest',
+    path: '/quests/$quest',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedRankingKindRoute =
   AuthenticatedRankingKindRouteImport.update({
     id: '/ranking_/$kind',
@@ -754,6 +761,7 @@ export interface FileRoutesByFullPath {
   '/mob/$id': typeof AuthenticatedMobIdRoute
   '/player-gifts/$id': typeof AuthenticatedPlayerGiftsIdRoute
   '/pvp/$id': typeof AuthenticatedPvpIdRoute
+  '/quests/$quest': typeof AuthenticatedQuestsQuestRoute
   '/ranking/$kind': typeof AuthenticatedRankingKindRoute
   '/shared-item/$id': typeof AuthenticatedSharedItemIdRoute
   '/api/public/game-batch': typeof ApiPublicGameBatchRoute
@@ -859,6 +867,7 @@ export interface FileRoutesByTo {
   '/mob/$id': typeof AuthenticatedMobIdRoute
   '/player-gifts/$id': typeof AuthenticatedPlayerGiftsIdRoute
   '/pvp/$id': typeof AuthenticatedPvpIdRoute
+  '/quests/$quest': typeof AuthenticatedQuestsQuestRoute
   '/ranking/$kind': typeof AuthenticatedRankingKindRoute
   '/shared-item/$id': typeof AuthenticatedSharedItemIdRoute
   '/api/public/game-batch': typeof ApiPublicGameBatchRoute
@@ -966,6 +975,7 @@ export interface FileRoutesById {
   '/_authenticated/mob/$id': typeof AuthenticatedMobIdRoute
   '/_authenticated/player-gifts/$id': typeof AuthenticatedPlayerGiftsIdRoute
   '/_authenticated/pvp/$id': typeof AuthenticatedPvpIdRoute
+  '/_authenticated/quests_/$quest': typeof AuthenticatedQuestsQuestRoute
   '/_authenticated/ranking_/$kind': typeof AuthenticatedRankingKindRoute
   '/_authenticated/shared-item/$id': typeof AuthenticatedSharedItemIdRoute
   '/api/public/game-batch': typeof ApiPublicGameBatchRoute
@@ -1073,6 +1083,7 @@ export interface FileRouteTypes {
     | '/mob/$id'
     | '/player-gifts/$id'
     | '/pvp/$id'
+    | '/quests/$quest'
     | '/ranking/$kind'
     | '/shared-item/$id'
     | '/api/public/game-batch'
@@ -1178,6 +1189,7 @@ export interface FileRouteTypes {
     | '/mob/$id'
     | '/player-gifts/$id'
     | '/pvp/$id'
+    | '/quests/$quest'
     | '/ranking/$kind'
     | '/shared-item/$id'
     | '/api/public/game-batch'
@@ -1284,6 +1296,7 @@ export interface FileRouteTypes {
     | '/_authenticated/mob/$id'
     | '/_authenticated/player-gifts/$id'
     | '/_authenticated/pvp/$id'
+    | '/_authenticated/quests_/$quest'
     | '/_authenticated/ranking_/$kind'
     | '/_authenticated/shared-item/$id'
     | '/api/public/game-batch'
@@ -1869,6 +1882,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPvpIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/quests_/$quest': {
+      id: '/_authenticated/quests_/$quest'
+      path: '/quests/$quest'
+      fullPath: '/quests/$quest'
+      preLoaderRoute: typeof AuthenticatedQuestsQuestRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/ranking_/$kind': {
       id: '/_authenticated/ranking_/$kind'
       path: '/ranking/$kind'
@@ -2128,6 +2148,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMobIdRoute: typeof AuthenticatedMobIdRoute
   AuthenticatedPlayerGiftsIdRoute: typeof AuthenticatedPlayerGiftsIdRoute
   AuthenticatedPvpIdRoute: typeof AuthenticatedPvpIdRoute
+  AuthenticatedQuestsQuestRoute: typeof AuthenticatedQuestsQuestRoute
   AuthenticatedRankingKindRoute: typeof AuthenticatedRankingKindRoute
   AuthenticatedSharedItemIdRoute: typeof AuthenticatedSharedItemIdRoute
   AuthenticatedCastlesArenaPlayRoute: typeof AuthenticatedCastlesArenaPlayRoute
@@ -2229,6 +2250,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMobIdRoute: AuthenticatedMobIdRoute,
   AuthenticatedPlayerGiftsIdRoute: AuthenticatedPlayerGiftsIdRoute,
   AuthenticatedPvpIdRoute: AuthenticatedPvpIdRoute,
+  AuthenticatedQuestsQuestRoute: AuthenticatedQuestsQuestRoute,
   AuthenticatedRankingKindRoute: AuthenticatedRankingKindRoute,
   AuthenticatedSharedItemIdRoute: AuthenticatedSharedItemIdRoute,
   AuthenticatedCastlesArenaPlayRoute: AuthenticatedCastlesArenaPlayRoute,
