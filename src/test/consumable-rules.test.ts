@@ -6,7 +6,7 @@ describe("consumable rules", () => {
   it("uses the configured chance from the third enhancement onward", () => { expect(forgeSuccessChance("Qara Almaz", 50, 2)).toBe(50); expect(forgeSuccessChance("Ag Almaz", 60, 3)).toBe(60); });
   it.each(["Yaşıl Almaz", "Göy Almaz"])("preserves guaranteed chance at every step for %s", name => { for (const step of [0, 1, 2, 10]) expect(forgeSuccessChance(name, 100, step)).toBe(100); });
   it("restarts guaranteed enhancement after a reset to zero", () => expect(forgeSuccessChance("Qara Almaz", 50, 0)).toBe(100));
-  it("excludes battle healing potions from all timed shop lists", () => { expect(matchesPotionShop("heal")).toBe(false); expect(matchesPotionShop("heal", "hp")).toBe(false); expect(timedPotionStats).toEqual(["damage", "defense", "hp"]); });
+  it("excludes battle healing potions from all timed shop lists", () => { expect(matchesPotionShop("heal")).toBe(false); expect(matchesPotionShop("heal", "hp")).toBe(false); expect(timedPotionStats).toEqual(["damage", "defense", "hp", "exp"]); });
   it("battle healing category contains healing potions only", () => { expect(matchesPotionShop("heal", "heal")).toBe(true); expect(matchesPotionShop("hp", "heal")).toBe(false); });
   it("keeps timed health potions separate", () => { expect(matchesPotionShop("hp", "hp")).toBe(true); expect(matchesPotionShop("defense", "hp")).toBe(false); });
   it("lasts exactly three hours", () => expect(potionDurationMs).toBe(10800000));
@@ -14,6 +14,15 @@ describe("consumable rules", () => {
   it("caps enhancement at 120 percent", () => { expect(canEnhance(110, 10)).toBe(true); expect(canEnhance(120, 5)).toBe(false); });
   it("raises mob experience by the active experience potion", () => { expect(boostedExp(16, 0)).toBe(16); expect(boostedExp(16, 50)).toBe(24); expect(boostedExp(32, 20)).toBe(38); });
   it("lists experience among timed shop potions", () => { expect(timedPotionStats).toContain("exp"); expect(matchesPotionShop("exp", "exp")).toBe(true); expect(matchesPotionShop("exp", "heal")).toBe(false); });
+  it("blocks another experience potion until its three hours expire", () => {
+    const experience = [{ stat: "exp", name: "Təcrübə məcunu", boost_pct: 50, expires_at: new Date(potionDurationMs).toISOString() }];
+    expect(canDrink("exp", experience, 10799999)).toBe(false);
+    expect(canDrink("exp", experience, 10800000)).toBe(true);
+  });
+  it("allows experience alongside all three combat potion types", () => {
+    const combat = ["damage", "defense", "hp"].map(stat => ({ stat, name: stat, boost_pct: 20, expires_at: new Date(potionDurationMs).toISOString() }));
+    expect(canDrink("exp", combat, 0)).toBe(true);
+  });
   it("leaves zero base parameters zero", () => expect(enhancedStat(0, 120)).toBe(0));
   it("raises nonzero parameters", () => expect(enhancedStat(100, 10)).toBe(110));
   const expires = new Date(10800000).toISOString();
