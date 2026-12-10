@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { touchBrowserEntry } from "@/lib/browser-entry.functions";
 import { BROWSER_TOUCH_MS, browserEntryBlocks, browserEntryKey, getBrowserKey, type BrowserEntry } from "@/lib/browser-entry";
 import { bakuClock, bakuDate } from "@/lib/game-time";
-import { WapShell, WapTitle } from "@/components/wap";
+import { WapShell } from "@/components/wap";
 import { Button } from "@/components/ui/button";
 
 export function BrowserEntryGuard({ children }: { children: ReactNode }) {
@@ -65,18 +65,19 @@ export function BrowserEntryGuard({ children }: { children: ReactNode }) {
 
   return (
     <WapShell footer={false}>
-      <WapTitle>[DİQQƏT]</WapTitle>
-      <div className="wap-login-form browser-entry" role="alert">
-        <p className="wap-error">Sonuncu dəfə bu brauzerdən oyuna daxil olunub:</p>
-        <p><b>{entry.device || "Naməlum brauzer"}</b></p>
-        {entry.ip && <p>IP: {entry.ip}</p>}
-        {Number.isFinite(seen) && <p>{bakuDate(seen)} {bakuClock(seen)}</p>}
-        <p>Əgər bu siz deyilsinizsə, parolu dəyişin.</p>
+      <div className="browser-entry" role="alert">
+        <h1 className="browser-entry-title"><span aria-hidden="true">⚠</span> Diqqət Xəbərdarlıq</h1>
+        <div className="browser-entry-details">
+          <p>Sonuncu dəfə brauzer: <b>{entry.device || "Naməlum brauzer"}</b></p>
+          {entry.ip && <p>IP: {entry.ip}</p>}
+          {Number.isFinite(seen) && <p>{bakuDate(seen)} {bakuClock(seen)}</p>}
+          <p className="browser-entry-advice">Əgər məlumat sizə aid deyilsə, parolunuzu dəyişməyi unutmayın.</p>
+        </div>
         {entry.concurrent && <p className="wap-error">Hazırda bu hesabda başqa brauzerdən də klik edilir. O biri tərəf dayananda «Davam et» ilə oyuna keçəcəksiniz.</p>}
         {failed && <p className="wap-error">Yoxlama alınmadı. Yenidən cəhd edin.</p>}
-        <Button variant="wap" disabled={busy} onClick={() => { void proceed(); }}>Davam et</Button>
+        <Button variant="ghost" className="browser-entry-continue" disabled={busy} onClick={() => { void proceed(); }}>Davam et</Button>
         <p><Link to="/settings" search={{ view: "password" }}>Parolu dəyiş</Link></p>
-        <p><button type="button" className="browser-entry-exit" disabled={busy} onClick={() => { void leave(); }}>Çıxış</button></p>
+        <p><Button variant="ghost" className="browser-entry-exit" disabled={busy} onClick={() => { void leave(); }}>Çıxış</Button></p>
       </div>
     </WapShell>
   );

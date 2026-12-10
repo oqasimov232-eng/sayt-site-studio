@@ -932,9 +932,15 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .staff-row { gap:4px; padding:10px 3px; flex-wrap:wrap; }
 .staff-role { font-size:12px; color:var(--foreground); }
 
-.browser-entry { gap:4px; padding:0 8px 8px; }
+.browser-entry { padding:0 3px 8px; font:13px/1.25 Arial,Verdana,sans-serif; }
 .browser-entry p { margin:2px 0; overflow-wrap:anywhere; }
-.browser-entry-exit { background:none; border:0; padding:0; color:inherit; font:inherit; cursor:pointer; }
+.browser-entry-title { display:flex; align-items:center; gap:3px; margin:16px 5px 18px; padding:5px 6px; border-radius:32px; background:var(--wap-dark); color:var(--wap-lose); font:bold 14px/18px Arial,Verdana,sans-serif; }
+.browser-entry-title span { color:var(--wap-gold); font-size:20px; line-height:18px; flex:none; }
+.browser-entry-details { padding:3px; border:1px solid var(--game-light-panel-border); background:var(--game-light-panel) var(--game-texture) repeat; }
+.browser-entry-details .browser-entry-advice { margin-top:16px; }
+.browser-entry-continue { display:inline-flex; height:auto; min-height:0; margin:6px 3px 3px; padding:0; border:0; border-radius:0; color:var(--primary); font:bold 14px/20px Arial,Verdana,sans-serif; white-space:normal; }
+.browser-entry-continue:hover, .browser-entry-exit:hover { background:transparent; color:var(--primary); }
+.browser-entry-exit { background:none; border:0; border-radius:0; height:auto; padding:0; color:inherit; font:inherit; cursor:pointer; }
 
 /* Royal Castle arena */
 :root { --arena-blue:#2f7df6; --arena-red:#e23b3b; --arena-gold:#f2c14e; --arena-ink:#141a2b; --arena-panel:#262f4d; --arena-mana:#d14bf0; --arena-light:#ffffff; }
