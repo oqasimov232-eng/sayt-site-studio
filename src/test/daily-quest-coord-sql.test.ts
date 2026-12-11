@@ -20,6 +20,9 @@ describe("coordinate quest reward on arrival", () => {
     await db.exec(readFileSync(dir + "0058_daily_quests.sql", "utf8"));
     await db.exec(readFileSync(dir + readdirSync(dir).find(f => f.endsWith("_daily_quest_coord_reward.sql"))!, "utf8"));
     await db.exec(readFileSync(dir + readdirSync(dir).find(f => f.endsWith("_daily_quest_single_coord.sql"))!, "utf8"));
+    const rewardMigration = readdirSync(dir).find(f => f.endsWith("_daily_quest_mobs_10000.sql"));
+    if (!rewardMigration) throw new Error("Mob mükafat miqrasiyası tapılmadı");
+    await db.exec(readFileSync(dir + rewardMigration, "utf8"));
     await db.exec(`INSERT INTO profiles(id,level) VALUES('${user}',5); INSERT INTO game_mobs VALUES('20000000-0000-4000-8000-000000000001',5);
       INSERT INTO player_castles(user_id,coordinate) VALUES('${user}',245);`);
   }, 30000);
@@ -46,5 +49,17 @@ describe("coordinate quest reward on arrival", () => {
   it("players cannot call the reward helper directly", async () => {
     const r = await db.query<{ ok: boolean }>("SELECT has_function_privilege('authenticated','daily_quest_coord_award(uuid,integer,integer)','EXECUTE') ok");
     expect(r.rows[0]?.ok).toBe(false);
+  });
+  it("300 mob üçün 10000 Qızıl verir və təkrar ödəmir", async () => {
+    await db.exec(`DELETE FROM daily_quest_completions; DELETE FROM daily_quest_starts; UPDATE profiles SET gold=0;
+      INSERT INTO mob_battles SELECT gen_random_uuid(), '${user}'::uuid, 'won', now() FROM generate_series(1,299);`);
+    await db.exec("SELECT daily_quests_read()");
+    expect(await gold()).toBe(0);
+    await db.exec(`INSERT INTO mob_battles VALUES(gen_random_uuid(), '${user}', 'won', now()); SELECT daily_quests_read();`);
+    expect(await gold()).toBe(10000);
+    const reward = await db.query<{ reward_gold: number }>("SELECT reward_gold FROM daily_quest_completions WHERE quest='mobs300'");
+    expect(reward.rows[0]?.reward_gold).toBe(10000);
+    await db.exec("SELECT daily_quests_read()");
+    expect(await gold()).toBe(10000);
   });
 });
