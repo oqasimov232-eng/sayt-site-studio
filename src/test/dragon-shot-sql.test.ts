@@ -37,6 +37,13 @@ beforeAll(async () => {
   const boxes = readFileSync("drizzle/migrations/0155_chat_level_three_dragon_box_potions.sql", "utf8");
   await db.exec(boxes.slice(boxes.indexOf("DO $dragon$")));
   await db.exec(readFileSync("drizzle/migrations/0194_dragon_light_shot_snapshot.sql", "utf8"));
+  await db.exec(`ALTER TABLE game_items ADD COLUMN damage_min integer DEFAULT 0, ADD COLUMN damage_max integer DEFAULT 0,
+    ADD COLUMN hp integer DEFAULT 0, ADD COLUMN defense integer DEFAULT 0, ADD COLUMN crit integer DEFAULT 0,
+    ADD COLUMN anti_crit integer DEFAULT 0, ADD COLUMN dodge integer DEFAULT 0, ADD COLUMN anti_dodge integer DEFAULT 0;
+    CREATE TABLE player_items(user_id uuid,item_id uuid,rarity text,stats jsonb,finder_id uuid,price_paid integer);
+    CREATE FUNCTION roll_item_stats(game_items,text) RETURNS jsonb LANGUAGE sql AS $$ SELECT '{"ordinary":true}'::jsonb $$;`);
+  await db.exec(readFileSync("drizzle/migrations/0198_dragon_50000_box_complete_stats.sql", "utf8"));
+  await db.exec(readFileSync("drizzle/migrations/0199_dragon_50000_roll_json_input.sql", "utf8"));
 }, 30000);
 
 beforeEach(async () => {
@@ -138,4 +145,61 @@ it("drops no potions below the 70000 box and never the 40% heal potion", async (
   for (const box of [3, 4]) await expect(db.query("SELECT dragon_action('box',_group=>$1,_box=>$2)", [group, box])).rejects.toThrow("Qutu mükafatları kataloqda yoxdur");
   await db.exec("DELETE FROM game_consumables WHERE potion_stat='hp' AND boost_pct=40");
   await expect(db.query("SELECT dragon_action('box',_group=>$1,_box=>5)", [group])).rejects.toThrow("Qutu mükafatları kataloqda yoxdur");
+});
+
+it("uses the complete roll only for the 50000-damage box", async () => {
+  await db.exec(`TRUNCATE game_items,game_consumables,player_consumables,player_items;
+    INSERT INTO game_items VALUES('30000000-0000-4000-8000-000000000010','Sword',5,100,100,100,100,100,100,100,100,100);
+    UPDATE dragon_groups SET hp=0,status='won'; UPDATE dragon_members SET damage=70000,active=false;`);
+  await db.query("SELECT dragon_action('box',_group=>$1,_box=>3)", [group]);
+  expect((await db.query<{ stats: Record<string, unknown> }>("SELECT stats FROM player_items")).rows[0]?.stats).toEqual({ ordinary: true });
+  await db.exec("DELETE FROM player_items");
+  await db.query("SELECT dragon_action('box',_group=>$1,_box=>4)", [group]);
+  const stats = (await db.query<{ stats: Record<string, unknown> }>("SELECT stats FROM player_items")).rows[0]?.stats;
+  expect(stats?.["ordinary"]).toBeUndefined();
+  expect(stats?.["pct"]).toBeDefined();
+});
+
+it("keeps every 50000-box parameter within the agreed ranges and chances", async () => {
+  await db.exec(`TRUNCATE game_items;
+    INSERT INTO game_items VALUES('30000000-0000-4000-8000-000000000010','Sword',5,100,100,100,100,100,100,100,100,100);`);
+  const result = await db.query<{ stats: {
+    damage_min: number; damage_max: number; hp: number; defense: number;
+    crit: number; anti_crit: number; dodge: number; anti_dodge: number;
+    bonus_health: number; pct: Record<string, number>;
+  } }>("SELECT dragon_roll_50000_item_stats(to_jsonb(game_items)) stats FROM game_items CROSS JOIN generate_series(1,2000)");
+  let oneBonus = 0;
+  let twoBonuses = 0;
+  let bonusHealth = 0;
+  for (const { stats } of result.rows) {
+    for (const key of ["damage_min", "damage_max", "hp", "defense"] as const) {
+      expect(stats[key]).toBeGreaterThanOrEqual(105);
+      expect(stats[key]).toBeLessThanOrEqual(112);
+    }
+    for (const key of ["crit", "anti_crit", "dodge", "anti_dodge"] as const) {
+      expect(stats[key]).toBe(stats.crit);
+      expect(stats[key]).toBeGreaterThanOrEqual(160);
+      expect(stats[key]).toBeLessThanOrEqual(190);
+    }
+    const percentages = Object.values(stats.pct);
+    expect([1, 2]).toContain(percentages.length);
+    if (percentages.length === 1) {
+      oneBonus += 1;
+      expect(percentages[0]).toBeGreaterThanOrEqual(14);
+      expect(percentages[0]).toBeLessThanOrEqual(20);
+    } else {
+      twoBonuses += 1;
+      for (const pct of percentages) {
+        expect(pct).toBeGreaterThanOrEqual(16);
+        expect(pct).toBeLessThanOrEqual(24);
+      }
+    }
+    expect(stats.bonus_health === 0 || (stats.bonus_health >= 200 && stats.bonus_health <= 500)).toBe(true);
+    if (stats.bonus_health > 0) bonusHealth += 1;
+  }
+  expect(oneBonus).toBeGreaterThan(1200);
+  expect(twoBonuses).toBeGreaterThan(400);
+  expect(oneBonus + twoBonuses).toBe(2000);
+  expect(bonusHealth).toBeGreaterThan(250);
+  expect(bonusHealth).toBeLessThan(550);
 });
