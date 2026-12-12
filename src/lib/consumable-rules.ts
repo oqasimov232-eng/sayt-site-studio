@@ -5,6 +5,7 @@ export const potionLabels: Record<PotionStat, string> = { damage: "Zərbə", def
 export function boostedExp(base: number, pct: number) { return Math.round(base * (100 + pct) / 100); }
 export function enhancedStat(base: number, pct: number) { return base === 0 ? 0 : Math.round(base * (100 + pct) / 100); }
 export function canEnhance(current: number, added: number) { return added > 0 && current + added <= maxEnhancement; }
+export function forgeTransferPct(pct: number) { return Number.isInteger(pct) && pct >= 1 && pct <= 120 ? Math.floor(pct * 2 / 5) : 0; }
 export function forgeSuccessChance(name: string, standardChance: number, enhancementCount: number) {
   if (!["ag almaz", "ağ almaz", "sari almaz", "sarı almaz", "qara almaz"].includes(name.trim().toLowerCase())) return standardChance;
   return enhancementCount <= 1 ? 100 : standardChance;

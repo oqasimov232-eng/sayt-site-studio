@@ -1,4 +1,5 @@
 # Tasks
+- [x] Dəmirçixanada əşya ilə 40% güc ötürülməsi, donorun silinməsi, dükan qiyməti haqqı və 120% həddi; 60 sınaq keçdi. İstifadəçinin giriş qadağasına görə real hesabda yoxlanılmadı.
 - [x] Tətbiq üçün yeni CLAN.AZ şəkli (nişan və açılış), yenilənmiş yükləmə bloku və oyun səhifələrinin altında yükləmə keçidi; APK 1.1 eyni imza ilə yığıldı. Ana səhifədə 390px görünüş yoxlanıb; oyun daxili keçid və telefonda quraşdırma yoxlanılmayıb.
 - [x] İmzalı Android tətbiqi və qara bölmədə birbaşa APK yükləməsi hazırdır; 5 sınaq, 390/1280px görünüş və yüklənən faylın imzalı paketlə eyniliyi yoxlanıb. Oyun qaydaları dəyişməyib; həqiqi Android telefonda quraşdırma və hesabda oyun yoxlanılmayıb.
 - [x] Çatın ilk mesajları profil və yüngül smaylik kodları ilə paralel hazırlanır; bütün mesajlar bir ortaq smaylik abunəliyindən istifadə edir. Hesaba giriş qadağasına görə real telefonda ilk açılış müddəti yoxlanılmır.

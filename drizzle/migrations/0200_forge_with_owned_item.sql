@@ -1,0 +1,31 @@
+CREATE FUNCTION public.forge_transfer_pct(_pct integer) RETURNS integer LANGUAGE sql IMMUTABLE SET search_path=public AS $$ SELECT CASE WHEN _pct BETWEEN 1 AND 120 THEN (_pct * 2) / 5 ELSE 0 END $$;
+REVOKE ALL ON FUNCTION public.forge_transfer_pct(integer) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.forge_transfer_pct(integer) TO authenticated,service_role;
+CREATE FUNCTION public.forge_with_item(_item uuid,_donor uuid) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
+DECLARE p public.profiles; target public.player_items; donor public.player_items; template public.game_items; added integer; total integer;
+BEGIN
+PERFORM public.assert_game_access();
+IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Giriş tələb olunur'; END IF;
+IF _item IS NULL OR _donor IS NULL OR _item=_donor THEN RAISE EXCEPTION 'İki fərqli əşya seçin'; END IF;
+SELECT * INTO p FROM public.profiles WHERE id=auth.uid() FOR UPDATE;
+IF p.id IS NULL THEN RAISE EXCEPTION 'Giriş tələb olunur'; END IF;
+IF EXISTS(SELECT 1 FROM public.mob_battles WHERE user_id=p.id AND status='active') THEN RAISE EXCEPTION 'Əvvəl döyüşü tamamlayın'; END IF;
+PERFORM id FROM public.player_items WHERE id IN (_item,_donor) AND user_id=p.id ORDER BY id FOR UPDATE;
+SELECT * INTO target FROM public.player_items WHERE id=_item AND user_id=p.id AND NOT equipped AND NOT on_auction;
+SELECT * INTO donor FROM public.player_items WHERE id=_donor AND user_id=p.id AND NOT equipped AND NOT on_auction;
+IF target.id IS NULL OR donor.id IS NULL THEN RAISE EXCEPTION 'Hər iki əşya öz çantanızda olmalıdır; geyinilmiş və auksion/göndərişdə olan əşya seçilə bilməz'; END IF;
+added:=public.forge_transfer_pct(donor.enhancement_pct);
+IF added<=0 THEN RAISE EXCEPTION 'Donorun gücləndirməsi ən azı 3%% olmalıdır'; END IF;
+total:=coalesce(target.enhancement_pct,0)+added;
+IF total>120 THEN RAISE EXCEPTION 'Əşya maksimum 120%% gücləndirilə bilər'; END IF;
+SELECT * INTO template FROM public.game_items WHERE id=target.item_id FOR SHARE;
+IF template.id IS NULL OR template.price_gold IS NULL OR template.price_gold<0 THEN RAISE EXCEPTION 'Əşyanın dükan qiyməti tapılmadı'; END IF;
+IF coalesce((target.stats->>'damage_min')::integer,template.damage_min,0)=0 AND coalesce((target.stats->>'damage_max')::integer,template.damage_max,0)=0 AND coalesce((target.stats->>'hp')::integer,template.hp,0)=0 AND coalesce((target.stats->>'defense')::integer,template.defense,0)=0 THEN RAISE EXCEPTION 'Əşyanın gücləndiriləcək əsas parametri yoxdur'; END IF;
+IF p.gold<template.price_gold THEN RAISE EXCEPTION 'Qızıl kifayət etmir'; END IF;
+UPDATE public.profiles SET gold=gold-template.price_gold WHERE id=p.id;
+DELETE FROM public.player_items WHERE id=_donor AND user_id=p.id;
+UPDATE public.player_items SET enhancement_pct=total,enhancement_count=coalesce(enhancement_count,0)+1 WHERE id=_item AND user_id=p.id;
+RETURN jsonb_build_object('success',true,'added_pct',added,'total_pct',total,'gold_spent',template.price_gold);
+END $$;
+REVOKE ALL ON FUNCTION public.forge_with_item(uuid,uuid) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.forge_with_item(uuid,uuid) TO authenticated;

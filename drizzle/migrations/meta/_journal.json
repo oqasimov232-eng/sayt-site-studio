@@ -1401,6 +1401,13 @@
       "when": 1797007785361,
       "tag": "0199_dragon_50000_roll_json_input",
       "breakpoints": true
+    },
+    {
+      "idx": 200,
+      "version": "7",
+      "when": 1797070589027,
+      "tag": "0200_forge_with_owned_item",
+      "breakpoints": true
     }
   ]
 }

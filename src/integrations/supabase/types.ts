@@ -4026,6 +4026,11 @@ export type Database = {
         Args: { _count: number; _name: string; _standard: number }
         Returns: number
       }
+      forge_transfer_pct: { Args: { _pct: number }; Returns: number }
+      forge_with_item: {
+        Args: { _donor: string; _item: string }
+        Returns: Json
+      }
       format_bonuses: { Args: Record<PropertyKey, never>; Returns: undefined }
       game_account_blocked: { Args: { _user: string }; Returns: boolean }
       game_account_blocked_any: { Args: { _user: string }; Returns: boolean }
