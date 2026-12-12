@@ -151,14 +151,14 @@ a:has(img), a:has(svg), a:has(canvas), a:has([role="img"]) {
 .wap-menu-link img { width:17px; height:20px; object-fit:contain; flex-shrink:0; }
 .wap-footer { background:var(--wap-dark) var(--wap-header-image) repeat; padding:21px 8px 13px; text-align:center; color:var(--wap-footer-text); font-size:12px; }
 .wap-footer hr { border:0; border-top:1px solid var(--wap-rule); margin:7px 0 0; }
-.wap-app-install { display:flex; align-items:center; justify-content:center; gap:14px; max-width:340px; margin:0 auto 16px; padding:12px; text-align:left; border:1px solid var(--wap-gold); border-radius:12px; background:linear-gradient(135deg, var(--app-install-deep), var(--app-install-glow)); box-shadow:0 0 14px var(--app-install-shadow); }
+.wap-app-install { display:flex; align-items:center; justify-content:center; gap:14px; max-width:340px; margin:0 auto 16px; padding:12px; text-align:left; border:0; border-radius:12px; background:linear-gradient(135deg, var(--app-install-deep), var(--app-install-glow)); box-shadow:0 0 14px var(--app-install-shadow); }
 .wap-app-install > img { flex:none; width:84px; height:84px; border-radius:18px; border:1px solid var(--wap-gold); }
 .wap-app-install-body { display:flex; flex-direction:column; align-items:flex-start; gap:5px; min-width:0; }
 .wap-app-install-body strong { color:var(--wap-gold); font:bold 15px Verdana,Arial,sans-serif; }
 .wap-app-install-body span { color:var(--primary-foreground); font-size:12px; line-height:15px; }
 .wap-app-install-body small { color:var(--wap-footer-text); font-size:10px; line-height:13px; }
 .wap-install-button { height:auto; min-height:38px; max-width:100%; padding:0 16px; white-space:normal; color:var(--app-install-deep); background:linear-gradient(var(--app-install-gold-light), var(--wap-gold)); font:bold 13px Verdana,Arial,sans-serif; border:1px solid var(--app-install-gold-light); border-radius:8px; text-decoration:none; }
-.app-install-compact { display:flex; align-items:center; justify-content:center; gap:8px; width:max-content; max-width:100%; margin:12px auto 0; padding:5px 12px 5px 5px; text-align:left; color:var(--wap-gold) !important; border:1px solid var(--wap-gold); border-radius:10px; background:linear-gradient(135deg, var(--app-install-deep), var(--app-install-glow)); font-size:12px; line-height:15px; touch-action:manipulation; }
+.app-install-compact { display:flex; align-items:center; justify-content:center; gap:8px; width:max-content; max-width:100%; margin:12px auto 0; padding:5px 12px 5px 5px; text-align:left; color:var(--wap-gold) !important; border:0; border-radius:10px; background:linear-gradient(135deg, var(--app-install-deep), var(--app-install-glow)); font-size:12px; line-height:15px; touch-action:manipulation; }
 .app-install-compact img { flex:none; width:36px; height:36px; border-radius:8px; }
 .app-install-compact span { display:flex; flex-direction:column; }
 .app-install-compact small { color:var(--wap-footer-text); font-size:10px; font-weight:normal; }
