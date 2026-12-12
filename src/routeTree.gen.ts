@@ -15,6 +15,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedAdminAppRouteImport } from './routes/_authenticated/admin-app'
 import { Route as AuthenticatedAdminAvatarsRouteImport } from './routes/_authenticated/admin-avatars'
 import { Route as AuthenticatedAdminClansRouteImport } from './routes/_authenticated/admin-clans'
 import { Route as AuthenticatedAdminGiftsRouteImport } from './routes/_authenticated/admin-gifts'
@@ -142,6 +143,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminAppRoute = AuthenticatedAdminAppRouteImport.update({
+  id: '/admin-app',
+  path: '/admin-app',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedAdminAvatarsRoute =
@@ -689,6 +695,7 @@ export interface FileRoutesByFullPath {
   '/index': typeof Char91indexChar93Route
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/admin-app': typeof AuthenticatedAdminAppRoute
   '/admin-avatars': typeof AuthenticatedAdminAvatarsRoute
   '/admin-clans': typeof AuthenticatedAdminClansRoute
   '/admin-gifts': typeof AuthenticatedAdminGiftsRoute
@@ -795,6 +802,7 @@ export interface FileRoutesByTo {
   '/index': typeof Char91indexChar93Route
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/admin-app': typeof AuthenticatedAdminAppRoute
   '/admin-avatars': typeof AuthenticatedAdminAvatarsRoute
   '/admin-clans': typeof AuthenticatedAdminClansRoute
   '/admin-gifts': typeof AuthenticatedAdminGiftsRoute
@@ -903,6 +911,7 @@ export interface FileRoutesById {
   '/index': typeof Char91indexChar93Route
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/admin-app': typeof AuthenticatedAdminAppRoute
   '/_authenticated/admin-avatars': typeof AuthenticatedAdminAvatarsRoute
   '/_authenticated/admin-clans': typeof AuthenticatedAdminClansRoute
   '/_authenticated/admin-gifts': typeof AuthenticatedAdminGiftsRoute
@@ -1011,6 +1020,7 @@ export interface FileRouteTypes {
     | '/index'
     | '/sitemap.xml'
     | '/admin'
+    | '/admin-app'
     | '/admin-avatars'
     | '/admin-clans'
     | '/admin-gifts'
@@ -1117,6 +1127,7 @@ export interface FileRouteTypes {
     | '/index'
     | '/sitemap.xml'
     | '/admin'
+    | '/admin-app'
     | '/admin-avatars'
     | '/admin-clans'
     | '/admin-gifts'
@@ -1224,6 +1235,7 @@ export interface FileRouteTypes {
     | '/index'
     | '/sitemap.xml'
     | '/_authenticated/admin'
+    | '/_authenticated/admin-app'
     | '/_authenticated/admin-avatars'
     | '/_authenticated/admin-clans'
     | '/_authenticated/admin-gifts'
@@ -1376,6 +1388,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin-app': {
+      id: '/_authenticated/admin-app'
+      path: '/admin-app'
+      fullPath: '/admin-app'
+      preLoaderRoute: typeof AuthenticatedAdminAppRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin-avatars': {
@@ -2076,6 +2095,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedAdminAppRoute: typeof AuthenticatedAdminAppRoute
   AuthenticatedAdminAvatarsRoute: typeof AuthenticatedAdminAvatarsRoute
   AuthenticatedAdminClansRoute: typeof AuthenticatedAdminClansRoute
   AuthenticatedAdminGiftsRoute: typeof AuthenticatedAdminGiftsRoute
@@ -2178,6 +2198,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedAdminAppRoute: AuthenticatedAdminAppRoute,
   AuthenticatedAdminAvatarsRoute: AuthenticatedAdminAvatarsRoute,
   AuthenticatedAdminClansRoute: AuthenticatedAdminClansRoute,
   AuthenticatedAdminGiftsRoute: AuthenticatedAdminGiftsRoute,

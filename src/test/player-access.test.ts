@@ -62,3 +62,8 @@ it("reports only available device details and validates random identifiers", () 
   expect(describeDevice("Mozilla/5.0 (Linux; Android 13; SM-A525F Build/TP1) Chrome/130.0")).toBe("Android · SM-A525F · Chrome");
   expect(accessInput.safeParse({ deviceId: "someone-else" }).success).toBe(false);
 });
+
+it("distinguishes Android application entries from ordinary Chrome", () => {
+  expect(describeDevice("Mozilla/5.0 (Linux; Android 10; K) Chrome/130.0 ClanAndroid/1.0")).toBe("Android · CLAN.AZ Tətbiqi");
+  expect(describeDevice("Mozilla/5.0 (Linux; Android 10; K) Chrome/130.0")).toBe("Android · Chrome");
+});

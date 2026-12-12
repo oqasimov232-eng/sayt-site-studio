@@ -47,7 +47,7 @@ export function describeDevice(ua: string): string {
   } else if (/Windows/i.test(ua)) device = "Windows";
   else if (/Macintosh/i.test(ua)) device = "Mac";
   else if (/Linux/i.test(ua)) device = "Linux";
-  const browser = /Edg\//.test(ua) ? "Edge" : /SamsungBrowser/.test(ua) ? "Samsung Internet" : /Firefox|FxiOS/.test(ua) ? "Firefox" : /Chrome|CriOS/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : "Naməlum brauzer";
+  const browser = /ClanAndroid\//.test(ua) ? "CLAN.AZ Tətbiqi" : /Edg\//.test(ua) ? "Edge" : /SamsungBrowser/.test(ua) ? "Samsung Internet" : /Firefox|FxiOS/.test(ua) ? "Firefox" : /Chrome|CriOS/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : "Naməlum brauzer";
   return `${device} · ${browser}`;
 }
 

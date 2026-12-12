@@ -32,3 +32,13 @@ export const readPlayerAccess = createServerFn({ method: "POST" }).middleware([r
     if (error) throw new Error("Giriş məlumatları yalnız administrator üçün açılır");
     return result as unknown as AccessReport;
   });
+
+export type AndroidAppPlayers = { total: number; players: { id: string; login: string; last_seen: string }[] };
+
+export const readAndroidAppPlayers = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ page: z.number().int().min(0).max(100000) })).handler(async ({ context, data }): Promise<AndroidAppPlayers> => {
+    setResponseHeader("Cache-Control", "no-store");
+    const { data: result, error } = await context.supabase.rpc("admin_android_app_players", { _page: data.page });
+    if (error) throw new Error("Tətbiq istifadəçiləri yalnız administrator üçün açılır");
+    return result as unknown as AndroidAppPlayers;
+  });

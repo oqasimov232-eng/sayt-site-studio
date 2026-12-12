@@ -3757,6 +3757,7 @@ export type Database = {
     }
     Functions: {
       accept_side_swap: { Args: { _id: string }; Returns: undefined }
+      admin_android_app_players: { Args: { _page?: number }; Returns: Json }
       admin_announcement_set: { Args: { _body: string }; Returns: string }
       admin_clear_general_chat: {
         Args: Record<PropertyKey, never>
