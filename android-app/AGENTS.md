@@ -1,3 +1,3 @@
 - The Android launcher loads only the HTTPS game origin in WebView; external links use system handlers, with no JavaScript bridge or local-file access, so website access controls remain authoritative.
 - Build release files outside the checkout and derive the signing key from CLAN_ANDROID_SIGNING_SEED in the encrypted secret store, so updates retain identity without committing private keys.
-- APK downloads use immutable asset pointers in AppInstall; the native user-agent marker hides the self-download control without changing website queries or game state.
+- APK downloads use immutable asset pointers in AppInstall; the native user-agent marker hides the self-download control without changing website queries or game state.- Launcher icon and the padded splash image are derived at build time from public/app-icons/clan-512.png, so the site, home screen and app opening show one artwork; bump versionCode on every release so installed copies update.

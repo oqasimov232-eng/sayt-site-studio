@@ -151,11 +151,17 @@ a:has(img), a:has(svg), a:has(canvas), a:has([role="img"]) {
 .wap-menu-link img { width:17px; height:20px; object-fit:contain; flex-shrink:0; }
 .wap-footer { background:var(--wap-dark) var(--wap-header-image) repeat; padding:21px 8px 13px; text-align:center; color:var(--wap-footer-text); font-size:12px; }
 .wap-footer hr { border:0; border-top:1px solid var(--wap-rule); margin:7px 0 0; }
-.wap-app-install { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px; padding:0 0 16px; margin-bottom:14px; border-bottom:1px solid var(--wap-rule); }
-.wap-app-install > img { flex:none; width:56px; height:56px; border-radius:8px; border:1px solid var(--wap-gold); }
-.wap-app-install-body { display:flex; flex-direction:column; align-items:center; gap:8px; min-width:0; }
-.wap-app-install-body strong { color:var(--wap-gold); font-size:13px; }
-.wap-install-button { height:auto; min-height:40px; max-width:100%; white-space:normal; font:bold 12px Verdana,Arial,sans-serif; border:1px solid var(--wap-gold); border-radius:4px; }
+.wap-app-install { display:flex; align-items:center; justify-content:center; gap:14px; max-width:340px; margin:0 auto 16px; padding:12px; text-align:left; border:1px solid var(--wap-gold); border-radius:12px; background:linear-gradient(135deg, var(--app-install-deep), var(--app-install-glow)); box-shadow:0 0 14px var(--app-install-shadow); }
+.wap-app-install > img { flex:none; width:84px; height:84px; border-radius:18px; border:1px solid var(--wap-gold); }
+.wap-app-install-body { display:flex; flex-direction:column; align-items:flex-start; gap:5px; min-width:0; }
+.wap-app-install-body strong { color:var(--wap-gold); font:bold 15px Verdana,Arial,sans-serif; }
+.wap-app-install-body span { color:var(--primary-foreground); font-size:12px; line-height:15px; }
+.wap-app-install-body small { color:var(--wap-footer-text); font-size:10px; line-height:13px; }
+.wap-install-button { height:auto; min-height:38px; max-width:100%; padding:0 16px; white-space:normal; color:var(--app-install-deep); background:linear-gradient(var(--app-install-gold-light), var(--wap-gold)); font:bold 13px Verdana,Arial,sans-serif; border:1px solid var(--app-install-gold-light); border-radius:8px; text-decoration:none; }
+.app-install-compact { display:flex; align-items:center; justify-content:center; gap:8px; width:max-content; max-width:100%; margin:12px auto 0; padding:5px 12px 5px 5px; text-align:left; color:var(--wap-gold) !important; border:1px solid var(--wap-gold); border-radius:10px; background:linear-gradient(135deg, var(--app-install-deep), var(--app-install-glow)); font-size:12px; line-height:15px; touch-action:manipulation; }
+.app-install-compact img { flex:none; width:36px; height:36px; border-radius:8px; }
+.app-install-compact span { display:flex; flex-direction:column; }
+.app-install-compact small { color:var(--wap-footer-text); font-size:10px; font-weight:normal; }
 .wap-install-help { flex-basis:100%; color:var(--primary-foreground); font-size:12px; line-height:20px; text-align:left; }
 .wap-install-help button { float:right; color:var(--wap-footer-text); }
 .wap-seo { margin:6px 8px 10px; padding:7px 8px 9px; border:1px solid var(--wap-title-border); background:var(--background) var(--game-texture) repeat; color:var(--foreground); font-size:12px; line-height:17px; text-align:left; }
@@ -189,6 +195,7 @@ a:has(img), a:has(svg), a:has(canvas), a:has([role="img"]) {
   --game-menu-pressed: #d7d19c;
   --game-texture: url('/__l5e/assets-v1/9e88ca9c-aec2-4185-9f1c-7a0cf47aa709/game-texture.png');
   --game-header-image: url('/__l5e/assets-v1/3522a783-2bef-4f55-9ff8-f45a88849f67/game-header.png');
+  --app-install-deep:#0a0202; --app-install-glow:#4a0d08; --app-install-shadow:rgba(200,40,10,.45); --app-install-gold-light:#ffd76a;
   --game-footer-image: url('/__l5e/assets-v1/240558cb-5e5b-4fb3-8d04-a1cd41b98a37/game-footer.png');
 }
 .wap-logo, .wap-register-logo { width:166px; height:29px; object-fit:contain; }

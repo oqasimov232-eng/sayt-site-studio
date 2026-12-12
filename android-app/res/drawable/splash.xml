@@ -1,6 +1,6 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
   <item android:drawable="@color/clan_background" />
-  <item android:gravity="center" android:width="120dp" android:height="120dp">
+  <item android:gravity="center" android:width="260dp" android:height="260dp">
     <bitmap android:src="@drawable/clan_icon" android:gravity="fill" />
   </item>
 </layer-list>
