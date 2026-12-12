@@ -1,0 +1,13 @@
+<resources>
+  <color name="clan_background">#171717</color>
+  <style name="ClanTheme" parent="android:style/Theme.Material.NoActionBar">
+    <item name="android:fontFamily">sans</item>
+    <item name="android:windowLightStatusBar">false</item>
+    <item name="android:windowLightNavigationBar">false</item>
+    <item name="android:statusBarColor">@color/clan_background</item>
+    <item name="android:navigationBarColor">@color/clan_background</item>
+    <item name="android:windowBackground">@drawable/splash</item>
+    <item name="android:windowSplashScreenBackground">@color/clan_background</item>
+    <item name="android:windowSplashScreenAnimatedIcon">@drawable/clan_icon</item>
+  </style>
+</resources>

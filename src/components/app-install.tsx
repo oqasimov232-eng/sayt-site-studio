@@ -1,65 +1,28 @@
 import { useEffect, useState } from "react";
-import { Download, X } from "lucide-react";
+import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-type InstallPrompt = Event & {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
-};
+import androidApp from "@/assets/clan-android.apk.asset.json";
 
 export function AppInstall() {
-  const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
-  const [installed, setInstalled] = useState(false);
-  const [help, setHelp] = useState(false);
-  const [iphone, setIphone] = useState(false);
+  const [inAndroidApp, setInAndroidApp] = useState(false);
 
   useEffect(() => {
-    const standalone = window.matchMedia("(display-mode: standalone)");
-    const ios = navigator as Navigator & { standalone?: boolean };
-    const sync = () => setInstalled(standalone.matches || ios.standalone === true);
-    sync();
-    setIphone(/iPhone|iPad|iPod/.test(navigator.userAgent));
-    const available = (event: Event) => {
-      event.preventDefault();
-      setPrompt(event as InstallPrompt);
-    };
-    const complete = () => { setInstalled(true); setPrompt(null); setHelp(false); };
-    window.addEventListener("beforeinstallprompt", available);
-    window.addEventListener("appinstalled", complete);
-    standalone.addEventListener("change", sync);
-    return () => {
-      window.removeEventListener("beforeinstallprompt", available);
-      window.removeEventListener("appinstalled", complete);
-      standalone.removeEventListener("change", sync);
-    };
+    setInAndroidApp(/ClanAndroid\//.test(navigator.userAgent));
   }, []);
 
-  async function install() {
-    if (!prompt) { setHelp(true); return; }
-    try {
-      await prompt.prompt();
-      const choice = await prompt.userChoice;
-      if (choice.outcome === "accepted") setHelp(false);
-    } catch { setHelp(true); }
-    setPrompt(null);
-  }
-
-  if (installed) return null;
+  if (inAndroidApp) return null;
   return (
     <div className="wap-app-install">
       <img src="/app-icons/clan-192.png" width="56" height="56" alt="CLAN.AZ tətbiq nişanı" loading="lazy" />
       <div className="wap-app-install-body">
         <strong>Qanlı Əfsanə həmişə yanında!</strong>
-        <Button type="button" variant="default" className="wap-install-button" onClick={() => void install()}>
-          <Download aria-hidden="true" /> Tətbiqi telefona yüklə
+        <Button asChild variant="default" className="wap-install-button">
+          <a href={androidApp.url} download="clan.az.apk" type="application/vnd.android.package-archive">
+            <Download aria-hidden="true" /> Android tətbiqini yüklə (.apk)
+          </a>
         </Button>
+        <span>Android 6.0 və yuxarı · İnternet tələb olunur</span>
       </div>
-      {help && <div className="wap-install-help" role="status">
-        <Button type="button" variant="ghost" size="icon" aria-label="Bağla" onClick={() => setHelp(false)}><X /></Button>
-        {iphone
-          ? "Safari-də clan.az-ı açın → Paylaş → Əsas ekrana əlavə et."
-          : "Telefonun brauzerində clan.az-ı açın → ⋮ menyusu → Tətbiqi quraşdır və ya Əsas ekrana əlavə et."}
-      </div>}
     </div>
   );
 }

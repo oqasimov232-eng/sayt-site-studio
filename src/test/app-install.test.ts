@@ -26,3 +26,31 @@ describe("home-screen app", () => {
     }
   });
 });
+
+describe("Android release", () => {
+  const nativeManifest = readFileSync("android-app/AndroidManifest.xml", "utf8");
+  const activity = readFileSync("android-app/src/az/clan/game/MainActivity.java", "utf8");
+  const apk = JSON.parse(readFileSync("src/assets/clan-android.apk.asset.json", "utf8")) as { url: string; size: number; content_type: string };
+
+  it("starts only the real HTTPS game without requesting device permissions", () => {
+    expect(activity).toContain('web.loadUrl("https://clan.az/")');
+    expect(nativeManifest.match(/<uses-permission /g)).toHaveLength(1);
+    expect(nativeManifest).toContain('android.permission.INTERNET');
+    expect(nativeManifest).toContain('android:usesCleartextTraffic="false"');
+    expect(nativeManifest).toContain('android:allowBackup="false"');
+  });
+
+  it("disables local file access, mixed content and native JavaScript bridges", () => {
+    expect(activity).toContain("settings.setAllowFileAccess(false)");
+    expect(activity).toContain("settings.setAllowContentAccess(false)");
+    expect(activity).toContain("WebSettings.MIXED_CONTENT_NEVER_ALLOW");
+    expect(activity).not.toContain("addJavascriptInterface");
+    expect(activity).not.toContain(".proceed()");
+  });
+
+  it("serves a real Android package rather than a home-screen shortcut", () => {
+    expect(apk.url).toMatch(/^\/__l5e\/assets-v1\/.+\/clan\.az\.apk$/);
+    expect(apk.content_type).toBe("application/vnd.android.package-archive");
+    expect(apk.size).toBeGreaterThan(20000);
+  });
+});
