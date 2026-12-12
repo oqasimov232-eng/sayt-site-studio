@@ -3,6 +3,7 @@ import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/clan-winter-logo.png.asset.json";
 import registerLogo from "@/assets/clan-register-logo.png.asset.json";
+import { AppInstall } from "@/components/app-install";
 
 export function useLinkPress() {
   const clearPress = (event: ReactPointerEvent<HTMLElement>) => {
@@ -59,6 +60,7 @@ export function WapSeoText() {
 export function WapFooter() {
   return (
     <footer className="wap-footer">
+      <AppInstall />
       <span>CLAN.AZ — Qanlı Əfsanə<br />Mobil WAP və WEB üçün mətn əsaslı onlayn RPG oyunu: döyüş, klan, auksion və dostluq bir arada.<br />© CLAN.AZ {new Date().getFullYear()}</span>
       <hr />
     </footer>

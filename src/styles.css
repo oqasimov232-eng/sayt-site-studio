@@ -151,6 +151,13 @@ a:has(img), a:has(svg), a:has(canvas), a:has([role="img"]) {
 .wap-menu-link img { width:17px; height:20px; object-fit:contain; flex-shrink:0; }
 .wap-footer { background:var(--wap-dark) var(--wap-header-image) repeat; padding:21px 8px 13px; text-align:center; color:var(--wap-footer-text); font-size:12px; }
 .wap-footer hr { border:0; border-top:1px solid var(--wap-rule); margin:7px 0 0; }
+.wap-app-install { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px; padding:0 0 16px; margin-bottom:14px; border-bottom:1px solid var(--wap-rule); }
+.wap-app-install > img { flex:none; width:56px; height:56px; border-radius:8px; border:1px solid var(--wap-gold); }
+.wap-app-install-body { display:flex; flex-direction:column; align-items:center; gap:8px; min-width:0; }
+.wap-app-install-body strong { color:var(--wap-gold); font-size:13px; }
+.wap-install-button { height:auto; min-height:40px; max-width:100%; white-space:normal; font:bold 12px Verdana,Arial,sans-serif; border:1px solid var(--wap-gold); border-radius:4px; }
+.wap-install-help { flex-basis:100%; color:var(--primary-foreground); font-size:12px; line-height:20px; text-align:left; }
+.wap-install-help button { float:right; color:var(--wap-footer-text); }
 .wap-seo { margin:6px 8px 10px; padding:7px 8px 9px; border:1px solid var(--wap-title-border); background:var(--background) var(--game-texture) repeat; color:var(--foreground); font-size:12px; line-height:17px; text-align:left; }
 .wap-seo h2 { margin:0 0 6px; font:bold 13px Verdana,Arial,sans-serif; color:var(--primary); }
 .wap-seo p { margin:0 0 6px; }

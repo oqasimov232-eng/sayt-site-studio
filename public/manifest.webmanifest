@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "CLAN.AZ — Qanlı Əfsanə",
+  "short_name": "CLAN.AZ",
+  "description": "Qanlı Əfsanə onlayn RPG oyunu",
+  "lang": "az",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#3b3333",
+  "background_color": "#3b3333",
+  "icons": [
+    { "src": "/app-icons/clan-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/app-icons/clan-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/app-icons/clan-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

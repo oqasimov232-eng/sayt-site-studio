@@ -48,6 +48,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "theme-color", content: "#3b3333" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-title", content: "CLAN.AZ" },
       { title: "Qanlı Əfsanə — Onlayn RPG" },
       { name: "description", content: "İnsanlar və Vampirlərin mətn əsaslı onlayn döyüş oyunu." },
       { property: "og:type", content: "website" },
@@ -56,6 +59,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/app-icons/clan-180.png" },
     ],
   }),
   shellComponent: RootShell,
