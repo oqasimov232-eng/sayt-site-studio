@@ -52,6 +52,8 @@ describe("PvP handover and return protection in isolated PostgreSQL", () => {
     await db.exec(readFileSync("drizzle/migrations/0169_pvp_dead_captain_go.sql","utf8"));
     await db.exec(readFileSync("drizzle/migrations/0171_pvp_captain_return_and_living_team_assist.sql","utf8"));
     await db.exec(readFileSync("drizzle/migrations/0180_pvp_shared_principal_help_levels.sql","utf8"));
+    await db.exec("CREATE OR REPLACE FUNCTION public.duel_accepting(uuid,uuid) RETURNS boolean LANGUAGE sql AS 'select false'");
+    await db.exec(readFileSync("drizzle/migrations/0202_pvp_go_leader_only.sql","utf8"));
   },30000);
   afterAll(async()=>db.close());
   beforeEach(async()=>{
@@ -146,7 +148,23 @@ describe("PvP handover and return protection in isolated PostgreSQL", () => {
     const id = await helperBattle();
     await action("go", `,_battle=>'${id}',_target=>'${c}'`);
     await asUser(c); await action("hit", `,_battle=>'${id}',_attack=>0,_defend=>2,_round=>1`);
+    await asUser(a);
     await expect(action("go", `,_battle=>'${id}',_target=>'${a}'`)).rejects.toThrow(/1 dəqiqə/);
+  });
+  it.each([false,true])("gives Go to the leader only and clears the rival's stale choice for group=%s", async group => {
+    const id = await helperBattle(group);
+    await action("go", `,_battle=>'${id}',_target=>'${c}'`);
+    await db.exec(`UPDATE pvp_members SET switched_at=NULL WHERE battle_id='${id}'`);
+    await asUser(c);
+    await expect(action("go", `,_battle=>'${id}',_target=>'${a}'`)).rejects.toThrow(/icazəniz yoxdur/);
+    await asUser(b); await action("hit", `,_battle=>'${id}',_attack=>0,_defend=>2,_round=>1`);
+    await asUser(a); await action("go", `,_battle=>'${id}',_target=>'${a}'`);
+    const rows = await db.query<{user_id:string;fighting:boolean;attack:number|null;defend:number|null}>("select user_id,fighting,attack,defend from pvp_members where battle_id=$1 order by user_id", [id]);
+    expect(rows.rows).toEqual([
+      {user_id:a,fighting:true,attack:null,defend:null},
+      {user_id:b,fighting:true,attack:null,defend:null},
+      {user_id:c,fighting:false,attack:null,defend:null},
+    ]);
   });
   it("rejects Go in duel even after a selected hit", async () => {
     const id = await helperBattle();

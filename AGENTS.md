@@ -56,10 +56,10 @@
 - Profile combat actions share a synchronous component-local single-flight gate with action-specific visual feedback, preventing overlapping attack/duel requests without dimming both controls.
 - VersionGuard checks fresh HTML on mobile return and throttles navigation; cache-busted reloads and no-store HTML prevent stale builds without blocking clicks or asset caching.
 - Image touch protection uses root-delegated contextmenu/dragstart cancellation plus global image CSS; never intercept click or touchstart, so navigation and scrolling remain immediate.
-- PvP timeout snapshots persist on members until genuine presence passes the timeout; shared shield reads and attack/duel SQL enforce return protection, while battle-locked Go clears only the replaced fighter's choices and preserves duel exclusion and switch cooldown.
+- PvP timeout snapshots persist on members until genuine presence passes the timeout; shared shield reads and attack/duel SQL enforce return protection, while battle-locked Go clears both fighters' choices and preserves duel exclusion and switch cooldown.
 - Browser-entry warnings use a random per-browser key with server-derived IP/browser name in a client-unreadable table; the root guard checks on clicks, navigation and tab return without timers, only a browser that clicked within the short live window blocks the other, and exits sign out locally so the other browser stays signed in.
 
 - Own password changes run in a caller-targeted server function that needs only the new password, then revoke every session and browser-entry row, so no browser keeps a saved sign-in.
 - Enemy honors reuse the caller/day-scoped enemy leaderboard, refresh only on navigation with a short cache, and decorate shared names/profile figures without changing combat or equipment.
-- PvP Go: pvpCanSwitch mirrors pvp_action so a dead attacker/defender still hands over; pvpRoomOrder lists that principal last.
+- PvP Go: pvpCanSwitch mirrors pvp_action, only the attacker/defender swaps; rival-changed notice is presentation only; pvpRoomOrder lists that principal last.
 - Show sales before refetch to avoid waiting.

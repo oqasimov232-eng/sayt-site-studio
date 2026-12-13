@@ -14,7 +14,7 @@ import { combatInvitesQuery } from "@/lib/combat-invites";
 import { pvpChatQuery, pvpQuery } from "@/lib/pvp-data";
 import { pvpAction, readPvp, sendPvpChat } from "@/lib/pvp.functions";
 import type { PvpMember } from "@/lib/pvp-rules";
-import { pvpFighters, pvpSwitchSeconds, pvpWaitingForOpponent, pvpRefreshOpensStrike, pvpTurnNotice, pvpCanHandover, pvpCanSwitch, pvpRoomOrder } from "@/lib/pvp-rules";
+import { pvpFighters, pvpSwitchSeconds, pvpWaitingForOpponent, pvpRefreshOpensStrike, pvpTurnNotice, pvpCanHandover, pvpCanSwitch, pvpRoomOrder, pvpRivalChanged } from "@/lib/pvp-rules";
 import swordIcon from "@/assets/group-fighting-sword.png.asset.json";
 
 export function PvpStrikeLine({ line, players }: { line:string; players?: readonly BattleFighter[] | undefined }) { return <BattleLine line={line} players={players}/>; }
@@ -30,6 +30,13 @@ export function PvpRoom({ id,userId,view="room" }: { id:string;userId:string;vie
   const [attack,setAttack]=useState(0); const [logPage,setLogPage]=useState(1); const [defend,setDefend]=useState(0); const [busy,setBusy]=useState(false); const [refreshing,setRefreshing]=useState(false); const [sending,setSending]=useState(false); const refreshGate=useRef(false), sendGate=useRef(false); const [message,setMessage]=useState(""); const [body,setBody]=useState(""); const [elapsed,setElapsed]=useState(0); const [chatPage,setChatPage]=useState(1);
   const {data:chat}=useSuspenseQuery(pvpChatQuery(id));
   const { data: sentInvites = [] } = useQuery({ ...combatInvitesQuery(userId, "pvp", id), enabled: view === "help" });
+  const rivalId=b?.status==="active"&&own?.fighting&&own.hp>0?data.members.find(m=>m.fighting&&m.team!==own.team)?.user_id:undefined;
+  const [rivalChanged,setRivalChanged]=useState(false);
+  useEffect(()=>{const key=`pvp-rival:${id}`; // remembered per browser tab so the notice survives room/strike navigation
+    if(!rivalId){sessionStorage.removeItem(key);setRivalChanged(false);return;}
+    if(pvpRivalChanged(sessionStorage.getItem(key),rivalId))setRivalChanged(true);else{sessionStorage.setItem(key,rivalId);setRivalChanged(false);}
+  },[id,rivalId]);
+  const enterFight=()=>{if(rivalId)sessionStorage.setItem(`pvp-rival:${id}`,rivalId);setRivalChanged(false);setAttack(0);setDefend(0);};
   useEffect(()=>{setAttack(0);setDefend(0);},[b?.round]); // each round starts from default choices
   useEffect(()=>{setElapsed(0);const timer=setInterval(()=>setElapsed(v=>v+1000),1000);return()=>clearInterval(timer);},[data.server_now]);
   useEffect(()=>{if(b?.status==="finished"){void cache.invalidateQueries({queryKey:["profile",userId]});void cache.invalidateQueries({queryKey:["pvp",userId,"access"]});}},[b?.status,cache,userId]);
@@ -54,14 +61,15 @@ export function PvpRoom({ id,userId,view="room" }: { id:string;userId:string;vie
   const fighters=b.is_duel && !active ? data.members : pvpFighters(data.members); const current=fighters.find(p=>p.team===own.team);
   const switchSeconds=pvpSwitchSeconds(current?.switched_at??null,Date.parse(data.server_now)+elapsed);
   const rival=fighters.find(p=>p.team!==own.team); const turnMine=current?.struck??current?.attack!=null, turnTheirs=rival?.struck??false;
-  const principal=(team:number)=>team===0?b.attacker_id:b.defender_id; const canSwitch=pvpCanSwitch(active,own.hp,own.fighting,userId===principal(own.team));
+  const principal=(team:number)=>team===0?b.attacker_id:b.defender_id; const canSwitch=pvpCanSwitch(active,userId===principal(own.team));
   return <GameShell userId={userId} locked={active} battleRoom={active&&!b.is_duel?id:null} bare={Boolean(b.is_group && view==="strike")}><div className={b.is_group || !b.is_duel || view!=="strike" ? `group-reference group-combat group-combat-${view}` : undefined}>
     {b.is_group&&view==="room"&&message==="Qeyd etdiyiniz şəxs döyüşə göndərildi."&&<div role="status" className="group-feedback group-feedback-success">✓{message}</div>}
     {b.is_group&&view==="room"&&canSwitch&&switchSeconds>0&&<div className="group-feedback group-feedback-cooldown">{switchSeconds} san. sonra oyunçunu dəyişə bilərsiniz</div>}
+    {view==="room"&&active&&rivalChanged&&<div role="status" className="game-inset pvp-rival-changed"><b>Rəqibiniz dəyişildi.</b> <Link to="/pvp/$id/strike" params={{id}} className="game-text-link" onClick={enterFight}>Döyüşə daxil ol</Link></div>}
     {view==="room" && active && <div className="pvp-timer">{own.fighting&&own.attack===null?<>Rəqibə zərbə atmaq üçün {remaining} saniyə vaxt qalıb.</>:pvpTurnNotice(turnMine,turnTheirs,remaining)}{own.fighting&&own.hp>0&&<> <Link to="/pvp/$id/strike" params={{id}} className="game-text-link">Döyüşə gir</Link></>}{!b.is_group&&canSwitch&&switchSeconds>0&&<div>Növbəni dəyişməyə {switchSeconds} saniyə qalıb.</div>}</div>}
     {view!=="room" && view!=="strike" && <div className="wap-title">{view==="history"?"Oyunun gedişatı":"Kömək çağır"}</div>}
     {!active && <div className={`game-inset ${b.winner===own.team?"game-result-victory":"game-result-defeat"}`}>{b.winner===null?"Heç-heçə!":b.winner===own.team?(b.is_group?"Qrupunuz qalib gəldi!":"Siz qalib gəldiniz!"):"Siz məğlub oldunuz!"} <div>Rank: +{b.winner===own.team?b.rank_reward:0}</div></div>}
-    {waiting ? <div className="pvp-wait" aria-live="polite">
+    {view==="strike"&&active&&rivalChanged ? <div role="status" className="game-inset pvp-rival-changed"><b>Rəqibiniz dəyişildi.</b> <Button variant="ghost" className="game-text-link" onClick={enterFight}>Döyüşə daxil ol</Button></div> : waiting ? <div className="pvp-wait" aria-live="polite">
       <div className="pvp-wait-content"><b>Rəqibi gözləyin...</b><p>Rəqib {waitingSeconds} saniyə ərzində zərbə atmasa, məğlub olacaq.</p></div>
       <Button variant="ghost" className="pvp-wait-refresh game-text-link" disabled={refreshing} onClick={refreshBattle}>Yenilə</Button>
       {!b.is_duel&&<Link className="pvp-wait-room" to="/pvp/$id" params={{id}}>Döyüş otağı</Link>}
