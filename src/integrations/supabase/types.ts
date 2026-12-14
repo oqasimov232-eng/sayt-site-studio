@@ -1891,6 +1891,31 @@ export type Database = {
           },
         ]
       }
+      labyrinth_maps: {
+        Row: {
+          chest_dists: number[]
+          exit_dist: number
+          id: number
+          mob_count: number
+          seed: number
+        }
+        ComputedFields: never
+        Insert: {
+          chest_dists: number[]
+          exit_dist: number
+          id: number
+          mob_count: number
+          seed: number
+        }
+        Update: {
+          chest_dists?: number[]
+          exit_dist?: number
+          id?: number
+          mob_count?: number
+          seed?: number
+        }
+        Relationships: []
+      }
       lottery_rounds: {
         Row: {
           burned: number
@@ -2046,6 +2071,7 @@ export type Database = {
           drop_potion: string | null
           drop_rarity: string | null
           id: string
+          lab_stats: Json | null
           log: NonNullable<Json>
           mob_hp: number
           mob_id: string
@@ -2073,6 +2099,7 @@ export type Database = {
           drop_potion?: string | null
           drop_rarity?: string | null
           id?: string
+          lab_stats?: Json | null
           log?: NonNullable<Json>
           mob_hp: number
           mob_id: string
@@ -2099,6 +2126,7 @@ export type Database = {
           drop_potion?: string | null
           drop_rarity?: string | null
           id?: string
+          lab_stats?: Json | null
           log?: NonNullable<Json>
           mob_hp?: number
           mob_id?: string
@@ -2700,6 +2728,69 @@ export type Database = {
             columns: ["vip_castle_run_id"]
             isOneToOne: false
             referencedRelation: "vip_castle_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_labyrinth: {
+        Row: {
+          boss_dead: boolean
+          chests: number[]
+          day: string
+          dir: number | null
+          entries: number
+          fight_battle: string | null
+          fight_idx: number | null
+          last_chest_at: string | null
+          last_result: Json | null
+          loot: NonNullable<Json>
+          map: number | null
+          mobs: number[]
+          pos: number | null
+          started_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          boss_dead?: boolean
+          chests?: number[]
+          day?: string
+          dir?: number | null
+          entries?: number
+          fight_battle?: string | null
+          fight_idx?: number | null
+          last_chest_at?: string | null
+          last_result?: Json | null
+          loot?: NonNullable<Json>
+          map?: number | null
+          mobs?: number[]
+          pos?: number | null
+          started_at?: string | null
+          user_id: string
+        }
+        Update: {
+          boss_dead?: boolean
+          chests?: number[]
+          day?: string
+          dir?: number | null
+          entries?: number
+          fight_battle?: string | null
+          fight_idx?: number | null
+          last_chest_at?: string | null
+          last_result?: Json | null
+          loot?: NonNullable<Json>
+          map?: number | null
+          mobs?: number[]
+          pos?: number | null
+          started_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_labyrinth_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -4093,6 +4184,16 @@ export type Database = {
           >
         }
         Returns: undefined
+      }
+      labyrinth_action: {
+        Args: {
+          _action: string
+          _dir?: number
+          _idx?: number
+          _kind?: number
+          _pos?: number
+        }
+        Returns: Json
       }
       level_bonus_total: { Args: { _lvl: number }; Returns: number }
       login_available: { Args: { _login: string }; Returns: boolean }

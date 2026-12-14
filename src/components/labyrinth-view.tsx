@@ -16,6 +16,7 @@ import bonesAsset from "@/assets/labyrinth/bones.webp.asset.json";
 import webAsset from "@/assets/labyrinth/web.webp.asset.json";
 import spiderAsset from "@/assets/labyrinth/spider.webp.asset.json";
 import chestAsset from "@/assets/labyrinth/chest.webp.asset.json";
+import bossAsset from "@/assets/labyrinth/boss.webp.asset.json";
 import portalAsset from "@/assets/labyrinth/portal.webp.asset.json";
 import baseBody from "@/assets/game-base-body-wide.png.asset.json";
 
@@ -23,8 +24,8 @@ const W = 320, H = 420, HOR = 188, PLANE = 0.66, UNIT = W / (2 * PLANE), TOP = 1
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]] as const;
 const DIR_NAMES = ["Şimal", "Şərq", "Cənub", "Qərb"] as const;
 /** Moonlit haze: distant things fade into this colour instead of pure black. */
-const FOG_R = 18, FOG_G = 35, FOG_B = 43, FOG_STEPS = 10, FOG_FAR = 20;
-const MOVE_MS = 360, TURN_MS = 280, GATE_MS = 800, IDLE_MS = 66, MOB_MS = 1250, HERO_PX = 208;
+const FOG_R = 28, FOG_G = 50, FOG_B = 60, FOG_STEPS = 10, FOG_FAR = 26, FOG_MAX = 0.84;
+const MOVE_MS = 360, TURN_MS = 400, GATE_MS = 800, IDLE_MS = 66, MOB_MS = 1250, HERO_PX = 208;
 const DECOR_MSG = [
   "Yerdə quru kəllə var. Kimsə buradan çıxa bilməyib.",
   "Ayağınızın altında sümüklər xırçıldadı.",
@@ -48,9 +49,10 @@ const MOB_ART = [
 ] as const;
 
 type Act = "forward" | "back" | "left" | "right";
-type Mob = { kind: number; home: number; x: number; y: number; tx: number; ty: number; dir: number; t0: number; moving: boolean; wait: number };
+type Mob = { idx: number; kind: number; home: number; x: number; y: number; tx: number; ty: number; dir: number; t0: number; moving: boolean; wait: number };
 type Game = {
-  lab: Labyrinth; grid: Uint8Array; seen: Uint8Array; decor: Uint8Array; chests: Set<number>; mobs: Mob[];
+  lab: Labyrinth; grid: Uint8Array; seen: Uint8Array; decor: Uint8Array; chests: Set<number>; chestIdx: Map<number, number>; mobs: Mob[];
+  key: string; bossDead: boolean; bossX: number; bossY: number; busy: boolean; grace: number;
   x: number; y: number; d: number;
   fx: number; fy: number; fa: number; tx: number; ty: number; ta: number; t0: number; dur: number; anim: 0 | 1 | 2;
   gate: { i: number; t0: number } | null; queue: Act | null; steps: number; found: number; done: boolean;
@@ -60,31 +62,62 @@ type Hero = { canvas: HTMLCanvasElement };
 /** Sprite to draw: mode 0 stands on the ground, 1 hangs from the canopy, 2 is a wall torch. */
 type Thing = { depth: number; sx: number; img: HTMLImageElement; scale: number; mode: 0 | 1 | 2; lift: number; sway: number; tol: number };
 
-function newGame(): Game {
-  const lab = generateLabyrinth();
-  const x = lab.start % lab.size, y = Math.floor(lab.start / lab.size);
-  const d = (lab.grid[lab.start + 1] ?? LAB_WALL) === LAB_WALL ? 2 : 1;
+/** The server's view of the run: which chests are open, which creatures are beaten and where the hero stood. */
+export type LabRun = { key: string; seed: number; chests: number[]; mobs: number[]; bossDead: boolean; pos: number | null; dir: number | null };
+/** Server-confirmed actions. The view only walks; rewards, fights and the exit are decided by these calls. */
+export type LabEvents = {
+  chest: (idx: number, pos: number, dir: number) => Promise<string>;
+  fight: (idx: number, kind: number, pos: number, dir: number) => Promise<void>;
+  exit: (pos: number, dir: number) => Promise<void>;
+};
+const errorText = (error: unknown) => error instanceof Error ? error.message : "Əməliyyat alınmadı.";
+function savedPlace(key: string) {
+  try {
+    const [pos, dir] = (window.sessionStorage.getItem(`lab-pos:${key}`) ?? "").split(",").map(Number);
+    return pos !== undefined && dir !== undefined && Number.isInteger(pos) && Number.isInteger(dir) ? { pos, dir } : null;
+  } catch { return null; }
+}
+function savePlace(g: Game) {
+  try { window.sessionStorage.setItem(`lab-pos:${g.key}`, `${g.y * g.lab.size + g.x},${g.d}`); } catch { /* the server still keeps the last event place */ }
+}
+
+function newGame(run: LabRun): Game {
+  const lab = generateLabyrinth(run.seed);
+  const place = savedPlace(run.key) ?? (run.pos !== null ? { pos: run.pos, dir: run.dir ?? 0 } : null);
+  const valid = place !== null && place.pos !== lab.exit && (lab.grid[place.pos] ?? LAB_WALL) !== LAB_WALL;
+  const cell = valid ? place.pos : lab.start;
+  const x = cell % lab.size, y = Math.floor(cell / lab.size);
+  const d = valid ? place.dir & 3 : (lab.grid[lab.start + 1] ?? LAB_WALL) === LAB_WALL ? 2 : 1;
   const a = d * Math.PI / 2;
   const decor = new Uint8Array(lab.size * lab.size);
   for (const item of lab.decor) decor[item.cell] = item.kind + 1;
   const mobs = lab.mobs.map((m, n): Mob => {
     const mx = m.cell % lab.size, my = Math.floor(m.cell / lab.size);
-    return { kind: m.kind, home: m.cell, x: mx, y: my, tx: mx, ty: my, dir: n % 4, t0: 0, moving: false, wait: 0 };
-  });
-  return { lab, grid: lab.grid.slice(), seen: new Uint8Array(lab.size * lab.size), decor, chests: new Set(lab.chests), mobs, x, y, d, fx: x, fy: y, fa: a, tx: x, ty: y, ta: a, t0: 0, dur: 1, anim: 0, gate: null, queue: null, steps: 0, found: 0, done: false };
+    return { idx: n, kind: m.kind, home: m.cell, x: mx, y: my, tx: mx, ty: my, dir: n % 4, t0: 0, moving: false, wait: 0 };
+  }).filter(m => !run.mobs.includes(m.idx));
+  const grid = lab.grid.slice();
+  grid[cell] = LAB_OPEN;
+  // The forest king guards the portal from the only path that leads to it.
+  const ex = lab.exit % lab.size, ey = Math.floor(lab.exit / lab.size);
+  const front = DIRS.find(([dx, dy]) => (lab.grid[(ey + dy) * lab.size + ex + dx] ?? LAB_WALL) !== LAB_WALL) ?? DIRS[0];
+  return {
+    lab, grid, seen: new Uint8Array(lab.size * lab.size), decor, chests: new Set(lab.chests.filter((_, i) => !run.chests.includes(i))), chestIdx: new Map(lab.chests.map((c, i) => [c, i])), mobs,
+    key: run.key, bossDead: run.bossDead, bossX: ex + 0.5 + front[0] * 0.3, bossY: ey + 0.5 + front[1] * 0.3, busy: false, grace: performance.now() + 5000,
+    x, y, d, fx: x, fy: y, fa: a, tx: x, ty: y, ta: a, t0: 0, dur: 1, anim: 0, gate: null, queue: null, steps: 0, found: run.chests.length, done: false,
+  };
 }
 
-/** Creatures wander the paths and slowly stalk the hero when close. Purely visual: nothing is awarded or lost. */
+/** Creatures wander the paths and slowly stalk the hero when close; the one that reaches the hero is returned to start a fight. */
 function moveMobs(g: Game, now: number) {
   const S = g.lab.size;
-  let msg = "";
+  let attacker: Mob | null = null;
   for (const m of g.mobs) {
     if (m.moving && now - m.t0 >= MOB_MS) { m.x = m.tx; m.y = m.ty; m.moving = false; m.wait = now + 350 + Math.random() * 900; }
     if (m.moving || now < m.wait) continue;
     const far = Math.abs(g.x - m.x) + Math.abs(g.y - m.y);
-    if (far <= 1 && !g.done) {
-      msg = `${MOB_ART[m.kind]?.name ?? "Canavar"} sizə hücum etdi! (Nümunədir, döyüş hələ qoşulmayıb.)`;
-      m.x = m.tx = m.home % S; m.y = m.ty = Math.floor(m.home / S); m.wait = now + 6000;
+    if (far <= 1) {
+      if (!g.done && !g.busy && now > g.grace && g.anim === 0) attacker ??= m;
+      m.wait = now + 600;
       continue;
     }
     if (far > 16) { m.wait = now + 1200; continue; }
@@ -100,7 +133,7 @@ function moveMobs(g: Game, now: number) {
     const step = DIRS[best] ?? DIRS[0];
     m.tx = m.x + step[0]; m.ty = m.y + step[1]; m.dir = best; m.t0 = now; m.moving = true;
   }
-  return msg;
+  return attacker;
 }
 
 /** Living fire: layered tongues that lick and sway, a pulsing glow and rising sparks. `r` is half the fire's width. */
@@ -164,7 +197,7 @@ function shades(img: HTMLImageElement, ragged: boolean) {
   return Array.from({ length: FOG_STEPS + 1 }, (_, level) => level === 0 ? base : sprite(256, c => {
     c.drawImage(base, 0, 0);
     c.globalCompositeOperation = "source-atop";
-    c.fillStyle = `rgba(${FOG_R},${FOG_G},${FOG_B},${level / FOG_STEPS * 0.92})`;
+    c.fillStyle = `rgba(${FOG_R},${FOG_G},${FOG_B},${level / FOG_STEPS * FOG_MAX})`;
     c.fillRect(0, 0, 256, 256);
   }));
 }
@@ -202,13 +235,17 @@ function cutout(img: HTMLImageElement) {
   });
 }
 
-export function LabyrinthView({ layers }: { layers: Layer[] }) {
+export function LabyrinthView({ layers, run, events }: { layers: Layer[]; run: LabRun; events: LabEvents }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gameRef = useRef<Game | null>(null);
   const heroRef = useRef<Hero | null>(null);
   const kickRef = useRef<() => void>(() => undefined);
   const layersRef = useRef(layers);
   layersRef.current = layers;
+  const runRef = useRef(run);
+  runRef.current = run;
+  const eventsRef = useRef(events);
+  eventsRef.current = events;
   const layerKey = layers.map(l => l.key).join(",");
   const [hud, setHud] = useState<Hud | null>(null);
 
@@ -218,9 +255,18 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
     setHud({ steps: g.steps, found: g.found, total: g.lab.chests.length, d: g.d, x: g.x, y: g.y, msg });
   }, []);
 
+  // One fight request at a time; the walk stays frozen until the battle page opens or the server refuses.
+  const startFight = useCallback((idx: number, kind: number) => {
+    const g = gameRef.current;
+    if (!g || g.busy) return;
+    g.busy = true; g.queue = null;
+    sync(idx === -1 ? "Meşə Hökmdarı yolunuzu kəsdi! Döyüş başlayır..." : `${MOB_ART[kind]?.name ?? "Canavar"} sizə hücum etdi! Döyüş başlayır...`);
+    eventsRef.current.fight(idx, kind, g.y * g.lab.size + g.x, g.d).catch((error: unknown) => { g.busy = false; g.grace = performance.now() + 4000; sync(errorText(error)); });
+  }, [sync]);
+
   const act = useCallback((kind: Act) => {
     const g = gameRef.current;
-    if (!g) return;
+    if (!g || g.busy) return;
     if (g.anim !== 0 || g.gate) { g.queue = kind; return; }
     const now = performance.now();
     if (kind === "left" || kind === "right") {
@@ -236,18 +282,14 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
     if (cell === LAB_WALL) { sync("Qarşıda keçilməz meşədir."); return; }
     // A gate opens by itself; the step is taken as soon as it is out of the way.
     if (cell === LAB_GATE) { g.gate = { i: ni, t0: now }; g.queue = kind; sync("Qədim darvaza cırıltı ilə özü açılır..."); kickRef.current(); return; }
-    if (g.mobs.some(m => (m.x === nx && m.y === ny) || (m.tx === nx && m.ty === ny))) { sync("Yolu canavar kəsib!"); return; }
+    const foe = g.mobs.find(m => (m.x === nx && m.y === ny) || (m.tx === nx && m.ty === ny));
+    if (foe) { startFight(foe.idx, foe.kind); return; }
+    if (ni === g.lab.exit && !g.bossDead) { startFight(-1, 3); return; }
     g.fx = g.x; g.fy = g.y; g.tx = nx; g.ty = ny; g.fa = g.ta = g.d * Math.PI / 2;
     g.x = nx; g.y = ny; g.steps++;
     g.t0 = now; g.dur = MOVE_MS; g.anim = 1;
     kickRef.current();
-  }, [sync]);
-
-  const restart = useCallback(() => {
-    gameRef.current = newGame();
-    sync("Qaranlıq meşənin girişindəsiniz.");
-    kickRef.current();
-  }, [sync]);
+  }, [sync, startFight]);
 
   // The player's own equipped figure, drawn exactly as on the warrior page.
   useEffect(() => {
@@ -255,7 +297,11 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
     canvas.width = 140; canvas.height = 280;
     const c = canvas.getContext("2d");
     if (!c) return;
-    const hero: Hero = { canvas };
+    // Crisp copy shown in the forest: a dark outline and a light lift keep the figure clear against the trees.
+    const out = document.createElement("canvas"), mask = document.createElement("canvas");
+    out.width = mask.width = 140; out.height = mask.height = 280;
+    const oc = out.getContext("2d"), mc = mask.getContext("2d");
+    const hero: Hero = { canvas: oc && mc ? out : canvas };
     heroRef.current = hero;
     let alive = true, body: HTMLCanvasElement | null = null;
     const image = (src: string) => { const img = new Image(); img.src = src; return img; };
@@ -272,6 +318,14 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
         if (part.z === 0) c.drawImage(body ??= cutout(part.img), 0, 0);
         else c.drawImage(part.img, part.x, part.y, w, h);
       }
+      if (oc && mc) {
+        mc.globalCompositeOperation = "source-over"; mc.clearRect(0, 0, 140, 280); mc.drawImage(canvas, 0, 0);
+        mc.globalCompositeOperation = "source-in"; mc.fillStyle = "#050809"; mc.fillRect(0, 0, 140, 280);
+        oc.globalCompositeOperation = "source-over"; oc.globalAlpha = 1; oc.clearRect(0, 0, 140, 280);
+        for (const [dx, dy] of [[-1.4, 0], [1.4, 0], [0, -1.4], [0, 1.4], [-1, -1], [1, -1], [-1, 1], [1, 1]] as const) oc.drawImage(mask, dx, dy);
+        oc.drawImage(canvas, 0, 0);
+        oc.globalCompositeOperation = "lighter"; oc.globalAlpha = 0.16; oc.drawImage(canvas, 0, 0);
+      }
       kickRef.current();
     };
     for (const part of parts) part.img.onload = paint;
@@ -286,7 +340,7 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
     world.width = W; world.height = H;
     const wctx = world.getContext("2d");
     if (!canvas || !ctx || !wctx) return;
-    gameRef.current = newGame();
+    gameRef.current = newGame(runRef.current);
     const frame = wctx.createImageData(W, H);
     const pixels = new Uint32Array(frame.data.buffer);
     const zbuf = new Float32Array(W), gateD = new Float32Array(W), gateTx = new Int16Array(W);
@@ -294,12 +348,25 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
     const wallImg = load(wallAsset.url), wall2Img = load(wall2Asset.url), gateImg = load(gateAsset.url), floorImg = load(floorAsset.url);
     let wallSet: HTMLCanvasElement[] | null = null, wall2Set: HTMLCanvasElement[] | null = null, gateSet: HTMLCanvasElement[] | null = null;
     let floorTex: Uint32Array | null = null, leafTex: Uint32Array | null = null, floorTried = false, leafTried = false;
-    const chest = load(chestAsset.url), portal = load(portalAsset.url), torchImg = load(torchAsset.url);
+    const chest = load(chestAsset.url), portal = load(portalAsset.url), torchImg = load(torchAsset.url), bossImg = load(bossAsset.url);
+    // Sprites get a light lift once, so creatures and chests read as clear colour instead of dark shapes.
+    const vivid = new Map<HTMLImageElement, HTMLCanvasElement>();
+    const bright = (img: HTMLImageElement) => {
+      let copy = vivid.get(img);
+      if (!copy) {
+        copy = document.createElement("canvas");
+        copy.width = img.naturalWidth; copy.height = img.naturalHeight;
+        const c = copy.getContext("2d");
+        if (c) { c.drawImage(img, 0, 0); c.globalCompositeOperation = "lighter"; c.globalAlpha = 0.3; c.drawImage(img, 0, 0); }
+        vivid.set(img, copy);
+      }
+      return copy;
+    };
     const decorImg = DECOR_ART.map(art => load(art.url)), mobImg = MOB_ART.map(art => load(art.url));
     const cam = { x: 0, y: 0, dirx: 0, diry: -1, plx: PLANE, ply: 0, hor: HOR, a: 0 };
     const things: Thing[] = [];
     const vignette = ctx.createRadialGradient(W / 2, H * 0.55, 110, W / 2, H * 0.55, 320);
-    vignette.addColorStop(0, "rgba(0,0,0,0)"); vignette.addColorStop(0.6, "rgba(0,4,5,.08)"); vignette.addColorStop(1, "rgba(0,4,5,.4)");
+    vignette.addColorStop(0, "rgba(0,0,0,0)"); vignette.addColorStop(0.6, "rgba(0,4,5,.08)"); vignette.addColorStop(1, "rgba(0,4,5,.24)");
     const torch = ctx.createRadialGradient(W / 2, H - 120, 10, W / 2, H - 120, 230);
     torch.addColorStop(0, "rgba(255,180,90,.3)"); torch.addColorStop(1, "rgba(255,170,80,0)");
     let raf = 0, timer = 0, alive = true, dirty = true;
@@ -329,7 +396,7 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
       for (let y = 0; y < H; y++) {
         const below = y > hor, p = Math.max(0.5, below ? y - hor : hor - y);
         const rowDist = UNIT * (below ? BOT : TOP) / p;
-        const haze = Math.min(1, rowDist / FOG_FAR) * 0.92, clear = 1 - haze;
+        const haze = Math.min(1, rowDist / FOG_FAR) * FOG_MAX, clear = 1 - haze;
         let sx = camx + rowDist * (dirx - plx), sy = camy + rowDist * (diry - ply);
         const stepX = rowDist * 2 * plx / W, stepY = rowDist * 2 * ply / W;
         let o = y * W;
@@ -442,11 +509,12 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
       }
       g.chests.forEach(cell => add(cellX(cell), cellY(cell), chest, 0.5, 0, 0, 0, 0));
       add(cellX(g.lab.exit), cellY(g.lab.exit), portal, 1, 0, 0, 0, 0);
+      if (!g.bossDead) add(g.bossX, g.bossY, bossImg, 0.98, 0, 0.004 + Math.sin(now * 0.003) * 0.006, Math.sin(now * 0.0017) * 0.012, 0.3);
       things.sort((l, r) => r.depth - l.depth);
       for (const thing of things) {
         const unit = UNIT / thing.depth, size = Math.min(unit, HERO_PX) * thing.scale, left = thing.sx - size / 2 + thing.sway * size;
         const top = thing.mode === 1 ? hor - unit * TOP * 0.86 : thing.mode === 2 ? hor - unit * 0.42 - size / 2 : hor + unit * BOT - size - thing.lift * unit;
-        const near = thing.depth - thing.tol, alpha = Math.min(1, Math.max(0.1, 1.4 - thing.depth / 9));
+        const near = thing.depth - thing.tol, alpha = Math.min(1, Math.max(0.35, 1.9 - thing.depth / 6));
         const lit = thing.mode === 2 && thing.sx >= 0 && thing.sx < W && (zbuf[Math.floor(thing.sx)] ?? 0) >= near;
         if (lit) {
           const gx = thing.sx, gy = top + size * 0.24, rad = size * (1.7 + 0.22 * Math.sin(now * 0.019 + thing.depth * 5));
@@ -457,10 +525,10 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
           ctx.globalCompositeOperation = "source-over";
         }
         ctx.globalAlpha = alpha;
-        const tw = thing.img.naturalWidth, th = thing.img.naturalHeight;
+        const pic = thing.mode === 2 ? thing.img : bright(thing.img), tw = thing.img.naturalWidth, th = thing.img.naturalHeight;
         for (let x = Math.max(0, Math.floor(left)); x < Math.min(W, left + size); x++) {
           if ((zbuf[x] ?? 0) < near) continue;
-          ctx.drawImage(thing.img, Math.min(tw - 1, Math.floor((x - left) / size * tw)), 0, 1, th, x, top, 1, size);
+          ctx.drawImage(pic, Math.min(tw - 1, Math.floor((x - left) / size * tw)), 0, 1, th, x, top, 1, size);
         }
         if (lit) flame(ctx, thing.sx, top + size * 0.37, size * 0.1, now, thing.sx * 0.05, false);
       }
@@ -555,7 +623,7 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
       raf = 0;
       const g = gameRef.current;
       if (!alive || !g) return;
-      const mobMsg = moveMobs(g, now);
+      const attacker = moveMobs(g, now);
       if (g.anim === 0 && !g.gate) {
         const step = DIRS[g.d] ?? DIRS[0], ahead = (g.y + step[1]) * g.lab.size + g.x + step[0];
         if (g.grid[ahead] === LAB_GATE) { g.gate = { i: ahead, t0: now }; sync("Qədim darvaza cırıltı ilə özü açılır..."); }
@@ -567,12 +635,20 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
         const moved = g.anim === 1;
         g.anim = 0; g.fa = g.ta = g.d * Math.PI / 2; g.fx = g.tx = g.x; g.fy = g.ty = g.y;
         msg = "";
+        savePlace(g);
         if (moved) {
           const here = g.y * g.lab.size + g.x, kind = (g.decor[here] ?? 0) - 1;
           if (kind >= 0) msg = DECOR_MSG[kind] ?? "";
           else if ((here + g.steps) % 6 === 0) msg = AMBIENT[(here + g.steps) % AMBIENT.length] ?? "";
-          if (g.chests.delete(here)) { g.found++; msg = "Gizli sandıq tapdınız! (Nümunədir, mükafat verilmir.)"; }
-          if (here === g.lab.exit && !g.done) { g.done = true; msg = `Çıxış portalını tapdınız! Labirint ${g.steps} addıma keçildi.`; }
+          const chestNo = g.chestIdx.get(here);
+          if (chestNo !== undefined && g.chests.delete(here)) {
+            g.found++; msg = "Gizli sandıq tapdınız! Açılır...";
+            eventsRef.current.chest(chestNo, here, g.d).then(text => sync(text), (error: unknown) => { g.chests.add(here); g.found--; kick(); sync(errorText(error)); });
+          }
+          if (here === g.lab.exit && !g.done) {
+            g.done = true; g.busy = true; msg = "Çıxış portalına çatdınız! Mükafat hesablanır...";
+            eventsRef.current.exit(here, g.d).catch((error: unknown) => { g.done = false; g.busy = false; sync(errorText(error)); });
+          }
         }
       }
       if (g.gate && now - g.gate.t0 >= GATE_MS) { g.grid[g.gate.i] = LAB_OPEN; g.gate = null; msg = "Darvaza açıldı. Yol azaddır."; }
@@ -581,11 +657,12 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
         sync(msg);
         const next = g.queue;
         if (next && g.anim === 0 && !g.gate) { g.queue = null; act(next); }
-      } else if (mobMsg) sync(mobMsg);
+      }
+      if (attacker) startFight(attacker.idx, attacker.kind);
       schedule(dirty || g.anim !== 0 || !!g.gate);
     };
     kickRef.current = kick;
-    sync("Qaranlıq meşənin girişindəsiniz.");
+    sync(runRef.current.pos === null ? "Qaranlıq meşənin girişindəsiniz." : "Meşədə yolunuza davam edirsiniz.");
     kick();
 
     const onKey = (event: KeyboardEvent) => {
@@ -597,7 +674,7 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
     window.addEventListener("keydown", onKey);
     document.addEventListener("visibilitychange", onShow);
     return () => { alive = false; cancelAnimationFrame(raf); window.clearTimeout(timer); window.removeEventListener("keydown", onKey); document.removeEventListener("visibilitychange", onShow); kickRef.current = () => undefined; };
-  }, [act, sync]);
+  }, [act, sync, startFight, run.key]);
 
   const tap = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const box = event.currentTarget.getBoundingClientRect(), part = (event.clientX - box.left) / box.width;
@@ -621,7 +698,6 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
       <span>Sandıq: {hud?.found ?? 0}/{hud?.total ?? 0}</span>
       <span>{DIR_NAMES[hud?.d ?? 0]} · {hud?.x ?? 0}:{hud?.y ?? 0}</span>
     </div>
-    <p className="lab-msg">{hud?.msg || "\u00a0"}</p>
-    <div className="lab-foot"><button type="button" className="lab-btn lab-restart" onClick={restart}>Yenidən başla</button></div>
+    <p className="lab-msg" role="status">{hud?.msg || "\u00a0"}</p>
   </div>;
 }

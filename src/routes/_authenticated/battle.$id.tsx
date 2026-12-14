@@ -13,6 +13,7 @@ import { mobNameClass } from "@/lib/mob-name";
 import { BattleResult } from "@/components/battle-result";
 import { refreshBattle } from "@/lib/battle-refresh";
 import { BattlePotions } from "@/components/battle-potions";
+import { LAB_FOES, type LabFoe } from "@/lib/labyrinth-data";
 import { readMobConfirmation } from "@/lib/mob-confirmation.functions";
 
 const battleQuery = (id: string) => queryOptions({
@@ -56,7 +57,8 @@ function Battle() {
     }).catch(() => {});
   }, [b?.id, b?.status, cache, user.id]);
   if (!b) return <GameShell userId={user.id}><p className="game-inset">Döyüş tapılmadı.</p></GameShell>;
-  const mob = b.game_mobs as { name: string; level: number } | null;
+  const foe = b.castle_origin === "labyrinth" ? b.lab_stats as LabFoe | null : null;
+  const mob = foe ?? (b.game_mobs as { name: string; level: number } | null);
   const last = ((b.log as Round[]) ?? [])[0];
   async function hit() {
     if (busy) return;
@@ -75,6 +77,7 @@ function Battle() {
       <div className="game-battle-box"><Link to="/warrior" className="game-battle-nick"><PlayerName player={p}>{p.login}</PlayerName></Link> [{p.level}]({b.player_hp}/{b.player_max})</div>
       {last?.lines[0] && <div className="game-battle-last">{critLine(last.lines[0])}</div>}
       <div className="game-battle-vs">vs</div>
+      {foe && <img className="lab-battle-foe" src={LAB_FOES[foe.kind] ?? LAB_FOES[0]} alt="" width={120} height={120} />}
       <div className="game-battle-box"><b className={mobNameClass(mob?.name)}>{mob?.name} [{mob?.level}]</b>({b.mob_hp}/{b.mob_max})</div>
       {last?.lines[1] && <div className="game-battle-last">{critLine(last.lines[1])}</div>}
       </>}
@@ -86,7 +89,7 @@ function Battle() {
         <b>Müdafie:</b>
         <select className="game-battle-select" value={def} onChange={(e) => setDef(Number(e.target.value))}>{defends.map((t, i) => <option key={t} value={i}>{t}</option>)}</select>
         <Button type="button" className="game-mob-attack" disabled={busy} onClick={hit}>Vur</Button>
-      </> : <BattleResult key={b.id} battle={b} potion={b.potion} lines={last?.lines ?? []} castleReturn={b.castle_origin === "light" || b.castle_origin === "big" || b.castle_origin === "zombie" ? b.castle_origin : null} {...(b.castle_origin === "light" && b.castle_coordinate !== null ? { castleMovement: { userId: user.id, coordinate: b.castle_coordinate } } : {})} zombieRoom={b.zombie_room_id} vip={!!p.vip_until && new Date(p.vip_until) > new Date()} levelUp={p.exp >= levelTotalExp(p.level) && p.exp - 16 < levelTotalExp(p.level) && p.level > 1 ? p.level : undefined} />}
+      </> : <BattleResult key={b.id} battle={b} potion={b.potion} lines={last?.lines ?? []} castleReturn={b.castle_origin === "light" || b.castle_origin === "big" || b.castle_origin === "zombie" || b.castle_origin === "labyrinth" ? b.castle_origin : null} {...(b.castle_origin === "light" && b.castle_coordinate !== null ? { castleMovement: { userId: user.id, coordinate: b.castle_coordinate } } : {})} zombieRoom={b.zombie_room_id} vip={!!p.vip_until && new Date(p.vip_until) > new Date()} levelUp={p.exp >= levelTotalExp(p.level) && p.exp - 16 < levelTotalExp(p.level) && p.level > 1 ? p.level : undefined} />}
       {msg && <p role="status" className="game-flash">{msg}</p>}
       {b.status === "active" && <div className="wap-divider" />}
       {b.status === "active" && <BattlePotions userId={user.id} hp={b.player_hp} max={b.player_max} onUsed={() => cache.invalidateQueries({ queryKey: ["battle", id] })} />}

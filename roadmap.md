@@ -1,4 +1,6 @@
 # Tasks
+- [x] Labirint qalası: menyuda çatdan yuxarı (yalnız Admin), giriş səhifəsi, sandıqlar, rəqiblərlə döyüş, Meşə Hökmdarı və çıxış mükafatı; SQL sınaqları keçdi. Hesaba giriş qadağasına görə real oyun daxilində yoxlanılmadı.
+- [ ] Labirint: «Günün Meşə Reytinqi» və hamıya açılış — istifadəçinin qərarını gözləyir.
 - [x] Meşə labirintində şəkilli qədim düymələr, təbii ağac/kök/yarpaq təsviri və ay işığı; 8 sınaq və ayrıca nümunədə mobil/masaüstü görünüş, dörd düymə və irəli-geri gəzinti yoxlandı. Real hesaba giriş qadağası saxlanıldı.
 - [ ] Tətbiq girişlərini ayrıca adlandır və admin üçün 30 günlük, səhifələnən istifadəçi siyahısı/sayını əlavə et; hesaba giriş qadağası saxlanılır.
 - [x] Dəmirçixanada əşya ilə 40% güc ötürülməsi, donorun silinməsi, dükan qiyməti haqqı və 120% həddi; 60 sınaq keçdi. İstifadəçinin giriş qadağasına görə real hesabda yoxlanılmadı.

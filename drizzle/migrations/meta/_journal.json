@@ -1422,6 +1422,20 @@
       "when": 1797154279970,
       "tag": "0202_pvp_go_leader_only",
       "breakpoints": true
+    },
+    {
+      "idx": 203,
+      "version": "7",
+      "when": 1797238775909,
+      "tag": "0203_labyrinth_battle_stats",
+      "breakpoints": true
+    },
+    {
+      "idx": 204,
+      "version": "7",
+      "when": 1797238795545,
+      "tag": "0204_labyrinth_castle",
+      "breakpoints": true
     }
   ]
 }

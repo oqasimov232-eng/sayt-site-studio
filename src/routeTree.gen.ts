@@ -14,13 +14,13 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as TmpLabRouteImport } from './routes/tmp-lab'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdminAppRouteImport } from './routes/_authenticated/admin-app'
 import { Route as AuthenticatedAdminAvatarsRouteImport } from './routes/_authenticated/admin-avatars'
 import { Route as AuthenticatedAdminClansRouteImport } from './routes/_authenticated/admin-clans'
 import { Route as AuthenticatedAdminGiftsRouteImport } from './routes/_authenticated/admin-gifts'
 import { Route as AuthenticatedAdminItemsRouteImport } from './routes/_authenticated/admin-items'
-import { Route as AuthenticatedAdminLabyrinthRouteImport } from './routes/_authenticated/admin-labyrinth'
 import { Route as AuthenticatedAdminMedalsRouteImport } from './routes/_authenticated/admin-medals'
 import { Route as AuthenticatedAdminMobsRouteImport } from './routes/_authenticated/admin-mobs'
 import { Route as AuthenticatedAdminModerationRouteImport } from './routes/_authenticated/admin-moderation'
@@ -51,6 +51,8 @@ import { Route as AuthenticatedGiftsRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedGroupsRouteImport } from './routes/_authenticated/groups'
 import { Route as AuthenticatedHelpRouteImport } from './routes/_authenticated/help'
 import { Route as AuthenticatedInformationRouteImport } from './routes/_authenticated/information'
+import { Route as AuthenticatedLabyrinthRouteImport } from './routes/_authenticated/labyrinth'
+import { Route as AuthenticatedLabyrinthWalkRouteImport } from './routes/_authenticated/labyrinth-walk'
 import { Route as AuthenticatedLotteryRouteImport } from './routes/_authenticated/lottery'
 import { Route as AuthenticatedMailRouteImport } from './routes/_authenticated/mail'
 import { Route as AuthenticatedMessagesRouteImport } from './routes/_authenticated/messages'
@@ -141,6 +143,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TmpLabRoute = TmpLabRouteImport.update({
+  id: '/tmp-lab',
+  path: '/tmp-lab',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -172,12 +179,6 @@ const AuthenticatedAdminItemsRoute = AuthenticatedAdminItemsRouteImport.update({
   path: '/admin-items',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedAdminLabyrinthRoute =
-  AuthenticatedAdminLabyrinthRouteImport.update({
-    id: '/admin-labyrinth',
-    path: '/admin-labyrinth',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedAdminMedalsRoute =
   AuthenticatedAdminMedalsRouteImport.update({
     id: '/admin-medals',
@@ -337,6 +338,17 @@ const AuthenticatedInformationRoute =
   AuthenticatedInformationRouteImport.update({
     id: '/information',
     path: '/information',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLabyrinthRoute = AuthenticatedLabyrinthRouteImport.update({
+  id: '/labyrinth',
+  path: '/labyrinth',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedLabyrinthWalkRoute =
+  AuthenticatedLabyrinthWalkRouteImport.update({
+    id: '/labyrinth-walk',
+    path: '/labyrinth-walk',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedLotteryRoute = AuthenticatedLotteryRouteImport.update({
@@ -701,13 +713,13 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/index': typeof Char91indexChar93Route
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/tmp-lab': typeof TmpLabRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/admin-app': typeof AuthenticatedAdminAppRoute
   '/admin-avatars': typeof AuthenticatedAdminAvatarsRoute
   '/admin-clans': typeof AuthenticatedAdminClansRoute
   '/admin-gifts': typeof AuthenticatedAdminGiftsRoute
   '/admin-items': typeof AuthenticatedAdminItemsRoute
-  '/admin-labyrinth': typeof AuthenticatedAdminLabyrinthRoute
   '/admin-medals': typeof AuthenticatedAdminMedalsRoute
   '/admin-mobs': typeof AuthenticatedAdminMobsRoute
   '/admin-moderation': typeof AuthenticatedAdminModerationRoute
@@ -738,6 +750,8 @@ export interface FileRoutesByFullPath {
   '/groups': typeof AuthenticatedGroupsRoute
   '/help': typeof AuthenticatedHelpRoute
   '/information': typeof AuthenticatedInformationRoute
+  '/labyrinth': typeof AuthenticatedLabyrinthRoute
+  '/labyrinth-walk': typeof AuthenticatedLabyrinthWalkRoute
   '/lottery': typeof AuthenticatedLotteryRoute
   '/mail': typeof AuthenticatedMailRoute
   '/messages': typeof AuthenticatedMessagesRoute
@@ -809,13 +823,13 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/index': typeof Char91indexChar93Route
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/tmp-lab': typeof TmpLabRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/admin-app': typeof AuthenticatedAdminAppRoute
   '/admin-avatars': typeof AuthenticatedAdminAvatarsRoute
   '/admin-clans': typeof AuthenticatedAdminClansRoute
   '/admin-gifts': typeof AuthenticatedAdminGiftsRoute
   '/admin-items': typeof AuthenticatedAdminItemsRoute
-  '/admin-labyrinth': typeof AuthenticatedAdminLabyrinthRoute
   '/admin-medals': typeof AuthenticatedAdminMedalsRoute
   '/admin-mobs': typeof AuthenticatedAdminMobsRoute
   '/admin-moderation': typeof AuthenticatedAdminModerationRoute
@@ -846,6 +860,8 @@ export interface FileRoutesByTo {
   '/groups': typeof AuthenticatedGroupsRoute
   '/help': typeof AuthenticatedHelpRoute
   '/information': typeof AuthenticatedInformationRoute
+  '/labyrinth': typeof AuthenticatedLabyrinthRoute
+  '/labyrinth-walk': typeof AuthenticatedLabyrinthWalkRoute
   '/lottery': typeof AuthenticatedLotteryRoute
   '/mail': typeof AuthenticatedMailRoute
   '/messages': typeof AuthenticatedMessagesRoute
@@ -919,13 +935,13 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/index': typeof Char91indexChar93Route
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/tmp-lab': typeof TmpLabRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/admin-app': typeof AuthenticatedAdminAppRoute
   '/_authenticated/admin-avatars': typeof AuthenticatedAdminAvatarsRoute
   '/_authenticated/admin-clans': typeof AuthenticatedAdminClansRoute
   '/_authenticated/admin-gifts': typeof AuthenticatedAdminGiftsRoute
   '/_authenticated/admin-items': typeof AuthenticatedAdminItemsRoute
-  '/_authenticated/admin-labyrinth': typeof AuthenticatedAdminLabyrinthRoute
   '/_authenticated/admin-medals': typeof AuthenticatedAdminMedalsRoute
   '/_authenticated/admin-mobs': typeof AuthenticatedAdminMobsRoute
   '/_authenticated/admin-moderation': typeof AuthenticatedAdminModerationRoute
@@ -956,6 +972,8 @@ export interface FileRoutesById {
   '/_authenticated/groups': typeof AuthenticatedGroupsRoute
   '/_authenticated/help': typeof AuthenticatedHelpRoute
   '/_authenticated/information': typeof AuthenticatedInformationRoute
+  '/_authenticated/labyrinth': typeof AuthenticatedLabyrinthRoute
+  '/_authenticated/labyrinth-walk': typeof AuthenticatedLabyrinthWalkRoute
   '/_authenticated/lottery': typeof AuthenticatedLotteryRoute
   '/_authenticated/mail': typeof AuthenticatedMailRoute
   '/_authenticated/messages': typeof AuthenticatedMessagesRoute
@@ -1029,13 +1047,13 @@ export interface FileRouteTypes {
     | '/auth'
     | '/index'
     | '/sitemap.xml'
+    | '/tmp-lab'
     | '/admin'
     | '/admin-app'
     | '/admin-avatars'
     | '/admin-clans'
     | '/admin-gifts'
     | '/admin-items'
-    | '/admin-labyrinth'
     | '/admin-medals'
     | '/admin-mobs'
     | '/admin-moderation'
@@ -1066,6 +1084,8 @@ export interface FileRouteTypes {
     | '/groups'
     | '/help'
     | '/information'
+    | '/labyrinth'
+    | '/labyrinth-walk'
     | '/lottery'
     | '/mail'
     | '/messages'
@@ -1137,13 +1157,13 @@ export interface FileRouteTypes {
     | '/auth'
     | '/index'
     | '/sitemap.xml'
+    | '/tmp-lab'
     | '/admin'
     | '/admin-app'
     | '/admin-avatars'
     | '/admin-clans'
     | '/admin-gifts'
     | '/admin-items'
-    | '/admin-labyrinth'
     | '/admin-medals'
     | '/admin-mobs'
     | '/admin-moderation'
@@ -1174,6 +1194,8 @@ export interface FileRouteTypes {
     | '/groups'
     | '/help'
     | '/information'
+    | '/labyrinth'
+    | '/labyrinth-walk'
     | '/lottery'
     | '/mail'
     | '/messages'
@@ -1246,13 +1268,13 @@ export interface FileRouteTypes {
     | '/auth'
     | '/index'
     | '/sitemap.xml'
+    | '/tmp-lab'
     | '/_authenticated/admin'
     | '/_authenticated/admin-app'
     | '/_authenticated/admin-avatars'
     | '/_authenticated/admin-clans'
     | '/_authenticated/admin-gifts'
     | '/_authenticated/admin-items'
-    | '/_authenticated/admin-labyrinth'
     | '/_authenticated/admin-medals'
     | '/_authenticated/admin-mobs'
     | '/_authenticated/admin-moderation'
@@ -1283,6 +1305,8 @@ export interface FileRouteTypes {
     | '/_authenticated/groups'
     | '/_authenticated/help'
     | '/_authenticated/information'
+    | '/_authenticated/labyrinth'
+    | '/_authenticated/labyrinth-walk'
     | '/_authenticated/lottery'
     | '/_authenticated/mail'
     | '/_authenticated/messages'
@@ -1356,6 +1380,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   Char91indexChar93Route: typeof Char91indexChar93Route
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  TmpLabRoute: typeof TmpLabRoute
   ApiPublicGameBatchRoute: typeof ApiPublicGameBatchRoute
 }
 
@@ -1394,6 +1419,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tmp-lab': {
+      id: '/tmp-lab'
+      path: '/tmp-lab'
+      fullPath: '/tmp-lab'
+      preLoaderRoute: typeof TmpLabRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -1436,13 +1468,6 @@ declare module '@tanstack/react-router' {
       path: '/admin-items'
       fullPath: '/admin-items'
       preLoaderRoute: typeof AuthenticatedAdminItemsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin-labyrinth': {
-      id: '/_authenticated/admin-labyrinth'
-      path: '/admin-labyrinth'
-      fullPath: '/admin-labyrinth'
-      preLoaderRoute: typeof AuthenticatedAdminLabyrinthRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin-medals': {
@@ -1653,6 +1678,20 @@ declare module '@tanstack/react-router' {
       path: '/information'
       fullPath: '/information'
       preLoaderRoute: typeof AuthenticatedInformationRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/labyrinth': {
+      id: '/_authenticated/labyrinth'
+      path: '/labyrinth'
+      fullPath: '/labyrinth'
+      preLoaderRoute: typeof AuthenticatedLabyrinthRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/labyrinth-walk': {
+      id: '/_authenticated/labyrinth-walk'
+      path: '/labyrinth-walk'
+      fullPath: '/labyrinth-walk'
+      preLoaderRoute: typeof AuthenticatedLabyrinthWalkRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/lottery': {
@@ -2120,7 +2159,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminClansRoute: typeof AuthenticatedAdminClansRoute
   AuthenticatedAdminGiftsRoute: typeof AuthenticatedAdminGiftsRoute
   AuthenticatedAdminItemsRoute: typeof AuthenticatedAdminItemsRoute
-  AuthenticatedAdminLabyrinthRoute: typeof AuthenticatedAdminLabyrinthRoute
   AuthenticatedAdminMedalsRoute: typeof AuthenticatedAdminMedalsRoute
   AuthenticatedAdminMobsRoute: typeof AuthenticatedAdminMobsRoute
   AuthenticatedAdminModerationRoute: typeof AuthenticatedAdminModerationRoute
@@ -2151,6 +2189,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedGroupsRoute: typeof AuthenticatedGroupsRoute
   AuthenticatedHelpRoute: typeof AuthenticatedHelpRoute
   AuthenticatedInformationRoute: typeof AuthenticatedInformationRoute
+  AuthenticatedLabyrinthRoute: typeof AuthenticatedLabyrinthRoute
+  AuthenticatedLabyrinthWalkRoute: typeof AuthenticatedLabyrinthWalkRoute
   AuthenticatedLotteryRoute: typeof AuthenticatedLotteryRoute
   AuthenticatedMailRoute: typeof AuthenticatedMailRoute
   AuthenticatedMessagesRoute: typeof AuthenticatedMessagesRoute
@@ -2224,7 +2264,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminClansRoute: AuthenticatedAdminClansRoute,
   AuthenticatedAdminGiftsRoute: AuthenticatedAdminGiftsRoute,
   AuthenticatedAdminItemsRoute: AuthenticatedAdminItemsRoute,
-  AuthenticatedAdminLabyrinthRoute: AuthenticatedAdminLabyrinthRoute,
   AuthenticatedAdminMedalsRoute: AuthenticatedAdminMedalsRoute,
   AuthenticatedAdminMobsRoute: AuthenticatedAdminMobsRoute,
   AuthenticatedAdminModerationRoute: AuthenticatedAdminModerationRoute,
@@ -2255,6 +2294,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedGroupsRoute: AuthenticatedGroupsRoute,
   AuthenticatedHelpRoute: AuthenticatedHelpRoute,
   AuthenticatedInformationRoute: AuthenticatedInformationRoute,
+  AuthenticatedLabyrinthRoute: AuthenticatedLabyrinthRoute,
+  AuthenticatedLabyrinthWalkRoute: AuthenticatedLabyrinthWalkRoute,
   AuthenticatedLotteryRoute: AuthenticatedLotteryRoute,
   AuthenticatedMailRoute: AuthenticatedMailRoute,
   AuthenticatedMessagesRoute: AuthenticatedMessagesRoute,
@@ -2335,6 +2376,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   Char91indexChar93Route: Char91indexChar93Route,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  TmpLabRoute: TmpLabRoute,
   ApiPublicGameBatchRoute: ApiPublicGameBatchRoute,
 }
 export const routeTree = rootRouteImport
