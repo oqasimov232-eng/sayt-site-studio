@@ -26,3 +26,4 @@
 - Earned boxes open through the shared ChestOpener (three taps from chest-rules); DragonChestGate in GameShell reads pending boxes once per visit and again only when a dead dragon is seen, so forced opening adds no timers or shot traffic.
 
 - Labyrinth radar keeps walked cells separate from raycast visibility; its run-and-seed-scoped session cache is presentation-only, preserving return navigation without extra game queries or changing rewards.
+- CharacterFigure idle motion is CSS transform only (breathing on .game-figure, sway on weapon layers) and disabled under .game-admin-zoom, so calibration stays pixel-exact and no item asset is split.

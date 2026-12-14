@@ -331,6 +331,13 @@ a:has(img), a:has(svg), a:has(canvas), a:has([role="img"]) {
 .enemy-honor-figure .game-active-avatar { position:relative; mix-blend-mode:normal; object-fit:contain; }
 .game-figure-base { position:absolute; inset:0; width:140px; height:280px; z-index:1; }
 .game-figure-layer { position:absolute; height:auto; max-width:none; pointer-events:none; }
+/* Canlı döyüşçü: nəfəsalma (ayaqlar yerində qalır) və silah yellənməsi; yalnız transform, şəbəkəyə təsiri yoxdur. */
+@keyframes game-figure-breathe { 0%, 100% { transform:scale(0.7143, 0.5714); } 50% { transform:scale(0.7143, 0.5760) translateY(-2.2px); } }
+@keyframes game-figure-sway { 0%, 100% { transform:rotate(-1.4deg); } 50% { transform:rotate(1.6deg); } }
+.game-figure { animation:game-figure-breathe 3.4s ease-in-out infinite; will-change:transform; }
+.game-figure-layer-sword, .game-figure-layer-shield { transform-origin:50% 58%; animation:game-figure-sway 2.6s ease-in-out infinite; }
+.game-admin-zoom .game-figure, .game-admin-zoom .game-figure-layer { animation:none; }
+@media (prefers-reduced-motion: reduce) { .game-figure, .game-figure-layer { animation:none; } }
 .game-active-avatar { display:block; width:100%; height:100%; object-fit:cover; object-position:center bottom; mix-blend-mode:multiply; }
 .game-energy-link { display:inline-flex; align-items:center; gap:3px; color:inherit; }
 .shop-service-content { padding-top:0; }
