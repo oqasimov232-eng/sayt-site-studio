@@ -18,6 +18,7 @@ beforeAll(async () => {
   await db.exec(readFileSync("drizzle/migrations/0132_item_drop_primary_pct_bonus_health.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0149_item_drop_minimum_tactical_stats.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0150_item_drop_distinct_rarity_minimums.sql", "utf8"));
+  await db.exec(readFileSync("drizzle/migrations/0217_item_damage_min_below_max.sql", "utf8"));
   await db.query("INSERT INTO game_items VALUES($1,10,20,100,40,100,100,100,100)", [item]);
   await db.exec("SELECT setseed(0.42)");
   await db.exec(`
@@ -32,6 +33,26 @@ async function rolls(table: "blue_rolls" | "green_rolls") {
 }
 
 describe("isolated item drop SQL", () => {
+  it("keeps new weapon minimum damage below maximum without changing other rolls", async () => {
+    const result = await db.query<{ invalid: number }>(`SELECT count(*)::int invalid
+      FROM generate_series(1,1000) n CROSS JOIN LATERAL
+      (SELECT roll_item_stats(jsonb_populate_record(NULL::game_items,
+        jsonb_build_object('damage_min',1066,'damage_max',1130,'defense',169+n*0)),
+        CASE WHEN n%2=0 THEN 'green' ELSE 'blue' END) s) r
+      WHERE (s->>'damage_min')::int >= (s->>'damage_max')::int`);
+    expect(result.rows[0]?.invalid).toBe(0);
+  });
+
+  it("reduces Platin Gurz minimum from 1144 to 1141 and preserves maximum and other stats", async () => {
+    await db.exec(`CREATE TEMP TABLE repair_item(item_no bigint,stats jsonb);
+      INSERT INTO repair_item VALUES(45997,'{"damage_min":1144,"damage_max":1142,"defense":169,"crit":223}');
+      UPDATE repair_item SET stats=jsonb_set(stats,'{damage_min}',to_jsonb((stats->>'damage_max')::int - 1))
+      WHERE item_no=45997 AND (stats->>'damage_min')::int >= (stats->>'damage_max')::int
+      AND (stats->>'damage_max')::int > 0;`);
+    const result = await db.query<{ s: Record<string, number> }>("SELECT stats s FROM repair_item WHERE item_no=45997");
+    expect(result.rows[0]?.s).toEqual({ damage_min: 1141, damage_max: 1142, defense: 169, crit: 223 });
+  });
+
   it("caps blue primary stats at +5% and green primary stats at +10%", async () => {
     const r = await db.query<{ blue_hp: number; green_hp: number; blue_def: number; green_def: number }>(`SELECT
       (SELECT max((s->>'hp')::int) FROM blue_rolls) blue_hp,

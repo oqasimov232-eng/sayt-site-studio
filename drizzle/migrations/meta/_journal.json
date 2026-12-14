@@ -1520,6 +1520,13 @@
       "when": 1797275192988,
       "tag": "0216_mob_check_always_fifty",
       "breakpoints": true
+    },
+    {
+      "idx": 217,
+      "version": "7",
+      "when": 1797277918849,
+      "tag": "0217_item_damage_min_below_max",
+      "breakpoints": true
     }
   ]
 }
