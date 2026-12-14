@@ -1450,6 +1450,13 @@
       "when": 1797241810371,
       "tag": "0206_labyrinth_walk_time_stone_cap_live",
       "breakpoints": true
+    },
+    {
+      "idx": 207,
+      "version": "7",
+      "when": 1797245059570,
+      "tag": "0207_labyrinth_exit_only_loot_summary",
+      "breakpoints": true
     }
   ]
 }

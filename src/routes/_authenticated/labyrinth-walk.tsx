@@ -36,9 +36,8 @@ function LabyrinthWalk() {
       chest: async (idx, pos, dir) => {
         const next = await act({ data: { action: "chest", idx, pos, dir } });
         cache.setQueryData(key, next);
-        void cache.invalidateQueries({ queryKey: profile });
         if (!next.run) await navigate({ to: "/labyrinth" });
-        return next.message ?? "Sandıq açıldı.";
+        return next.message ?? "Sandıq açıldı; mükafat çıxışda veriləcək.";
       },
       fight: async (idx, kind, pos, dir) => {
         const next = await act({ data: { action: "fight", idx, kind, pos, dir } });

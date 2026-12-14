@@ -4,10 +4,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { generateLabyrinth, labyrinthDistances } from "@/lib/labyrinth";
 
 const db = new PGlite();
-const MIGRATIONS = readdirSync("drizzle/migrations").filter((f) => f.endsWith("labyrinth_castle.sql") || f.endsWith("labyrinth_open_timer_log.sql") || f.endsWith("labyrinth_walk_time_stone_cap_live.sql")).sort().map((f) => "drizzle/migrations/" + f);
+const MIGRATIONS = readdirSync("drizzle/migrations").filter((f) => f.endsWith("labyrinth_castle.sql") || f.endsWith("labyrinth_open_timer_log.sql") || f.endsWith("labyrinth_walk_time_stone_cap_live.sql") || f.endsWith("labyrinth_exit_only_loot_summary.sql")).sort().map((f) => "drizzle/migrations/" + f);
 const uid = "10000000-0000-4000-8000-000000000001";
 const call = (action: string, idx: number | null = null) => db.query<{ s: { entries: number; run: { chests: number[]; mobs: number[]; boss_dead: boolean; left: number } | null; live: { login: string; chests: number; left: number }[]; battle: string | null; last_result: { finished: boolean; timeout?: boolean; gold?: number } | null; message: string | null; open: boolean } }>(`SELECT labyrinth_action($1,$2) AS s`, [action, idx]);
-const profile = async () => (await db.query<{ gold: number; brilliant: number }>(`SELECT gold,brilliant FROM profiles`)).rows[0];
+const profile = async () => (await db.query<{ gold: number; brilliant: number; exp: number }>(`SELECT gold,brilliant,exp FROM profiles`)).rows[0];
 
 describe("Forest Labyrinth rules", () => {
   beforeAll(async () => {
@@ -60,14 +60,16 @@ describe("Forest Labyrinth rules", () => {
     expect((await profile())?.brilliant).toBe(150);
   });
 
-  it("refuses a chest before the walk to it could be finished, then opens it once", async () => {
+  it("shows a chest prize without crediting it or logging it before the exit", async () => {
     await expect(call("chest", 0)).rejects.toThrow("Sandıq hələ açılmır");
     await db.exec(`UPDATE player_labyrinth SET used_secs=3000`);
     const before = await profile();
     const s = (await call("chest", 0)).rows[0]?.s;
     expect(s?.run?.chests).toEqual([0]);
-    expect((await profile())?.gold ?? 0).toBeGreaterThanOrEqual(before?.gold ?? 0);
-    expect((await db.query<{ kind: string }>(`SELECT kind FROM labyrinth_log`)).rows).toEqual([{ kind: "chest" }]);
+    expect(s?.message).toContain("Mükafat yalnız Labirintdən çıxanda veriləcək");
+    expect(await profile()).toEqual(before);
+    expect((await db.query(`SELECT 1 FROM labyrinth_log`)).rows).toHaveLength(0);
+    expect((await db.query<{ pending: unknown[] }>(`SELECT pending FROM player_labyrinth`)).rows[0]?.pending).toHaveLength(1);
     await expect(call("chest", 0)).rejects.toThrow("Bu sandıq artıq açılıb.");
     await expect(call("chest", 1)).rejects.toThrow("Sandıq hələ açılmır");
   });
@@ -90,28 +92,39 @@ describe("Forest Labyrinth rules", () => {
     await expect(call("exit")).rejects.toThrow("Əvvəlcə Meşə Hökmdarını məğlub edin.");
     await call("fight", -1);
     await db.exec(`UPDATE mob_battles SET status='won' WHERE status='active'`);
-    const before = (await profile())?.gold ?? 0;
+    const before = await profile();
+    const pending = (await db.query<{ pending: { type: string; amount?: number }[] }>(`SELECT pending FROM player_labyrinth`)).rows[0]?.pending ?? [];
+    const chestGold = pending.filter(x => x.type === "gold").reduce((sum, x) => sum + (x.amount ?? 0), 0);
+    const chestExp = pending.filter(x => x.type === "exp").reduce((sum, x) => sum + (x.amount ?? 0), 0);
     const s = (await call("exit")).rows[0]?.s;
     expect(s?.run).toBeNull();
     expect(s?.last_result?.finished).toBe(true);
-    const paid = ((await profile())?.gold ?? 0) - before;
-    expect(paid).toBe(s?.last_result?.gold);
-    expect(paid).toBeGreaterThanOrEqual(3000);
-    expect(paid).toBeLessThanOrEqual(6000);
+    const after = await profile();
+    const exitGold = s?.last_result?.gold ?? 0;
+    expect((after?.gold ?? 0) - (before?.gold ?? 0)).toBe(exitGold + chestGold);
+    expect((after?.exp ?? 0) - (before?.exp ?? 0)).toBe(chestExp);
+    expect(exitGold).toBeGreaterThanOrEqual(3000);
+    expect(exitGold).toBeLessThanOrEqual(6000);
     expect((await db.query(`SELECT 1 FROM player_items`)).rows).toHaveLength(1);
     await db.exec(`UPDATE admins SET on_duty=true`);
     const log = (await db.query<{ j: { total: number; rows: { kind: string; login: string; body: string }[] } }>(`SELECT admin_labyrinth_log(0) AS j`)).rows[0]?.j;
-    expect(log?.total).toBe(2);
+    expect(log?.total).toBe(1);
     expect(log?.rows[0]).toMatchObject({ kind: "exit", login: "Sınaq" });
-    expect(log?.rows[0]?.body).toContain(`${paid} Qızıl`);
+    expect(log?.rows[0]?.body).toContain("sona çatdı. Ümumi qazanc");
+    expect(log?.rows[0]?.body).toContain(`${exitGold} Qızıl`);
     await db.exec(`UPDATE admins SET on_duty=false`);
   });
 
-  it("charges 100 Brilliant for the second entry and refuses a third that day", async () => {
+  it("burns pending chest prizes on an early exit and refuses a third entry that day", async () => {
     const s = (await call("enter")).rows[0]?.s;
     expect(s?.entries).toBe(2);
     expect((await profile())?.brilliant).toBe(50);
-    await call("leave");
+    await db.exec(`UPDATE player_labyrinth SET used_secs=3000`);
+    await call("chest", 0);
+    const before = await profile();
+    const left = (await call("leave")).rows[0]?.s;
+    expect(left?.last_result?.finished).toBe(false);
+    expect(await profile()).toEqual(before);
     await expect(call("enter")).rejects.toThrow("Bu gün Labirintə 2 dəfə girmisiniz");
     expect((await profile())?.brilliant).toBe(50);
   });
@@ -130,10 +143,10 @@ describe("Forest Labyrinth rules", () => {
     const before = await profile(), logged = (await db.query(`SELECT 1 FROM labyrinth_log`)).rows.length;
     const s = (await call("chest", 0)).rows[0]?.s;
     expect(s?.run).toBeNull();
-    expect(s?.message).toBe("Vaxt bitdi: Labirint bağlandı.");
+    expect(s?.message).toBe("Vaxt bitdi: Labirint bağlandı, sandıq qazancları verilmədi.");
     expect(s?.last_result).toMatchObject({ finished: false, timeout: true });
     expect(await profile()).toEqual(before);
-    expect((await db.query(`SELECT 1 FROM labyrinth_log`)).rows).toHaveLength(logged);
+    expect((await db.query(`SELECT 1 FROM labyrinth_log`)).rows).toHaveLength(logged + 1);
     await expect(call("exit")).rejects.toThrow("Əvvəlcə Labirintə daxil olun.");
   });
 
@@ -159,6 +172,7 @@ describe("Forest Labyrinth rules", () => {
         await call("chest", idx);
       }
     }
-    expect((await db.query(`SELECT 1 FROM player_consumables WHERE kind='stone'`)).rows).toHaveLength(1);
+    expect((await db.query(`SELECT 1 FROM player_consumables WHERE kind='stone'`)).rows).toHaveLength(0);
+    expect((await db.query<{ n: number }>(`SELECT count(*)::int AS n FROM player_labyrinth, jsonb_array_elements(pending) WHERE value->>'type'='consumable' AND value->>'kind'='stone'`)).rows[0]?.n).toBe(1);
   }, 60000);
 });

@@ -2779,6 +2779,7 @@ export type Database = {
           loot: NonNullable<Json>
           map: number | null
           mobs: number[]
+          pending: NonNullable<Json>
           pos: number | null
           started_at: string | null
           stones: number
@@ -2800,6 +2801,7 @@ export type Database = {
           loot?: NonNullable<Json>
           map?: number | null
           mobs?: number[]
+          pending?: NonNullable<Json>
           pos?: number | null
           started_at?: string | null
           stones?: number
@@ -2820,6 +2822,7 @@ export type Database = {
           loot?: NonNullable<Json>
           map?: number | null
           mobs?: number[]
+          pending?: NonNullable<Json>
           pos?: number | null
           started_at?: string | null
           stones?: number

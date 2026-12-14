@@ -50,7 +50,7 @@ function Prizes({ userId }: { userId: string }) {
     <GameRow><Button variant="ghost" className="game-text-link" disabled={isFetching} onClick={() => { void refetch(); }}>Yenilə</Button></GameRow>
     {data.rows.length === 0 && <p className="game-inset">Labirintdə hələ heç nə qazanılmayıb.</p>}
     {data.rows.map(row => <GameRow key={row.id}>
-      <Link to="/warrior" search={{ id: row.user_id }}>{row.login}</Link> — {row.kind === "exit" ? "çıxış mükafatı" : "sandıq"}: <b>{row.body}</b>
+      <Link to="/warrior" search={{ id: row.user_id }}>{row.login}</Link> — <b>{row.body}</b>
       <div>{when.format(new Date(row.created_at))}</div>
     </GameRow>)}
     <ListPager total={data.total} page={page} onPage={setPage} />

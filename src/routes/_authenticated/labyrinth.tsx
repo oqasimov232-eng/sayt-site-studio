@@ -63,8 +63,9 @@ function LabyrinthEntry() {
         <p><b>Giriş:</b> gündə 1-ci giriş pulsuz, 2-ci giriş {price} Brilliant. Gündə ən çox {max} giriş.</p>
         <p><b>Rəqiblər:</b> meşədə gəzən rəqiblər sizin gücünüzə görə qurulur (təxminən 78%), Meşə Hökmdarı isə sizinlə bərabər gücdədir. Hər döyüş 1 enerji aparır və adi mob döyüşü kimi təcrübə, Qızıl verir.</p>
         <p><b>Sandıqlar (20 ədəd):</b> Qızıl, təcrübə, Sehirli Məcun, nadir halda Ağ, Sarı və ya Qara Almaz. Bir gəzintidə sandıqlardan ən çox 1 Almaz çıxır.</p>
+        <p><b>Sandıq qazancları:</b> sandığın içindəki dərhal göstərilir, amma hesaba yalnız Meşə Hökmdarını məğlub edib çıxışdan keçəndə verilir. Sona çatmasanız, vaxt bitərsə və ya gəzintini yarımçıq bitirsəniz, bütün sandıq qazancları yanır.</p>
         <p><b>Çıxış mükafatı:</b> 3000–6000 Qızıl, səviyyənizə uyğun göy və ya yaşıl əşya, az şansla Almaz.</p>
-        <p><b>Vaxt:</b> hər gəzintiyə 1 saat verilir. Vaxt yalnız Labirintin içində olanda azalır. Vaxt bitəndə Labirint bağlanır və çıxış mükafatı verilmir; sandıqlardan qazandıqlarınız sizdə qalır.</p>
+        <p><b>Vaxt:</b> hər gəzintiyə 1 saat verilir. Vaxt yalnız Labirintin içində olanda azalır. Vaxt bitəndə Labirint bağlanır, çıxış mükafatı və topladığınız sandıq qazancları verilmir.</p>
         <p>Məğlub olsanız gəzinti bitmir: qayıdıb davam edirsiniz.</p>
       </div>
       <p className="lab-count">Bugünkü giriş: {entries}/{max}</p>
@@ -73,7 +74,7 @@ function LabyrinthEntry() {
           <p className="lab-enter"><Link to="/labyrinth-walk">Gəzintiyə davam et</Link></p>
           <p className="lab-count">Qalan vaxt: {labClock(s.run.left)}</p>
           <p className="lab-count">Sandıq: {s.run.chests.length}/20 · Məğlub rəqib: {s.run.mobs.length}{s.run.boss_dead ? " · Hökmdar məğlub edilib" : ""}</p>
-          <p className="lab-leave"><Button type="button" variant="ghost" disabled={busy} onClick={() => { if (window.confirm("Gəzintini bitirmək istəyirsiniz? Çıxış mükafatı verilməyəcək.")) void run("leave"); }}>Gəzintini bitir</Button></p>
+          <p className="lab-leave"><Button type="button" variant="ghost" disabled={busy} onClick={() => { if (window.confirm("Gəzintini bitirmək istəyirsiniz? Çıxış mükafatı və bütün sandıq qazancları verilməyəcək.")) void run("leave"); }}>Gəzintini bitir</Button></p>
         </>
         : label ? <p className="lab-enter"><Button type="button" className="game-mob-attack lab-enter-btn" disabled={busy} onClick={() => void run("enter")}>{label}</Button></p>
         : <p className="game-inset lab-note">Bu gün Labirintə {max} dəfə girmisiniz. Sabah yenidən gəlin.</p>}
@@ -84,7 +85,7 @@ function LabyrinthEntry() {
         <p>Müddət: {duration(last.seconds)} · Sandıq: {last.chests} · Məğlub rəqib: {last.mobs}</p>
         {last.gold !== undefined && <p>Çıxış mükafatı: {last.gold} Qızıl{last.item ? `, ${last.item} (${rarityName(last.rarity)})` : ""}{last.stone ? `, ${last.stone}` : ""}</p>}
         {last.note && <p>{last.note}</p>}
-        {last.loot.length > 0 && <p>Sandıqlardan: {last.loot.join(", ")}</p>}
+        {last.loot.length > 0 && <p>{last.finished ? "Sandıqlardan verilənlər" : "Verilməyən sandıq qazancları"}: {last.loot.join(", ")}</p>}
       </div>}
     </>}
     <div className="wap-divider" />
