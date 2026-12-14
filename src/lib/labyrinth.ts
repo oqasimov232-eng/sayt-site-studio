@@ -6,7 +6,11 @@ export const LAB_SEED = 20261214;
 
 /** Decoration kinds: 0 skull, 1 bones, 2 cobweb, 3 hanging spider, 4 blood stain. */
 export type LabDecor = { cell: number; kind: number };
-export type Labyrinth = { size: number; grid: Uint8Array; start: number; exit: number; chests: number[]; gates: number[]; decor: LabDecor[] };
+/** A burning torch hanging on the wall at `side` (index into the four directions) of an open cell. */
+export type LabTorch = { cell: number; side: number };
+/** Roaming creature spawn: 0 skeleton, 1 werewolf, 2 wraith. Presentation only. */
+export type LabMob = { cell: number; kind: number };
+export type Labyrinth = { size: number; grid: Uint8Array; start: number; exit: number; chests: number[]; gates: number[]; decor: LabDecor[]; torches: LabTorch[]; mobs: LabMob[] };
 
 const STEPS = [[0, -1], [1, 0], [0, 1], [-1, 0]] as const;
 
@@ -116,5 +120,17 @@ export function generateLabyrinth(seed = LAB_SEED, size = LAB_SIZE): Labyrinth {
     if (grid[i] !== LAB_OPEN || taken.has(i) || (dist[i] ?? 0) < 3 || rand() > 0.16) continue;
     decor.push({ cell: i, kind: Math.floor(rand() * 5) });
   }
-  return { size, grid, start, exit, chests, gates, decor };
+  const torches: LabTorch[] = [];
+  const mobs: LabMob[] = [];
+  for (let i = 0; i < grid.length; i++) {
+    if (grid[i] !== LAB_OPEN) continue;
+    const x = i % size, y = (i - x) / size;
+    if (rand() < 0.12) {
+      const sides = STEPS.map((_, d) => d).filter(d => at(x + (STEPS[d]?.[0] ?? 0), y + (STEPS[d]?.[1] ?? 0)) === LAB_WALL);
+      const side = sides[Math.floor(rand() * sides.length)];
+      if (side !== undefined) torches.push({ cell: i, side });
+    }
+    if (mobs.length < 40 && !taken.has(i) && (dist[i] ?? 0) > 12 && rand() < 0.035) mobs.push({ cell: i, kind: Math.floor(rand() * 3) });
+  }
+  return { size, grid, start, exit, chests, gates, decor, torches, mobs };
 }

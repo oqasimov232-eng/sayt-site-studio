@@ -2,7 +2,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { generateLabyrinth, LAB_GATE, LAB_OPEN, LAB_WALL, type Labyrinth } from "@/lib/labyrinth";
 import { hasBodyLayer, slotInfo } from "@/lib/items-data";
 import type { Layer } from "@/components/character-figure";
-import wallAsset from "@/assets/labyrinth/wall.webp.asset.json";
+import wallAsset from "@/assets/labyrinth/wall-trees.webp.asset.json";
+import wall2Asset from "@/assets/labyrinth/wall-thicket.webp.asset.json";
+import floorAsset from "@/assets/labyrinth/ground.webp.asset.json";
+import torchAsset from "@/assets/labyrinth/torch.webp.asset.json";
+import mob0Asset from "@/assets/labyrinth/mob-skeleton.webp.asset.json";
+import mob1Asset from "@/assets/labyrinth/mob-wolf.webp.asset.json";
+import mob2Asset from "@/assets/labyrinth/mob-wraith.webp.asset.json";
 import gateAsset from "@/assets/labyrinth/gate.webp.asset.json";
 import skullAsset from "@/assets/labyrinth/skull.webp.asset.json";
 import bonesAsset from "@/assets/labyrinth/bones.webp.asset.json";
@@ -15,8 +21,9 @@ import baseBody from "@/assets/game-base-body-wide.png.asset.json";
 const W = 320, H = 420, HOR = 188, PLANE = 0.66, UNIT = W / (2 * PLANE), TOP = 1.15, BOT = 0.5, BACK = 0.3;
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]] as const;
 const DIR_NAMES = ["Şimal", "Şərq", "Cənub", "Qərb"] as const;
-const FOG = Array.from({ length: 33 }, (_, i) => `rgba(4,8,9,${i / 32})`);
-const MOVE_MS = 360, TURN_MS = 280, GATE_MS = 800, IDLE_MS = 90;
+/** Moonlit haze: distant things fade into this colour instead of pure black. */
+const FOG_R = 9, FOG_G = 20, FOG_B = 18, FOG_STEPS = 10, FOG_FAR = 15;
+const MOVE_MS = 360, TURN_MS = 280, GATE_MS = 800, IDLE_MS = 66, MOB_MS = 640;
 const DECOR_MSG = [
   "Yerdə quru kəllə var. Kimsə buradan çıxa bilməyib.",
   "Ayağınızın altında sümüklər xırçıldadı.",
@@ -32,16 +39,25 @@ const AMBIENT = [
   "Soyuq meh boynunuzdan keçdi.",
   "Ağacların arasında nəsə tərpəndi.",
 ] as const;
+/** Roaming creatures by kind. Size is a share of the wall height; wraiths hover. */
+const MOB_ART = [
+  { url: mob0Asset.url, scale: 0.92, float: false, name: "Skelet döyüşçü" },
+  { url: mob1Asset.url, scale: 1, float: false, name: "Canavar-qurd" },
+  { url: mob2Asset.url, scale: 0.95, float: true, name: "Meşə ruhu" },
+] as const;
 
 type Act = "forward" | "back" | "left" | "right" | "gate";
+type Mob = { kind: number; home: number; x: number; y: number; tx: number; ty: number; dir: number; t0: number; moving: boolean; wait: number };
 type Game = {
-  lab: Labyrinth; grid: Uint8Array; seen: Uint8Array; decor: Uint8Array; chests: Set<number>;
+  lab: Labyrinth; grid: Uint8Array; seen: Uint8Array; decor: Uint8Array; chests: Set<number>; mobs: Mob[];
   x: number; y: number; d: number;
   fx: number; fy: number; fa: number; tx: number; ty: number; ta: number; t0: number; dur: number; anim: 0 | 1 | 2;
   gate: { i: number; t0: number } | null; queue: Act | null; steps: number; found: number; done: boolean;
 };
 type Hud = { steps: number; found: number; total: number; d: number; x: number; y: number; gate: boolean; done: boolean; msg: string };
 type Hero = { canvas: HTMLCanvasElement };
+/** Sprite to draw: mode 0 stands on the ground, 1 hangs from the canopy, 2 is a wall torch. */
+type Thing = { depth: number; sx: number; img: HTMLImageElement; scale: number; mode: 0 | 1 | 2; lift: number; sway: number; tol: number };
 
 function newGame(): Game {
   const lab = generateLabyrinth();
@@ -50,7 +66,41 @@ function newGame(): Game {
   const a = d * Math.PI / 2;
   const decor = new Uint8Array(lab.size * lab.size);
   for (const item of lab.decor) decor[item.cell] = item.kind + 1;
-  return { lab, grid: lab.grid.slice(), seen: new Uint8Array(lab.size * lab.size), decor, chests: new Set(lab.chests), x, y, d, fx: x, fy: y, fa: a, tx: x, ty: y, ta: a, t0: 0, dur: 1, anim: 0, gate: null, queue: null, steps: 0, found: 0, done: false };
+  const mobs = lab.mobs.map((m, n): Mob => {
+    const mx = m.cell % lab.size, my = Math.floor(m.cell / lab.size);
+    return { kind: m.kind, home: m.cell, x: mx, y: my, tx: mx, ty: my, dir: n % 4, t0: 0, moving: false, wait: 0 };
+  });
+  return { lab, grid: lab.grid.slice(), seen: new Uint8Array(lab.size * lab.size), decor, chests: new Set(lab.chests), mobs, x, y, d, fx: x, fy: y, fa: a, tx: x, ty: y, ta: a, t0: 0, dur: 1, anim: 0, gate: null, queue: null, steps: 0, found: 0, done: false };
+}
+
+/** Creatures wander the paths and stalk the hero when close. Purely visual: nothing is awarded or lost. */
+function moveMobs(g: Game, now: number) {
+  const S = g.lab.size;
+  let msg = "";
+  for (const m of g.mobs) {
+    if (m.moving && now - m.t0 >= MOB_MS) { m.x = m.tx; m.y = m.ty; m.moving = false; m.wait = now + 200 + Math.random() * 900; }
+    const reached = m.moving ? m.tx === g.x && m.ty === g.y && now - m.t0 > MOB_MS * 0.6 : m.x === g.x && m.y === g.y && now >= m.wait;
+    if (reached && !g.done) {
+      msg = `${MOB_ART[m.kind]?.name ?? "Canavar"} sizə hücum etdi! (Nümunədir, döyüş hələ qoşulmayıb.)`;
+      m.x = m.tx = m.home % S; m.y = m.ty = Math.floor(m.home / S); m.moving = false; m.wait = now + 6000;
+      continue;
+    }
+    if (m.moving || now < m.wait) continue;
+    const far = Math.abs(g.x - m.x) + Math.abs(g.y - m.y);
+    if (far > 16) { m.wait = now + 1200; continue; }
+    let best = -1, score = Infinity;
+    for (let d = 0; d < 4; d++) {
+      const step = DIRS[d] ?? DIRS[0], nx = m.x + step[0], ny = m.y + step[1];
+      if ((g.grid[ny * S + nx] ?? LAB_WALL) !== LAB_OPEN) continue;
+      if (g.mobs.some(o => o !== m && o.tx === nx && o.ty === ny)) continue;
+      const s = far <= 6 ? Math.abs(g.x - nx) + Math.abs(g.y - ny) + Math.random() * 0.8 : (d === m.dir ? 0 : d === (m.dir + 2) % 4 ? 3 : 1) + Math.random() * 1.6;
+      if (s < score) { score = s; best = d; }
+    }
+    if (best < 0) { m.wait = now + 800; continue; }
+    const step = DIRS[best] ?? DIRS[0];
+    m.tx = m.x + step[0]; m.ty = m.y + step[1]; m.dir = best; m.t0 = now; m.moving = true;
+  }
+  return msg;
 }
 
 function sprite(size: number, draw: (c: CanvasRenderingContext2D) => void) {
@@ -64,9 +114,38 @@ const oval = (c: CanvasRenderingContext2D, x: number, y: number, rx: number, ry:
 
 /** Painted decor by kind: skulls, skeleton, cobweb, hanging spider. Size is a share of the wall height. */
 const DECOR_ART = [{ url: skullAsset.url, scale: 0.5 }, { url: bonesAsset.url, scale: 0.8 }, { url: webAsset.url, scale: 1.1 }, { url: spiderAsset.url, scale: 0.85 }] as const;
-/** Texture copy with lifted brightness so trunks stay readable in the dark. */
-function lit(img: HTMLImageElement) {
-  return sprite(256, c => { c.drawImage(img, 0, 0, 256, 256); c.globalCompositeOperation = "lighter"; c.globalAlpha = 0.5; c.drawImage(img, 0, 0, 256, 256); });
+/**
+ * Wall texture pre-blended with every haze level, so a column is one draw.
+ * `ragged` cuts a leafy silhouette out of the top edge: walls end in treetops instead of a flat box edge.
+ */
+function shades(img: HTMLImageElement, ragged: boolean) {
+  const base = sprite(256, c => {
+    c.drawImage(img, 0, 0, 256, 256);
+    c.globalCompositeOperation = "lighter"; c.globalAlpha = 0.28; c.drawImage(img, 0, 0, 256, 256);
+    c.globalAlpha = 1;
+    if (!ragged) return;
+    c.globalCompositeOperation = "destination-out";
+    const turn = Math.PI * 2 / 256;
+    for (let x = 0; x < 256; x++) {
+      const leaf = Math.abs(Math.sin(x * turn * 9.5)) * 9 + Math.abs(Math.sin(x * turn * 23 + 1.7)) * 5;
+      const cut = 12 + 9 * Math.sin(x * turn * 3 + 0.6) + 6 * Math.sin(x * turn * 7 + 2.1) + leaf;
+      c.fillRect(x, 0, 1, Math.max(2, cut));
+    }
+  });
+  return Array.from({ length: FOG_STEPS + 1 }, (_, level) => level === 0 ? base : sprite(256, c => {
+    c.drawImage(base, 0, 0);
+    c.globalCompositeOperation = "source-atop";
+    c.fillStyle = `rgba(${FOG_R},${FOG_G},${FOG_B},${level / FOG_STEPS * 0.92})`;
+    c.fillRect(0, 0, 256, 256);
+  }));
+}
+/** Picture as raw 256x256 pixels for the per-pixel ground and canopy; null when the browser refuses to read it. */
+function texels(img: HTMLImageElement) {
+  const canvas = sprite(256, c => c.drawImage(img, 0, 0, 256, 256));
+  try {
+    const data = canvas.getContext("2d")?.getImageData(0, 0, 256, 256);
+    return data ? new Uint32Array(data.data.buffer) : null;
+  } catch { return null; }
 }
 const ready = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
 /** Base mannequin without its white backdrop: only white connected to the picture edge is removed. */
@@ -190,21 +269,29 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
     const pixels = new Uint32Array(frame.data.buffer);
     const zbuf = new Float32Array(W), gateD = new Float32Array(W), gateTx = new Int16Array(W);
     const load = (src: string) => { const img = new Image(); img.onload = () => kickRef.current(); img.src = src; return img; };
-    const wallImg = load(wallAsset.url), gateImg = load(gateAsset.url);
-    let wallLit: HTMLCanvasElement | null = null, gateLit: HTMLCanvasElement | null = null;
-    const chest = load(chestAsset.url), portal = load(portalAsset.url), decorImg = DECOR_ART.map(art => load(art.url));
-    const vignette = ctx.createRadialGradient(W / 2, H * 0.55, 90, W / 2, H * 0.55, 300);
-    vignette.addColorStop(0, "rgba(0,0,0,0)"); vignette.addColorStop(0.55, "rgba(0,2,3,.45)"); vignette.addColorStop(1, "rgba(0,2,3,.95)");
-    const torch = ctx.createRadialGradient(W / 2, H - 120, 10, W / 2, H - 120, 210);
-    torch.addColorStop(0, "rgba(255,170,80,.34)"); torch.addColorStop(1, "rgba(255,170,80,0)");
+    const wallImg = load(wallAsset.url), wall2Img = load(wall2Asset.url), gateImg = load(gateAsset.url), floorImg = load(floorAsset.url);
+    let wallSet: HTMLCanvasElement[] | null = null, wall2Set: HTMLCanvasElement[] | null = null, gateSet: HTMLCanvasElement[] | null = null;
+    let floorTex: Uint32Array | null = null, leafTex: Uint32Array | null = null, floorTried = false, leafTried = false;
+    const chest = load(chestAsset.url), portal = load(portalAsset.url), torchImg = load(torchAsset.url);
+    const decorImg = DECOR_ART.map(art => load(art.url)), mobImg = MOB_ART.map(art => load(art.url));
+    const cam = { x: 0, y: 0, dirx: 0, diry: -1, plx: PLANE, ply: 0, hor: HOR, a: 0 };
+    const things: Thing[] = [];
+    const vignette = ctx.createRadialGradient(W / 2, H * 0.55, 110, W / 2, H * 0.55, 320);
+    vignette.addColorStop(0, "rgba(0,0,0,0)"); vignette.addColorStop(0.6, "rgba(0,4,5,.2)"); vignette.addColorStop(1, "rgba(0,4,5,.72)");
+    const torch = ctx.createRadialGradient(W / 2, H - 120, 10, W / 2, H - 120, 230);
+    torch.addColorStop(0, "rgba(255,180,90,.3)"); torch.addColorStop(1, "rgba(255,170,80,0)");
     let raf = 0, timer = 0, alive = true, dirty = true;
 
+    // Ground, canopy, tree walls and gates: redrawn only when the hero moves.
     const renderWorld = (now: number) => {
       const g = gameRef.current;
       if (!g) return;
-      if (!wallLit && ready(wallImg)) wallLit = lit(wallImg);
-      if (!gateLit && ready(gateImg)) gateLit = lit(gateImg);
-      const S = g.lab.size, grid = g.grid, seen = g.seen, decor = g.decor;
+      if (!wallSet && ready(wallImg)) wallSet = shades(wallImg, true);
+      if (!wall2Set && ready(wall2Img)) wall2Set = shades(wall2Img, true);
+      if (!gateSet && ready(gateImg)) gateSet = shades(gateImg, false);
+      if (!floorTried && ready(floorImg)) { floorTried = true; floorTex = texels(floorImg); }
+      if (!leafTried && ready(wall2Img)) { leafTried = true; leafTex = texels(wall2Img); }
+      const S = g.lab.size, grid = g.grid, seen = g.seen, decor = g.decor, ground = floorTex, leaves = leafTex;
       let k = g.anim === 0 ? 1 : Math.min(1, (now - g.t0) / g.dur);
       const raw = k;
       k = k * k * (3 - 2 * k);
@@ -213,13 +300,14 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
       const bob = g.anim === 1 ? Math.sin(raw * Math.PI * 2) : 0;
       const camx = px + 0.5 - dirx * BACK, camy = py + 0.5 - diry * BACK;
       const hor = HOR + bob * 2.5;
+      cam.x = camx; cam.y = camy; cam.dirx = dirx; cam.diry = diry; cam.plx = plx; cam.ply = ply; cam.hor = hor; cam.a = a;
       seen[g.y * S + g.x] = 1;
 
-      // Stone path and dark canopy.
+      // Forest path below, moonlit canopy above.
       for (let y = 0; y < H; y++) {
         const below = y > hor, p = Math.max(0.5, below ? y - hor : hor - y);
         const rowDist = UNIT * (below ? BOT : TOP) / p;
-        const clear = 1 - Math.min(1, rowDist / 10);
+        const haze = Math.min(1, rowDist / FOG_FAR) * 0.92, clear = 1 - haze;
         let sx = camx + rowDist * (dirx - plx), sy = camy + rowDist * (diry - ply);
         const stepX = rowDist * 2 * plx / W, stepY = rowDist * 2 * ply / W;
         let o = y * W;
@@ -228,29 +316,28 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
           h = (h ^ (h >>> 13)) & 255;
           let r: number, gg: number, b: number;
           if (below) {
-            const cx = Math.floor(sx), cy = Math.floor(sy), u = sx * 2, v = sy * 2, iu = Math.floor(u), iv = Math.floor(v);
-            const fu = u - iu, fv = v - iv, ex = sx - cx - 0.5, ey = sy - cy - 0.5;
-            if (cx >= 0 && cy >= 0 && cx < S && cy < S && decor[cy * S + cx] === 5 && ex * ex + ey * ey < 0.07 + (h & 31) / 500) { r = 96 + (h >> 3); gg = 6; b = 10; }
-            else if (fu < 0.07 || fv < 0.07) { r = 20; gg = 18; b = 15; }
-            else if (h > 238) { r = 38; gg = 66; b = 30; }
-            else {
-              let t = Math.imul(iu, 83492791) ^ Math.imul(iv, 2971215073);
-              t = (t ^ (t >>> 9)) & 31;
-              r = 70 + t + (h >> 4); gg = 64 + t + (h >> 4); b = 52 + t + (h >> 5);
-            }
-            r = 4 + r * clear; gg = 8 + gg * clear; b = 9 + b * clear;
+            const cx = Math.floor(sx), cy = Math.floor(sy), ex = sx - cx - 0.5, ey = sy - cy - 0.5;
+            if (cx >= 0 && cy >= 0 && cx < S && cy < S && decor[cy * S + cx] === 5 && ex * ex + ey * ey < 0.07 + (h & 31) / 500) { r = 120 + (h >> 3); gg = 8; b = 12; }
+            else if (ground) {
+              const t = ground[((Math.floor(sy * 128) & 255) << 8) | (Math.floor(sx * 128) & 255)] ?? 0;
+              r = t & 255; gg = (t >> 8) & 255; b = (t >> 16) & 255;
+            } else { r = 84 + (h >> 4); gg = 78 + (h >> 4); b = 60 + (h >> 5); }
           } else {
-            let c = Math.imul(Math.floor(sx * 1.7), 83492791) ^ Math.imul(Math.floor(sy * 1.7), 2971215073);
-            c = (c ^ (c >>> 11)) & 255;
-            if (c > 222) { r = 30 + (h >> 4); gg = 40 + (h >> 4); b = 62 + (h >> 3); } else { r = 6 + (h >> 4); gg = 16 + (h >> 4); b = 12 + (h >> 4); }
-            r = 3 + r * clear; gg = 6 + gg * clear; b = 8 + b * clear;
+            // Leafy canopy with soft moonlit gaps.
+            const moon = Math.sin(sx * 1.9) * Math.sin(sy * 2.3) + Math.sin(sx * 0.7 + sy * 1.1) * 0.5;
+            if (leaves) {
+              const t = leaves[((Math.floor(sy * 128) & 255) << 8) | (Math.floor(sx * 128) & 255)] ?? 0;
+              r = (t & 255) * 0.5; gg = ((t >> 8) & 255) * 0.55; b = ((t >> 16) & 255) * 0.5;
+            } else { r = 12 + (h >> 4); gg = 34 + (h >> 3); b = 20 + (h >> 4); }
+            if (moon > 0.75) { const lightK = Math.min(1, (moon - 0.75) * 3); r += (70 - r) * lightK; gg += (98 - gg) * lightK; b += (140 - b) * lightK; }
           }
+          r = FOG_R * haze + r * clear; gg = FOG_G * haze + gg * clear; b = FOG_B * haze + b * clear;
           pixels[o] = 0xff000000 | (b << 16) | (gg << 8) | r;
         }
       }
       wctx.putImageData(frame, 0, 0);
 
-      // Forest walls and gates.
+      // Ivy-covered tree walls and gates.
       const opening = g.gate;
       for (let x = 0; x < W; x++) {
         const cX = 2 * x / W - 1, rx = dirx + plx * cX, ry = diry + ply * cX;
@@ -276,15 +363,15 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
         zbuf[x] = perp;
         if (hit === 0) continue;
         const lineH = UNIT / perp, top = hor - lineH * TOP, height = lineH * (TOP + BOT);
-        const img = hit === LAB_GATE ? gateLit : wallLit;
-        if (img) wctx.drawImage(img, tex, 0, 1, 256, x, top, 1, height);
-        else { wctx.fillStyle = "#12301f"; wctx.fillRect(x, top, 1, height); }
-        const seam = hit === LAB_WALL && (tex < 5 || tex > 250) ? 0.3 : 0;
-        wctx.fillStyle = FOG[Math.min(31, Math.floor((perp / 11 + (side ? 0.14 : 0) + seam) * 32))] ?? "";
-        wctx.fillRect(x, top, 1, height);
+        const level = Math.min(FOG_STEPS, Math.floor((perp / FOG_FAR + (side ? 0.08 : 0)) * FOG_STEPS));
+        // Neighbouring cells mirror the picture, so trunks continue across cell borders without a seam.
+        const img = hit === LAB_GATE ? gateSet?.[level] : ((mx * 7 + my * 13) % 3 === 0 ? wall2Set : wallSet)?.[level];
+        if (img) wctx.drawImage(img, hit === LAB_WALL && ((mx + my) & 1) === 1 ? 255 - tex : tex, 0, 1, 256, x, top, 1, height);
+        else { wctx.fillStyle = "#1c4a2f"; wctx.fillRect(x, top, 1, height); }
       }
 
       // Opening gate fades and rises.
+      const gateLit = gateSet?.[0];
       if (opening && gateLit) {
         const t = Math.min(1, (now - opening.t0) / GATE_MS);
         wctx.globalAlpha = 1 - t * 0.9;
@@ -296,72 +383,105 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
         }
         wctx.globalAlpha = 1;
       }
+    };
 
-      // Chests, bones, cobwebs, spiders and the exit portal.
+    // Living layer over the cached world: wall torches, roaming creatures, chests, bones, cobwebs and the portal.
+    const drawThings = (g: Game, now: number) => {
+      const S = g.lab.size, camx = cam.x, camy = cam.y, dirx = cam.dirx, diry = cam.diry, plx = cam.plx, ply = cam.ply, hor = cam.hor;
       const inv = 1 / (plx * diry - dirx * ply);
-      const things: { depth: number; sx: number; img: HTMLImageElement; scale: number; high: boolean }[] = [];
-      const add = (wxp: number, wyp: number, img: HTMLImageElement, scale: number, high: boolean) => {
-        if (!ready(img)) return;
+      things.length = 0;
+      const add = (wxp: number, wyp: number, img: HTMLImageElement | undefined, scale: number, mode: 0 | 1 | 2, lift: number, sway: number, tol: number) => {
+        if (!img || !ready(img)) return;
         const rx = wxp - camx, ry = wyp - camy;
+        if (rx * rx + ry * ry > 170) return;
         const depth = inv * (-ply * rx + plx * ry);
-        if (depth > 0.2 && depth < 9) things.push({ depth, sx: W / 2 * (1 + inv * (diry * rx - dirx * ry) / depth), img, scale, high });
+        if (depth > 0.2 && depth < 13) things.push({ depth, sx: W / 2 * (1 + inv * (diry * rx - dirx * ry) / depth), img, scale, mode, lift, sway, tol });
       };
       const cellX = (cell: number) => (cell % S) + 0.5, cellY = (cell: number) => Math.floor(cell / S) + 0.5;
       for (const item of g.lab.decor) {
-        const img = decorImg[item.kind];
-        if (!img) continue;
         const high = item.kind >= 2, shift = high ? 0 : ((item.cell * 7) % 5 - 2) * 0.1;
-        add(cellX(item.cell) + shift, cellY(item.cell) - shift, img, DECOR_ART[item.kind]?.scale ?? 0.5, high);
+        add(cellX(item.cell) + shift, cellY(item.cell) - shift, decorImg[item.kind], DECOR_ART[item.kind]?.scale ?? 0.5, high ? 1 : 0, 0, high ? Math.sin(now * 0.0016 + item.cell) * 0.03 : 0, 0);
       }
-      g.chests.forEach(cell => add(cellX(cell), cellY(cell), chest, 0.62, false));
-      add(cellX(g.lab.exit), cellY(g.lab.exit), portal, 1.45, false);
+      for (const item of g.lab.torches) {
+        const side = DIRS[item.side] ?? DIRS[0];
+        add(cellX(item.cell) + side[0] * 0.43, cellY(item.cell) + side[1] * 0.43, torchImg, 0.5, 2, 0, 0, 0.35);
+      }
+      for (const m of g.mobs) {
+        const art = MOB_ART[m.kind];
+        if (!art) continue;
+        const k = m.moving ? Math.min(1, (now - m.t0) / MOB_MS) : 1, phase = now * 0.011 + m.home;
+        const lift = art.float ? 0.16 + Math.sin(now * 0.003 + m.home) * 0.06 : m.moving ? Math.abs(Math.sin(phase)) * 0.05 : 0.008 + Math.sin(now * 0.004 + m.home) * 0.008;
+        const sway = m.moving ? Math.sin(phase) * 0.05 : Math.sin(now * 0.002 + m.home) * 0.015;
+        add(m.x + (m.tx - m.x) * k + 0.5, m.y + (m.ty - m.y) * k + 0.5, mobImg[m.kind], art.scale, 0, lift, sway, 0);
+      }
+      g.chests.forEach(cell => add(cellX(cell), cellY(cell), chest, 0.62, 0, 0, 0, 0));
+      add(cellX(g.lab.exit), cellY(g.lab.exit), portal, 1.45, 0, 0, 0, 0);
       things.sort((l, r) => r.depth - l.depth);
       for (const thing of things) {
-        const size = UNIT / thing.depth * thing.scale, left = thing.sx - size / 2;
-        const top = thing.high ? hor - UNIT * TOP / thing.depth * 0.86 : hor + UNIT * BOT / thing.depth - size;
-        wctx.globalAlpha = Math.min(1, Math.max(0.08, 1.25 - thing.depth / 7));
+        const unit = UNIT / thing.depth, size = unit * thing.scale, left = thing.sx - size / 2 + thing.sway * size;
+        const top = thing.mode === 1 ? hor - unit * TOP * 0.86 : thing.mode === 2 ? hor - unit * 0.42 - size / 2 : hor + unit * BOT - size - thing.lift * unit;
+        const near = thing.depth - thing.tol, alpha = Math.min(1, Math.max(0.1, 1.4 - thing.depth / 9));
+        if (thing.mode === 2 && thing.sx >= 0 && thing.sx < W && (zbuf[Math.floor(thing.sx)] ?? 0) >= near) {
+          const gx = thing.sx, gy = top + size * 0.24, rad = size * (1.7 + 0.22 * Math.sin(now * 0.019 + thing.depth * 5));
+          const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, rad);
+          glow.addColorStop(0, "rgba(255,180,80,.6)"); glow.addColorStop(0.4, "rgba(255,130,40,.22)"); glow.addColorStop(1, "rgba(255,110,30,0)");
+          ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = alpha; ctx.fillStyle = glow;
+          ctx.fillRect(gx - rad, gy - rad, rad * 2, rad * 2);
+          ctx.globalCompositeOperation = "source-over";
+        }
+        ctx.globalAlpha = alpha;
         const tw = thing.img.naturalWidth, th = thing.img.naturalHeight;
         for (let x = Math.max(0, Math.floor(left)); x < Math.min(W, left + size); x++) {
-          if ((zbuf[x] ?? 0) < thing.depth) continue;
-          wctx.drawImage(thing.img, Math.min(tw - 1, Math.floor((x - left) / size * tw)), 0, 1, th, x, top, 1, size);
+          if ((zbuf[x] ?? 0) < near) continue;
+          ctx.drawImage(thing.img, Math.min(tw - 1, Math.floor((x - left) / size * tw)), 0, 1, th, x, top, 1, size);
         }
       }
-      wctx.globalAlpha = 1;
+      ctx.globalAlpha = 1;
+    };
 
-      // Radar: only what the hero has already seen.
+    // Radar: only what the hero has already seen, with creatures as violet dots.
+    const drawRadar = (g: Game) => {
+      const S = g.lab.size, grid = g.grid, seen = g.seen;
       const cells = 15, cs = 5, ox = W - cells * cs - 6, oy = 6, half = (cells - 1) / 2;
-      wctx.fillStyle = "rgba(0,6,8,.78)"; wctx.fillRect(ox - 2, oy - 2, cells * cs + 4, cells * cs + 4);
-      wctx.strokeStyle = "rgba(190,160,80,.9)"; wctx.lineWidth = 1; wctx.strokeRect(ox - 1.5, oy - 1.5, cells * cs + 3, cells * cs + 3);
+      ctx.fillStyle = "rgba(0,6,8,.78)"; ctx.fillRect(ox - 2, oy - 2, cells * cs + 4, cells * cs + 4);
+      ctx.strokeStyle = "rgba(190,160,80,.9)"; ctx.lineWidth = 1; ctx.strokeRect(ox - 1.5, oy - 1.5, cells * cs + 3, cells * cs + 3);
       for (let my = 0; my < cells; my++) for (let mx = 0; mx < cells; mx++) {
         const cx = g.x + mx - half, cy = g.y + my - half;
         if (cx < 0 || cy < 0 || cx >= S || cy >= S) continue;
         const i = cy * S + cx;
         if (!seen[i]) continue;
         const v = grid[i] ?? LAB_WALL;
-        wctx.fillStyle = i === g.lab.exit ? "#ff5a5a" : g.chests.has(i) ? "#ffd24a" : v === LAB_WALL ? "#1c4a2f" : v === LAB_GATE ? "#c8792a" : "#8d8676";
-        wctx.fillRect(ox + mx * cs, oy + my * cs, cs, cs);
+        ctx.fillStyle = i === g.lab.exit ? "#ff5a5a" : g.chests.has(i) ? "#ffd24a" : v === LAB_WALL ? "#1c4a2f" : v === LAB_GATE ? "#c8792a" : "#8d8676";
+        ctx.fillRect(ox + mx * cs, oy + my * cs, cs, cs);
       }
-      wctx.save();
-      wctx.translate(ox + half * cs + cs / 2, oy + half * cs + cs / 2); wctx.rotate(a);
-      wctx.fillStyle = "#ff4040"; wctx.beginPath(); wctx.moveTo(0, -4); wctx.lineTo(3, 3); wctx.lineTo(-3, 3); wctx.closePath(); wctx.fill();
-      wctx.restore();
+      ctx.fillStyle = "#d86bff";
+      for (const m of g.mobs) {
+        const mx = m.tx - g.x + half, my = m.ty - g.y + half;
+        if (mx >= 0 && my >= 0 && mx < cells && my < cells && seen[m.ty * S + m.tx]) ctx.fillRect(ox + mx * cs + 1, oy + my * cs + 1, cs - 2, cs - 2);
+      }
+      ctx.save();
+      ctx.translate(ox + half * cs + cs / 2, oy + half * cs + cs / 2); ctx.rotate(cam.a);
+      ctx.fillStyle = "#ff4040"; ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(3, 3); ctx.lineTo(-3, 3); ctx.closePath(); ctx.fill();
+      ctx.restore();
     };
 
-    // Cached world plus the parts that stay alive while standing: torch, fireflies and the hero.
+    // Cached world plus everything that stays alive while standing.
     const compose = (now: number) => {
       const g = gameRef.current;
       if (!g) return;
       ctx.drawImage(world, 0, 0);
+      drawThings(g, now);
       const raw = g.anim === 0 ? 1 : Math.min(1, (now - g.t0) / g.dur);
       const walking = g.anim === 1, phase = walking ? raw * Math.PI * 2 : 0, swing = Math.sin(phase);
       const flicker = 0.72 + 0.16 * Math.sin(now * 0.021) + 0.12 * Math.sin(now * 0.047 + 1.3);
       ctx.globalAlpha = flicker; ctx.fillStyle = torch; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
       ctx.fillStyle = vignette; ctx.fillRect(0, 0, W, H);
-      for (let n = 0; n < 9; n++) {
+      for (let n = 0; n < 12; n++) {
         const fx = (n * 97 + now * 0.004 * (1 + (n % 3))) % (W + 20), fy = 90 + ((n * 53) % 200) + Math.sin(now * 0.0012 + n) * 9;
-        ctx.fillStyle = n % 3 === 0 ? "rgba(255,210,120,.6)" : "rgba(150,230,190,.45)";
+        ctx.fillStyle = n % 3 === 0 ? "rgba(255,210,120,.7)" : "rgba(150,230,190,.55)";
         ctx.fillRect(fx - 10, fy, 2, 2);
       }
+      drawRadar(g);
 
       // Hand torch in the corner.
       const tx = 30, ty = H - 96;
@@ -402,6 +522,7 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
       raf = 0;
       const g = gameRef.current;
       if (!alive || !g) return;
+      const mobMsg = moveMobs(g, now);
       if (dirty || g.anim !== 0 || g.gate) { renderWorld(now); dirty = false; }
       compose(now);
       let msg: string | null = null;
@@ -424,7 +545,7 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
         const next = g.queue;
         g.queue = null;
         if (next && g.anim === 0 && !g.gate) act(next);
-      }
+      } else if (mobMsg) sync(mobMsg);
       schedule(dirty || g.anim !== 0 || !!g.gate);
     };
     kickRef.current = kick;

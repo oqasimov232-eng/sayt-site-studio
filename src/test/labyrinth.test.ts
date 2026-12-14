@@ -41,4 +41,21 @@ describe("labyrinth", () => {
       expect(kind).toBeLessThan(5);
     }
   });
+
+  it("hangs torches on real walls and keeps creatures away from the entrance", () => {
+    const steps = [[0, -1], [1, 0], [0, 1], [-1, 0]] as const;
+    expect(lab.torches.length).toBeGreaterThanOrEqual(60);
+    for (const { cell, side } of lab.torches) {
+      const step = steps[side] ?? steps[0];
+      expect(lab.grid[cell]).toBe(LAB_OPEN);
+      expect(lab.grid[cell + step[1] * lab.size + step[0]]).toBe(LAB_WALL);
+    }
+    expect(lab.mobs.length).toBeGreaterThanOrEqual(15);
+    for (const { cell, kind } of lab.mobs) {
+      expect(lab.grid[cell]).toBe(LAB_OPEN);
+      expect(dist[cell]).toBeGreaterThan(12);
+      expect(kind).toBeGreaterThanOrEqual(0);
+      expect(kind).toBeLessThan(3);
+    }
+  });
 });
