@@ -1499,6 +1499,13 @@
       "when": 1797270156408,
       "tag": "0213_dragon_50000_one_strong_item_daily",
       "breakpoints": true
+    },
+    {
+      "idx": 214,
+      "version": "7",
+      "when": 1797272878441,
+      "tag": "0214_dragon_radar_no_stone_and_25_rhythm",
+      "breakpoints": true
     }
   ]
 }

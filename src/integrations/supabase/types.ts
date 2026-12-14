@@ -4218,6 +4218,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      dragon_radar_flagged: {
+        Args: { _at: string; _uid: string }
+        Returns: boolean
+      }
       dragon_read: { Args: { _group?: string }; Returns: Json }
       dragon_roll_50000_item_stats: { Args: { _it: Json }; Returns: Json }
       dragon_shot_snapshot: { Args: { _group: string }; Returns: Json }

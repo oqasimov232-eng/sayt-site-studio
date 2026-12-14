@@ -54,11 +54,13 @@ beforeAll(async () => {
   await db.exec(readFileSync("drizzle/migrations/0211_dragon_green_stone_three_percent.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0212_dragon_one_stone_per_baku_day.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0213_dragon_50000_one_strong_item_daily.sql", "utf8"));
+  await db.exec("CREATE TABLE bot_suspicions(user_id uuid, note text, created_at timestamptz DEFAULT now());");
+  await db.exec(readFileSync("drizzle/migrations/0214_dragon_radar_no_stone_and_25_rhythm.sql", "utf8"));
 }, 30000);
 
 beforeEach(async () => {
   await db.exec(`CREATE OR REPLACE FUNCTION dragon_strong_item_wins(_roll double precision) RETURNS boolean LANGUAGE sql IMMUTABLE SET search_path=public AS $$ SELECT _roll>=0 AND _roll<0.30 $$;`);
-  await db.exec(`TRUNCATE dragon_rewards,dragon_chat,dragon_members,dragon_groups,profiles CASCADE;
+  await db.exec(`TRUNCATE bot_suspicions,dragon_rewards,dragon_chat,dragon_members,dragon_groups,profiles CASCADE;
     INSERT INTO profiles VALUES('${player}','Test',5,'insan');
     INSERT INTO dragon_groups(id,name,leader_id) VALUES('${group}','Test','${player}');
     INSERT INTO dragon_members(group_id,user_id,direction,last_shot) VALUES('${group}','${player}',0,clock_timestamp()+interval '1 minute');
@@ -317,4 +319,44 @@ it("scopes the limit to the account, fifth box and Baku day, not the bag", async
   expect((await db.query<{ claimed:boolean }>("SELECT dragon_stone_claimed($1,'2026-12-15 10:00:00+00') claimed",[player])).rows[0]?.claimed).toBe(false);
   await db.exec("UPDATE dragon_rewards SET box=5,reward_name='Can Məcunu 40%'");
   expect((await db.query<{ claimed:boolean }>("SELECT dragon_stone_claimed($1,'2026-12-15 10:00:00+00') claimed",[player])).rows[0]?.claimed).toBe(false);
+});
+
+it("gives a radar-flagged player no stone and no special item, and notes the reward for the admin", async () => {
+  await db.exec(`CREATE OR REPLACE FUNCTION dragon_strong_item_wins(_roll double precision) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$ SELECT true $$;
+    CREATE OR REPLACE FUNCTION dragon_green_stone_wins(_roll double precision) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$ SELECT true $$;
+    TRUNCATE game_items,player_items,game_consumables,player_consumables;
+    INSERT INTO game_items VALUES('30000000-0000-4000-8000-000000000010','Sword',5,100,100,100,100,100,100,100,100,100);
+    INSERT INTO game_consumables VALUES
+    ('30000000-0000-4000-8000-000000000020','Can 40','potion',40,'hp'),
+    ('30000000-0000-4000-8000-000000000021','Qara Almaz','stone',10,NULL),
+    ('30000000-0000-4000-8000-000000000022','Yaşıl Almaz','stone',10,NULL);
+    UPDATE dragon_groups SET hp=0,status='won'; UPDATE dragon_members SET damage=70000,active=false;`);
+  await db.query("INSERT INTO bot_suspicions(user_id,note) VALUES($1,'Draqon: 25 ardıcıl hərəkət eyni ritmlə (orta 1000 ms, kənarlaşma 20 ms)')", [player]);
+  await db.query("SELECT dragon_action('box',_group=>$1,_box=>5)", [group]);
+  await db.query("SELECT dragon_action('box',_group=>$1,_box=>4)", [group]);
+  const rewards = (await db.query<{ box:number; reward_name:string; strong_item:boolean }>("SELECT box,reward_name,strong_item FROM dragon_rewards ORDER BY box")).rows;
+  expect(rewards).toEqual([{ box:4, reward_name:'Sword', strong_item:false }, { box:5, reward_name:'Can 40', strong_item:false }]);
+  expect((await db.query<{ stats: Record<string, unknown> }>("SELECT stats FROM player_items")).rows[0]?.stats).toEqual({ ordinary: true });
+  const notes = (await db.query<{ note:string }>("SELECT note FROM bot_suspicions WHERE note LIKE 'Draqon cəzası%' ORDER BY note")).rows.map(r=>r.note);
+  expect(notes).toEqual(["Draqon cəzası: radara düşdüyü üçün 50 minlik qutudan yalnız «Sword» verildi","Draqon cəzası: radara düşdüyü üçün 70 minlik qutudan yalnız «Can 40» verildi"]);
+});
+
+it("counts only today's Dragon flags and Dragon-hour script clicks, and leaves clean players their stone", async () => {
+  await db.query(`INSERT INTO bot_suspicions(user_id,note,created_at) VALUES
+    ($1,'Mob döyüşü: 25 ardıcıl hərəkət eyni ritmlə','2026-12-14 17:30:00+00'),
+    ($1,'Skript kliki: proqramla basılıb','2026-12-14 16:30:00+00'),
+    ($1,'Draqon cəzası: radara düşdüyü üçün 70 minlik qutudan yalnız «Can 40» verildi','2026-12-14 17:40:00+00')`, [player]);
+  const q = (at: string) => db.query<{ f:boolean }>("SELECT dragon_radar_flagged($1,$2::timestamptz) f", [player, at]).then(r => r.rows[0]?.f);
+  expect(await q('2026-12-14 18:00:00+00')).toBe(false);
+  await db.query("INSERT INTO bot_suspicions(user_id,note,created_at) VALUES($1,'Skript kliki: proqramla basılıb','2026-12-14 17:05:00+00')", [player]);
+  expect(await q('2026-12-14 18:00:00+00')).toBe(true);
+  expect(await q('2026-12-14 20:00:00+00')).toBe(false);
+  await db.exec(`TRUNCATE bot_suspicions,game_consumables,player_consumables;
+    CREATE OR REPLACE FUNCTION dragon_green_stone_wins(_roll double precision) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$ SELECT true $$;
+    INSERT INTO game_consumables VALUES('30000000-0000-4000-8000-000000000022','Yaşıl Almaz','stone',10,NULL);
+    UPDATE dragon_groups SET hp=0,status='won'; UPDATE dragon_members SET damage=70000,active=false;`);
+  await db.query("SELECT dragon_action('box',_group=>$1,_box=>5)", [group]);
+  expect((await db.query<{ reward_name:string }>("SELECT reward_name FROM dragon_rewards")).rows[0]?.reward_name).toBe('Yaşıl Almaz');
+  expect((await db.query("SELECT 1 FROM bot_suspicions")).rows).toHaveLength(0);
+  expect((await db.query<{ ok:boolean }>("SELECT has_function_privilege('authenticated','dragon_radar_flagged(uuid,timestamptz)','EXECUTE') ok")).rows[0]?.ok).toBe(false);
 });

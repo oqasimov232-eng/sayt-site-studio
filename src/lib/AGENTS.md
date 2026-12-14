@@ -43,3 +43,4 @@
 
 - Dragon's required position is restored to the original written instruction: own.direction is returned to the caller and rendered through dragonInstructions; the unused SVG hint helpers must stay out of the UI.
 - Dragon special equipment claims use dragon_rewards.strong_item under a profile lock and indexed Baku-day lookup; ordinary drops never spend the special allowance, and selling or transferring cannot reset it.
+- Dragon box penalties read today's bot_suspicions through dragon_radar_flagged inside dragon_action (boxes 4 and 5 only) and append a 'Draqon cəzası' note; those notes never count as flags, so a penalty cannot re-trigger itself.

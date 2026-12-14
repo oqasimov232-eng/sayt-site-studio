@@ -32,6 +32,8 @@ describe("bot guard", () => {
       INSERT INTO dragon_members(user_id) VALUES('${bot}'),('${human}');`);
     await db.exec(readFileSync("drizzle/migrations/0147_mob_confirmation_every_50_wins.sql", "utf8"));
     await db.exec(readFileSync("drizzle/migrations/0208_bot_guard.sql", "utf8"));
+    const radar = readFileSync("drizzle/migrations/0214_dragon_radar_no_stone_and_25_rhythm.sql", "utf8");
+    await db.exec(radar.slice(0, radar.indexOf("-- [dragon-radar]")));
   }, 30000);
   afterAll(async () => { await db.close(); });
 
@@ -43,10 +45,10 @@ describe("bot guard", () => {
   });
 
   it("asks a metronome for the digit check, even with pauses between fights", async () => {
-    const gaps = Array.from({ length: 30 }, (_, i) => (i % 8 === 7 ? 2600 : 500 + (i % 3) * 8));
+    const gaps = Array.from({ length: 25 }, (_, i) => (i % 8 === 7 ? 2600 : 500 + (i % 3) * 8));
     await play(bot, "mob", gaps);
     expect(await due(bot)).toBe(true);
-    expect((await notes(bot))[0]).toContain("Mob döyüşü: 30 ardıcıl hərəkət eyni ritmlə");
+    expect((await notes(bot))[0]).toContain("Mob döyüşü: 25 ardıcıl hərəkət eyni ritmlə");
   });
 
   it("blocks dragon shots while the check is pending and never sends the digit as text", async () => {
