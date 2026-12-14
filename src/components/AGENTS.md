@@ -16,6 +16,7 @@
 - Item transfers lock items via on_auction and move them only through caller-scoped item_transfer_action.
 - Chat item references batch visible message IDs and read live details on click through an authenticated narrow RPC; explicit bracket codes require current sender ownership or verified transfer/auction provenance, never whole private bags.
 - Combat log sentences render through the shared BattleLine parser in every battle view, so damage, zone and evade styling stay identical and unknown lines stay plain.
+- Forest labyrinth art uses bounded CDN textures and one rotated directional-button image; keep scenery cached and animate only lightweight overlays to preserve movement speed.
 
 - PvP log lines receive the battle members so BattleLine draws nicknames through PlayerName; names match only at sentence start or after ", " to avoid colouring ordinary words.
 - Unread mail/system badges refresh on navigation and throttled real taps, never timers; a rising count invalidates its list so new letters open complete without idle polling.

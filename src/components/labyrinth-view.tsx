@@ -2,9 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { generateLabyrinth, labDecorPosition, LAB_GATE, LAB_OPEN, LAB_WALL, type Labyrinth } from "@/lib/labyrinth";
 import { hasBodyLayer, slotInfo } from "@/lib/items-data";
 import type { Layer } from "@/components/character-figure";
-import wallAsset from "@/assets/labyrinth/wall-trees.webp.asset.json";
+import wallAsset from "@/assets/labyrinth/forest-oaks.webp.asset.json";
 import wall2Asset from "@/assets/labyrinth/wall-thicket.webp.asset.json";
-import floorAsset from "@/assets/labyrinth/ground.webp.asset.json";
+import floorAsset from "@/assets/labyrinth/forest-path.webp.asset.json";
+import directionAsset from "@/assets/labyrinth/direction-stone.webp.asset.json";
 import torchAsset from "@/assets/labyrinth/torch.webp.asset.json";
 import mob0Asset from "@/assets/labyrinth/mob-skeleton.webp.asset.json";
 import mob1Asset from "@/assets/labyrinth/mob-wolf.webp.asset.json";
@@ -22,7 +23,7 @@ const W = 320, H = 420, HOR = 188, PLANE = 0.66, UNIT = W / (2 * PLANE), TOP = 1
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]] as const;
 const DIR_NAMES = ["Şimal", "Şərq", "Cənub", "Qərb"] as const;
 /** Moonlit haze: distant things fade into this colour instead of pure black. */
-const FOG_R = 9, FOG_G = 20, FOG_B = 18, FOG_STEPS = 10, FOG_FAR = 15;
+const FOG_R = 18, FOG_G = 35, FOG_B = 43, FOG_STEPS = 10, FOG_FAR = 20;
 const MOVE_MS = 360, TURN_MS = 280, GATE_MS = 800, IDLE_MS = 66, MOB_MS = 1250, HERO_PX = 208;
 const DECOR_MSG = [
   "Yerdə quru kəllə var. Kimsə buradan çıxa bilməyib.",
@@ -298,7 +299,7 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
     const cam = { x: 0, y: 0, dirx: 0, diry: -1, plx: PLANE, ply: 0, hor: HOR, a: 0 };
     const things: Thing[] = [];
     const vignette = ctx.createRadialGradient(W / 2, H * 0.55, 110, W / 2, H * 0.55, 320);
-    vignette.addColorStop(0, "rgba(0,0,0,0)"); vignette.addColorStop(0.6, "rgba(0,4,5,.2)"); vignette.addColorStop(1, "rgba(0,4,5,.72)");
+    vignette.addColorStop(0, "rgba(0,0,0,0)"); vignette.addColorStop(0.6, "rgba(0,4,5,.08)"); vignette.addColorStop(1, "rgba(0,4,5,.4)");
     const torch = ctx.createRadialGradient(W / 2, H - 120, 10, W / 2, H - 120, 230);
     torch.addColorStop(0, "rgba(255,180,90,.3)"); torch.addColorStop(1, "rgba(255,170,80,0)");
     let raf = 0, timer = 0, alive = true, dirty = true;
@@ -383,10 +384,13 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
         }
         zbuf[x] = perp;
         if (hit === 0) continue;
-        const lineH = UNIT / perp, top = hor - lineH * TOP, height = lineH * (TOP + BOT);
+        const lineH = UNIT / perp;
+        // Vary the treeline but anchor every root to the ground: no flat box roof.
+        const treeTop = hit === LAB_GATE ? TOP : TOP * (0.9 + 0.15 * Math.sin(mx * 1.7 + my * 2.3));
+        const top = hor - lineH * treeTop, height = lineH * (treeTop + BOT);
         const level = Math.min(FOG_STEPS, Math.floor((perp / FOG_FAR + (side ? 0.08 : 0)) * FOG_STEPS));
         // Neighbouring cells mirror the picture, so trunks continue across cell borders without a seam.
-        const img = hit === LAB_GATE ? gateSet?.[level] : ((mx * 7 + my * 13) % 3 === 0 ? wall2Set : wallSet)?.[level];
+        const img = hit === LAB_GATE ? gateSet?.[level] : ((mx * 7 + my * 13) % 7 === 0 ? wall2Set : wallSet)?.[level];
         if (img) wctx.drawImage(img, hit === LAB_WALL && ((mx + my) & 1) === 1 ? 255 - tex : tex, 0, 1, 256, x, top, 1, height);
         else { wctx.fillStyle = "#1c4a2f"; wctx.fillRect(x, top, 1, height); }
       }
@@ -500,6 +504,22 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
       const flicker = 0.72 + 0.16 * Math.sin(now * 0.021) + 0.12 * Math.sin(now * 0.047 + 1.3);
       ctx.globalAlpha = flicker; ctx.fillStyle = torch; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
       ctx.fillStyle = vignette; ctx.fillRect(0, 0, W, H);
+      // Soft moon shafts and drifting leaf silhouettes; the expensive forest stays cached.
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      for (let n = 0; n < 3; n++) {
+        const x = ((n * 137 - cam.a * 45) % (W + 180) + W + 180) % (W + 180) - 90;
+        const beam = ctx.createLinearGradient(x, 0, x + 75, H * 0.8);
+        beam.addColorStop(0, "rgba(152,192,229,.13)"); beam.addColorStop(1, "rgba(152,192,229,0)");
+        ctx.fillStyle = beam; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 18, 0); ctx.lineTo(x + 145, H * 0.8); ctx.lineTo(x + 70, H * 0.8); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+      for (let n = 0; n < 7; n++) {
+        const x = (n * 71 + now * 0.008) % (W + 20) - 10;
+        const y = (n * 59 + now * 0.013) % (H - 80);
+        ctx.save(); ctx.translate(x + Math.sin(now * 0.001 + n) * 12, y); ctx.rotate(now * 0.0006 + n);
+        ctx.fillStyle = n % 2 ? "rgba(170,137,60,.52)" : "rgba(91,141,75,.48)"; oval(ctx, 0, 0, 3, 1.3); ctx.restore();
+      }
       for (let n = 0; n < 12; n++) {
         const fx = (n * 97 + now * 0.004 * (1 + (n % 3))) % (W + 20), fy = 90 + ((n * 53) % 200) + Math.sin(now * 0.0012 + n) * 9;
         ctx.fillStyle = n % 3 === 0 ? "rgba(255,210,120,.7)" : "rgba(150,230,190,.55)";
@@ -588,12 +608,12 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
     <div className="lab-stage">
       <canvas ref={canvasRef} width={W} height={H} onPointerDown={tap} aria-label="Meşə labirinti" />
       <div className="lab-keys lab-keys-l">
-        <button type="button" className="lab-key" aria-label="Sola dön" onClick={() => act("left")}>◀</button>
-        <button type="button" className="lab-key" aria-label="Sağa dön" onClick={() => act("right")}>▶</button>
+        <button type="button" className="lab-key lab-key-left" aria-label="Sola dön" onClick={() => act("left")}><img src={directionAsset.url} alt="" width={128} height={128} draggable={false} /></button>
+        <button type="button" className="lab-key lab-key-right" aria-label="Sağa dön" onClick={() => act("right")}><img src={directionAsset.url} alt="" width={128} height={128} draggable={false} /></button>
       </div>
       <div className="lab-keys lab-keys-r">
-        <button type="button" className="lab-key" aria-label="Geri" onClick={() => act("back")}>▼</button>
-        <button type="button" className="lab-key lab-key-go" aria-label="İrəli" onClick={() => act("forward")}>▲</button>
+        <button type="button" className="lab-key lab-key-back" aria-label="Geri" onClick={() => act("back")}><img src={directionAsset.url} alt="" width={128} height={128} draggable={false} /></button>
+        <button type="button" className="lab-key lab-key-go" aria-label="İrəli" onClick={() => act("forward")}><img src={directionAsset.url} alt="" width={128} height={128} draggable={false} /></button>
       </div>
     </div>
     <div className="lab-hud">

@@ -1,4 +1,5 @@
 # Tasks
+- [x] Meşə labirintində şəkilli qədim düymələr, təbii ağac/kök/yarpaq təsviri və ay işığı; 8 sınaq və ayrıca nümunədə mobil/masaüstü görünüş, dörd düymə və irəli-geri gəzinti yoxlandı. Real hesaba giriş qadağası saxlanıldı.
 - [ ] Tətbiq girişlərini ayrıca adlandır və admin üçün 30 günlük, səhifələnən istifadəçi siyahısı/sayını əlavə et; hesaba giriş qadağası saxlanılır.
 - [x] Dəmirçixanada əşya ilə 40% güc ötürülməsi, donorun silinməsi, dükan qiyməti haqqı və 120% həddi; 60 sınaq keçdi. İstifadəçinin giriş qadağasına görə real hesabda yoxlanılmadı.
 - [x] Tətbiq üçün yeni CLAN.AZ şəkli (nişan və açılış), yenilənmiş yükləmə bloku və oyun səhifələrinin altında yükləmə keçidi; APK 1.1 eyni imza ilə yığıldı. Ana səhifədə 390px görünüş yoxlanıb; oyun daxili keçid və telefonda quraşdırma yoxlanılmayıb.
