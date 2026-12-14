@@ -45,6 +45,7 @@ beforeAll(async () => {
   await db.exec(readFileSync("drizzle/migrations/0198_dragon_50000_box_complete_stats.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0199_dragon_50000_roll_json_input.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0209_dragon_direction_image.sql", "utf8"));
+  await db.exec(readFileSync("drizzle/migrations/0210_dragon_direction_text_restore.sql", "utf8"));
 }, 30000);
 
 beforeEach(async () => {
@@ -205,14 +206,11 @@ it("keeps every 50000-box parameter within the agreed ranges and chances", async
   expect(bonusHealth).toBeLessThan(550);
 });
 
-it("never sends the required position as a number or text, only as a drawing", async () => {
+it("restores the numeric position for the original written instructions", async () => {
   await db.query("SELECT set_config('test.user',$1,false)", [player]);
   const read = await db.query<{ own: Record<string, unknown> }>("SELECT dragon_read($1)->'own' own", [group]);
-  const shot = await db.query<{ own: Record<string, unknown> }>("SELECT dragon_action('shoot',_group=>$1,_direction=>0,_version=>0)->'shot'->'own' own", [group]);
-  for (const own of [read.rows[0]?.own, shot.rows[0]?.own]) {
-    expect(own).not.toHaveProperty("direction");
-    expect(String(own?.["hint"])).toMatch(/^<svg[^>]*><path d="[ML0-9. -]+"\/><\/svg>$/);
-  }
+  expect(read.rows[0]?.own?.["direction"]).toBe(0);
+  expect(read.rows[0]?.own).not.toHaveProperty("hint");
   const grant = await db.query<{ ok: boolean }>("SELECT has_column_privilege('authenticated','dragon_members','direction','SELECT') ok");
-  expect(grant.rows[0]?.ok).toBe(false);
+  expect(grant.rows[0]?.ok).toBe(true);
 });

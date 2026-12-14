@@ -41,4 +41,4 @@
 
 - Bot protection is judged in SQL, never from browser values: mob_battles, dragon_members and pvp_members triggers call bot_tick, which times the caller's own actions and, on a metronome rhythm, reuses the mob digit check (image-only digit, nine choices, lockout after three misses) to block all three; admin-only bot_suspicions keeps the notes apart from moderation_events so discipline medals are unaffected.
 
-- Dragon's required position leaves the server only as dragon_direction_svg strokes inside own.hint; dragon_members.direction has no column grant and must never be added to a payload, so scripts cannot read the answer as text.
+- Dragon's required position is restored to the original written instruction: own.direction is returned to the caller and rendered through dragonInstructions; the unused SVG hint helpers must stay out of the UI.

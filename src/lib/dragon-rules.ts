@@ -3,6 +3,7 @@ export const DRAGON_PLAYER_HP = 2000;
 export const DRAGON_GROUP_LIMIT = 10;
 export const DRAGON_MISTAKE_DAMAGE = 200;
 export const dragonPositions = ["Yaxınlaş", "Geri çəkil", "Sağa çəkil", "Sola çəkil"] as const;
+export const dragonInstructions = ["Yaxınlaşıb ox-u atın", "Geri çəkilib ox-u atın", "Sağa çəkilib ox-u atın", "Sola çəkilib ox-u atın"] as const;
 export const dragonBoxes = [3000, 5000, 10000, 50000, 70000] as const;
 export function dragonHealthPercent(hp: number, max: number) { return Math.min(100, Math.max(0, Math.ceil(hp / max * 100))); }
 export function dragonCanOpenBox(damage: number, box: number, dragonHp: number, opened: number[]) { const cost = dragonBoxes[box - 1]; return cost !== undefined && dragonHp === 0 && damage >= cost && !opened.includes(box); }
@@ -23,7 +24,7 @@ export function dragonCanContinue(date: Date, hp: number, createdAt: Date) {
   return dragonIsOpen(date) || (hour === 22 && hp < DRAGON_HP * 0.3);
 }
 export type DragonGroup = { id: string; name: string; leader_id: string; hp: number; status: "active" | "won" | "closed"; created_at: string; count?: number };
-export type DragonOwn = { group_id: string; user_id: string; hp: number; damage: number; spent: number; active: boolean; hint: string | null; version: number };
+export type DragonOwn = { group_id: string; user_id: string; hp: number; damage: number; spent: number; active: boolean; direction: number; version: number };
 export type DragonPlayer = { id: string; login: string; level: number; side: string; hp: number; damage: number; active: boolean };
 export type DragonReward = { box: number; reward_name: string; created_at: string };
 export type DragonPendingGroup = { id: string; name: string; hp: number; damage: number; created_at: string; rewards: DragonReward[] };
