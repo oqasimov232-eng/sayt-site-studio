@@ -1506,6 +1506,13 @@
       "when": 1797272878441,
       "tag": "0214_dragon_radar_no_stone_and_25_rhythm",
       "breakpoints": true
+    },
+    {
+      "idx": 215,
+      "version": "7",
+      "when": 1797274652045,
+      "tag": "0215_script_click_instant_check_and_repeat_offender",
+      "breakpoints": true
     }
   ]
 }

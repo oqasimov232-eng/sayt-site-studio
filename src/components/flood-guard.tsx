@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { createClickLimiter } from "@/lib/click-limiter";
+import { HUMAN_CHECK_EVENT } from "@/lib/human-check";
 
 type Notice = { text: string; until: number } | null;
 
@@ -10,7 +11,7 @@ export function FloodGuard() {
     const limiter = createClickLimiter();
     let userId: string | null = null;
     let expires = 0;
-    let scriptReported = false;
+    let scriptReportedAt = 0;
     const save = (until: number) => {
       expires = until;
       limiter.blockUntil(performance.now() + Math.max(0, until - Date.now()));
@@ -39,7 +40,11 @@ export function FloodGuard() {
       // A click produced by code (userscript, auto-clicker extension) is dropped; real taps and keys are trusted.
       if (!e.isTrusted && import.meta.env.MODE !== "test") {
         e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-        if (userId && !scriptReported) { scriptReported = true; void supabase.rpc("report_script_click").then(() => {}, () => {}); }
+        // The database raises the digit check at once; the event only makes the open page show it.
+        if (userId && Date.now() - scriptReportedAt > 5000) {
+          scriptReportedAt = Date.now();
+          void supabase.rpc("report_script_click").then(() => { window.dispatchEvent(new Event(HUMAN_CHECK_EVENT)); }, () => {});
+        }
         return;
       }
       const verdict = limiter.hit(performance.now());

@@ -1,5 +1,5 @@
 import { PGlite } from "@electric-sql/pglite";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { beforeAll, afterAll, describe, expect, it } from "vitest";
 
 const db = new PGlite();
@@ -34,6 +34,7 @@ describe("bot guard", () => {
     await db.exec(readFileSync("drizzle/migrations/0208_bot_guard.sql", "utf8"));
     const radar = readFileSync("drizzle/migrations/0214_dragon_radar_no_stone_and_25_rhythm.sql", "utf8");
     await db.exec(radar.slice(0, radar.indexOf("-- [dragon-radar]")));
+    await db.exec(readFileSync(readdirSync("drizzle/migrations").map(f => "drizzle/migrations/" + f).find(f => f.includes("script_click_instant_check"))!, "utf8"));
   }, 30000);
   afterAll(async () => { await db.close(); });
 
@@ -91,5 +92,36 @@ describe("bot guard", () => {
     expect((await db.query("SELECT 1 FROM bot_activity WHERE user_id=$1 AND kind='pvp'", [bot])).rows).toHaveLength(0);
     expect((await db.query<{ ok: boolean }>("SELECT has_table_privilege('authenticated','bot_suspicions','INSERT') AS ok")).rows[0]?.ok).toBe(false);
     expect((await db.query<{ ok: boolean }>("SELECT has_function_privilege('authenticated','bot_tick(uuid,text)','EXECUTE') AS ok")).rows[0]?.ok).toBe(false);
+  });
+
+  it("raises the digit check on a scripted click at once without clearing a running lockout", async () => {
+    await as(human);
+    await db.query("SELECT report_script_click()");
+    await db.query("SELECT report_script_click()");
+    expect(await due(human)).toBe(true);
+    expect((await notes(human)).filter(n => n.startsWith("Skript kliki"))).toHaveLength(1);
+    await expect(db.query("UPDATE dragon_members SET version=version+1 WHERE user_id=$1", [human])).rejects.toThrow("rəqəm təsdiqini");
+    await db.query("UPDATE mob_confirmation_state SET retry_at=clock_timestamp()+interval '10 minutes', fails=2 WHERE user_id=$1", [human]);
+    await db.query("SELECT report_script_click()");
+    const s = (await db.query<{ fails: number; locked: boolean }>("SELECT fails, retry_at>clock_timestamp() AS locked FROM mob_confirmation_state WHERE user_id=$1", [human])).rows[0];
+    expect(s).toEqual({ fails: 2, locked: true });
+  });
+
+  it("brings the next check after 15 wins for a flagged account and after 50 for a clean one", async () => {
+    const wins = async (id: string) => (await db.query<{ wins: number }>("SELECT wins FROM mob_confirmation_state WHERE user_id=$1", [id])).rows[0]?.wins;
+    const solve = async (id: string) => {
+      await as(id);
+      await db.query("UPDATE mob_confirmation_state SET retry_at=NULL WHERE user_id=$1", [id]);
+      const s = (await db.query<{ id: string; target: number }>("SELECT challenge_id AS id, target FROM mob_confirmation_state WHERE user_id=$1", [id])).rows[0];
+      await db.query("SELECT answer_mob_confirmation($1,$2)", [s?.id, s?.target]);
+    };
+    await solve(human);
+    expect(await wins(human)).toBe(35);
+    expect(await due(human)).toBe(false);
+    await db.query("UPDATE bot_suspicions SET created_at=now()-interval '25 hours' WHERE user_id=$1", [human]);
+    await db.query("SELECT report_script_click()");
+    await db.query("DELETE FROM bot_suspicions WHERE user_id=$1 AND created_at > now()-interval '1 hour'", [human]);
+    await solve(human);
+    expect(await wins(human)).toBe(0);
   });
 });
