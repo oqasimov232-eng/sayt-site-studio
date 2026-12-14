@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generateLabyrinth, labDecorSolid, labyrinthDistances, LAB_GATE, LAB_OPEN, LAB_WALL } from "@/lib/labyrinth";
+import { generateLabyrinth, labDecorPosition, labDecorSolid, labyrinthDistances, LAB_GATE, LAB_OPEN, LAB_WALL } from "@/lib/labyrinth";
 
 describe("labyrinth", () => {
   const lab = generateLabyrinth();
@@ -52,6 +52,19 @@ describe("labyrinth", () => {
     for (const chest of lab.chests) expect(around[chest]).toBeGreaterThan(0);
     for (const mob of lab.mobs) expect(around[mob.cell]).toBeGreaterThan(0);
     expect(around[lab.exit]).toBeGreaterThan(0);
+  });
+
+  it("places skulls and skeletons at the edge with a free central passage", () => {
+    const items = lab.decor.filter(item => labDecorSolid(item.kind));
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) {
+      const pos = labDecorPosition(lab, item);
+      const cx = item.cell % lab.size + 0.5, cy = Math.floor(item.cell / lab.size) + 0.5;
+      expect(Math.hypot(pos.x - cx, pos.y - cy)).toBeCloseTo(0.34);
+      expect(Math.floor(pos.x)).toBe(item.cell % lab.size);
+      expect(Math.floor(pos.y)).toBe(Math.floor(item.cell / lab.size));
+      expect(lab.grid[item.cell]).toBe(LAB_OPEN);
+    }
   });
 
   it("hangs torches on real walls and keeps creatures away from the entrance", () => {

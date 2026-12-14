@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { generateLabyrinth, labDecorSolid, LAB_GATE, LAB_OPEN, LAB_WALL, type Labyrinth } from "@/lib/labyrinth";
+import { generateLabyrinth, labDecorPosition, LAB_GATE, LAB_OPEN, LAB_WALL, type Labyrinth } from "@/lib/labyrinth";
 import { hasBodyLayer, slotInfo } from "@/lib/items-data";
 import type { Layer } from "@/components/character-figure";
 import wallAsset from "@/assets/labyrinth/wall-trees.webp.asset.json";
@@ -41,9 +41,9 @@ const AMBIENT = [
 ] as const;
 /** Roaming creatures by kind. Size is a share of the wall height; wraiths hover. */
 const MOB_ART = [
-  { url: mob0Asset.url, scale: 0.95, float: false, name: "Skelet döyüşçü" },
-  { url: mob1Asset.url, scale: 0.9, float: false, name: "Canavar-qurd" },
-  { url: mob2Asset.url, scale: 0.95, float: true, name: "Meşə ruhu" },
+  { url: mob0Asset.url, scale: 0.68, float: false, name: "Skelet döyüşçü" },
+  { url: mob1Asset.url, scale: 0.64, float: false, name: "Canavar-qurd" },
+  { url: mob2Asset.url, scale: 0.68, float: true, name: "Meşə ruhu" },
 ] as const;
 
 type Act = "forward" | "back" | "left" | "right";
@@ -73,9 +73,6 @@ function newGame(): Game {
   return { lab, grid: lab.grid.slice(), seen: new Uint8Array(lab.size * lab.size), decor, chests: new Set(lab.chests), mobs, x, y, d, fx: x, fy: y, fa: a, tx: x, ty: y, ta: a, t0: 0, dur: 1, anim: 0, gate: null, queue: null, steps: 0, found: 0, done: false };
 }
 
-/** Skulls and bone piles fill their cell: neither the hero nor a creature can step on it. */
-const solidAt = (g: Game, cell: number) => { const kind = g.decor[cell] ?? 0; return kind > 0 && labDecorSolid(kind - 1); };
-
 /** Creatures wander the paths and slowly stalk the hero when close. Purely visual: nothing is awarded or lost. */
 function moveMobs(g: Game, now: number) {
   const S = g.lab.size;
@@ -93,7 +90,7 @@ function moveMobs(g: Game, now: number) {
     let best = -1, score = Infinity;
     for (let d = 0; d < 4; d++) {
       const step = DIRS[d] ?? DIRS[0], nx = m.x + step[0], ny = m.y + step[1], ni = ny * S + nx;
-      if ((g.grid[ni] ?? LAB_WALL) !== LAB_OPEN || solidAt(g, ni) || (nx === g.x && ny === g.y)) continue;
+      if ((g.grid[ni] ?? LAB_WALL) !== LAB_OPEN || (nx === g.x && ny === g.y)) continue;
       if (g.mobs.some(o => o !== m && o.tx === nx && o.ty === ny)) continue;
       const s = far <= 6 ? Math.abs(g.x - nx) + Math.abs(g.y - ny) + Math.random() * 0.8 : (d === m.dir ? 0 : d === (m.dir + 2) % 4 ? 3 : 1) + Math.random() * 1.6;
       if (s < score) { score = s; best = d; }
@@ -144,7 +141,7 @@ function sprite(size: number, draw: (c: CanvasRenderingContext2D) => void) {
 const oval = (c: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number) => { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); c.fill(); };
 
 /** Painted decor by kind: skulls, skeleton, cobweb, hanging spider. Size is a share of the wall height. */
-const DECOR_ART = [{ url: skullAsset.url, scale: 0.45 }, { url: bonesAsset.url, scale: 0.72 }, { url: webAsset.url, scale: 0.9 }, { url: spiderAsset.url, scale: 0.6 }] as const;
+const DECOR_ART = [{ url: skullAsset.url, scale: 0.28 }, { url: bonesAsset.url, scale: 0.42 }, { url: webAsset.url, scale: 0.6 }, { url: spiderAsset.url, scale: 0.4 }] as const;
 /**
  * Wall texture pre-blended with every haze level, so a column is one draw.
  * `ragged` cuts a leafy silhouette out of the top edge: walls end in treetops instead of a flat box edge.
@@ -238,7 +235,6 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
     if (cell === LAB_WALL) { sync("Qarşıda keçilməz meşədir."); return; }
     // A gate opens by itself; the step is taken as soon as it is out of the way.
     if (cell === LAB_GATE) { g.gate = { i: ni, t0: now }; g.queue = kind; sync("Qədim darvaza cırıltı ilə özü açılır..."); kickRef.current(); return; }
-    if (solidAt(g, ni)) { sync("Yolu sümük yığını kəsib, üstündən keçmək olmur. Yan yoldan dolanın."); return; }
     if (g.mobs.some(m => (m.x === nx && m.y === ny) || (m.tx === nx && m.ty === ny))) { sync("Yolu canavar kəsib!"); return; }
     g.fx = g.x; g.fy = g.y; g.tx = nx; g.ty = ny; g.fa = g.ta = g.d * Math.PI / 2;
     g.x = nx; g.y = ny; g.steps++;
@@ -425,7 +421,8 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
       const cellX = (cell: number) => (cell % S) + 0.5, cellY = (cell: number) => Math.floor(cell / S) + 0.5;
       for (const item of g.lab.decor) {
         const high = item.kind >= 2;
-        add(cellX(item.cell), cellY(item.cell), decorImg[item.kind], DECOR_ART[item.kind]?.scale ?? 0.5, high ? 1 : 0, 0, high ? Math.sin(now * 0.0016 + item.cell) * 0.03 : 0, 0);
+        const pos = labDecorPosition(g.lab, item);
+        add(pos.x, pos.y, decorImg[item.kind], DECOR_ART[item.kind]?.scale ?? 0.35, high ? 1 : 0, 0, high ? Math.sin(now * 0.0016 + item.cell) * 0.03 : 0, 0);
       }
       for (const item of g.lab.torches) {
         const side = DIRS[item.side] ?? DIRS[0];
@@ -509,13 +506,6 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
         ctx.fillRect(fx - 10, fy, 2, 2);
       }
       drawRadar(g);
-
-      // Burning torches at both sides of the view.
-      if (ready(torchImg)) for (let side = 0; side < 2; side++) {
-        const size = 150, left = side === 0 ? -34 : W - size + 34, top = H - 236 + Math.sin(now / 850 + side * 2) * 1.5;
-        ctx.drawImage(torchImg, left, top, size, size);
-        flame(ctx, left + size * 0.5, top + size * 0.37, size * 0.085, now, 1 + side * 3.7, true);
-      }
 
       // The player's own warrior, bright and front-facing.
       const hero = heroRef.current;

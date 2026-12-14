@@ -6,7 +6,7 @@ export const LAB_SEED = 20261214;
 
 /** Decoration kinds: 0 skull, 1 bones, 2 cobweb, 3 hanging spider, 4 blood stain. */
 export type LabDecor = { cell: number; kind: number };
-/** Skulls and bones stand on the path and cannot be walked over; the rest hangs above or lies flat. */
+/** Skulls and bones are grounded objects, placed beside the walkable cell centre. */
 export const labDecorSolid = (kind: number) => kind === 0 || kind === 1;
 /** A burning torch hanging on the wall at `side` (index into the four directions) of an open cell. */
 export type LabTorch = { cell: number; side: number };
@@ -15,6 +15,14 @@ export type LabMob = { cell: number; kind: number };
 export type Labyrinth = { size: number; grid: Uint8Array; start: number; exit: number; chests: number[]; gates: number[]; decor: LabDecor[]; torches: LabTorch[]; mobs: LabMob[] };
 
 const STEPS = [[0, -1], [1, 0], [0, 1], [-1, 0]] as const;
+
+/** Keep grounded decor by the forest edge, leaving the centre free to walk past. */
+export function labDecorPosition(lab: Labyrinth, item: LabDecor) {
+  const x = item.cell % lab.size, y = Math.floor(item.cell / lab.size);
+  if (!labDecorSolid(item.kind)) return { x: x + 0.5, y: y + 0.5 };
+  const side = STEPS.find(([dx, dy]) => lab.grid[(y + dy) * lab.size + x + dx] === LAB_WALL) ?? STEPS[item.cell % 4] ?? STEPS[0];
+  return { x: x + 0.5 + side[0] * 0.34, y: y + 0.5 + side[1] * 0.34 };
+}
 
 function rng(seed: number) {
   let a = seed >>> 0;
