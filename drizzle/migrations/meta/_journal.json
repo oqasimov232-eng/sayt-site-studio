@@ -1485,6 +1485,13 @@
       "when": 1797269662136,
       "tag": "0211_dragon_green_stone_three_percent",
       "breakpoints": true
+    },
+    {
+      "idx": 212,
+      "version": "7",
+      "when": 1797269840712,
+      "tag": "0212_dragon_one_stone_per_baku_day",
+      "breakpoints": true
     }
   ]
 }

@@ -4218,6 +4218,10 @@ export type Database = {
       dragon_read: { Args: { _group?: string }; Returns: Json }
       dragon_roll_50000_item_stats: { Args: { _it: Json }; Returns: Json }
       dragon_shot_snapshot: { Args: { _group: string }; Returns: Json }
+      dragon_stone_claimed: {
+        Args: { _at: string; _uid: string }
+        Returns: boolean
+      }
       drink_potion: { Args: { _id: string }; Returns: undefined }
       duel_accepting: {
         Args: { _recipient: string; _sender: string }

@@ -52,6 +52,7 @@ beforeAll(async () => {
   await db.exec(readFileSync("drizzle/migrations/0209_dragon_direction_image.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0210_dragon_direction_text_restore.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0211_dragon_green_stone_three_percent.sql", "utf8"));
+  await db.exec(readFileSync("drizzle/migrations/0212_dragon_one_stone_per_baku_day.sql", "utf8"));
 }, 30000);
 
 beforeEach(async () => {
@@ -227,4 +228,38 @@ it("restores the numeric position for the original written instructions", async 
     (SELECT count(*)::int FROM generate_series(0,9999) n WHERE dragon_green_stone_wins(n/10000.0)) wins,
     dragon_green_stone_wins(0.029999) below, dragon_green_stone_wins(0.03) boundary`);
   expect(result.rows[0]).toEqual({ wins: 300, below: true, boundary: false });
+});
+
+it.each(["Qara Almaz", "Yaşıl Almaz"])("after %s gives only timed potions in five more groups", async (stone) => {
+  await db.exec(`TRUNCATE game_consumables,player_consumables;
+    INSERT INTO game_consumables VALUES
+    ('30000000-0000-4000-8000-000000000020','Can 40','potion',40,'hp'),
+    ('30000000-0000-4000-8000-000000000021','Qara Almaz','stone',10,NULL),
+    ('30000000-0000-4000-8000-000000000022','Yaşıl Almaz','stone',10,NULL),
+    ('30000000-0000-4000-8000-000000000023','Sehirli','potion',40,'heal');`);
+  await db.query("INSERT INTO dragon_rewards(group_id,user_id,box,reward_name) VALUES($1,$2,5,$3)", [group,player,stone]);
+  for (let i=2;i<=6;i++) {
+    const nextGroup = `20000000-0000-4000-8000-00000000000${i}`;
+    await db.query("INSERT INTO dragon_groups(id,name,leader_id,hp,status) VALUES($1,'Next',$2,0,'won')", [nextGroup,player]);
+    await db.query("INSERT INTO dragon_members(group_id,user_id,damage,active) VALUES($1,$2,70000,false)", [nextGroup,player]);
+    await db.query("SELECT dragon_action('box',_group=>$1,_box=>5)", [nextGroup]);
+  }
+  const rewards = await db.query<{ reward_name: string }>("SELECT reward_name FROM dragon_rewards WHERE group_id<>$1", [group]);
+  expect(rewards.rows).toHaveLength(5);
+  expect(rewards.rows.every(r=>r.reward_name==='Can 40')).toBe(true);
+  expect((await db.query<{ kind:string }>("SELECT kind FROM player_consumables")).rows).toEqual(Array.from({length:5},()=>({kind:'potion'})));
+});
+
+it("scopes the limit to the account, fifth box and Baku day, not the bag", async () => {
+  await db.query("INSERT INTO dragon_rewards(group_id,user_id,box,reward_name,created_at) VALUES($1,$2,5,'Yaşıl Almaz','2026-12-14 20:00:00+00')", [group,player]);
+  const result = await db.query<{ before:boolean; same:boolean; next:boolean; other:boolean }>(`SELECT
+    dragon_stone_claimed($1,'2026-12-14 19:59:59+00') before,
+    dragon_stone_claimed($1,'2026-12-15 19:59:59+00') same,
+    dragon_stone_claimed($1,'2026-12-15 20:00:00+00') next,
+    dragon_stone_claimed('10000000-0000-4000-8000-000000000002','2026-12-15 10:00:00+00') other`,[player]);
+  expect(result.rows[0]).toEqual({before:false,same:true,next:false,other:false});
+  await db.exec("UPDATE dragon_rewards SET box=4");
+  expect((await db.query<{ claimed:boolean }>("SELECT dragon_stone_claimed($1,'2026-12-15 10:00:00+00') claimed",[player])).rows[0]?.claimed).toBe(false);
+  await db.exec("UPDATE dragon_rewards SET box=5,reward_name='Can Məcunu 40%'");
+  expect((await db.query<{ claimed:boolean }>("SELECT dragon_stone_claimed($1,'2026-12-15 10:00:00+00') claimed",[player])).rows[0]?.claimed).toBe(false);
 });
