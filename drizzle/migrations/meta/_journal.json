@@ -1464,6 +1464,13 @@
       "when": 1797262895295,
       "tag": "0208_bot_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 209,
+      "version": "7",
+      "when": 1797266116097,
+      "tag": "0209_dragon_direction_image",
+      "breakpoints": true
     }
   ]
 }

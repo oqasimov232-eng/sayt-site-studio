@@ -1071,8 +1071,9 @@ export type Database = {
           spent: number
           user_id: string
           version: number
+          dragon_own_json: Json | null
         }
-        ComputedFields: never
+        ComputedFields: "dragon_own_json"
         Insert: {
           active?: boolean
           damage?: number
@@ -4186,6 +4187,7 @@ export type Database = {
         Returns: Json
       }
       dragon_box_cost: { Args: { _box: number }; Returns: number }
+      dragon_direction_svg: { Args: { _d: number }; Returns: string }
       dragon_entry_open: { Args: { _at: string }; Returns: boolean }
       dragon_expire_caller: {
         Args: Record<PropertyKey, never>
@@ -4198,6 +4200,15 @@ export type Database = {
       dragon_my_active_group: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      dragon_own_json: {
+        Args: {
+          m: Omit<
+            Database["public"]["Tables"]["dragon_members"]["Row"],
+            Database["public"]["Tables"]["dragon_members"]["ComputedFields"]
+          >
+        }
+        Returns: Json
       }
       dragon_pending_rewards: {
         Args: Record<PropertyKey, never>
