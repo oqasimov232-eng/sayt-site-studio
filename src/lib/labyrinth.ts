@@ -6,6 +6,8 @@ export const LAB_SEED = 20261214;
 
 /** Decoration kinds: 0 skull, 1 bones, 2 cobweb, 3 hanging spider, 4 blood stain. */
 export type LabDecor = { cell: number; kind: number };
+/** Skulls and bones stand on the path and cannot be walked over; the rest hangs above or lies flat. */
+export const labDecorSolid = (kind: number) => kind === 0 || kind === 1;
 /** A burning torch hanging on the wall at `side` (index into the four directions) of an open cell. */
 export type LabTorch = { cell: number; side: number };
 /** Roaming creature spawn: 0 skeleton, 1 werewolf, 2 wraith. Presentation only. */
@@ -116,9 +118,32 @@ export function generateLabyrinth(seed = LAB_SEED, size = LAB_SIZE): Labyrinth {
   const chests = shuffle(deadEnds.filter(cell => cell !== exit && (dist[cell] ?? 0) > 10), rand).slice(0, 20);
   const taken = new Set([start, exit, ...chests]);
   const decor: LabDecor[] = [];
+  // An obstacle is kept only where every other path cell stays reachable around it.
+  const solid = new Set<number>();
+  let pathCells = 0;
+  for (let i = 0; i < grid.length; i++) if (grid[i] !== LAB_WALL) pathCells++;
+  const connected = () => {
+    const mark = new Uint8Array(grid.length), queue = [start];
+    mark[start] = 1;
+    for (let head = 0; head < queue.length; head++) {
+      const cur = queue[head] ?? 0;
+      for (const [dx, dy] of STEPS) {
+        const ni = cur + dy * size + dx;
+        if ((grid[ni] ?? LAB_WALL) === LAB_WALL || mark[ni] || solid.has(ni)) continue;
+        mark[ni] = 1;
+        queue.push(ni);
+      }
+    }
+    return queue.length === pathCells - solid.size;
+  };
   for (let i = 0; i < grid.length; i++) {
     if (grid[i] !== LAB_OPEN || taken.has(i) || (dist[i] ?? 0) < 3 || rand() > 0.16) continue;
-    decor.push({ cell: i, kind: Math.floor(rand() * 5) });
+    let kind = Math.floor(rand() * 5);
+    if (labDecorSolid(kind)) {
+      solid.add(i);
+      if (!connected()) { solid.delete(i); kind = kind === 0 ? 4 : 2; }
+    }
+    decor.push({ cell: i, kind });
   }
   const torches: LabTorch[] = [];
   const mobs: LabMob[] = [];
@@ -130,7 +155,7 @@ export function generateLabyrinth(seed = LAB_SEED, size = LAB_SIZE): Labyrinth {
       const side = sides[Math.floor(rand() * sides.length)];
       if (side !== undefined) torches.push({ cell: i, side });
     }
-    if (mobs.length < 40 && !taken.has(i) && (dist[i] ?? 0) > 12 && rand() < 0.035) mobs.push({ cell: i, kind: Math.floor(rand() * 3) });
+    if (mobs.length < 40 && !taken.has(i) && !solid.has(i) && (dist[i] ?? 0) > 12 && rand() < 0.035) mobs.push({ cell: i, kind: Math.floor(rand() * 3) });
   }
   return { size, grid, start, exit, chests, gates, decor, torches, mobs };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generateLabyrinth, labyrinthDistances, LAB_GATE, LAB_OPEN, LAB_WALL } from "@/lib/labyrinth";
+import { generateLabyrinth, labDecorSolid, labyrinthDistances, LAB_GATE, LAB_OPEN, LAB_WALL } from "@/lib/labyrinth";
 
 describe("labyrinth", () => {
   const lab = generateLabyrinth();
@@ -40,6 +40,18 @@ describe("labyrinth", () => {
       expect(kind).toBeGreaterThanOrEqual(0);
       expect(kind).toBeLessThan(5);
     }
+  });
+
+  it("never lets an obstacle cut off a path, chest, creature or the exit", () => {
+    const blocked = lab.grid.slice();
+    const solid = lab.decor.filter(item => labDecorSolid(item.kind));
+    expect(solid.length).toBeGreaterThanOrEqual(10);
+    for (const item of solid) blocked[item.cell] = LAB_WALL;
+    const around = labyrinthDistances(blocked, lab.size, lab.start);
+    blocked.forEach((cell, i) => { if (cell !== LAB_WALL) expect(around[i]).toBeGreaterThanOrEqual(0); });
+    for (const chest of lab.chests) expect(around[chest]).toBeGreaterThan(0);
+    for (const mob of lab.mobs) expect(around[mob.cell]).toBeGreaterThan(0);
+    expect(around[lab.exit]).toBeGreaterThan(0);
   });
 
   it("hangs torches on real walls and keeps creatures away from the entrance", () => {

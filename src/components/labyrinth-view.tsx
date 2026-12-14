@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { generateLabyrinth, LAB_GATE, LAB_OPEN, LAB_WALL, type Labyrinth } from "@/lib/labyrinth";
+import { generateLabyrinth, labDecorSolid, LAB_GATE, LAB_OPEN, LAB_WALL, type Labyrinth } from "@/lib/labyrinth";
 import { hasBodyLayer, slotInfo } from "@/lib/items-data";
 import type { Layer } from "@/components/character-figure";
 import wallAsset from "@/assets/labyrinth/wall-trees.webp.asset.json";
@@ -23,7 +23,7 @@ const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]] as const;
 const DIR_NAMES = ["Şimal", "Şərq", "Cənub", "Qərb"] as const;
 /** Moonlit haze: distant things fade into this colour instead of pure black. */
 const FOG_R = 9, FOG_G = 20, FOG_B = 18, FOG_STEPS = 10, FOG_FAR = 15;
-const MOVE_MS = 360, TURN_MS = 280, GATE_MS = 800, IDLE_MS = 66, MOB_MS = 640;
+const MOVE_MS = 360, TURN_MS = 280, GATE_MS = 800, IDLE_MS = 66, MOB_MS = 1250, HERO_PX = 208;
 const DECOR_MSG = [
   "Yerdə quru kəllə var. Kimsə buradan çıxa bilməyib.",
   "Ayağınızın altında sümüklər xırçıldadı.",
@@ -41,12 +41,12 @@ const AMBIENT = [
 ] as const;
 /** Roaming creatures by kind. Size is a share of the wall height; wraiths hover. */
 const MOB_ART = [
-  { url: mob0Asset.url, scale: 0.92, float: false, name: "Skelet döyüşçü" },
-  { url: mob1Asset.url, scale: 1, float: false, name: "Canavar-qurd" },
+  { url: mob0Asset.url, scale: 0.95, float: false, name: "Skelet döyüşçü" },
+  { url: mob1Asset.url, scale: 0.9, float: false, name: "Canavar-qurd" },
   { url: mob2Asset.url, scale: 0.95, float: true, name: "Meşə ruhu" },
 ] as const;
 
-type Act = "forward" | "back" | "left" | "right" | "gate";
+type Act = "forward" | "back" | "left" | "right";
 type Mob = { kind: number; home: number; x: number; y: number; tx: number; ty: number; dir: number; t0: number; moving: boolean; wait: number };
 type Game = {
   lab: Labyrinth; grid: Uint8Array; seen: Uint8Array; decor: Uint8Array; chests: Set<number>; mobs: Mob[];
@@ -54,7 +54,7 @@ type Game = {
   fx: number; fy: number; fa: number; tx: number; ty: number; ta: number; t0: number; dur: number; anim: 0 | 1 | 2;
   gate: { i: number; t0: number } | null; queue: Act | null; steps: number; found: number; done: boolean;
 };
-type Hud = { steps: number; found: number; total: number; d: number; x: number; y: number; gate: boolean; done: boolean; msg: string };
+type Hud = { steps: number; found: number; total: number; d: number; x: number; y: number; msg: string };
 type Hero = { canvas: HTMLCanvasElement };
 /** Sprite to draw: mode 0 stands on the ground, 1 hangs from the canopy, 2 is a wall torch. */
 type Thing = { depth: number; sx: number; img: HTMLImageElement; scale: number; mode: 0 | 1 | 2; lift: number; sway: number; tol: number };
@@ -73,25 +73,27 @@ function newGame(): Game {
   return { lab, grid: lab.grid.slice(), seen: new Uint8Array(lab.size * lab.size), decor, chests: new Set(lab.chests), mobs, x, y, d, fx: x, fy: y, fa: a, tx: x, ty: y, ta: a, t0: 0, dur: 1, anim: 0, gate: null, queue: null, steps: 0, found: 0, done: false };
 }
 
-/** Creatures wander the paths and stalk the hero when close. Purely visual: nothing is awarded or lost. */
+/** Skulls and bone piles fill their cell: neither the hero nor a creature can step on it. */
+const solidAt = (g: Game, cell: number) => { const kind = g.decor[cell] ?? 0; return kind > 0 && labDecorSolid(kind - 1); };
+
+/** Creatures wander the paths and slowly stalk the hero when close. Purely visual: nothing is awarded or lost. */
 function moveMobs(g: Game, now: number) {
   const S = g.lab.size;
   let msg = "";
   for (const m of g.mobs) {
-    if (m.moving && now - m.t0 >= MOB_MS) { m.x = m.tx; m.y = m.ty; m.moving = false; m.wait = now + 200 + Math.random() * 900; }
-    const reached = m.moving ? m.tx === g.x && m.ty === g.y && now - m.t0 > MOB_MS * 0.6 : m.x === g.x && m.y === g.y && now >= m.wait;
-    if (reached && !g.done) {
-      msg = `${MOB_ART[m.kind]?.name ?? "Canavar"} sizə hücum etdi! (Nümunədir, döyüş hələ qoşulmayıb.)`;
-      m.x = m.tx = m.home % S; m.y = m.ty = Math.floor(m.home / S); m.moving = false; m.wait = now + 6000;
-      continue;
-    }
+    if (m.moving && now - m.t0 >= MOB_MS) { m.x = m.tx; m.y = m.ty; m.moving = false; m.wait = now + 350 + Math.random() * 900; }
     if (m.moving || now < m.wait) continue;
     const far = Math.abs(g.x - m.x) + Math.abs(g.y - m.y);
+    if (far <= 1 && !g.done) {
+      msg = `${MOB_ART[m.kind]?.name ?? "Canavar"} sizə hücum etdi! (Nümunədir, döyüş hələ qoşulmayıb.)`;
+      m.x = m.tx = m.home % S; m.y = m.ty = Math.floor(m.home / S); m.wait = now + 6000;
+      continue;
+    }
     if (far > 16) { m.wait = now + 1200; continue; }
     let best = -1, score = Infinity;
     for (let d = 0; d < 4; d++) {
-      const step = DIRS[d] ?? DIRS[0], nx = m.x + step[0], ny = m.y + step[1];
-      if ((g.grid[ny * S + nx] ?? LAB_WALL) !== LAB_OPEN) continue;
+      const step = DIRS[d] ?? DIRS[0], nx = m.x + step[0], ny = m.y + step[1], ni = ny * S + nx;
+      if ((g.grid[ni] ?? LAB_WALL) !== LAB_OPEN || solidAt(g, ni) || (nx === g.x && ny === g.y)) continue;
       if (g.mobs.some(o => o !== m && o.tx === nx && o.ty === ny)) continue;
       const s = far <= 6 ? Math.abs(g.x - nx) + Math.abs(g.y - ny) + Math.random() * 0.8 : (d === m.dir ? 0 : d === (m.dir + 2) % 4 ? 3 : 1) + Math.random() * 1.6;
       if (s < score) { score = s; best = d; }
@@ -103,6 +105,35 @@ function moveMobs(g: Game, now: number) {
   return msg;
 }
 
+/** Living fire: layered tongues that lick and sway, a pulsing glow and rising sparks. `r` is half the fire's width. */
+function flame(c: CanvasRenderingContext2D, x: number, y: number, r: number, now: number, seed: number, glow: boolean) {
+  c.save();
+  c.globalCompositeOperation = "lighter";
+  if (glow) {
+    const rad = r * (5.2 + 0.6 * Math.sin(now * 0.019 + seed)), light = c.createRadialGradient(x, y - r, 0, x, y - r, rad);
+    light.addColorStop(0, "rgba(255,170,70,.34)"); light.addColorStop(0.45, "rgba(255,120,30,.12)"); light.addColorStop(1, "rgba(255,100,20,0)");
+    c.fillStyle = light; c.fillRect(x - rad, y - r - rad, rad * 2, rad * 2);
+  }
+  for (let i = 0; i < 4; i++) {
+    const t = now * 0.011 + seed + i * 1.9;
+    const h = r * (3.5 - i * 0.75) * (0.82 + 0.18 * Math.sin(t * 1.7)), w = r * (1 - i * 0.2);
+    const tip = Math.sin(t) * r * 0.5 + Math.sin(t * 2.3) * r * 0.22;
+    c.fillStyle = FLAME[i] ?? FLAME[0];
+    c.beginPath(); c.moveTo(x - w, y);
+    c.bezierCurveTo(x - w * 1.25, y - h * 0.45, x + tip * 0.5 - w * 0.3, y - h * 0.7, x + tip, y - h);
+    c.bezierCurveTo(x + tip * 0.5 + w * 0.3, y - h * 0.7, x + w * 1.25, y - h * 0.45, x + w, y);
+    c.quadraticCurveTo(x, y + w * 0.6, x - w, y);
+    c.fill();
+  }
+  for (let i = 0; i < 6; i++) {
+    const life = (now * 0.0008 + seed * 0.37 + i * 0.173) % 1, dot = Math.max(1, r * 0.14);
+    c.fillStyle = `rgba(255,${190 - life * 90},70,${0.9 * (1 - life)})`;
+    c.fillRect(x + Math.sin(i * 12.9 + seed + life * 5) * r * 1.3, y - r * 2 - life * r * 5.5, dot, dot);
+  }
+  c.restore();
+}
+const FLAME = ["rgba(255,70,10,.5)", "rgba(255,130,20,.55)", "rgba(255,200,60,.6)", "rgba(255,245,190,.7)"] as const;
+
 function sprite(size: number, draw: (c: CanvasRenderingContext2D) => void) {
   const canvas = document.createElement("canvas");
   canvas.width = size; canvas.height = size;
@@ -113,7 +144,7 @@ function sprite(size: number, draw: (c: CanvasRenderingContext2D) => void) {
 const oval = (c: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number) => { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); c.fill(); };
 
 /** Painted decor by kind: skulls, skeleton, cobweb, hanging spider. Size is a share of the wall height. */
-const DECOR_ART = [{ url: skullAsset.url, scale: 0.5 }, { url: bonesAsset.url, scale: 0.8 }, { url: webAsset.url, scale: 1.1 }, { url: spiderAsset.url, scale: 0.85 }] as const;
+const DECOR_ART = [{ url: skullAsset.url, scale: 0.45 }, { url: bonesAsset.url, scale: 0.72 }, { url: webAsset.url, scale: 0.9 }, { url: spiderAsset.url, scale: 0.6 }] as const;
 /**
  * Wall texture pre-blended with every haze level, so a column is one draw.
  * `ragged` cuts a leafy silhouette out of the top edge: walls end in treetops instead of a flat box edge.
@@ -186,9 +217,7 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
   const sync = useCallback((msg: string) => {
     const g = gameRef.current;
     if (!g) return;
-    const step = DIRS[g.d] ?? DIRS[0];
-    const ahead = g.grid[(g.y + step[1]) * g.lab.size + g.x + step[0]] ?? LAB_WALL;
-    setHud({ steps: g.steps, found: g.found, total: g.lab.chests.length, d: g.d, x: g.x, y: g.y, gate: ahead === LAB_GATE && !g.gate, done: g.done, msg: msg || (ahead === LAB_GATE && !g.gate ? "Qarşıda qədim darvaza var." : "") });
+    setHud({ steps: g.steps, found: g.found, total: g.lab.chests.length, d: g.d, x: g.x, y: g.y, msg });
   }, []);
 
   const act = useCallback((kind: Act) => {
@@ -205,16 +234,12 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
       return;
     }
     const step = DIRS[kind === "back" ? (g.d + 2) % 4 : g.d] ?? DIRS[0];
-    const nx = g.x + step[0], ny = g.y + step[1], cell = g.grid[ny * g.lab.size + nx] ?? LAB_WALL;
-    if (kind === "gate") {
-      if (cell !== LAB_GATE) return;
-      g.gate = { i: ny * g.lab.size + nx, t0: now };
-      sync("Qədim darvaza cırıltı ilə açılır...");
-      kickRef.current();
-      return;
-    }
+    const nx = g.x + step[0], ny = g.y + step[1], ni = ny * g.lab.size + nx, cell = g.grid[ni] ?? LAB_WALL;
     if (cell === LAB_WALL) { sync("Qarşıda keçilməz meşədir."); return; }
-    if (cell === LAB_GATE) { sync("Darvaza bağlıdır. «Darvazanı aç» düyməsini basın."); return; }
+    // A gate opens by itself; the step is taken as soon as it is out of the way.
+    if (cell === LAB_GATE) { g.gate = { i: ni, t0: now }; g.queue = kind; sync("Qədim darvaza cırıltı ilə özü açılır..."); kickRef.current(); return; }
+    if (solidAt(g, ni)) { sync("Yolu sümük yığını kəsib, üstündən keçmək olmur. Yan yoldan dolanın."); return; }
+    if (g.mobs.some(m => (m.x === nx && m.y === ny) || (m.tx === nx && m.ty === ny))) { sync("Yolu canavar kəsib!"); return; }
     g.fx = g.x; g.fy = g.y; g.tx = nx; g.ty = ny; g.fa = g.ta = g.d * Math.PI / 2;
     g.x = nx; g.y = ny; g.steps++;
     g.t0 = now; g.dur = MOVE_MS; g.anim = 1;
@@ -399,8 +424,8 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
       };
       const cellX = (cell: number) => (cell % S) + 0.5, cellY = (cell: number) => Math.floor(cell / S) + 0.5;
       for (const item of g.lab.decor) {
-        const high = item.kind >= 2, shift = high ? 0 : ((item.cell * 7) % 5 - 2) * 0.1;
-        add(cellX(item.cell) + shift, cellY(item.cell) - shift, decorImg[item.kind], DECOR_ART[item.kind]?.scale ?? 0.5, high ? 1 : 0, 0, high ? Math.sin(now * 0.0016 + item.cell) * 0.03 : 0, 0);
+        const high = item.kind >= 2;
+        add(cellX(item.cell), cellY(item.cell), decorImg[item.kind], DECOR_ART[item.kind]?.scale ?? 0.5, high ? 1 : 0, 0, high ? Math.sin(now * 0.0016 + item.cell) * 0.03 : 0, 0);
       }
       for (const item of g.lab.torches) {
         const side = DIRS[item.side] ?? DIRS[0];
@@ -409,19 +434,20 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
       for (const m of g.mobs) {
         const art = MOB_ART[m.kind];
         if (!art) continue;
-        const k = m.moving ? Math.min(1, (now - m.t0) / MOB_MS) : 1, phase = now * 0.011 + m.home;
+        const k = m.moving ? Math.min(1, (now - m.t0) / MOB_MS) : 1, phase = now * 0.007 + m.home;
         const lift = art.float ? 0.16 + Math.sin(now * 0.003 + m.home) * 0.06 : m.moving ? Math.abs(Math.sin(phase)) * 0.05 : 0.008 + Math.sin(now * 0.004 + m.home) * 0.008;
         const sway = m.moving ? Math.sin(phase) * 0.05 : Math.sin(now * 0.002 + m.home) * 0.015;
         add(m.x + (m.tx - m.x) * k + 0.5, m.y + (m.ty - m.y) * k + 0.5, mobImg[m.kind], art.scale, 0, lift, sway, 0);
       }
-      g.chests.forEach(cell => add(cellX(cell), cellY(cell), chest, 0.62, 0, 0, 0, 0));
-      add(cellX(g.lab.exit), cellY(g.lab.exit), portal, 1.45, 0, 0, 0, 0);
+      g.chests.forEach(cell => add(cellX(cell), cellY(cell), chest, 0.5, 0, 0, 0, 0));
+      add(cellX(g.lab.exit), cellY(g.lab.exit), portal, 1, 0, 0, 0, 0);
       things.sort((l, r) => r.depth - l.depth);
       for (const thing of things) {
-        const unit = UNIT / thing.depth, size = unit * thing.scale, left = thing.sx - size / 2 + thing.sway * size;
+        const unit = UNIT / thing.depth, size = Math.min(unit, HERO_PX) * thing.scale, left = thing.sx - size / 2 + thing.sway * size;
         const top = thing.mode === 1 ? hor - unit * TOP * 0.86 : thing.mode === 2 ? hor - unit * 0.42 - size / 2 : hor + unit * BOT - size - thing.lift * unit;
         const near = thing.depth - thing.tol, alpha = Math.min(1, Math.max(0.1, 1.4 - thing.depth / 9));
-        if (thing.mode === 2 && thing.sx >= 0 && thing.sx < W && (zbuf[Math.floor(thing.sx)] ?? 0) >= near) {
+        const lit = thing.mode === 2 && thing.sx >= 0 && thing.sx < W && (zbuf[Math.floor(thing.sx)] ?? 0) >= near;
+        if (lit) {
           const gx = thing.sx, gy = top + size * 0.24, rad = size * (1.7 + 0.22 * Math.sin(now * 0.019 + thing.depth * 5));
           const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, rad);
           glow.addColorStop(0, "rgba(255,180,80,.6)"); glow.addColorStop(0.4, "rgba(255,130,40,.22)"); glow.addColorStop(1, "rgba(255,110,30,0)");
@@ -435,6 +461,7 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
           if ((zbuf[x] ?? 0) < near) continue;
           ctx.drawImage(thing.img, Math.min(tw - 1, Math.floor((x - left) / size * tw)), 0, 1, th, x, top, 1, size);
         }
+        if (lit) flame(ctx, thing.sx, top + size * 0.37, size * 0.1, now, thing.sx * 0.05, false);
       }
       ctx.globalAlpha = 1;
     };
@@ -483,16 +510,12 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
       }
       drawRadar(g);
 
-      // Hand torch in the corner.
-      const tx = 30, ty = H - 96;
-      ctx.fillStyle = "#3a2413"; ctx.fillRect(tx - 3, ty, 6, 96);
-      ctx.fillStyle = "#1c120a"; ctx.fillRect(tx - 5, ty - 4, 10, 10);
-      const flame = ["rgba(255,90,20,.9)", "rgba(255,170,40,.95)", "rgba(255,240,170,.95)"] as const;
-      flame.forEach((color, i) => {
-        const hgt = (26 - i * 7) * (0.8 + 0.25 * Math.sin(now * 0.024 + i * 2.1)), wid = 9 - i * 2.5;
-        ctx.fillStyle = color;
-        ctx.beginPath(); ctx.moveTo(tx - wid, ty - 2); ctx.quadraticCurveTo(tx - wid, ty - hgt * 0.6, tx + Math.sin(now * 0.017 + i) * 3, ty - hgt); ctx.quadraticCurveTo(tx + wid, ty - hgt * 0.6, tx + wid, ty - 2); ctx.fill();
-      });
+      // Burning torches at both sides of the view.
+      if (ready(torchImg)) for (let side = 0; side < 2; side++) {
+        const size = 150, left = side === 0 ? -34 : W - size + 34, top = H - 236 + Math.sin(now / 850 + side * 2) * 1.5;
+        ctx.drawImage(torchImg, left, top, size, size);
+        flame(ctx, left + size * 0.5, top + size * 0.37, size * 0.085, now, 1 + side * 3.7, true);
+      }
 
       // The player's own warrior, bright and front-facing.
       const hero = heroRef.current;
@@ -523,6 +546,10 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
       const g = gameRef.current;
       if (!alive || !g) return;
       const mobMsg = moveMobs(g, now);
+      if (g.anim === 0 && !g.gate) {
+        const step = DIRS[g.d] ?? DIRS[0], ahead = (g.y + step[1]) * g.lab.size + g.x + step[0];
+        if (g.grid[ahead] === LAB_GATE) { g.gate = { i: ahead, t0: now }; sync("Qədim darvaza cırıltı ilə özü açılır..."); }
+      }
       if (dirty || g.anim !== 0 || g.gate) { renderWorld(now); dirty = false; }
       compose(now);
       let msg: string | null = null;
@@ -543,8 +570,7 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
         dirty = true;
         sync(msg);
         const next = g.queue;
-        g.queue = null;
-        if (next && g.anim === 0 && !g.gate) act(next);
+        if (next && g.anim === 0 && !g.gate) { g.queue = null; act(next); }
       } else if (mobMsg) sync(mobMsg);
       schedule(dirty || g.anim !== 0 || !!g.gate);
     };
@@ -569,20 +595,23 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
   };
 
   return <div className="lab-view">
-    <canvas ref={canvasRef} width={W} height={H} onPointerDown={tap} aria-label="Meşə labirinti" />
+    <div className="lab-stage">
+      <canvas ref={canvasRef} width={W} height={H} onPointerDown={tap} aria-label="Meşə labirinti" />
+      <div className="lab-keys lab-keys-l">
+        <button type="button" className="lab-key" aria-label="Sola dön" onClick={() => act("left")}>◀</button>
+        <button type="button" className="lab-key" aria-label="Sağa dön" onClick={() => act("right")}>▶</button>
+      </div>
+      <div className="lab-keys lab-keys-r">
+        <button type="button" className="lab-key" aria-label="Geri" onClick={() => act("back")}>▼</button>
+        <button type="button" className="lab-key lab-key-go" aria-label="İrəli" onClick={() => act("forward")}>▲</button>
+      </div>
+    </div>
     <div className="lab-hud">
       <span>Addım: {hud?.steps ?? 0}</span>
       <span>Sandıq: {hud?.found ?? 0}/{hud?.total ?? 0}</span>
       <span>{DIR_NAMES[hud?.d ?? 0]} · {hud?.x ?? 0}:{hud?.y ?? 0}</span>
     </div>
     <p className="lab-msg">{hud?.msg || "\u00a0"}</p>
-    <div className="lab-pad">
-      <button type="button" className="lab-btn" onClick={() => act("left")}>↶ Sola</button>
-      <button type="button" className="lab-btn lab-go" onClick={() => act("forward")}>▲ İrəli</button>
-      <button type="button" className="lab-btn" onClick={() => act("right")}>Sağa ↷</button>
-      <button type="button" className="lab-btn lab-gate" disabled={!hud?.gate} onClick={() => act("gate")}>Darvazanı aç</button>
-      <button type="button" className="lab-btn" onClick={() => act("back")}>▼ Geri</button>
-      <button type="button" className="lab-btn lab-restart" onClick={restart}>Yenidən başla</button>
-    </div>
+    <div className="lab-foot"><button type="button" className="lab-btn lab-restart" onClick={restart}>Yenidən başla</button></div>
   </div>;
 }

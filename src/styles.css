@@ -1152,10 +1152,14 @@ i.foe u { background:var(--arena-red); }
 .lab-view canvas { display: block; width: 100%; height: auto; touch-action: manipulation; cursor: pointer; }
 .lab-hud { display: flex; justify-content: space-between; gap: 6px; height: 26px; align-items: center; padding: 0 8px; color: #d8c48a; font-size: 12px; background: #0b1a1c; white-space: nowrap; overflow: hidden; }
 .lab-msg { display: flex; align-items: center; justify-content: center; margin: 0; padding: 0 8px; height: 38px; overflow: hidden; color: #e3c98f; font-size: 12px; line-height: 16px; text-align: center; }
-.lab-pad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 46px; gap: 6px; padding: 0 8px; }
-.lab-btn { border: 1px solid #3d6b4e; border-radius: 6px; background: linear-gradient(#17362a, #0c1f1a); color: #f1e2ad; font-weight: 700; font-size: 13px; padding: 0 4px; touch-action: manipulation; }
+.lab-stage { position: relative; }
+.lab-keys { position: absolute; bottom: 8px; display: flex; gap: 7px; }
+.lab-keys-l { left: 8px; }
+.lab-keys-r { right: 8px; }
+.lab-key { width: 44px; height: 44px; padding: 0; border: 1px solid #a8842e; border-radius: 50%; background: radial-gradient(circle at 50% 32%, rgba(92, 62, 26, .86), rgba(16, 10, 4, .86)); color: #f6dc92; font-size: 16px; line-height: 1; text-shadow: 0 0 5px #ff9a2e; box-shadow: inset 0 0 7px rgba(0, 0, 0, .85), 0 0 7px rgba(255, 140, 40, .28); touch-action: manipulation; }
+.lab-key:active { background: radial-gradient(circle at 50% 32%, rgba(170, 110, 40, .95), rgba(40, 22, 8, .95)); }
+.lab-key-go { border-color: #e2b84a; }
+.lab-foot { padding: 0 8px; }
+.lab-btn { width: 100%; height: 34px; border: 1px solid #3d6b4e; border-radius: 6px; background: linear-gradient(#17362a, #0c1f1a); color: #f1e2ad; padding: 0 4px; touch-action: manipulation; }
 .lab-btn:active { background: #2a5a41; }
-.lab-go { border-color: #c9a23a; }
-.lab-gate { border-color: #46e0d0; color: #aef7ee; }
-.lab-gate:disabled { opacity: .3; }
 .lab-restart { font-weight: 400; font-size: 12px; }
