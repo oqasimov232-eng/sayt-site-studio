@@ -1443,6 +1443,13 @@
       "when": 1797240750967,
       "tag": "0205_labyrinth_open_timer_log",
       "breakpoints": true
+    },
+    {
+      "idx": 206,
+      "version": "7",
+      "when": 1797241810371,
+      "tag": "0206_labyrinth_walk_time_stone_cap_live",
+      "breakpoints": true
     }
   ]
 }

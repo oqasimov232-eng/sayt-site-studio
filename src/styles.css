@@ -1178,6 +1178,8 @@ i.foe u { background:var(--arena-red); }
 .lab-count { margin: 4px 0; text-align: center; font-size: 12px; }
 .lab-timer { margin: 0; height: 24px; line-height: 24px; text-align: center; font-size: 13px; color: #f3dfa0; background: #0b1a1c; font-variant-numeric: tabular-nums; }
 .lab-timer-low b { color: #ff6b4a; }
+.lab-live { margin: 0; padding: 3px 8px; list-style: none; background: #0b1a1c; color: #d8c48a; font-size: 11px; line-height: 15px; }
+.lab-live b { color: #f3dfa0; }
 .lab-enter { margin: 8px 0; text-align: center; font-weight: 700; }
 .lab-enter a { color: #8b0000; }
 .lab-enter-btn { width: auto; min-width: 190px; height: 28px; }

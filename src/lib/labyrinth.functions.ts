@@ -6,7 +6,7 @@ import type { LabyrinthLog, LabyrinthState } from "@/lib/labyrinth-data";
 /** Every labyrinth read and step goes through the caller-locked SQL action; nothing is decided in the browser. */
 export const labyrinthAction = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator(z.object({
-    action: z.enum(["read", "enter", "chest", "fight", "exit", "leave"]),
+    action: z.enum(["read", "enter", "chest", "fight", "exit", "leave", "tick"]),
     idx: z.number().int().min(-1).max(60).optional(),
     pos: z.number().int().min(0).max(2600).optional(),
     dir: z.number().int().min(0).max(3).optional(),

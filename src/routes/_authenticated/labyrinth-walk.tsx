@@ -6,7 +6,8 @@ import { GameShell, GameRow } from "@/components/game-shell";
 import { LabyrinthView, type LabEvents } from "@/components/labyrinth-view";
 import { gameHead, profileQuery } from "@/lib/game-data";
 import { equippedItemsQuery } from "@/lib/items-data";
-import { labClock, labSecondsLeft, labyrinthQuery } from "@/lib/labyrinth-data";
+import { LabLive } from "@/components/lab-live";
+import { labClock, labyrinthQuery } from "@/lib/labyrinth-data";
 import { labyrinthAction } from "@/lib/labyrinth.functions";
 
 export const Route = createFileRoute("/_authenticated/labyrinth-walk")({
@@ -56,34 +57,58 @@ function LabyrinthWalk() {
   }, [act, cache, navigate, user.id]);
   const run = s.run;
   const expire = async () => {
-    try { cache.setQueryData(labyrinthQuery(user.id).queryKey, await act({ data: { action: "read" } })); } catch { /* the entry page reads again */ }
-    await navigate({ to: "/labyrinth" });
+    // The server closes the walk; if its count is a moment behind, the next report closes it.
+    try {
+      const next = await act({ data: { action: "tick" } });
+      cache.setQueryData(labyrinthQuery(user.id).queryKey, next);
+      if (!next.run) await navigate({ to: "/labyrinth" });
+    } catch { /* the next report tries again */ }
   };
+  // Walking time is counted by the server only between these reports, so it stops when the page is hidden or closed.
+  const walking = s.battle ? null : run?.started_at ?? null;
+  useEffect(() => {
+    if (!walking) return;
+    let busy = false;
+    const beat = async () => {
+      if (document.hidden || busy) return;
+      busy = true;
+      try {
+        const next = await act({ data: { action: "tick" } });
+        cache.setQueryData(labyrinthQuery(user.id).queryKey, next);
+        if (!next.run) await navigate({ to: "/labyrinth" });
+      } catch { /* the next report tries again */ } finally { busy = false; }
+    };
+    const id = window.setInterval(() => void beat(), 15000), seen = () => void beat();
+    document.addEventListener("visibilitychange", seen);
+    return () => { window.clearInterval(id); document.removeEventListener("visibilitychange", seen); };
+  }, [walking, act, cache, navigate, user.id]);
   return <GameShell userId={user.id}>
     <GameRow><strong>Meşə Labirinti</strong></GameRow><div className="wap-divider" />
     {s.battle ? <p className="lab-enter"><Link to="/battle/$id" params={{ id: s.battle }}>Döyüşə qayıt</Link></p>
-      : s.open && run ? <><LabTimer key={run.started_at} seconds={labSecondsLeft(run.ends_at, s.now)} onEnd={() => void expire()} /><LabyrinthView layers={worn.map(o => ({ key: o.id, ...o.item }))} events={events}
+      : s.open && run ? <><LabTimer key={run.started_at} seconds={run.left} onEnd={() => void expire()} /><LabyrinthView layers={worn.map(o => ({ key: o.id, ...o.item }))} events={events}
         run={{ key: run.started_at, seed: run.seed, chests: run.chests, mobs: run.mobs, bossDead: run.boss_dead, pos: run.pos, dir: run.dir }} /></>
       : <p className="game-inset lab-note">Aktiv gəzinti yoxdur.</p>}
+    <LabLive rows={s.live} />
     <GameRow><Link to="/labyrinth">Labirintin girişi</Link></GameRow>
   </GameShell>;
 }
 
-/** Display-only countdown: the server closes the walk by its own clock, this only shows the remaining time and leaves at zero. */
+/** Display-only countdown: it runs only while this page is visible, and every server answer sets it again. */
 function LabTimer({ seconds, onEnd }: { seconds: number; onEnd: () => void }) {
   const [left, setLeft] = useState(seconds);
   const end = useRef(onEnd);
   end.current = onEnd;
   useEffect(() => {
-    const deadline = Date.now() + seconds * 1000;
-    let done = false;
-    const tick = () => {
-      const now = Math.max(0, Math.round((deadline - Date.now()) / 1000));
-      setLeft(now);
-      if (now === 0 && !done) { done = true; end.current(); }
-    };
-    tick();
-    const id = window.setInterval(tick, 1000);
+    let rest = seconds, last = Date.now(), done = false;
+    setLeft(seconds);
+    const id = window.setInterval(() => {
+      const now = Date.now(), passed = (now - last) / 1000;
+      last = now;
+      if (document.hidden || passed > 2.5) return;
+      rest = Math.max(0, rest - passed);
+      setLeft(Math.round(rest));
+      if (rest === 0 && !done) { done = true; end.current(); }
+    }, 1000);
     return () => window.clearInterval(id);
   }, [seconds]);
   return <p className={left <= 300 ? "lab-timer lab-timer-low" : "lab-timer"} role="timer">Qalan vaxt: <b>{labClock(left)}</b></p>;

@@ -5,7 +5,8 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { GameShell, GameRow } from "@/components/game-shell";
 import { gameHead, profileQuery } from "@/lib/game-data";
-import { labClock, labEntryLabel, labSecondsLeft, labyrinthQuery, LAB_FOES } from "@/lib/labyrinth-data";
+import { LabLive } from "@/components/lab-live";
+import { labClock, labEntryLabel, labyrinthQuery, LAB_FOES } from "@/lib/labyrinth-data";
 import { labyrinthAction } from "@/lib/labyrinth.functions";
 import entranceAsset from "@/assets/labyrinth/entrance.webp.asset.json";
 import chestAsset from "@/assets/labyrinth/chest.webp.asset.json";
@@ -61,21 +62,22 @@ function LabyrinthEntry() {
         </div>
         <p><b>Giriş:</b> gündə 1-ci giriş pulsuz, 2-ci giriş {price} Brilliant. Gündə ən çox {max} giriş.</p>
         <p><b>Rəqiblər:</b> meşədə gəzən rəqiblər sizin gücünüzə görə qurulur (təxminən 78%), Meşə Hökmdarı isə sizinlə bərabər gücdədir. Hər döyüş 1 enerji aparır və adi mob döyüşü kimi təcrübə, Qızıl verir.</p>
-        <p><b>Sandıqlar (20 ədəd):</b> Qızıl, təcrübə, Sehirli Məcun, nadir halda Ağ, Sarı və ya Qara Almaz.</p>
+        <p><b>Sandıqlar (20 ədəd):</b> Qızıl, təcrübə, Sehirli Məcun, nadir halda Ağ, Sarı və ya Qara Almaz. Bir gəzintidə sandıqlardan ən çox 1 Almaz çıxır.</p>
         <p><b>Çıxış mükafatı:</b> 3000–6000 Qızıl, səviyyənizə uyğun göy və ya yaşıl əşya, az şansla Almaz.</p>
-        <p><b>Vaxt:</b> hər gəzintiyə 1 saat verilir. Vaxt bitəndə Labirint bağlanır və çıxış mükafatı verilmir; sandıqlardan qazandıqlarınız sizdə qalır.</p>
+        <p><b>Vaxt:</b> hər gəzintiyə 1 saat verilir. Vaxt yalnız Labirintin içində olanda azalır. Vaxt bitəndə Labirint bağlanır və çıxış mükafatı verilmir; sandıqlardan qazandıqlarınız sizdə qalır.</p>
         <p>Məğlub olsanız gəzinti bitmir: qayıdıb davam edirsiniz.</p>
       </div>
       <p className="lab-count">Bugünkü giriş: {entries}/{max}</p>
       {s.battle ? <p className="lab-enter"><Link to="/battle/$id" params={{ id: s.battle }}>Döyüşə qayıt</Link></p>
         : s.run ? <>
           <p className="lab-enter"><Link to="/labyrinth-walk">Gəzintiyə davam et</Link></p>
-          <p className="lab-count">Qalan vaxt: {labClock(labSecondsLeft(s.run.ends_at, s.now))}</p>
+          <p className="lab-count">Qalan vaxt: {labClock(s.run.left)}</p>
           <p className="lab-count">Sandıq: {s.run.chests.length}/20 · Məğlub rəqib: {s.run.mobs.length}{s.run.boss_dead ? " · Hökmdar məğlub edilib" : ""}</p>
           <p className="lab-leave"><Button type="button" variant="ghost" disabled={busy} onClick={() => { if (window.confirm("Gəzintini bitirmək istəyirsiniz? Çıxış mükafatı verilməyəcək.")) void run("leave"); }}>Gəzintini bitir</Button></p>
         </>
         : label ? <p className="lab-enter"><Button type="button" className="game-mob-attack lab-enter-btn" disabled={busy} onClick={() => void run("enter")}>{label}</Button></p>
         : <p className="game-inset lab-note">Bu gün Labirintə {max} dəfə girmisiniz. Sabah yenidən gəlin.</p>}
+      <LabLive rows={s.live} />
       {msg && <p role="status" className="game-flash">{msg}</p>}
       {last && <div className="game-inset lab-result">
         <b>{last.finished ? "Son gəzinti: Labirintdən çıxdınız!" : last.timeout ? "Son gəzinti: 1 saatlıq vaxt bitdi, Labirint bağlandı." : "Son gəzinti yarımçıq bitdi."}</b>

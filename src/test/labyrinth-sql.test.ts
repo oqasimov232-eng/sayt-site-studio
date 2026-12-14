@@ -4,9 +4,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { generateLabyrinth, labyrinthDistances } from "@/lib/labyrinth";
 
 const db = new PGlite();
-const MIGRATIONS = readdirSync("drizzle/migrations").filter((f) => f.endsWith("labyrinth_castle.sql") || f.endsWith("labyrinth_open_timer_log.sql")).sort().map((f) => "drizzle/migrations/" + f);
+const MIGRATIONS = readdirSync("drizzle/migrations").filter((f) => f.endsWith("labyrinth_castle.sql") || f.endsWith("labyrinth_open_timer_log.sql") || f.endsWith("labyrinth_walk_time_stone_cap_live.sql")).sort().map((f) => "drizzle/migrations/" + f);
 const uid = "10000000-0000-4000-8000-000000000001";
-const call = (action: string, idx: number | null = null) => db.query<{ s: { entries: number; run: { chests: number[]; mobs: number[]; boss_dead: boolean } | null; battle: string | null; last_result: { finished: boolean; timeout?: boolean; gold?: number } | null; message: string | null; open: boolean } }>(`SELECT labyrinth_action($1,$2) AS s`, [action, idx]);
+const call = (action: string, idx: number | null = null) => db.query<{ s: { entries: number; run: { chests: number[]; mobs: number[]; boss_dead: boolean; left: number } | null; live: { login: string; chests: number; left: number }[]; battle: string | null; last_result: { finished: boolean; timeout?: boolean; gold?: number } | null; message: string | null; open: boolean } }>(`SELECT labyrinth_action($1,$2) AS s`, [action, idx]);
 const profile = async () => (await db.query<{ gold: number; brilliant: number }>(`SELECT gold,brilliant FROM profiles`)).rows[0];
 
 describe("Forest Labyrinth rules", () => {
@@ -62,7 +62,7 @@ describe("Forest Labyrinth rules", () => {
 
   it("refuses a chest before the walk to it could be finished, then opens it once", async () => {
     await expect(call("chest", 0)).rejects.toThrow("Sandıq hələ açılmır");
-    await db.exec(`UPDATE player_labyrinth SET started_at=now()-interval '50 minutes'`);
+    await db.exec(`UPDATE player_labyrinth SET used_secs=3000`);
     const before = await profile();
     const s = (await call("chest", 0)).rows[0]?.s;
     expect(s?.run?.chests).toEqual([0]);
@@ -125,9 +125,8 @@ describe("Forest Labyrinth rules", () => {
 
   it("closes a walk after one hour without paying anything more", async () => {
     await db.exec(`UPDATE player_labyrinth SET day=day-1; UPDATE profiles SET brilliant=0`);
-    const fresh = (await db.query<{ s: { now: string; run: { started_at: string; ends_at: string } } }>(`SELECT labyrinth_action('enter') AS s`)).rows[0]?.s;
-    expect(Date.parse(fresh?.run.ends_at ?? "") - Date.parse(fresh?.run.started_at ?? "")).toBe(3600_000);
-    await db.exec(`UPDATE player_labyrinth SET started_at=now()-interval '61 minutes'`);
+    expect((await call("enter")).rows[0]?.s.run?.left).toBe(3600);
+    await db.exec(`UPDATE player_labyrinth SET used_secs=3660`);
     const before = await profile(), logged = (await db.query(`SELECT 1 FROM labyrinth_log`)).rows.length;
     const s = (await call("chest", 0)).rows[0]?.s;
     expect(s?.run).toBeNull();
@@ -137,4 +136,29 @@ describe("Forest Labyrinth rules", () => {
     expect((await db.query(`SELECT 1 FROM labyrinth_log`)).rows).toHaveLength(logged);
     await expect(call("exit")).rejects.toThrow("Əvvəlcə Labirintə daxil olun.");
   });
+
+  it("spends walking time only between close reports from the walk page", async () => {
+    await db.exec(`UPDATE player_labyrinth SET day=day-1`);
+    await call("enter");
+    await db.exec(`UPDATE player_labyrinth SET tick_at=now()-interval '20 seconds'`);
+    expect((await call("read")).rows[0]?.s.run?.left).toBe(3600);
+    await db.exec(`UPDATE player_labyrinth SET tick_at=now()-interval '20 seconds'`);
+    const walked = (await call("tick")).rows[0]?.s;
+    expect(walked?.run?.left).toBe(3580);
+    expect(walked?.live).toEqual([{ login: "Sınaq", chests: 0, left: 3580, boss_dead: false }]);
+    await db.exec(`UPDATE player_labyrinth SET tick_at=now()-interval '40 minutes'`);
+    expect((await call("tick")).rows[0]?.s.run?.left).toBe(3580);
+  });
+
+  it("gives at most one stone from the chests of a single walk", async () => {
+    await db.exec(`INSERT INTO game_consumables(kind,name,boost_pct) VALUES('stone','Ağ Almaz',5),('stone','Sarı Almaz',8),('stone','Qara Almaz',10); UPDATE player_labyrinth SET used_secs=3000`);
+    for (let round = 0; round < 10; round++) {
+      await db.exec(`UPDATE player_labyrinth SET chests='{}'`);
+      for (let idx = 0; idx < 20; idx++) {
+        await db.exec(`UPDATE player_labyrinth SET last_chest_at=NULL, tick_at=NULL`);
+        await call("chest", idx);
+      }
+    }
+    expect((await db.query(`SELECT 1 FROM player_consumables WHERE kind='stone'`)).rows).toHaveLength(1);
+  }, 60000);
 });

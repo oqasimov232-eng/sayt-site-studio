@@ -2781,6 +2781,9 @@ export type Database = {
           mobs: number[]
           pos: number | null
           started_at: string | null
+          stones: number
+          tick_at: string | null
+          used_secs: number
           user_id: string
         }
         ComputedFields: never
@@ -2799,6 +2802,9 @@ export type Database = {
           mobs?: number[]
           pos?: number | null
           started_at?: string | null
+          stones?: number
+          tick_at?: string | null
+          used_secs?: number
           user_id: string
         }
         Update: {
@@ -2816,6 +2822,9 @@ export type Database = {
           mobs?: number[]
           pos?: number | null
           started_at?: string | null
+          stones?: number
+          tick_at?: string | null
+          used_secs?: number
           user_id?: string
         }
         Relationships: [
