@@ -4,7 +4,9 @@ export const LAB_WALL = 1;
 export const LAB_GATE = 2;
 export const LAB_SEED = 20261214;
 
-export type Labyrinth = { size: number; grid: Uint8Array; start: number; exit: number; chests: number[]; gates: number[] };
+/** Decoration kinds: 0 skull, 1 bones, 2 cobweb, 3 hanging spider, 4 blood stain. */
+export type LabDecor = { cell: number; kind: number };
+export type Labyrinth = { size: number; grid: Uint8Array; start: number; exit: number; chests: number[]; gates: number[]; decor: LabDecor[] };
 
 const STEPS = [[0, -1], [1, 0], [0, 1], [-1, 0]] as const;
 
@@ -93,9 +95,9 @@ export function generateLabyrinth(seed = LAB_SEED, size = LAB_SIZE): Labyrinth {
   }
   const gates: number[] = [];
   for (const cell of shuffle(doorways, rand)) {
-    if (gates.length >= 18) break;
+    if (gates.length >= 44) break;
     const x = cell % size, y = (cell - x) / size;
-    if (gates.some(g => Math.abs((g % size) - x) + Math.abs(Math.floor(g / size) - y) < 7)) continue;
+    if (gates.some(g => Math.abs((g % size) - x) + Math.abs(Math.floor(g / size) - y) < 4)) continue;
     gates.push(cell);
     grid[cell] = LAB_GATE;
   }
@@ -108,5 +110,11 @@ export function generateLabyrinth(seed = LAB_SEED, size = LAB_SIZE): Labyrinth {
   let exit = deadEnds[0] ?? size * size - size - 2;
   for (const cell of deadEnds) if ((dist[cell] ?? 0) > (dist[exit] ?? 0)) exit = cell;
   const chests = shuffle(deadEnds.filter(cell => cell !== exit && (dist[cell] ?? 0) > 10), rand).slice(0, 20);
-  return { size, grid, start, exit, chests, gates };
+  const taken = new Set([start, exit, ...chests]);
+  const decor: LabDecor[] = [];
+  for (let i = 0; i < grid.length; i++) {
+    if (grid[i] !== LAB_OPEN || taken.has(i) || (dist[i] ?? 0) < 3 || rand() > 0.16) continue;
+    decor.push({ cell: i, kind: Math.floor(rand() * 5) });
+  }
+  return { size, grid, start, exit, chests, gates, decor };
 }

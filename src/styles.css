@@ -236,7 +236,7 @@ a:has(img), a:has(svg), a:has(canvas), a:has([role="img"]) {
 .game-footer-language { margin-top:16px; margin-bottom:4px; font-weight:bold; }
 .game-player-name { color:var(--game-player); }
 .game-vampire-name { color:var(--game-vampire); }
-.game-shell .game-neutral-name, .game-shell .game-neutral-name.vip-nick { color:var(--game-neutral); text-shadow:0 0 2px var(--game-neutral-glow); }
+.game-shell .game-neutral-name, .game-shell .game-neutral-name.vip-nick { color:#ffc400; font-weight:700; text-shadow:0 0 1px #4a2a00, 0 1px 0 #4a2a00, 0 0 5px #ff9800; }
 .game-stat { color:var(--game-stat); }
 .game-damage { color:var(--game-damage); }
 .game-health { color:var(--game-health); }
@@ -1150,12 +1150,12 @@ i.foe u { background:var(--arena-red); }
 /* Forest labyrinth prototype */
 .lab-view { background: #050e10; padding-bottom: 8px; user-select: none; }
 .lab-view canvas { display: block; width: 100%; height: auto; touch-action: manipulation; cursor: pointer; }
-.lab-hud { display: flex; justify-content: space-between; gap: 6px; padding: 5px 8px; color: #d8c48a; font-size: 12px; background: #0b1a1c; }
-.lab-msg { margin: 0; padding: 5px 8px; min-height: 26px; color: #9fe8d8; font-size: 12px; text-align: center; }
-.lab-pad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 0 8px; }
-.lab-btn { border: 1px solid #3d6b4e; border-radius: 6px; background: linear-gradient(#17362a, #0c1f1a); color: #f1e2ad; font-weight: 700; font-size: 14px; padding: 12px 4px; touch-action: manipulation; }
-.lab-btn:active { background: #2a5a41; transform: translateY(1px); }
+.lab-hud { display: flex; justify-content: space-between; gap: 6px; height: 26px; align-items: center; padding: 0 8px; color: #d8c48a; font-size: 12px; background: #0b1a1c; white-space: nowrap; overflow: hidden; }
+.lab-msg { display: flex; align-items: center; justify-content: center; margin: 0; padding: 0 8px; height: 38px; overflow: hidden; color: #e3c98f; font-size: 12px; line-height: 16px; text-align: center; }
+.lab-pad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 46px; gap: 6px; padding: 0 8px; }
+.lab-btn { border: 1px solid #3d6b4e; border-radius: 6px; background: linear-gradient(#17362a, #0c1f1a); color: #f1e2ad; font-weight: 700; font-size: 13px; padding: 0 4px; touch-action: manipulation; }
+.lab-btn:active { background: #2a5a41; }
 .lab-go { border-color: #c9a23a; }
-.lab-back { grid-column: 2; }
-.lab-gate { display: block; width: calc(100% - 16px); margin: 0 8px 6px; border-color: #46e0d0; color: #aef7ee; }
-.lab-restart { display: block; margin: 8px auto 0; padding: 6px 14px; font-size: 12px; font-weight: 400; }
+.lab-gate { border-color: #46e0d0; color: #aef7ee; }
+.lab-gate:disabled { opacity: .3; }
+.lab-restart { font-weight: 400; font-size: 12px; }

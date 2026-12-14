@@ -64,4 +64,4 @@
 - PvP Go: pvpCanSwitch mirrors pvp_action, only the attacker/defender swaps; rival-changed notice is presentation only; pvpRoomOrder lists that principal last.
 - Show sales before refetch to avoid waiting.
 
-- Forest labyrinth prototype is admin-only and presentation-only: seeded pure generator in src/lib/labyrinth.ts, canvas raycaster in LabyrinthView renders only while animating, so it adds no server load and awards nothing until protected SQL exists.
+- Forest labyrinth is an admin-only, presentation-only prototype (pure seeded generator, cached canvas); it awards nothing until protected SQL exists.

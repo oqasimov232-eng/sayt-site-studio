@@ -27,7 +27,18 @@ describe("labyrinth", () => {
   });
 
   it("has gates only in doorways", () => {
-    expect(lab.gates.length).toBeGreaterThanOrEqual(8);
+    expect(lab.gates.length).toBeGreaterThanOrEqual(30);
     for (const gate of lab.gates) expect(lab.grid[gate]).toBe(LAB_GATE);
+  });
+
+  it("scatters decorations only on free path cells", () => {
+    expect(lab.decor.length).toBeGreaterThanOrEqual(100);
+    for (const { cell, kind } of lab.decor) {
+      expect(lab.grid[cell]).toBe(LAB_OPEN);
+      expect(lab.chests).not.toContain(cell);
+      expect(cell).not.toBe(lab.exit);
+      expect(kind).toBeGreaterThanOrEqual(0);
+      expect(kind).toBeLessThan(5);
+    }
   });
 });
