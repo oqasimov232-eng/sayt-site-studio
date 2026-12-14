@@ -1492,6 +1492,13 @@
       "when": 1797269840712,
       "tag": "0212_dragon_one_stone_per_baku_day",
       "breakpoints": true
+    },
+    {
+      "idx": 213,
+      "version": "7",
+      "when": 1797270156408,
+      "tag": "0213_dragon_50000_one_strong_item_daily",
+      "breakpoints": true
     }
   ]
 }

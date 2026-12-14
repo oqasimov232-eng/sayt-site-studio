@@ -53,9 +53,11 @@ beforeAll(async () => {
   await db.exec(readFileSync("drizzle/migrations/0210_dragon_direction_text_restore.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0211_dragon_green_stone_three_percent.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0212_dragon_one_stone_per_baku_day.sql", "utf8"));
+  await db.exec(readFileSync("drizzle/migrations/0213_dragon_50000_one_strong_item_daily.sql", "utf8"));
 }, 30000);
 
 beforeEach(async () => {
+  await db.exec(`CREATE OR REPLACE FUNCTION dragon_strong_item_wins(_roll double precision) RETURNS boolean LANGUAGE sql IMMUTABLE SET search_path=public AS $$ SELECT _roll>=0 AND _roll<0.30 $$;`);
   await db.exec(`TRUNCATE dragon_rewards,dragon_chat,dragon_members,dragon_groups,profiles CASCADE;
     INSERT INTO profiles VALUES('${player}','Test',5,'insan');
     INSERT INTO dragon_groups(id,name,leader_id) VALUES('${group}','Test','${player}');
@@ -158,6 +160,7 @@ it("drops no potions below the 70000 box and never the 40% heal potion", async (
 });
 
 it("uses the complete roll only for the 50000-damage box", async () => {
+  await db.exec(`CREATE OR REPLACE FUNCTION dragon_strong_item_wins(_roll double precision) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$ SELECT true $$;`);
   await db.exec(`TRUNCATE game_items,game_consumables,player_consumables,player_items;
     INSERT INTO game_items VALUES('30000000-0000-4000-8000-000000000010','Sword',5,100,100,100,100,100,100,100,100,100);
     UPDATE dragon_groups SET hp=0,status='won'; UPDATE dragon_members SET damage=70000,active=false;`);
@@ -168,6 +171,58 @@ it("uses the complete roll only for the 50000-damage box", async () => {
   const stats = (await db.query<{ stats: Record<string, unknown> }>("SELECT stats FROM player_items")).rows[0]?.stats;
   expect(stats?.["ordinary"]).toBeUndefined();
   expect(stats?.["pct"]).toBeDefined();
+});
+
+it("uses exactly thirty percent for special 50000 equipment, with no guaranteed drop", async () => {
+  const result = await db.query<{ wins: number; below: boolean; boundary: boolean }>(`SELECT
+    (SELECT count(*)::int FROM generate_series(0,9999) n WHERE dragon_strong_item_wins(n/10000.0)) wins,
+    dragon_strong_item_wins(0.299999) below, dragon_strong_item_wins(0.30) boundary`);
+  expect(result.rows[0]).toEqual({ wins: 3000, below: true, boundary: false });
+  await db.exec(`CREATE OR REPLACE FUNCTION dragon_strong_item_wins(_roll double precision) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$ SELECT false $$;
+    TRUNCATE game_items,player_items;
+    INSERT INTO game_items VALUES('30000000-0000-4000-8000-000000000010','Sword',5,100,100,100,100,100,100,100,100,100);
+    UPDATE dragon_groups SET hp=0,status='won'; UPDATE dragon_members SET damage=50000,active=false;`);
+  await db.query("SELECT dragon_action('box',_group=>$1,_box=>4)", [group]);
+  expect((await db.query<{ stats: Record<string, unknown> }>("SELECT stats FROM player_items")).rows[0]?.stats).toEqual({ ordinary: true });
+  expect((await db.query<{ strong_item: boolean }>("SELECT strong_item FROM dragon_rewards")).rows[0]?.strong_item).toBe(false);
+});
+
+it("awards at most one special 50000 item across six groups even when every random roll wins", async () => {
+  await db.exec(`CREATE OR REPLACE FUNCTION dragon_strong_item_wins(_roll double precision) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$ SELECT true $$;
+    TRUNCATE game_items,player_items;
+    INSERT INTO game_items VALUES('30000000-0000-4000-8000-000000000010','Sword',5,100,100,100,100,100,100,100,100,100);
+    UPDATE dragon_groups SET hp=0,status='won'; UPDATE dragon_members SET damage=50000,active=false;`);
+  await db.query("SELECT dragon_action('box',_group=>$1,_box=>4)", [group]);
+  for (let i=2; i<=6; i++) {
+    const nextGroup = `20000000-0000-4000-8000-00000000000${i}`;
+    await db.query("INSERT INTO dragon_groups(id,name,leader_id,hp,status) VALUES($1,'Next',$2,0,'won')", [nextGroup,player]);
+    await db.query("INSERT INTO dragon_members(group_id,user_id,damage,active) VALUES($1,$2,50000,false)", [nextGroup,player]);
+    await db.query("SELECT dragon_action('box',_group=>$1,_box=>4)", [nextGroup]);
+  }
+  const rewards = (await db.query<{ strong_item:boolean }>("SELECT strong_item FROM dragon_rewards WHERE box=4")).rows;
+  expect(rewards).toHaveLength(6);
+  expect(rewards.filter(r=>r.strong_item)).toHaveLength(1);
+  const items = (await db.query<{ stats: Record<string, unknown> }>("SELECT stats FROM player_items")).rows;
+  expect(items).toHaveLength(6);
+  expect(items.filter(i=>i.stats['ordinary']===true)).toHaveLength(5);
+  await expect(db.query("SELECT dragon_action('box',_group=>$1,_box=>4)",[group])).rejects.toThrow("Bu qutunu artıq açmısınız");
+});
+
+it("scopes special equipment to its account and Baku day, independent of selling and ordinary drops", async () => {
+  await db.query("INSERT INTO dragon_rewards(group_id,user_id,box,reward_name,strong_item,created_at) VALUES($1,$2,4,'Sword',true,'2026-12-14 20:00:00+00')", [group,player]);
+  const result = await db.query<{ before:boolean; same:boolean; next:boolean; other:boolean }>(`SELECT
+    dragon_strong_item_claimed($1,'2026-12-14 19:59:59+00') before,
+    dragon_strong_item_claimed($1,'2026-12-15 19:59:59+00') same,
+    dragon_strong_item_claimed($1,'2026-12-15 20:00:00+00') next,
+    dragon_strong_item_claimed('10000000-0000-4000-8000-000000000002','2026-12-15 10:00:00+00') other`,[player]);
+  expect(result.rows[0]).toEqual({before:false,same:true,next:false,other:false});
+  await db.exec("UPDATE dragon_rewards SET strong_item=false");
+  expect((await db.query<{ claimed:boolean }>("SELECT dragon_strong_item_claimed($1,'2026-12-15 10:00:00+00') claimed",[player])).rows[0]?.claimed).toBe(false);
+  await db.exec("UPDATE dragon_rewards SET strong_item=true,box=3");
+  expect((await db.query<{ claimed:boolean }>("SELECT dragon_strong_item_claimed($1,'2026-12-15 10:00:00+00') claimed",[player])).rows[0]?.claimed).toBe(false);
+  const definition = (await db.query<{ definition:string }>("SELECT pg_get_functiondef('dragon_action(text,uuid,text,integer,integer,text,uuid,integer)'::regprocedure) definition")).rows[0]?.definition;
+  expect(definition).toContain("PERFORM 1 FROM public.profiles WHERE id=uid FOR UPDATE;");
+  expect(definition).toContain("public.dragon_strong_item_claimed(uid,clock_timestamp())");
 });
 
 it("keeps every 50000-box parameter within the agreed ranges and chances", async () => {

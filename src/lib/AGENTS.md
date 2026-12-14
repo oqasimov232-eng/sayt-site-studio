@@ -42,3 +42,4 @@
 - Bot protection is judged in SQL, never from browser values: mob_battles, dragon_members and pvp_members triggers call bot_tick, which times the caller's own actions and, on a metronome rhythm, reuses the mob digit check (image-only digit, nine choices, lockout after three misses) to block all three; admin-only bot_suspicions keeps the notes apart from moderation_events so discipline medals are unaffected.
 
 - Dragon's required position is restored to the original written instruction: own.direction is returned to the caller and rendered through dragonInstructions; the unused SVG hint helpers must stay out of the UI.
+- Dragon special equipment claims use dragon_rewards.strong_item under a profile lock and indexed Baku-day lookup; ordinary drops never spend the special allowance, and selling or transferring cannot reset it.

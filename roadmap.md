@@ -1,4 +1,5 @@
 # Tasks
+- [x] Draqonun 50 minlik qutusunda 30% xüsusi güclü əşya şansı və Bakı günü üzrə maksimum bir xüsusi tapıntı limiti; əvvəlki tapıntılar sayılır, sonrakı qutular standart yaşıl əşya verir. 46 sınaq və canlı qayda yoxlaması keçdi; real hesabda açılış istifadəçinin giriş qadağasına görə yoxlanmadı.
 - [x] Labirint sandıq qazanclarını yalnız uğurlu çıxışda ver, yarımçıq/vaxtı bitmiş gəzintidə yandır; qayda qala haqqında yazıldı və admin jurnalı yekun nəticə formatına keçdi. 20 sınaq keçdi; real hesabda yoxlama qadağası saxlanıldı.
 - [x] Radarda həqiqətən keçilən xanaların kölgə izi, gəzintiyə aid görünüş yaddaşı və Admin nikinə daha qalın tünd göy rəng; 9 labirint sınağı keçdi. Real hesaba giriş qadağası saxlanılır.
 - [x] Labirint qalası: menyuda çatdan yuxarı (yalnız Admin), giriş səhifəsi, sandıqlar, rəqiblərlə döyüş, Meşə Hökmdarı və çıxış mükafatı; SQL sınaqları keçdi. Hesaba giriş qadağasına görə real oyun daxilində yoxlanılmadı.

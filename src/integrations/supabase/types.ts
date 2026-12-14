@@ -1122,6 +1122,7 @@ export type Database = {
           group_id: string
           id: string
           reward_name: string
+          strong_item: boolean
           user_id: string
         }
         ComputedFields: never
@@ -1131,6 +1132,7 @@ export type Database = {
           group_id: string
           id?: string
           reward_name: string
+          strong_item?: boolean
           user_id: string
         }
         Update: {
@@ -1139,6 +1141,7 @@ export type Database = {
           group_id?: string
           id?: string
           reward_name?: string
+          strong_item?: boolean
           user_id?: string
         }
         Relationships: [
@@ -4222,6 +4225,11 @@ export type Database = {
         Args: { _at: string; _uid: string }
         Returns: boolean
       }
+      dragon_strong_item_claimed: {
+        Args: { _at: string; _uid: string }
+        Returns: boolean
+      }
+      dragon_strong_item_wins: { Args: { _roll: number }; Returns: boolean }
       drink_potion: { Args: { _id: string }; Returns: undefined }
       duel_accepting: {
         Args: { _recipient: string; _sender: string }
