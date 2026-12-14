@@ -20,7 +20,7 @@ import { ZombieInvitations } from "@/components/zombie-invitations";
 import transparentDiamond from "@/assets/game-diamond-transparent.png";
 import { useT } from "@/lib/i18n";
 import lotteryIcon from "@/assets/lottery-icon.png.asset.json";
-import labyrinthIcon from "@/assets/game-labyrinth.png.asset.json";
+import labyrinthIcon from "@/assets/game-labyrinth-gate.png.asset.json";
 import { lotteryFundQuery } from "@/lib/lottery-data";
 const a = { ...gameAssets, transparentDiamond, yolka: yolkaAssets.menu, lottery: lotteryIcon.url, labyrinth: labyrinthIcon.url };
 
@@ -44,7 +44,7 @@ function Game() {
   const { data: isAdmin } = useQuery(isAdminQuery(user.id));
   const t = useT();
   const groups: string[][][] = [
-    [["online", `${t("Hal-hazırda Online")} (${online.length})`, "/online"], ["yolka", "Yeni İl Yolkası", "/yolka"], ["arena", `${t("Arena")} (${arena.length})`, "/arena"], ["group", t("Qrup Döyüşləri"), "/groups"], ["group", t("Klan Döyüşləri")], ...(isAdmin ? [["labyrinth", "Labirint", "/labyrinth"]] : []), ["chat", t("Çat Söhbət"), "/chat"], ["forum", t("Forum Müzakire"), "/forum"]],
+    [["online", `${t("Hal-hazırda Online")} (${online.length})`, "/online"], ["yolka", "Yeni İl Yolkası", "/yolka"], ["arena", `${t("Arena")} (${arena.length})`, "/arena"], ["group", t("Qrup Döyüşləri"), "/groups"], ["group", t("Klan Döyüşləri")], ["labyrinth", "Labirint", "/labyrinth"], ["chat", t("Çat Söhbət"), "/chat"], ["forum", t("Forum Müzakire"), "/forum"]],
     [["task", `${t("Günün Tapşırıqları")} (6)`, "/quests"], ["castle", t("Qorxulu Qalalar"), "/castles"], ["mob", t("Vəhşi Moblar"), "/mobs"]],
     [["transparentDiamond", t("Brilliant Hesabını artır"), "/brilliant"], ["warrior", `${t("Menim Döyüşçüm")} [${p.level}]`, "/warrior"], ["bag", `${t("Eşya Çantası")} (${bagCount}/${bagCapacity})`, "/bag"], ["forge", t("Demirçixana"), "/blacksmith"], ["bonus", freeBonus(p as never) > 0 ? `${t("Güc Bonusları")} (+${freeBonus(p as never)})` : t("Güc Bonusları"), "/bonus"], ["settings", t("Şexsi Ayarlar"), "/settings"]],
     [["city", t("Menim Şeherim")], ["vip", t("Vip istifadəçi ol"), "/vip"], ["shop", t("Merkezi Dükan"), "/shop"], ["auction", `${t("Auksion")} (${lots})`, "/auction"], ["bank", t("Bank Xidmetleri"), "/bank"], ["lottery", `Qızıl Lotereyası${lotteryFund === undefined ? "" : ` [${lotteryFund.toLocaleString("az-AZ")} Q]`}`, "/lottery"]],

@@ -1436,6 +1436,13 @@
       "when": 1797238795545,
       "tag": "0204_labyrinth_castle",
       "breakpoints": true
+    },
+    {
+      "idx": 205,
+      "version": "7",
+      "when": 1797240750967,
+      "tag": "0205_labyrinth_open_timer_log",
+      "breakpoints": true
     }
   ]
 }

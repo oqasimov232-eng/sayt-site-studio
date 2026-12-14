@@ -4,9 +4,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { generateLabyrinth, labyrinthDistances } from "@/lib/labyrinth";
 
 const db = new PGlite();
-const MIGRATION = "drizzle/migrations/" + readdirSync("drizzle/migrations").find((f) => f.endsWith("labyrinth_castle.sql"));
+const MIGRATIONS = readdirSync("drizzle/migrations").filter((f) => f.endsWith("labyrinth_castle.sql") || f.endsWith("labyrinth_open_timer_log.sql")).sort().map((f) => "drizzle/migrations/" + f);
 const uid = "10000000-0000-4000-8000-000000000001";
-const call = (action: string, idx: number | null = null) => db.query<{ s: { entries: number; run: { chests: number[]; mobs: number[]; boss_dead: boolean } | null; battle: string | null; last_result: { finished: boolean; gold?: number } | null; open: boolean } }>(`SELECT labyrinth_action($1,$2) AS s`, [action, idx]);
+const call = (action: string, idx: number | null = null) => db.query<{ s: { entries: number; run: { chests: number[]; mobs: number[]; boss_dead: boolean } | null; battle: string | null; last_result: { finished: boolean; timeout?: boolean; gold?: number } | null; message: string | null; open: boolean } }>(`SELECT labyrinth_action($1,$2) AS s`, [action, idx]);
 const profile = async () => (await db.query<{ gold: number; brilliant: number }>(`SELECT gold,brilliant FROM profiles`)).rows[0];
 
 describe("Forest Labyrinth rules", () => {
@@ -17,7 +17,7 @@ describe("Forest Labyrinth rules", () => {
       CREATE TABLE admins(on_duty boolean); INSERT INTO admins VALUES(true);
       CREATE FUNCTION has_role(uuid, text) RETURNS boolean LANGUAGE sql AS $$ SELECT on_duty FROM admins $$;
       CREATE FUNCTION assert_game_access() RETURNS void LANGUAGE sql AS $$ SELECT $$;
-      CREATE TABLE profiles(id uuid PRIMARY KEY, level int NOT NULL DEFAULT 5, exp int NOT NULL DEFAULT 0, gold int NOT NULL DEFAULT 0, brilliant int NOT NULL DEFAULT 150);
+      CREATE TABLE profiles(id uuid PRIMARY KEY, login text NOT NULL DEFAULT 'Sınaq', level int NOT NULL DEFAULT 5, exp int NOT NULL DEFAULT 0, gold int NOT NULL DEFAULT 0, brilliant int NOT NULL DEFAULT 150);
       INSERT INTO profiles(id) VALUES('${uid}');
       CREATE FUNCTION apply_level_up(uuid) RETURNS int LANGUAGE sql AS $$ SELECT 1 $$;
       CREATE TABLE game_mobs(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), level int); INSERT INTO game_mobs(level) VALUES(5);
@@ -32,7 +32,7 @@ describe("Forest Labyrinth rules", () => {
       CREATE FUNCTION roll_item_stats(game_items, text) RETURNS jsonb LANGUAGE sql AS $$ SELECT '{}'::jsonb $$;
       CREATE FUNCTION bag_item_count(uuid) RETURNS int LANGUAGE sql AS $$ SELECT 0 $$;
       CREATE FUNCTION player_bag_capacity(uuid) RETURNS int LANGUAGE sql AS $$ SELECT 24 $$;`);
-    await db.exec(readFileSync(MIGRATION, "utf8"));
+    for (const file of MIGRATIONS) await db.exec(readFileSync(file, "utf8"));
   }, 30000);
   afterAll(async () => { await db.close(); });
 
@@ -47,11 +47,10 @@ describe("Forest Labyrinth rules", () => {
     }
   });
 
-  it("stays closed to everyone except an administrator", async () => {
+  it("is open to an ordinary player, while the prize journal stays administrator-only", async () => {
     await db.exec(`UPDATE admins SET on_duty=false`);
-    expect((await call("read")).rows[0]?.s.open).toBe(false);
-    await expect(call("enter")).rejects.toThrow("Labirint hələ açılmayıb.");
-    await db.exec(`UPDATE admins SET on_duty=true`);
+    expect((await call("read")).rows[0]?.s.open).toBe(true);
+    await expect(db.query(`SELECT admin_labyrinth_log(0)`)).rejects.toThrow("yalnız administrator");
   });
 
   it("lets the first entry of the day in for free", async () => {
@@ -63,11 +62,12 @@ describe("Forest Labyrinth rules", () => {
 
   it("refuses a chest before the walk to it could be finished, then opens it once", async () => {
     await expect(call("chest", 0)).rejects.toThrow("Sandıq hələ açılmır");
-    await db.exec(`UPDATE player_labyrinth SET started_at=now()-interval '1 hour'`);
+    await db.exec(`UPDATE player_labyrinth SET started_at=now()-interval '50 minutes'`);
     const before = await profile();
     const s = (await call("chest", 0)).rows[0]?.s;
     expect(s?.run?.chests).toEqual([0]);
     expect((await profile())?.gold ?? 0).toBeGreaterThanOrEqual(before?.gold ?? 0);
+    expect((await db.query<{ kind: string }>(`SELECT kind FROM labyrinth_log`)).rows).toEqual([{ kind: "chest" }]);
     await expect(call("chest", 0)).rejects.toThrow("Bu sandıq artıq açılıb.");
     await expect(call("chest", 1)).rejects.toThrow("Sandıq hələ açılmır");
   });
@@ -99,6 +99,12 @@ describe("Forest Labyrinth rules", () => {
     expect(paid).toBeGreaterThanOrEqual(3000);
     expect(paid).toBeLessThanOrEqual(6000);
     expect((await db.query(`SELECT 1 FROM player_items`)).rows).toHaveLength(1);
+    await db.exec(`UPDATE admins SET on_duty=true`);
+    const log = (await db.query<{ j: { total: number; rows: { kind: string; login: string; body: string }[] } }>(`SELECT admin_labyrinth_log(0) AS j`)).rows[0]?.j;
+    expect(log?.total).toBe(2);
+    expect(log?.rows[0]).toMatchObject({ kind: "exit", login: "Sınaq" });
+    expect(log?.rows[0]?.body).toContain(`${paid} Qızıl`);
+    await db.exec(`UPDATE admins SET on_duty=false`);
   });
 
   it("charges 100 Brilliant for the second entry and refuses a third that day", async () => {
@@ -115,5 +121,20 @@ describe("Forest Labyrinth rules", () => {
     expect((await call("enter")).rows[0]?.s.entries).toBe(1);
     await call("leave");
     await expect(call("enter")).rejects.toThrow("İkinci giriş üçün 100 Brilliant lazımdır.");
+  });
+
+  it("closes a walk after one hour without paying anything more", async () => {
+    await db.exec(`UPDATE player_labyrinth SET day=day-1; UPDATE profiles SET brilliant=0`);
+    const fresh = (await db.query<{ s: { now: string; run: { started_at: string; ends_at: string } } }>(`SELECT labyrinth_action('enter') AS s`)).rows[0]?.s;
+    expect(Date.parse(fresh?.run.ends_at ?? "") - Date.parse(fresh?.run.started_at ?? "")).toBe(3600_000);
+    await db.exec(`UPDATE player_labyrinth SET started_at=now()-interval '61 minutes'`);
+    const before = await profile(), logged = (await db.query(`SELECT 1 FROM labyrinth_log`)).rows.length;
+    const s = (await call("chest", 0)).rows[0]?.s;
+    expect(s?.run).toBeNull();
+    expect(s?.message).toBe("Vaxt bitdi: Labirint bağlandı.");
+    expect(s?.last_result).toMatchObject({ finished: false, timeout: true });
+    expect(await profile()).toEqual(before);
+    expect((await db.query(`SELECT 1 FROM labyrinth_log`)).rows).toHaveLength(logged);
+    await expect(call("exit")).rejects.toThrow("Əvvəlcə Labirintə daxil olun.");
   });
 });

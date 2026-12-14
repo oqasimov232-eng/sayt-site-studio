@@ -1891,6 +1891,39 @@ export type Database = {
           },
         ]
       }
+      labyrinth_log: {
+        Row: {
+          body: string
+          created_at: string
+          id: number
+          kind: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: never
+          kind: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: never
+          kind?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "labyrinth_log_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       labyrinth_maps: {
         Row: {
           chest_dists: number[]
@@ -3878,6 +3911,7 @@ export type Database = {
         Args: { _amount: number; _login: string }
         Returns: number
       }
+      admin_labyrinth_log: { Args: { _page?: number }; Returns: Json }
       admin_moderation_action: {
         Args: { _action: string; _channel?: string; _id?: string }
         Returns: undefined

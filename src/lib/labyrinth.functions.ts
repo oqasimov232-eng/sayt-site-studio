@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import type { LabyrinthState } from "@/lib/labyrinth-data";
+import type { LabyrinthLog, LabyrinthState } from "@/lib/labyrinth-data";
 
 /** Every labyrinth read and step goes through the caller-locked SQL action; nothing is decided in the browser. */
 export const labyrinthAction = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
@@ -22,4 +22,13 @@ export const labyrinthAction = createServerFn({ method: "POST" }).middleware([re
     });
     if (error) throw new Error(error.message);
     return result as unknown as LabyrinthState;
+  });
+
+/** Prize journal; the SQL function itself refuses every caller who is not an administrator. */
+export const readLabyrinthLog = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ page: z.number().int().min(0).max(100000) }))
+  .handler(async ({ data, context }) => {
+    const { data: result, error } = await context.supabase.rpc("admin_labyrinth_log", { _page: data.page });
+    if (error) throw new Error(error.message);
+    return result as unknown as LabyrinthLog;
   });
