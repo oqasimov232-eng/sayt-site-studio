@@ -4,6 +4,12 @@ import { hasBodyLayer, slotInfo } from "@/lib/items-data";
 import type { Layer } from "@/components/character-figure";
 import wallAsset from "@/assets/labyrinth/wall.webp.asset.json";
 import gateAsset from "@/assets/labyrinth/gate.webp.asset.json";
+import skullAsset from "@/assets/labyrinth/skull.webp.asset.json";
+import bonesAsset from "@/assets/labyrinth/bones.webp.asset.json";
+import webAsset from "@/assets/labyrinth/web.webp.asset.json";
+import spiderAsset from "@/assets/labyrinth/spider.webp.asset.json";
+import chestAsset from "@/assets/labyrinth/chest.webp.asset.json";
+import portalAsset from "@/assets/labyrinth/portal.webp.asset.json";
 import baseBody from "@/assets/game-base-body-wide.png.asset.json";
 
 const W = 320, H = 420, HOR = 188, PLANE = 0.66, UNIT = W / (2 * PLANE), TOP = 1.15, BOT = 0.5, BACK = 0.3;
@@ -35,7 +41,7 @@ type Game = {
   gate: { i: number; t0: number } | null; queue: Act | null; steps: number; found: number; done: boolean;
 };
 type Hud = { steps: number; found: number; total: number; d: number; x: number; y: number; gate: boolean; done: boolean; msg: string };
-type Hero = { canvas: HTMLCanvasElement; cape: string; head: string };
+type Hero = { canvas: HTMLCanvasElement };
 
 function newGame(): Game {
   const lab = generateLabyrinth();
@@ -55,93 +61,12 @@ function sprite(size: number, draw: (c: CanvasRenderingContext2D) => void) {
   return canvas;
 }
 const oval = (c: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number) => { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); c.fill(); };
-const line = (c: CanvasRenderingContext2D, ...p: number[]) => { c.beginPath(); c.moveTo(p[0] ?? 0, p[1] ?? 0); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i] ?? 0, p[i + 1] ?? 0); c.stroke(); };
 
-function chestSprite() {
-  return sprite(64, c => {
-    const glow = c.createRadialGradient(32, 40, 4, 32, 40, 32);
-    glow.addColorStop(0, "rgba(255,214,90,.75)"); glow.addColorStop(1, "rgba(255,214,90,0)");
-    c.fillStyle = glow; c.fillRect(0, 0, 64, 64);
-    c.fillStyle = "#3b2412"; c.fillRect(12, 34, 40, 24);
-    c.fillStyle = "#5a3719"; c.beginPath(); c.moveTo(12, 36); c.quadraticCurveTo(32, 14, 52, 36); c.closePath(); c.fill();
-    c.fillStyle = "#d9a520"; c.fillRect(12, 34, 40, 3); c.fillRect(18, 24, 3, 34); c.fillRect(43, 24, 3, 34); c.fillRect(12, 55, 40, 3);
-    c.fillStyle = "#ffe27a"; c.fillRect(29, 33, 6, 8);
-  });
-}
-function portalSprite() {
-  return sprite(64, c => {
-    const glow = c.createRadialGradient(32, 32, 2, 32, 32, 32);
-    glow.addColorStop(0, "rgba(255,230,230,1)"); glow.addColorStop(0.35, "rgba(230,60,60,.85)"); glow.addColorStop(0.7, "rgba(120,20,60,.45)"); glow.addColorStop(1, "rgba(120,20,60,0)");
-    c.save(); c.translate(32, 32); c.scale(0.62, 1); c.translate(-32, -32);
-    c.fillStyle = glow; c.fillRect(0, 0, 64, 64);
-    c.strokeStyle = "rgba(255,220,220,.8)"; c.lineWidth = 2;
-    for (let r = 8; r < 28; r += 7) { c.beginPath(); c.arc(32, 32, r, r, r + 4.4); c.stroke(); }
-    c.restore();
-  });
-}
-function skull(c: CanvasRenderingContext2D, x: number, y: number, s: number) {
-  c.fillStyle = "#ddd5bd"; oval(c, x, y, 13 * s, 12 * s); c.fillRect(x - 8 * s, y + 5 * s, 16 * s, 12 * s);
-  c.fillStyle = "#15100c"; oval(c, x - 6 * s, y + 1 * s, 3.6 * s, 4.2 * s); oval(c, x + 6 * s, y + 1 * s, 3.6 * s, 4.2 * s);
-  c.beginPath(); c.moveTo(x, y + 5 * s); c.lineTo(x - 2.2 * s, y + 10 * s); c.lineTo(x + 2.2 * s, y + 10 * s); c.fill();
-  c.strokeStyle = "#15100c"; c.lineWidth = Math.max(0.8, s);
-  for (let t = -5; t <= 5; t += 3.3) line(c, x + t * s, y + 12 * s, x + t * s, y + 17 * s);
-}
-function decorSprites() {
-  const shadow = (c: CanvasRenderingContext2D) => { c.fillStyle = "rgba(0,0,0,.55)"; oval(c, 32, 60, 20, 3.5); };
-  return [
-    sprite(64, c => { shadow(c); skull(c, 32, 42, 1); }),
-    sprite(64, c => {
-      shadow(c);
-      c.strokeStyle = "#cfc7ae"; c.lineCap = "round"; c.lineWidth = 4;
-      line(c, 8, 58, 50, 46); line(c, 12, 45, 54, 58);
-      c.lineWidth = 2;
-      for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(24, 50, 5 + i * 3.4, Math.PI, Math.PI * 2); c.stroke(); }
-      line(c, 24, 34, 24, 52);
-      skull(c, 46, 40, 0.55);
-    }),
-    sprite(64, c => {
-      c.strokeStyle = "rgba(225,232,238,.62)"; c.lineWidth = 1;
-      const spokes = 14, pts: number[][] = [];
-      for (let i = 0; i < spokes; i++) {
-        const a = i / spokes * Math.PI * 2 + 0.2, r = 30 + (i % 3) * 2;
-        pts.push([Math.cos(a), Math.sin(a)]);
-        line(c, 32, 30, 32 + Math.cos(a) * r, 30 + Math.sin(a) * r);
-      }
-      for (let r = 6; r < 32; r += 6) {
-        c.beginPath();
-        pts.forEach((p, i) => {
-          const q = pts[(i + 1) % spokes] ?? p, x = 32 + (p[0] ?? 0) * r, y = 30 + (p[1] ?? 0) * r;
-          if (i === 0) c.moveTo(x, y);
-          c.quadraticCurveTo(32 + ((p[0] ?? 0) + (q[0] ?? 0)) * r * 0.42, 30 + ((p[1] ?? 0) + (q[1] ?? 0)) * r * 0.42, 32 + (q[0] ?? 0) * r, 30 + (q[1] ?? 0) * r);
-        });
-        c.stroke();
-      }
-    }),
-    sprite(64, c => {
-      c.strokeStyle = "rgba(225,232,238,.6)"; c.lineWidth = 1; line(c, 32, 0, 32, 36);
-      c.strokeStyle = "#07070a"; c.lineWidth = 1.8; c.lineCap = "round";
-      for (const s of [-1, 1]) for (let i = 0; i < 4; i++) line(c, 32 + s * 5, 41 + i * 2, 32 + s * (14 + i), 33 + i * 5, 32 + s * (18 + i), 44 + i * 5);
-      c.fillStyle = "#101016"; oval(c, 32, 46, 7.5, 9); oval(c, 32, 36, 4.5, 4.2);
-      c.fillStyle = "#c01818"; c.beginPath(); c.moveTo(29, 43); c.lineTo(35, 43); c.lineTo(29, 51); c.lineTo(35, 51); c.fill();
-      c.fillStyle = "#ff3030"; c.fillRect(30, 34, 1.6, 1.6); c.fillRect(32.6, 34, 1.6, 1.6);
-    }),
-  ];
-}
+/** Painted decor by kind: skulls, skeleton, cobweb, hanging spider. Size is a share of the wall height. */
+const DECOR_ART = [{ url: skullAsset.url, scale: 0.5 }, { url: bonesAsset.url, scale: 0.8 }, { url: webAsset.url, scale: 1.1 }, { url: spiderAsset.url, scale: 0.85 }] as const;
 /** Texture copy with lifted brightness so trunks stay readable in the dark. */
 function lit(img: HTMLImageElement) {
   return sprite(256, c => { c.drawImage(img, 0, 0, 256, 256); c.globalCompositeOperation = "lighter"; c.globalAlpha = 0.5; c.drawImage(img, 0, 0, 256, 256); });
-}
-function tone(img: HTMLImageElement, mul: number) {
-  const c = document.createElement("canvas").getContext("2d");
-  if (!c) return null;
-  try {
-    c.canvas.width = 16; c.canvas.height = 16;
-    c.drawImage(img, 0, 0, 16, 16);
-    const d = c.getImageData(0, 0, 16, 16).data;
-    let r = 0, g = 0, b = 0, n = 0;
-    for (let i = 0; i < d.length; i += 4) if ((d[i + 3] ?? 0) > 128) { r += d[i] ?? 0; g += d[i + 1] ?? 0; b += d[i + 2] ?? 0; n++; }
-    return n ? `rgb(${Math.round(r / n * mul)},${Math.round(g / n * mul)},${Math.round(b / n * mul)})` : null;
-  } catch { return null; }
 }
 const ready = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
 /** Base mannequin without its white backdrop: only white connected to the picture edge is removed. */
@@ -165,7 +90,6 @@ function cutout(img: HTMLImageElement) {
         if (i < 279 * 140) stack.push(i + 140);
       }
       c.putImageData(data, 0, 0);
-      c.globalCompositeOperation = "source-atop"; c.fillStyle = "rgba(74,52,40,.4)"; c.fillRect(0, 0, 140, 280);
     } catch { /* keep the plain picture */ }
   });
 }
@@ -224,13 +148,13 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
     kickRef.current();
   }, [sync]);
 
-  // The player's own equipped figure, mirrored so it is seen from behind.
+  // The player's own equipped figure, drawn exactly as on the warrior page.
   useEffect(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 140; canvas.height = 280;
     const c = canvas.getContext("2d");
     if (!c) return;
-    const hero: Hero = { canvas, cape: "#4a1616", head: "#2a1a10" };
+    const hero: Hero = { canvas };
     heroRef.current = hero;
     let alive = true, body: HTMLCanvasElement | null = null;
     const image = (src: string) => { const img = new Image(); img.src = src; return img; };
@@ -240,14 +164,12 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
     ].sort((l, r) => l.z - r.z);
     const paint = () => {
       if (!alive) return;
-      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 140, 280); c.setTransform(-1, 0, 0, 1, 140, 0);
+      c.clearRect(0, 0, 140, 280);
       for (const part of parts) {
         if (!ready(part.img)) continue;
         const w = 140 * part.scale / 100, h = w * part.img.naturalHeight / part.img.naturalWidth;
         if (part.z === 0) c.drawImage(body ??= cutout(part.img), 0, 0);
         else c.drawImage(part.img, part.x, part.y, w, h);
-        if (part.slot === "armor") hero.cape = tone(part.img, 0.55) ?? hero.cape;
-        if (part.slot === "helmet") hero.head = tone(part.img, 0.7) ?? hero.head;
       }
       kickRef.current();
     };
@@ -270,7 +192,7 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
     const load = (src: string) => { const img = new Image(); img.onload = () => kickRef.current(); img.src = src; return img; };
     const wallImg = load(wallAsset.url), gateImg = load(gateAsset.url);
     let wallLit: HTMLCanvasElement | null = null, gateLit: HTMLCanvasElement | null = null;
-    const chest = chestSprite(), portal = portalSprite(), decorImg = decorSprites();
+    const chest = load(chestAsset.url), portal = load(portalAsset.url), decorImg = DECOR_ART.map(art => load(art.url));
     const vignette = ctx.createRadialGradient(W / 2, H * 0.55, 90, W / 2, H * 0.55, 300);
     vignette.addColorStop(0, "rgba(0,0,0,0)"); vignette.addColorStop(0.55, "rgba(0,2,3,.45)"); vignette.addColorStop(1, "rgba(0,2,3,.95)");
     const torch = ctx.createRadialGradient(W / 2, H - 120, 10, W / 2, H - 120, 210);
@@ -377,8 +299,9 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
 
       // Chests, bones, cobwebs, spiders and the exit portal.
       const inv = 1 / (plx * diry - dirx * ply);
-      const things: { depth: number; sx: number; img: HTMLCanvasElement; scale: number; high: boolean }[] = [];
-      const add = (wxp: number, wyp: number, img: HTMLCanvasElement, scale: number, high: boolean) => {
+      const things: { depth: number; sx: number; img: HTMLImageElement; scale: number; high: boolean }[] = [];
+      const add = (wxp: number, wyp: number, img: HTMLImageElement, scale: number, high: boolean) => {
+        if (!ready(img)) return;
         const rx = wxp - camx, ry = wyp - camy;
         const depth = inv * (-ply * rx + plx * ry);
         if (depth > 0.2 && depth < 9) things.push({ depth, sx: W / 2 * (1 + inv * (diry * rx - dirx * ry) / depth), img, scale, high });
@@ -388,18 +311,19 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
         const img = decorImg[item.kind];
         if (!img) continue;
         const high = item.kind >= 2, shift = high ? 0 : ((item.cell * 7) % 5 - 2) * 0.1;
-        add(cellX(item.cell) + shift, cellY(item.cell) - shift, img, item.kind === 3 ? 0.7 : high ? 1.05 : 0.5, high);
+        add(cellX(item.cell) + shift, cellY(item.cell) - shift, img, DECOR_ART[item.kind]?.scale ?? 0.5, high);
       }
-      g.chests.forEach(cell => add(cellX(cell), cellY(cell), chest, 0.55, false));
-      add(cellX(g.lab.exit), cellY(g.lab.exit), portal, 1.25, false);
+      g.chests.forEach(cell => add(cellX(cell), cellY(cell), chest, 0.62, false));
+      add(cellX(g.lab.exit), cellY(g.lab.exit), portal, 1.45, false);
       things.sort((l, r) => r.depth - l.depth);
       for (const thing of things) {
         const size = UNIT / thing.depth * thing.scale, left = thing.sx - size / 2;
         const top = thing.high ? hor - UNIT * TOP / thing.depth * 0.86 : hor + UNIT * BOT / thing.depth - size;
-        wctx.globalAlpha = Math.max(0.08, 1 - thing.depth / 9);
+        wctx.globalAlpha = Math.min(1, Math.max(0.08, 1.25 - thing.depth / 7));
+        const tw = thing.img.naturalWidth, th = thing.img.naturalHeight;
         for (let x = Math.max(0, Math.floor(left)); x < Math.min(W, left + size); x++) {
           if ((zbuf[x] ?? 0) < thing.depth) continue;
-          wctx.drawImage(thing.img, Math.min(63, Math.floor((x - left) / size * 64)), 0, 1, 64, x, top, 1, size);
+          wctx.drawImage(thing.img, Math.min(tw - 1, Math.floor((x - left) / size * tw)), 0, 1, th, x, top, 1, size);
         }
       }
       wctx.globalAlpha = 1;
@@ -450,12 +374,12 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
         ctx.beginPath(); ctx.moveTo(tx - wid, ty - 2); ctx.quadraticCurveTo(tx - wid, ty - hgt * 0.6, tx + Math.sin(now * 0.017 + i) * 3, ty - hgt); ctx.quadraticCurveTo(tx + wid, ty - hgt * 0.6, tx + wid, ty - 2); ctx.fill();
       });
 
-      // The player's own warrior walking away from the camera.
+      // The player's own warrior, bright and front-facing.
       const hero = heroRef.current;
       ctx.fillStyle = "rgba(0,0,0,.5)"; oval(ctx, W / 2, H - 5, 44, 8);
       if (!hero) return;
       const breath = Math.sin(now / 850), lean = g.anim === 2 ? Math.sin(raw * Math.PI) * (g.ta > g.fa ? 0.07 : -0.07) : 0;
-      const up = -Math.abs(swing) * 2.5 + breath * 0.9, sway = swing * 5 + Math.sin(now / 700) * 1.6;
+      const up = -Math.abs(swing) * 2.5 + breath * 0.9;
       const scale = 208 / 280, src = hero.canvas;
       ctx.save();
       ctx.translate(W / 2 + swing * 2.5, H + 2);
@@ -465,19 +389,6 @@ export function LabyrinthView({ layers }: { layers: Layer[] }) {
       ctx.drawImage(src, 0, 150, 70, 130, 0, 150 - Math.max(0, swing) * 9, 70, 130);
       ctx.drawImage(src, 70, 150, 70, 130, 70, 150 - Math.max(0, -swing) * 9, 70, 130);
       ctx.drawImage(src, 0, 0, 140, 152, 0, up, 140, 152);
-      const cape = ctx.createLinearGradient(0, 56, 0, 190);
-      cape.addColorStop(0, hero.cape); cape.addColorStop(1, "rgba(8,6,6,.96)");
-      ctx.fillStyle = cape;
-      ctx.beginPath();
-      ctx.moveTo(47, 57 + up); ctx.quadraticCurveTo(70, 50 + up, 93, 57 + up);
-      ctx.quadraticCurveTo(102 + sway * 0.4, 120, 104 + sway, 180);
-      ctx.quadraticCurveTo(88 + sway, 190, 70 + sway, 183); ctx.quadraticCurveTo(52 + sway, 176, 36 + sway, 182);
-      ctx.quadraticCurveTo(38 + sway * 0.4, 120, 47, 57 + up);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 1.5;
-      for (const fold of [-0.55, 0, 0.55]) { ctx.beginPath(); ctx.moveTo(70 + fold * 30, 64 + up); ctx.quadraticCurveTo(70 + fold * 44 + sway * 0.5, 125, 70 + fold * 50 + sway, 180); ctx.stroke(); }
-      ctx.fillStyle = hero.head; oval(ctx, 70, 33 + up, 14.5, 19);
-      ctx.fillStyle = "rgba(0,0,0,.28)"; oval(ctx, 73, 37 + up, 9, 13);
       ctx.restore();
     };
 
