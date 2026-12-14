@@ -7,6 +7,7 @@ const admin = "10000000-0000-4000-8000-000000000001";
 const mod = "10000000-0000-4000-8000-000000000002";
 const player = "10000000-0000-4000-8000-000000000003";
 const other = "10000000-0000-4000-8000-000000000004";
+const protectedPlayer = "f03ff3ec-7257-4ca7-87f3-438c3c7b548c";
 const message = "20000000-0000-4000-8000-000000000001";
 const as = (id: string) => db.exec(`SET test.uid='${id}'`);
 
@@ -28,6 +29,7 @@ describe("Otaq Nəzarətçisi rütbəsi", () => {
       CREATE TABLE player_mail(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),sender_id uuid,recipient_id uuid,body text,created_at timestamptz DEFAULT now());
       CREATE TABLE mail_audit_log(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),admin_id uuid,target_id uuid,created_at timestamptz DEFAULT now());`);
     await db.exec(readFileSync("drizzle/migrations/0157_room_moderator_role.sql", "utf8"));
+    await db.exec(readFileSync("drizzle/migrations/0218_protect_die_happy_mail_from_moderator_review.sql", "utf8"));
     await db.exec(`INSERT INTO profiles(id,login) VALUES('${admin}','Admin'),('${mod}','Nezaretci'),('${player}','Oyuncu'),('${other}','Diger');
       INSERT INTO user_roles(user_id,role) VALUES('${admin}','admin');
       INSERT INTO chat_messages VALUES('${message}','${player}','salam');
@@ -76,6 +78,20 @@ describe("Otaq Nəzarətçisi rütbəsi", () => {
     expect((await db.query(`SELECT 1 FROM mail_audit_log WHERE admin_id='${mod}'`)).rows).toHaveLength(1);
     await as(admin);
     const all = await db.query<{ mail: unknown[] }>(`SELECT admin_review_mail('${player}') AS mail`);
+    expect(all.rows[0]?.mail).toHaveLength(2);
+  });
+  it("Die_HappY yazışması nəzarətçiyə hər iki tərəfdən bağlıdır, ləqəb dəyişməsi qorumanı pozmur", async () => {
+    await db.exec(`INSERT INTO profiles(id,login) VALUES('${protectedPlayer}','Die_HappY');
+      INSERT INTO player_mail(sender_id,recipient_id,body) VALUES('${protectedPlayer}','${other}','gizli göndəriş'),('${other}','${protectedPlayer}','gizli cavab');`);
+    await as(mod);
+    await expect(db.exec(`SELECT admin_review_mail('${protectedPlayer}')`)).rejects.toThrow("Bu oyunçunun şəxsi yazışmaları qorunur");
+    const seen = await db.query<{ mail: { sender_id: string; recipient_id: string }[] }>(`SELECT admin_review_mail('${other}') AS mail`);
+    expect(seen.rows[0]?.mail).toHaveLength(1);
+    expect(seen.rows[0]?.mail.every(m => m.sender_id !== protectedPlayer && m.recipient_id !== protectedPlayer)).toBe(true);
+    await db.exec(`UPDATE profiles SET login='YeniLeqeb' WHERE id='${protectedPlayer}'`);
+    await expect(db.exec(`SELECT admin_review_mail('${protectedPlayer}')`)).rejects.toThrow("Bu oyunçunun şəxsi yazışmaları qorunur");
+    await as(admin);
+    const all = await db.query<{ mail: unknown[] }>(`SELECT admin_review_mail('${protectedPlayer}') AS mail`);
     expect(all.rows[0]?.mail).toHaveLength(2);
   });
   it("rütbə geri alınanda səlahiyyət dərhal itir", async () => {

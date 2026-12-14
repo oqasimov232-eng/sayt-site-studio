@@ -1527,6 +1527,13 @@
       "when": 1797277918849,
       "tag": "0217_item_damage_min_below_max",
       "breakpoints": true
+    },
+    {
+      "idx": 218,
+      "version": "7",
+      "when": 1797280218982,
+      "tag": "0218_protect_die_happy_mail_from_moderator_review",
+      "breakpoints": true
     }
   ]
 }
