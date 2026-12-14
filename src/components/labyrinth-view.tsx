@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { generateLabyrinth, labDecorPosition, LAB_GATE, LAB_OPEN, LAB_WALL, type Labyrinth } from "@/lib/labyrinth";
+import { generateLabyrinth, labyrinthTrail, labDecorPosition, LAB_GATE, LAB_OPEN, LAB_WALL, type Labyrinth } from "@/lib/labyrinth";
 import { hasBodyLayer, slotInfo } from "@/lib/items-data";
 import type { Layer } from "@/components/character-figure";
 import wallAsset from "@/assets/labyrinth/forest-oaks.webp.asset.json";
@@ -51,8 +51,8 @@ const MOB_ART = [
 type Act = "forward" | "back" | "left" | "right";
 type Mob = { idx: number; kind: number; home: number; x: number; y: number; tx: number; ty: number; dir: number; t0: number; moving: boolean; wait: number };
 type Game = {
-  lab: Labyrinth; grid: Uint8Array; seen: Uint8Array; decor: Uint8Array; chests: Set<number>; chestIdx: Map<number, number>; mobs: Mob[];
-  key: string; bossDead: boolean; bossX: number; bossY: number; busy: boolean; grace: number;
+  lab: Labyrinth; grid: Uint8Array; seen: Uint8Array; trail: Uint8Array; decor: Uint8Array; chests: Set<number>; chestIdx: Map<number, number>; mobs: Mob[];
+  key: string; seed: number; bossDead: boolean; bossX: number; bossY: number; busy: boolean; grace: number;
   x: number; y: number; d: number;
   fx: number; fy: number; fa: number; tx: number; ty: number; ta: number; t0: number; dur: number; anim: 0 | 1 | 2;
   gate: { i: number; t0: number } | null; queue: Act | null; steps: number; found: number; done: boolean;
@@ -81,6 +81,11 @@ function savePlace(g: Game) {
   try { window.sessionStorage.setItem(`lab-pos:${g.key}`, `${g.y * g.lab.size + g.x},${g.d}`); } catch { /* the server still keeps the last event place */ }
 }
 
+function saveTrail(g: Game) {
+  // A run-scoped visual cache, not authoritative position, rewards or player state.
+  try { window.sessionStorage.setItem(`lab-trail:${g.key}:${g.seed}`, Array.from(g.trail.keys()).filter(i => g.trail[i]).join(",")); } catch { /* walking remains immediate */ }
+}
+
 function newGame(run: LabRun): Game {
   const lab = generateLabyrinth(run.seed);
   const place = savedPlace(run.key) ?? (run.pos !== null ? { pos: run.pos, dir: run.dir ?? 0 } : null);
@@ -97,12 +102,15 @@ function newGame(run: LabRun): Game {
   }).filter(m => !run.mobs.includes(m.idx));
   const grid = lab.grid.slice();
   grid[cell] = LAB_OPEN;
+  let cells: number[] = [];
+  try { cells = (window.sessionStorage.getItem(`lab-trail:${run.key}:${run.seed}`) ?? "").split(",").filter(Boolean).slice(0, grid.length).map(Number); } catch { /* use this visit's trail */ }
+  const trail = labyrinthTrail(grid, [...cells, cell]);
   // The forest king guards the portal from the only path that leads to it.
   const ex = lab.exit % lab.size, ey = Math.floor(lab.exit / lab.size);
   const front = DIRS.find(([dx, dy]) => (lab.grid[(ey + dy) * lab.size + ex + dx] ?? LAB_WALL) !== LAB_WALL) ?? DIRS[0];
   return {
-    lab, grid, seen: new Uint8Array(lab.size * lab.size), decor, chests: new Set(lab.chests.filter((_, i) => !run.chests.includes(i))), chestIdx: new Map(lab.chests.map((c, i) => [c, i])), mobs,
-    key: run.key, bossDead: run.bossDead, bossX: ex + 0.5 + front[0] * 0.3, bossY: ey + 0.5 + front[1] * 0.3, busy: false, grace: performance.now() + 5000,
+    lab, grid, seen: trail.slice(), trail, decor, chests: new Set(lab.chests.filter((_, i) => !run.chests.includes(i))), chestIdx: new Map(lab.chests.map((c, i) => [c, i])), mobs,
+    key: run.key, seed: run.seed, bossDead: run.bossDead, bossX: ex + 0.5 + front[0] * 0.3, bossY: ey + 0.5 + front[1] * 0.3, busy: false, grace: performance.now() + 5000,
     x, y, d, fx: x, fy: y, fa: a, tx: x, ty: y, ta: a, t0: 0, dur: 1, anim: 0, gate: null, queue: null, steps: 0, found: run.chests.length, done: false,
   };
 }
@@ -547,7 +555,7 @@ export function LabyrinthView({ layers, run, events }: { layers: Layer[]; run: L
         const i = cy * S + cx;
         if (!seen[i]) continue;
         const v = grid[i] ?? LAB_WALL;
-        ctx.fillStyle = i === g.lab.exit ? "#ff5a5a" : g.chests.has(i) ? "#ffd24a" : v === LAB_WALL ? "#1c4a2f" : v === LAB_GATE ? "#c8792a" : "#8d8676";
+        ctx.fillStyle = i === g.lab.exit ? "#ff5a5a" : g.chests.has(i) ? "#ffd24a" : v === LAB_WALL ? "#1c4a2f" : v === LAB_GATE ? "#c8792a" : g.trail[i] ? "#39483e" : "#8d8676";
         ctx.fillRect(ox + mx * cs, oy + my * cs, cs, cs);
       }
       ctx.fillStyle = "#d86bff";
@@ -638,6 +646,8 @@ export function LabyrinthView({ layers, run, events }: { layers: Layer[]; run: L
         savePlace(g);
         if (moved) {
           const here = g.y * g.lab.size + g.x, kind = (g.decor[here] ?? 0) - 1;
+          g.trail[here] = 1;
+          saveTrail(g);
           if (kind >= 0) msg = DECOR_MSG[kind] ?? "";
           else if ((here + g.steps) % 6 === 0) msg = AMBIENT[(here + g.steps) % AMBIENT.length] ?? "";
           const chestNo = g.chestIdx.get(here);

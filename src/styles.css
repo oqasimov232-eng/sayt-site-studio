@@ -236,7 +236,7 @@ a:has(img), a:has(svg), a:has(canvas), a:has([role="img"]) {
 .game-footer-language { margin-top:16px; margin-bottom:4px; font-weight:bold; }
 .game-player-name { color:var(--game-player); }
 .game-vampire-name { color:var(--game-vampire); }
-.game-shell .game-neutral-name, .game-shell .game-neutral-name.vip-nick { color:#ffc400; font-weight:700; text-shadow:0 0 1px #4a2a00, 0 1px 0 #4a2a00, 0 0 5px #ff9800; }
+.game-shell .game-neutral-name, .game-shell .game-neutral-name.vip-nick { color:var(--game-neutral); font-weight:900; text-shadow:0.25px 0 currentColor; }
 .game-stat { color:var(--game-stat); }
 .game-damage { color:var(--game-damage); }
 .game-health { color:var(--game-health); }

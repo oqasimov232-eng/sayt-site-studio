@@ -1,4 +1,5 @@
 # Tasks
+- [x] Radarda həqiqətən keçilən xanaların kölgə izi, gəzintiyə aid görünüş yaddaşı və Admin nikinə daha qalın tünd göy rəng; 9 labirint sınağı keçdi. Real hesaba giriş qadağası saxlanılır.
 - [x] Labirint qalası: menyuda çatdan yuxarı (yalnız Admin), giriş səhifəsi, sandıqlar, rəqiblərlə döyüş, Meşə Hökmdarı və çıxış mükafatı; SQL sınaqları keçdi. Hesaba giriş qadağasına görə real oyun daxilində yoxlanılmadı.
 - [ ] Labirint: «Günün Meşə Reytinqi» və hamıya açılış — istifadəçinin qərarını gözləyir.
 - [x] Meşə labirintində şəkilli qədim düymələr, təbii ağac/kök/yarpaq təsviri və ay işığı; 8 sınaq və ayrıca nümunədə mobil/masaüstü görünüş, dörd düymə və irəli-geri gəzinti yoxlandı. Real hesaba giriş qadağası saxlanıldı.

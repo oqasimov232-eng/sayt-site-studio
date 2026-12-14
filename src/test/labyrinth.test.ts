@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { generateLabyrinth, labDecorPosition, labDecorSolid, labyrinthDistances, LAB_GATE, LAB_OPEN, LAB_WALL } from "@/lib/labyrinth";
+import { generateLabyrinth, labyrinthTrail, labDecorPosition, labDecorSolid, labyrinthDistances, LAB_GATE, LAB_OPEN, LAB_WALL } from "@/lib/labyrinth";
 
 describe("labyrinth", () => {
   const lab = generateLabyrinth();
   const dist = labyrinthDistances(lab.grid, lab.size, lab.start);
+
+  it("marks only walked cells and restores their shadow without marking nearby paths", () => {
+    const grid = new Uint8Array([LAB_WALL, LAB_OPEN, LAB_OPEN, LAB_GATE, LAB_OPEN]);
+    expect(Array.from(labyrinthTrail(grid, [1, 3, 1, -1, 5, 0, 1.5]))).toEqual([0, 1, 0, 1, 0]);
+  });
 
   it("is the same world every time", () => {
     expect(Array.from(generateLabyrinth().grid)).toEqual(Array.from(lab.grid));

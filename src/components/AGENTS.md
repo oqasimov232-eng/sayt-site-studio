@@ -24,3 +24,5 @@
 - Arena audio observes recent presentation snapshots through a bounded cursor and gesture-unlocked synthesizer; mute, hidden tabs and unmount silence it without networking or changing combat.
 
 - Earned boxes open through the shared ChestOpener (three taps from chest-rules); DragonChestGate in GameShell reads pending boxes once per visit and again only when a dead dragon is seen, so forced opening adds no timers or shot traffic.
+
+- Labyrinth radar keeps walked cells separate from raycast visibility; its run-and-seed-scoped session cache is presentation-only, preserving return navigation without extra game queries or changing rewards.

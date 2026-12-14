@@ -4,6 +4,15 @@ export const LAB_WALL = 1;
 export const LAB_GATE = 2;
 export const LAB_SEED = 20261214;
 
+/** Visual walking history only; never marks unseen neighbours or changes gameplay. */
+export function labyrinthTrail(grid: Uint8Array, cells: number[]) {
+  const trail = new Uint8Array(grid.length);
+  for (const cell of cells) {
+    if (Number.isInteger(cell) && cell >= 0 && cell < grid.length && grid[cell] !== LAB_WALL) trail[cell] = 1;
+  }
+  return trail;
+}
+
 /** Decoration kinds: 0 skull, 1 bones, 2 cobweb, 3 hanging spider, 4 blood stain. */
 export type LabDecor = { cell: number; kind: number };
 /** Skulls and bones are grounded objects, placed beside the walkable cell centre. */
