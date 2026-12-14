@@ -1,0 +1,112 @@
+export const LAB_SIZE = 51;
+export const LAB_OPEN = 0;
+export const LAB_WALL = 1;
+export const LAB_GATE = 2;
+export const LAB_SEED = 20261214;
+
+export type Labyrinth = { size: number; grid: Uint8Array; start: number; exit: number; chests: number[]; gates: number[] };
+
+const STEPS = [[0, -1], [1, 0], [0, 1], [-1, 0]] as const;
+
+function rng(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffle<T>(list: T[], rand: () => number) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    const a = list[i] as T;
+    list[i] = list[j] as T;
+    list[j] = a;
+  }
+  return list;
+}
+
+/** Distance in steps from `from` to every reachable cell; gates count as passable. */
+export function labyrinthDistances(grid: Uint8Array, size: number, from: number) {
+  const dist = new Int32Array(size * size).fill(-1);
+  const queue = [from];
+  dist[from] = 0;
+  for (let head = 0; head < queue.length; head++) {
+    const cur = queue[head] ?? 0;
+    const cx = cur % size, cy = (cur - cx) / size;
+    for (const [dx, dy] of STEPS) {
+      const nx = cx + dx, ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= size || ny >= size) continue;
+      const ni = ny * size + nx;
+      if ((grid[ni] ?? LAB_WALL) === LAB_WALL || (dist[ni] ?? 0) >= 0) continue;
+      dist[ni] = (dist[cur] ?? 0) + 1;
+      queue.push(ni);
+    }
+  }
+  return dist;
+}
+
+export function generateLabyrinth(seed = LAB_SEED, size = LAB_SIZE): Labyrinth {
+  const rand = rng(seed);
+  const grid = new Uint8Array(size * size).fill(LAB_WALL);
+  const at = (x: number, y: number) => (x < 0 || y < 0 || x >= size || y >= size ? LAB_WALL : grid[y * size + x] ?? LAB_WALL);
+  const start = size + 1;
+  grid[start] = LAB_OPEN;
+  const stack = [start];
+  while (stack.length > 0) {
+    const cur = stack[stack.length - 1] ?? start;
+    const cx = cur % size, cy = (cur - cx) / size;
+    const options: number[] = [];
+    STEPS.forEach(([dx, dy], d) => {
+      const nx = cx + dx * 2, ny = cy + dy * 2;
+      if (nx > 0 && ny > 0 && nx < size - 1 && ny < size - 1 && at(nx, ny) === LAB_WALL) options.push(d);
+    });
+    if (options.length === 0) { stack.pop(); continue; }
+    const step = STEPS[options[Math.floor(rand() * options.length)] ?? 0] ?? STEPS[0];
+    grid[(cy + step[1]) * size + cx + step[0]] = LAB_OPEN;
+    const next = (cy + step[1] * 2) * size + cx + step[0] * 2;
+    grid[next] = LAB_OPEN;
+    stack.push(next);
+  }
+  // Extra passages so the forest has loops instead of one single path.
+  for (let n = Math.floor(size * size * 0.03); n > 0; n--) {
+    const x = 1 + Math.floor(rand() * (size - 2)), y = 1 + Math.floor(rand() * (size - 2));
+    if ((x + y) % 2 === 0 || at(x, y) !== LAB_WALL) continue;
+    const horizontal = y % 2 === 1;
+    if (horizontal ? at(x - 1, y) === LAB_OPEN && at(x + 1, y) === LAB_OPEN : at(x, y - 1) === LAB_OPEN && at(x, y + 1) === LAB_OPEN) grid[y * size + x] = LAB_OPEN;
+  }
+  // Clearings.
+  for (let n = 0; n < 7; n++) {
+    const x = 3 + 2 * Math.floor(rand() * ((size - 9) / 2)), y = 3 + 2 * Math.floor(rand() * ((size - 9) / 2));
+    for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 3; dx++) grid[(y + dy) * size + x + dx] = LAB_OPEN;
+  }
+  // Gates stand in one-cell doorways between two wall cells.
+  const doorways: number[] = [];
+  for (let y = 1; y < size - 1; y++) for (let x = 1; x < size - 1; x++) {
+    if ((x + y) % 2 === 0 || at(x, y) !== LAB_OPEN) continue;
+    const ns = at(x, y - 1) === LAB_WALL && at(x, y + 1) === LAB_WALL && at(x - 1, y) === LAB_OPEN && at(x + 1, y) === LAB_OPEN;
+    const ew = at(x - 1, y) === LAB_WALL && at(x + 1, y) === LAB_WALL && at(x, y - 1) === LAB_OPEN && at(x, y + 1) === LAB_OPEN;
+    if ((ns || ew) && x + y > 8) doorways.push(y * size + x);
+  }
+  const gates: number[] = [];
+  for (const cell of shuffle(doorways, rand)) {
+    if (gates.length >= 18) break;
+    const x = cell % size, y = (cell - x) / size;
+    if (gates.some(g => Math.abs((g % size) - x) + Math.abs(Math.floor(g / size) - y) < 7)) continue;
+    gates.push(cell);
+    grid[cell] = LAB_GATE;
+  }
+  const dist = labyrinthDistances(grid, size, start);
+  const deadEnds: number[] = [];
+  for (let y = 1; y < size - 1; y += 2) for (let x = 1; x < size - 1; x += 2) {
+    const open = STEPS.filter(([dx, dy]) => at(x + dx, y + dy) !== LAB_WALL).length;
+    if (open === 1 && y * size + x !== start) deadEnds.push(y * size + x);
+  }
+  let exit = deadEnds[0] ?? size * size - size - 2;
+  for (const cell of deadEnds) if ((dist[cell] ?? 0) > (dist[exit] ?? 0)) exit = cell;
+  const chests = shuffle(deadEnds.filter(cell => cell !== exit && (dist[cell] ?? 0) > 10), rand).slice(0, 20);
+  return { size, grid, start, exit, chests, gates };
+}

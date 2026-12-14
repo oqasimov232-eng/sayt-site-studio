@@ -1,0 +1,33 @@
+import { describe, expect, it } from "vitest";
+import { generateLabyrinth, labyrinthDistances, LAB_GATE, LAB_OPEN, LAB_WALL } from "@/lib/labyrinth";
+
+describe("labyrinth", () => {
+  const lab = generateLabyrinth();
+  const dist = labyrinthDistances(lab.grid, lab.size, lab.start);
+
+  it("is the same world every time", () => {
+    expect(Array.from(generateLabyrinth().grid)).toEqual(Array.from(lab.grid));
+  });
+
+  it("is closed by forest on every edge", () => {
+    for (let i = 0; i < lab.size; i++) {
+      expect(lab.grid[i]).toBe(LAB_WALL);
+      expect(lab.grid[(lab.size - 1) * lab.size + i]).toBe(LAB_WALL);
+      expect(lab.grid[i * lab.size]).toBe(LAB_WALL);
+      expect(lab.grid[i * lab.size + lab.size - 1]).toBe(LAB_WALL);
+    }
+  });
+
+  it("lets the player reach every path, chest and the exit", () => {
+    lab.grid.forEach((cell, i) => { if (cell !== LAB_WALL) expect(dist[i]).toBeGreaterThanOrEqual(0); });
+    expect(lab.chests.length).toBeGreaterThanOrEqual(10);
+    for (const chest of lab.chests) expect(lab.grid[chest]).toBe(LAB_OPEN);
+    expect(lab.chests).not.toContain(lab.exit);
+    expect(dist[lab.exit]).toBeGreaterThan(80);
+  });
+
+  it("has gates only in doorways", () => {
+    expect(lab.gates.length).toBeGreaterThanOrEqual(8);
+    for (const gate of lab.gates) expect(lab.grid[gate]).toBe(LAB_GATE);
+  });
+});

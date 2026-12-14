@@ -20,6 +20,7 @@ import { Route as AuthenticatedAdminAvatarsRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminClansRouteImport } from './routes/_authenticated/admin-clans'
 import { Route as AuthenticatedAdminGiftsRouteImport } from './routes/_authenticated/admin-gifts'
 import { Route as AuthenticatedAdminItemsRouteImport } from './routes/_authenticated/admin-items'
+import { Route as AuthenticatedAdminLabyrinthRouteImport } from './routes/_authenticated/admin-labyrinth'
 import { Route as AuthenticatedAdminMedalsRouteImport } from './routes/_authenticated/admin-medals'
 import { Route as AuthenticatedAdminMobsRouteImport } from './routes/_authenticated/admin-mobs'
 import { Route as AuthenticatedAdminModerationRouteImport } from './routes/_authenticated/admin-moderation'
@@ -171,6 +172,12 @@ const AuthenticatedAdminItemsRoute = AuthenticatedAdminItemsRouteImport.update({
   path: '/admin-items',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminLabyrinthRoute =
+  AuthenticatedAdminLabyrinthRouteImport.update({
+    id: '/admin-labyrinth',
+    path: '/admin-labyrinth',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminMedalsRoute =
   AuthenticatedAdminMedalsRouteImport.update({
     id: '/admin-medals',
@@ -700,6 +707,7 @@ export interface FileRoutesByFullPath {
   '/admin-clans': typeof AuthenticatedAdminClansRoute
   '/admin-gifts': typeof AuthenticatedAdminGiftsRoute
   '/admin-items': typeof AuthenticatedAdminItemsRoute
+  '/admin-labyrinth': typeof AuthenticatedAdminLabyrinthRoute
   '/admin-medals': typeof AuthenticatedAdminMedalsRoute
   '/admin-mobs': typeof AuthenticatedAdminMobsRoute
   '/admin-moderation': typeof AuthenticatedAdminModerationRoute
@@ -807,6 +815,7 @@ export interface FileRoutesByTo {
   '/admin-clans': typeof AuthenticatedAdminClansRoute
   '/admin-gifts': typeof AuthenticatedAdminGiftsRoute
   '/admin-items': typeof AuthenticatedAdminItemsRoute
+  '/admin-labyrinth': typeof AuthenticatedAdminLabyrinthRoute
   '/admin-medals': typeof AuthenticatedAdminMedalsRoute
   '/admin-mobs': typeof AuthenticatedAdminMobsRoute
   '/admin-moderation': typeof AuthenticatedAdminModerationRoute
@@ -916,6 +925,7 @@ export interface FileRoutesById {
   '/_authenticated/admin-clans': typeof AuthenticatedAdminClansRoute
   '/_authenticated/admin-gifts': typeof AuthenticatedAdminGiftsRoute
   '/_authenticated/admin-items': typeof AuthenticatedAdminItemsRoute
+  '/_authenticated/admin-labyrinth': typeof AuthenticatedAdminLabyrinthRoute
   '/_authenticated/admin-medals': typeof AuthenticatedAdminMedalsRoute
   '/_authenticated/admin-mobs': typeof AuthenticatedAdminMobsRoute
   '/_authenticated/admin-moderation': typeof AuthenticatedAdminModerationRoute
@@ -1025,6 +1035,7 @@ export interface FileRouteTypes {
     | '/admin-clans'
     | '/admin-gifts'
     | '/admin-items'
+    | '/admin-labyrinth'
     | '/admin-medals'
     | '/admin-mobs'
     | '/admin-moderation'
@@ -1132,6 +1143,7 @@ export interface FileRouteTypes {
     | '/admin-clans'
     | '/admin-gifts'
     | '/admin-items'
+    | '/admin-labyrinth'
     | '/admin-medals'
     | '/admin-mobs'
     | '/admin-moderation'
@@ -1240,6 +1252,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin-clans'
     | '/_authenticated/admin-gifts'
     | '/_authenticated/admin-items'
+    | '/_authenticated/admin-labyrinth'
     | '/_authenticated/admin-medals'
     | '/_authenticated/admin-mobs'
     | '/_authenticated/admin-moderation'
@@ -1423,6 +1436,13 @@ declare module '@tanstack/react-router' {
       path: '/admin-items'
       fullPath: '/admin-items'
       preLoaderRoute: typeof AuthenticatedAdminItemsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin-labyrinth': {
+      id: '/_authenticated/admin-labyrinth'
+      path: '/admin-labyrinth'
+      fullPath: '/admin-labyrinth'
+      preLoaderRoute: typeof AuthenticatedAdminLabyrinthRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin-medals': {
@@ -2100,6 +2120,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminClansRoute: typeof AuthenticatedAdminClansRoute
   AuthenticatedAdminGiftsRoute: typeof AuthenticatedAdminGiftsRoute
   AuthenticatedAdminItemsRoute: typeof AuthenticatedAdminItemsRoute
+  AuthenticatedAdminLabyrinthRoute: typeof AuthenticatedAdminLabyrinthRoute
   AuthenticatedAdminMedalsRoute: typeof AuthenticatedAdminMedalsRoute
   AuthenticatedAdminMobsRoute: typeof AuthenticatedAdminMobsRoute
   AuthenticatedAdminModerationRoute: typeof AuthenticatedAdminModerationRoute
@@ -2203,6 +2224,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminClansRoute: AuthenticatedAdminClansRoute,
   AuthenticatedAdminGiftsRoute: AuthenticatedAdminGiftsRoute,
   AuthenticatedAdminItemsRoute: AuthenticatedAdminItemsRoute,
+  AuthenticatedAdminLabyrinthRoute: AuthenticatedAdminLabyrinthRoute,
   AuthenticatedAdminMedalsRoute: AuthenticatedAdminMedalsRoute,
   AuthenticatedAdminMobsRoute: AuthenticatedAdminMobsRoute,
   AuthenticatedAdminModerationRoute: AuthenticatedAdminModerationRoute,
