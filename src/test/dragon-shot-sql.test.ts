@@ -36,6 +36,11 @@ beforeAll(async () => {
   await db.exec("ALTER TABLE game_consumables ADD COLUMN potion_stat text;");
   const boxes = readFileSync("drizzle/migrations/0155_chat_level_three_dragon_box_potions.sql", "utf8");
   await db.exec(boxes.slice(boxes.indexOf("DO $dragon$")));
+  // Apply the Dragon-only part of 0191 without unrelated mob/castle fixtures.
+  await db.exec(`DO $$ DECLARE d text; BEGIN
+    d:=pg_get_functiondef('dragon_action(text,uuid,text,integer,integer,text,uuid,integer)'::regprocedure);
+    EXECUTE replace(d,$a$boost_pct=40 AND potion_stat<>'heal')$a$,$b$boost_pct=40 AND potion_stat NOT IN ('heal','exp'))$b$);
+  END $$;`);
   await db.exec(readFileSync("drizzle/migrations/0194_dragon_light_shot_snapshot.sql", "utf8"));
   await db.exec(`ALTER TABLE game_items ADD COLUMN damage_min integer DEFAULT 0, ADD COLUMN damage_max integer DEFAULT 0,
     ADD COLUMN hp integer DEFAULT 0, ADD COLUMN defense integer DEFAULT 0, ADD COLUMN crit integer DEFAULT 0,
@@ -46,6 +51,7 @@ beforeAll(async () => {
   await db.exec(readFileSync("drizzle/migrations/0199_dragon_50000_roll_json_input.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0209_dragon_direction_image.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0210_dragon_direction_text_restore.sql", "utf8"));
+  await db.exec(readFileSync("drizzle/migrations/0211_dragon_green_stone_three_percent.sql", "utf8"));
 }, 30000);
 
 beforeEach(async () => {
@@ -131,12 +137,13 @@ it("keeps one pending Dragon invitation until the recipient refuses it", async (
 it("excludes equipment from the 70000-damage box and gives a strong consumable", async () => {
   await db.exec(`TRUNCATE game_items,game_consumables,player_consumables;
     INSERT INTO game_items VALUES('30000000-0000-4000-8000-000000000001','Sword',5,100);
-    INSERT INTO game_consumables VALUES('30000000-0000-4000-8000-000000000002','Potion','potion',40,'hp');
+    INSERT INTO game_consumables VALUES('30000000-0000-4000-8000-000000000002','Potion','potion',40,'hp'),('30000000-0000-4000-8000-000000000006','Yaşıl Almaz','stone',10,NULL);
     UPDATE dragon_groups SET hp=0,status='won'; UPDATE dragon_members SET damage=70000,active=false;`);
   const definition = (await db.query<{ definition: string }>("SELECT pg_get_functiondef('dragon_action(text,uuid,text,integer,integer,text,uuid,integer)'::regprocedure) definition")).rows[0]?.definition;
-  expect(definition).toContain("FROM game_items WHERE level=lvl AND _box<>5");
+  expect(definition).toContain("IF _box=5 THEN");
+  expect(definition).toContain("public.dragon_green_stone_wins(random())");
   await db.query("SELECT dragon_action('box',_group=>$1,_box=>5)", [group]);
-  expect((await db.query<{ kind: string }>("SELECT kind FROM player_consumables")).rows[0]?.kind).toBe("potion");
+  expect(["potion", "stone"]).toContain((await db.query<{ kind: string }>("SELECT kind FROM player_consumables")).rows[0]?.kind);
   await expect(db.query("SELECT dragon_action('box',_group=>$1,_box=>5)", [group])).rejects.toThrow("Bu qutunu artıq açmısınız");
 });
 
@@ -213,4 +220,11 @@ it("restores the numeric position for the original written instructions", async 
   expect(read.rows[0]?.own).not.toHaveProperty("hint");
   const grant = await db.query<{ ok: boolean }>("SELECT has_column_privilege('authenticated','dragon_members','direction','SELECT') ok");
   expect(grant.rows[0]?.ok).toBe(true);
+});
+
+ it("uses exactly three percent for the Dragon green stone including the boundary", async () => {
+  const result = await db.query<{ wins: number; below: boolean; boundary: boolean }>(`SELECT
+    (SELECT count(*)::int FROM generate_series(0,9999) n WHERE dragon_green_stone_wins(n/10000.0)) wins,
+    dragon_green_stone_wins(0.029999) below, dragon_green_stone_wins(0.03) boundary`);
+  expect(result.rows[0]).toEqual({ wins: 300, below: true, boundary: false });
 });

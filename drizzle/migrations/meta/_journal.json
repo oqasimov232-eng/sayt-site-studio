@@ -1478,6 +1478,13 @@
       "when": 1797267771160,
       "tag": "0210_dragon_direction_text_restore",
       "breakpoints": true
+    },
+    {
+      "idx": 211,
+      "version": "7",
+      "when": 1797269662136,
+      "tag": "0211_dragon_green_stone_three_percent",
+      "breakpoints": true
     }
   ]
 }

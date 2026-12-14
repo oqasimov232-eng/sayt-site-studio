@@ -4197,6 +4197,7 @@ export type Database = {
         Args: { _at: string; _created: string; _hp: number }
         Returns: boolean
       }
+      dragon_green_stone_wins: { Args: { _roll: number }; Returns: boolean }
       dragon_my_active_group: {
         Args: Record<PropertyKey, never>
         Returns: string
