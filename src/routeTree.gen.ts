@@ -14,7 +14,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as TmpLabRouteImport } from './routes/tmp-lab'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdminAppRouteImport } from './routes/_authenticated/admin-app'
 import { Route as AuthenticatedAdminAvatarsRouteImport } from './routes/_authenticated/admin-avatars'
@@ -141,11 +140,6 @@ const AuthRoute = AuthRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TmpLabRoute = TmpLabRouteImport.update({
-  id: '/tmp-lab',
-  path: '/tmp-lab',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
@@ -713,7 +707,6 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/index': typeof Char91indexChar93Route
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/tmp-lab': typeof TmpLabRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/admin-app': typeof AuthenticatedAdminAppRoute
   '/admin-avatars': typeof AuthenticatedAdminAvatarsRoute
@@ -823,7 +816,6 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/index': typeof Char91indexChar93Route
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/tmp-lab': typeof TmpLabRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/admin-app': typeof AuthenticatedAdminAppRoute
   '/admin-avatars': typeof AuthenticatedAdminAvatarsRoute
@@ -935,7 +927,6 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/index': typeof Char91indexChar93Route
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/tmp-lab': typeof TmpLabRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/admin-app': typeof AuthenticatedAdminAppRoute
   '/_authenticated/admin-avatars': typeof AuthenticatedAdminAvatarsRoute
@@ -1047,7 +1038,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/index'
     | '/sitemap.xml'
-    | '/tmp-lab'
     | '/admin'
     | '/admin-app'
     | '/admin-avatars'
@@ -1157,7 +1147,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/index'
     | '/sitemap.xml'
-    | '/tmp-lab'
     | '/admin'
     | '/admin-app'
     | '/admin-avatars'
@@ -1268,7 +1257,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/index'
     | '/sitemap.xml'
-    | '/tmp-lab'
     | '/_authenticated/admin'
     | '/_authenticated/admin-app'
     | '/_authenticated/admin-avatars'
@@ -1380,7 +1368,6 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   Char91indexChar93Route: typeof Char91indexChar93Route
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  TmpLabRoute: typeof TmpLabRoute
   ApiPublicGameBatchRoute: typeof ApiPublicGameBatchRoute
 }
 
@@ -1419,13 +1406,6 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/tmp-lab': {
-      id: '/tmp-lab'
-      path: '/tmp-lab'
-      fullPath: '/tmp-lab'
-      preLoaderRoute: typeof TmpLabRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -2376,7 +2356,6 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   Char91indexChar93Route: Char91indexChar93Route,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
-  TmpLabRoute: TmpLabRoute,
   ApiPublicGameBatchRoute: ApiPublicGameBatchRoute,
 }
 export const routeTree = rootRouteImport
