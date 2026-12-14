@@ -35,6 +35,7 @@ describe("bot guard", () => {
     const radar = readFileSync("drizzle/migrations/0214_dragon_radar_no_stone_and_25_rhythm.sql", "utf8");
     await db.exec(radar.slice(0, radar.indexOf("-- [dragon-radar]")));
     await db.exec(readFileSync(readdirSync("drizzle/migrations").map(f => "drizzle/migrations/" + f).find(f => f.includes("script_click_instant_check"))!, "utf8"));
+    await db.exec(readFileSync("drizzle/migrations/0216_mob_check_always_fifty.sql", "utf8"));
   }, 30000);
   afterAll(async () => { await db.close(); });
 
@@ -107,7 +108,7 @@ describe("bot guard", () => {
     expect(s).toEqual({ fails: 2, locked: true });
   });
 
-  it("brings the next check after 15 wins for a flagged account and after 50 for a clean one", async () => {
+  it("restarts the full 50 wins after a correct answer even for a flagged account", async () => {
     const wins = async (id: string) => (await db.query<{ wins: number }>("SELECT wins FROM mob_confirmation_state WHERE user_id=$1", [id])).rows[0]?.wins;
     const solve = async (id: string) => {
       await as(id);
@@ -115,13 +116,9 @@ describe("bot guard", () => {
       const s = (await db.query<{ id: string; target: number }>("SELECT challenge_id AS id, target FROM mob_confirmation_state WHERE user_id=$1", [id])).rows[0];
       await db.query("SELECT answer_mob_confirmation($1,$2)", [s?.id, s?.target]);
     };
-    await solve(human);
-    expect(await wins(human)).toBe(35);
-    expect(await due(human)).toBe(false);
-    await db.query("UPDATE bot_suspicions SET created_at=now()-interval '25 hours' WHERE user_id=$1", [human]);
-    await db.query("SELECT report_script_click()");
-    await db.query("DELETE FROM bot_suspicions WHERE user_id=$1 AND created_at > now()-interval '1 hour'", [human]);
+    expect((await notes(human)).some(n => n.startsWith("Skript kliki"))).toBe(true);
     await solve(human);
     expect(await wins(human)).toBe(0);
+    expect(await due(human)).toBe(false);
   });
 });

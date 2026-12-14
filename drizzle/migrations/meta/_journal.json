@@ -1513,6 +1513,13 @@
       "when": 1797274652045,
       "tag": "0215_script_click_instant_check_and_repeat_offender",
       "breakpoints": true
+    },
+    {
+      "idx": 216,
+      "version": "7",
+      "when": 1797275192988,
+      "tag": "0216_mob_check_always_fifty",
+      "breakpoints": true
     }
   ]
 }
