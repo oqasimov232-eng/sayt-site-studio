@@ -3,6 +3,7 @@ import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/r
 import { renderErrorPage } from "./lib/error-page";
 import { freshDocument } from "./lib/document-cache";
 import { floodKey, serverFloodHit } from "./lib/server-flood";
+import { humanCheckSignal } from "./lib/human-check";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
@@ -37,6 +38,6 @@ const floodMiddleware = createMiddleware().server(async ({ next, request, handle
 });
 
 export const startInstance = createStart(() => ({
-  functionMiddleware: [attachSupabaseAuth],
+  functionMiddleware: [attachSupabaseAuth, humanCheckSignal],
   requestMiddleware: [errorMiddleware, csrfMiddleware, floodMiddleware],
 }));

@@ -53,6 +53,7 @@ function Page() {
       <p className="whitespace-pre-wrap break-words">Səbəb: {b.reason}</p>
       {b.revoked_at ? <div>Açıldı: {banTime(b.revoked_at)} — {b.revoked_by ? player(b.revoked_by) : "Administrator"}</div> : <div>{Date.parse(b.until_at) > data.serverNow ? "Aktivdir, bitir" : "Bitib"}: {banTime(b.until_at)}</div>}
     </article>))}
+    {tab === "events" && data.bots.map(b => <article className="forum-post" key={b.id}>{player(b.user_id)} — <b>Bot şübhəsi</b><p>{b.note}</p><p>{new Date(b.created_at).toLocaleString("az-AZ", { timeZone: "Asia/Baku", hour12: false })}</p></article>)}
     {tab === "events" && data.floods.map(f => <article className="forum-post" key={f.id}>{player(f.user_id)} — Sürətli klik ({f.level === 2 ? "30 dəq blok" : "5 san gözləmə"})<p>IP: {f.ip ?? "naməlum"} · {new Date(f.created_at).toLocaleString("az-AZ", { timeZone: "Asia/Baku", hour12: false })}</p><Button variant="ghost" className="game-text-link" disabled={busy} onClick={() => execute(() => unflood({ data: { player: f.user_id } }))}>Bandan aç</Button></article>)}
     {tab === "events" && data.events.map(e => <article className="forum-post" key={e.id}>{player(e.user_id)} — {e.reason}<p>{e.body}</p></article>)}
     <GameRow><Link to="/admin">Admin panel</Link></GameRow>

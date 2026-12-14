@@ -59,6 +59,7 @@ export const readModeration = createServerFn({ method: "POST" }).middleware([req
   const { data: admin, error } = await db.rpc("has_role", { _user_id: context.userId, _role: "admin" });
   if (error || !admin) throw new Error("Yalnız administrator");
   const floods = await db.from("flood_violations").select("id,user_id,ip,level,created_at,blocked_until").order("created_at", { ascending: false }).limit(100);
+  const bots = await db.from("bot_suspicions").select("id,user_id,note,created_at").order("created_at", { ascending: false }).limit(100);
   const [players, bans, events, topics, chat, clanChat, zombieChat] = await Promise.all([
     db.from("profiles").select("id,login,side,level").order("login"),
     db.from("communication_bans").select("*"),
@@ -68,8 +69,8 @@ export const readModeration = createServerFn({ method: "POST" }).middleware([req
     db.from("clan_chat_messages").select("id,user_id,body,created_at").order("created_at", { ascending: false }).limit(100),
     db.from("zombie_chat").select("id,user_id,body,created_at").order("created_at", { ascending: false }).limit(100),
   ]);
-  if ([players,bans,events,topics,chat,clanChat,zombieChat,floods].some(r => r.error)) throw new Error("Nəzarət məlumatları açılmadı");
-  return { floods: (floods.data ?? []).map(f => ({ ...f, ip: f.ip == null ? null : String(f.ip) })), players: players.data ?? [], bans: bans.data ?? [], events: events.data ?? [], topics: topics.data ?? [], messages: [...(chat.data ?? []).map(m => ({ ...m, channel: "chat_messages" as const })), ...(clanChat.data ?? []).map(m => ({ ...m, channel: "clan_chat_messages" as const })), ...(zombieChat.data ?? []).map(m => ({ ...m, channel: "zombie_chat" as const }))].sort((a,b) => b.created_at.localeCompare(a.created_at)), serverNow: Date.now() };
+  if ([players,bans,events,topics,chat,clanChat,zombieChat,floods,bots].some(r => r.error)) throw new Error("Nəzarət məlumatları açılmadı");
+  return { bots: bots.data ?? [], floods: (floods.data ?? []).map(f => ({ ...f, ip: f.ip == null ? null : String(f.ip) })), players: players.data ?? [], bans: bans.data ?? [], events: events.data ?? [], topics: topics.data ?? [], messages: [...(chat.data ?? []).map(m => ({ ...m, channel: "chat_messages" as const })), ...(clanChat.data ?? []).map(m => ({ ...m, channel: "clan_chat_messages" as const })), ...(zombieChat.data ?? []).map(m => ({ ...m, channel: "zombie_chat" as const }))].sort((a,b) => b.created_at.localeCompare(a.created_at)), serverNow: Date.now() };
 });
 export const reviewMail = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator(z.object({ player: z.string().uuid() })).handler(async ({ data, context }) => {

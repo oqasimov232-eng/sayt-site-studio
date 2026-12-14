@@ -10,6 +10,7 @@ export function FloodGuard() {
     const limiter = createClickLimiter();
     let userId: string | null = null;
     let expires = 0;
+    let scriptReported = false;
     const save = (until: number) => {
       expires = until;
       limiter.blockUntil(performance.now() + Math.max(0, until - Date.now()));
@@ -35,6 +36,12 @@ export function FloodGuard() {
     const onClick = (e: MouseEvent) => {
       const target = e.target instanceof Element ? e.target.closest("a,button,input[type=submit],[role=button]") : null;
       if (!target) return;
+      // A click produced by code (userscript, auto-clicker extension) is dropped; real taps and keys are trusted.
+      if (!e.isTrusted && import.meta.env.MODE !== "test") {
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+        if (userId && !scriptReported) { scriptReported = true; void supabase.rpc("report_script_click").then(() => {}, () => {}); }
+        return;
+      }
       const verdict = limiter.hit(performance.now());
       if (verdict === "ok") return;
       e.preventDefault();

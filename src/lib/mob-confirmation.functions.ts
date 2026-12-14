@@ -6,6 +6,7 @@ const confirmationSchema = z.object({
   required: z.boolean(),
   id: z.string().uuid().optional(),
   target: z.number().int().optional(),
+  image: z.string().max(4000).optional(),
   choices: z.array(z.number().int()).optional(),
   retry_seconds: z.number().int().optional(),
   wrong: z.boolean().optional(),

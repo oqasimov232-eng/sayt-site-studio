@@ -913,6 +913,7 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 
 .mob-confirmation { margin: 8px 6px; padding: 8px; border: 1px solid var(--wap-rule); background: var(--background); color: var(--foreground); text-align: center; }
 .mob-confirmation p { margin: 6px 0; }
+.mob-confirmation-digit { display: block; margin: 4px auto; background: #fcf6d4; border: 1px solid var(--wap-rule); }
 .mob-confirmation-choices { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
 .mob-confirmation-choice { min-width: 48px; height: 36px; padding: 4px; border-radius: 0; color: var(--primary); font: inherit; }
 

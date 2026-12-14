@@ -1,0 +1,93 @@
+import { PGlite } from "@electric-sql/pglite";
+import { readFileSync } from "node:fs";
+import { beforeAll, afterAll, describe, expect, it } from "vitest";
+
+const db = new PGlite();
+const bot = "10000000-0000-4000-8000-000000000001";
+const human = "10000000-0000-4000-8000-000000000002";
+const as = (id: string) => db.query("SELECT set_config('test.uid',$1,false)", [id]);
+// Replays a series of gaps (ms) as the caller's own actions without waiting in real time.
+async function play(id: string, kind: string, gaps: number[]) {
+  await as(id);
+  await db.query("SELECT bot_tick($1,$2)", [id, kind]);
+  for (const gap of gaps) {
+    await db.query("UPDATE bot_activity SET last_at=clock_timestamp()-($3::numeric*interval '1 millisecond') WHERE user_id=$1 AND kind=$2", [id, kind, gap]);
+    await db.query("SELECT bot_tick($1,$2)", [id, kind]);
+  }
+}
+const due = async (id: string) => (await db.query<{ due: boolean }>("SELECT mob_confirmation_due AS due FROM profiles WHERE id=$1", [id])).rows[0]?.due;
+const notes = async (id: string) => (await db.query<{ note: string }>("SELECT note FROM bot_suspicions WHERE user_id=$1 ORDER BY created_at", [id])).rows.map(r => r.note);
+
+describe("bot guard", () => {
+  beforeAll(async () => {
+    await db.exec(`CREATE ROLE authenticated; CREATE ROLE anon; CREATE ROLE service_role;
+      CREATE SCHEMA auth;
+      CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT nullif(current_setting('test.uid',true),'')::uuid $$;
+      CREATE FUNCTION has_role(_u uuid, _r text) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
+      CREATE TABLE profiles(id uuid PRIMARY KEY);
+      INSERT INTO profiles VALUES('${bot}'),('${human}');
+      CREATE TABLE mob_battles(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, status text DEFAULT 'active', round int DEFAULT 1, player_hp int DEFAULT 50, mob_hp int DEFAULT 50);
+      CREATE TABLE dragon_members(user_id uuid, hp int DEFAULT 2000, version int DEFAULT 0, joined_at timestamptz DEFAULT now());
+      CREATE TABLE pvp_members(user_id uuid, attack int);
+      INSERT INTO dragon_members(user_id) VALUES('${bot}'),('${human}');`);
+    await db.exec(readFileSync("drizzle/migrations/0147_mob_confirmation_every_50_wins.sql", "utf8"));
+    await db.exec(readFileSync("drizzle/migrations/0208_bot_guard.sql", "utf8"));
+  }, 30000);
+  afterAll(async () => { await db.close(); });
+
+  it("leaves a fast but uneven human alone", async () => {
+    const gaps = Array.from({ length: 90 }, (_, i) => 420 + ((i * 53) % 170));
+    await play(human, "mob", gaps);
+    expect(await due(human)).toBe(false);
+    expect(await notes(human)).toEqual([]);
+  });
+
+  it("asks a metronome for the digit check, even with pauses between fights", async () => {
+    const gaps = Array.from({ length: 30 }, (_, i) => (i % 8 === 7 ? 2600 : 500 + (i % 3) * 8));
+    await play(bot, "mob", gaps);
+    expect(await due(bot)).toBe(true);
+    expect((await notes(bot))[0]).toContain("Mob döyüşü: 30 ardıcıl hərəkət eyni ritmlə");
+  });
+
+  it("blocks dragon shots while the check is pending and never sends the digit as text", async () => {
+    await as(bot);
+    await expect(db.query("UPDATE dragon_members SET version=version+1 WHERE user_id=$1", [bot])).rejects.toThrow("rəqəm təsdiqini");
+    const c = (await db.query<{ c: Record<string, unknown> }>("SELECT read_mob_confirmation() AS c")).rows[0]?.c;
+    expect(c?.["target"]).toBeUndefined();
+    expect(String(c?.["image"])).toContain("<svg");
+    expect(c?.["choices"]).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  });
+
+  it("locks for ten minutes after three wrong answers and frees every battle after the right one", async () => {
+    await as(bot);
+    for (let i = 0; i < 3; i++) {
+      await db.query("UPDATE mob_confirmation_state SET retry_at=NULL WHERE user_id=$1", [bot]);
+      const s = (await db.query<{ id: string; target: number }>("SELECT challenge_id AS id, target FROM mob_confirmation_state WHERE user_id=$1", [bot])).rows[0];
+      await db.query("SELECT answer_mob_confirmation($1,$2)", [s?.id, ((s?.target ?? 1) % 9) + 1]);
+    }
+    const locked = (await db.query<{ c: { retry_seconds: number } }>("SELECT read_mob_confirmation() AS c")).rows[0]?.c;
+    expect(locked?.retry_seconds).toBeGreaterThan(590);
+    expect(await notes(bot)).toContain("Rəqəm təsdiqi: ardıcıl 3 səhv cavab, 10 dəqiqə gözləmə");
+    await db.query("UPDATE mob_confirmation_state SET retry_at=NULL WHERE user_id=$1", [bot]);
+    const s = (await db.query<{ id: string; target: number }>("SELECT challenge_id AS id, target FROM mob_confirmation_state WHERE user_id=$1", [bot])).rows[0];
+    await db.query("SELECT answer_mob_confirmation($1,$2)", [s?.id, s?.target]);
+    expect(await due(bot)).toBe(false);
+    await db.query("UPDATE dragon_members SET version=version+1 WHERE user_id=$1", [bot]);
+  });
+
+  it("notes a flawless sub-second dragon run for the admin without blocking it", async () => {
+    await as(human);
+    await db.query("UPDATE dragon_members SET version=199, joined_at=now()-interval '160 seconds' WHERE user_id=$1", [human]);
+    await db.query("UPDATE dragon_members SET version=200 WHERE user_id=$1", [human]);
+    expect((await notes(human))[0]).toContain("Draqon: 200 atış, 0 səhv");
+    expect(await due(human)).toBe(false);
+  });
+
+  it("ignores rows changed by another player and keeps suspicions unreadable to players", async () => {
+    await as(human);
+    await db.query("UPDATE pvp_members SET attack=1 WHERE user_id=$1", [bot]);
+    expect((await db.query("SELECT 1 FROM bot_activity WHERE user_id=$1 AND kind='pvp'", [bot])).rows).toHaveLength(0);
+    expect((await db.query<{ ok: boolean }>("SELECT has_table_privilege('authenticated','bot_suspicions','INSERT') AS ok")).rows[0]?.ok).toBe(false);
+    expect((await db.query<{ ok: boolean }>("SELECT has_function_privilege('authenticated','bot_tick(uuid,text)','EXECUTE') AS ok")).rows[0]?.ok).toBe(false);
+  });
+});

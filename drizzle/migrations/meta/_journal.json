@@ -1457,6 +1457,13 @@
       "when": 1797245059570,
       "tag": "0207_labyrinth_exit_only_loot_summary",
       "breakpoints": true
+    },
+    {
+      "idx": 208,
+      "version": "7",
+      "when": 1797262895295,
+      "tag": "0208_bot_guard",
+      "breakpoints": true
     }
   ]
 }

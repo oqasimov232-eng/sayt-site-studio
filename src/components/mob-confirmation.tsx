@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
+import { HUMAN_CHECK_EVENT } from "@/lib/human-check";
 import { readMobConfirmation, answerMobConfirmation } from "@/lib/mob-confirmation.functions";
 
 export function MobConfirmation({ userId, required }: { userId: string; required: boolean }) {
@@ -21,6 +22,12 @@ export function MobConfirmation({ userId, required }: { userId: string; required
     if (required || cache.getQueryData(key) === undefined) void refetch();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [required, refetch]);
+  // A blocked dragon, mob or player-battle action announces the pending check from any page.
+  useEffect(() => {
+    const show = () => { void refetch(); };
+    window.addEventListener(HUMAN_CHECK_EVENT, show);
+    return () => window.removeEventListener(HUMAN_CHECK_EVENT, show);
+  }, [refetch]);
   useEffect(() => {
     const seconds = data?.retry_seconds ?? 0;
     setCooling(seconds > 0);
@@ -46,7 +53,10 @@ export function MobConfirmation({ userId, required }: { userId: string; required
   return <section className="mob-confirmation" aria-label="Rəqəm təsdiqi">
     <b>Təsdiq</b>
     {data?.required && <>
-      <p>Döyüşə davam etmək üçün <strong>[ {data.target} ]</strong> rəqəmini seçin:</p>
+      {data.image
+        ? <><p>Davam etmək üçün şəkildəki rəqəmi seçin:</p><img className="mob-confirmation-digit" alt="Təsdiq rəqəmi" width={52} height={70} src={`data:image/svg+xml;utf8,${encodeURIComponent(data.image)}`} /></>
+        : <p>Döyüşə davam etmək üçün <strong>[ {data.target} ]</strong> rəqəmini seçin:</p>}
+      {cooling && (data.retry_seconds ?? 0) > 10 && <p className="text-destructive">Ardıcıl səhv cavab. 10 dəqiqə gözləyin.</p>}
       <div className="mob-confirmation-choices">
         {data.choices?.map(choice => <Button key={`${data.id}-${choice}`} variant="ghost"
           className="mob-confirmation-choice" disabled={busy || cooling}

@@ -360,6 +360,66 @@ export type Database = {
           },
         ]
       }
+      bot_activity: {
+        Row: {
+          gaps: number[]
+          kind: string
+          last_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          gaps?: number[]
+          kind: string
+          last_at?: string
+          user_id: string
+        }
+        Update: {
+          gaps?: number[]
+          kind?: string
+          last_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bot_activity_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bot_suspicions: {
+        Row: {
+          created_at: string
+          id: string
+          note: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          note: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          note?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bot_suspicions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_bans: {
         Row: {
           created_at: string
@@ -2200,6 +2260,7 @@ export type Database = {
         Row: {
           challenge_id: string | null
           choices: Json | null
+          fails: number
           retry_at: string | null
           target: number | null
           user_id: string
@@ -2209,6 +2270,7 @@ export type Database = {
         Insert: {
           challenge_id?: string | null
           choices?: Json | null
+          fails?: number
           retry_at?: string | null
           target?: number | null
           user_id: string
@@ -2217,6 +2279,7 @@ export type Database = {
         Update: {
           challenge_id?: string | null
           choices?: Json | null
+          fails?: number
           retry_at?: string | null
           target?: number | null
           user_id?: string
@@ -4045,6 +4108,11 @@ export type Database = {
       bank_withdraw: { Args: { _id: string }; Returns: undefined }
       big_castle_tile: { Args: { _x: number; _y: number }; Returns: string }
       big_castle_tiles: { Args: { _x: number; _y: number }; Returns: Json }
+      bot_flag: {
+        Args: { _block: boolean; _note: string; _uid: string }
+        Returns: undefined
+      }
+      bot_tick: { Args: { _kind: string; _uid: string }; Returns: undefined }
       browser_entry_leave: { Args: { _key: string }; Returns: undefined }
       browser_entry_touch: {
         Args: {
@@ -4094,6 +4162,7 @@ export type Database = {
         Args: { _challenge: string; _device: string }
         Returns: undefined
       }
+      confirmation_digit_svg: { Args: { _n: number }; Returns: string }
       daily_quest_coord_award: {
         Args: { _cur: number; _from: number; _uid: string }
         Returns: Json
@@ -4369,6 +4438,10 @@ export type Database = {
         Returns: undefined
       }
       report_flood: { Args: Record<PropertyKey, never>; Returns: Json }
+      report_script_click: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       reserve_registration: {
         Args: { _device: string; _ip: unknown }
         Returns: boolean
