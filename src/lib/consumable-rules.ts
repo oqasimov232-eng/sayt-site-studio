@@ -6,7 +6,7 @@ export function boostedExp(base: number, pct: number) { return Math.round(base *
 function validEnhancementSteps(value: unknown): value is number[] { return Array.isArray(value) && value.every(step => typeof step === "number" && Number.isInteger(step) && step >= 0 && step <= maxEnhancement); }
 export function enhancedStat(base: number, pct: number, steps?: unknown) {
   if (base === 0) return 0;
-  if (validEnhancementSteps(steps) && steps.length) { const live = steps.reduce((value, step) => Math.round(value * (100 + step) / 100), base); return base > 0 ? Math.min(live, Math.round(base * (100 + maxEnhancement) / 100)) : live; }
+  if (validEnhancementSteps(steps) && steps.length) return steps.reduce((value, step) => Math.round(value * (100 + step) / 100), base);
   return Math.round(base * (100 + pct) / 100);
 }
 export function enhancementSteps(pct: number, steps?: unknown) { return validEnhancementSteps(steps) && steps.length ? [...steps] : pct > 0 ? [pct] : []; }

@@ -48,4 +48,4 @@
 - report_script_click raises the digit check itself but returns early while one is pending, so a client call can never clear a lockout; answer_mob_confirmation restarts flagged accounts' win counter near the threshold instead of adding a second threshold, keeping every `wins>=50` guard valid.
 - Dragon box penalties read today's bot_suspicions through dragon_radar_flagged inside dragon_action (boxes 4 and 5 only) and append a 'Draqon cəzası' note; those notes never count as flags, so a penalty cannot re-trigger itself.
 
-- Forge steps compound the live stat but enhanced_stat (SQL) and enhancedStat (TS) clamp the result to the item's own base plus the maximum enhancement, so displays and battles never exceed the owner's ceiling; change both together.
+- Forge steps compound the live stat in enhanced_stat (SQL) and enhancedStat (TS) with no result clamp; only the summed percent is limited, so change both together to keep displays and battles equal.

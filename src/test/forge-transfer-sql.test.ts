@@ -24,6 +24,7 @@ describe("owned-item forge transfer", () => {
     await db.exec(readFileSync("drizzle/migrations/0200_forge_with_owned_item.sql", "utf8"));
     await db.exec(readFileSync("drizzle/migrations/0219_forge_compound_live_stats.sql", "utf8"));
     await db.exec(readFileSync("drizzle/migrations/0222_forge_live_growth_capped_at_120.sql", "utf8"));
+    await db.exec(readFileSync("drizzle/migrations/0223_forge_live_growth_without_ceiling.sql", "utf8"));
   }, 30000);
   beforeEach(async () => {
     await db.exec(`TRUNCATE profiles,game_items,player_items,mob_battles;

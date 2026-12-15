@@ -25,6 +25,7 @@ beforeAll(async () => {
     ('${player}','${item}',false,'{"damage_min":10,"damage_max":20,"hp":100,"defense":40,"bonus_health":50,"crit":110}',0,0,'[]','blue',9902);`);
   await db.exec(readFileSync("drizzle/migrations/0220_item_primary_balance_and_legacy_forge_steps.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0221_damage_potion_max_only.sql", "utf8"));
+  await db.exec(readFileSync("drizzle/migrations/0224_item_primary_morning_restore.sql", "utf8"));
   await db.exec("SELECT setseed(0.42)");
   await db.exec(`
     CREATE TABLE blue_rolls AS SELECT roll_item_stats(game_items,'blue') s FROM game_items CROSS JOIN generate_series(1,1000);
@@ -58,7 +59,7 @@ describe("isolated item drop SQL", () => {
     expect(result.rows[0]?.s).toEqual({ damage_min: 1141, damage_max: 1142, defense: 169, crit: 223 });
   });
 
-  it("rolls blue primary stats from +10% to +35% and green from +40% to +75%", async () => {
+  it("rolls blue primary stats up to +5% and green up to +10% of the shop base", async () => {
     const r = await db.query<{ blue_hp: number; green_hp: number; blue_def: number; green_def: number; blue_min: number; green_min: number }>(`SELECT
       (SELECT max((s->>'hp')::int) FROM blue_rolls) blue_hp,
       (SELECT max((s->>'hp')::int) FROM green_rolls) green_hp,
@@ -66,15 +67,15 @@ describe("isolated item drop SQL", () => {
       (SELECT max((s->>'defense')::int) FROM green_rolls) green_def,
       (SELECT min((s->>'hp')::int) FROM blue_rolls) blue_min,
       (SELECT min((s->>'hp')::int) FROM green_rolls) green_min`);
-    expect(r.rows[0]).toEqual({ blue_hp: 135, green_hp: 175, blue_def: 54, green_def: 70, blue_min: 110, green_min: 140 });
+    expect(r.rows[0]).toEqual({ blue_hp: 105, green_hp: 110, blue_def: 42, green_def: 44, blue_min: 100, green_min: 100 });
   });
 
-  it("preserves old item quality and reconstructs twelve ten-percent legacy steps", async () => {
+  it("returns owned items to their original scale and keeps twelve ten-percent legacy steps", async () => {
     const r = await db.query<{ stats: Stats; steps: number[] }>("SELECT stats,enhancement_steps steps FROM player_items WHERE item_no=9901");
-    expect(r.rows[0]?.stats).toMatchObject({ damage_min: 18, damage_max: 35, hp: 175, defense: 70, bonus_health: 75, crit: 180 });
+    expect(r.rows[0]?.stats).toMatchObject({ damage_min: 11, damage_max: 22, hp: 110, defense: 44, bonus_health: 90, crit: 180 });
     expect(r.rows[0]?.steps).toEqual(Array(12).fill(10));
     const blue = await db.query<{ stats: Stats }>("SELECT stats FROM player_items WHERE item_no=9902");
-    expect(blue.rows[0]?.stats).toMatchObject({ damage_min: 11, damage_max: 22, hp: 110, defense: 44, bonus_health: 35, crit: 110 });
+    expect(blue.rows[0]?.stats).toMatchObject({ damage_min: 10, damage_max: 20, hp: 100, defense: 40, bonus_health: 50, crit: 110 });
   });
 
   it.each([
@@ -115,8 +116,8 @@ describe("isolated item drop SQL", () => {
     expect((r.rows[0]?.two ?? 0) / total).toBeLessThan(0.21);
   });
 
-  it("keeps bonus HP within 35/75 and forces one tactical stat to zero", async () => {
-    for (const [table, cap] of [["blue_rolls", 35], ["green_rolls", 75]] as const) {
+  it("keeps bonus HP within 50/90 and forces one tactical stat to zero", async () => {
+    for (const [table, cap] of [["blue_rolls", 50], ["green_rolls", 90]] as const) {
       for (const s of await rolls(table)) {
         expect(s["bonus_health"]).toBeGreaterThanOrEqual(0); expect(s["bonus_health"]).toBeLessThanOrEqual(cap);
         if ((s["bonus_health"] ?? 0) > 0) {
