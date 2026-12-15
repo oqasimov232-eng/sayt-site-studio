@@ -3,8 +3,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MobConfirmation } from "@/components/mob-confirmation";
 
-const calls = vi.hoisted(() => ({ read: vi.fn(), answer: vi.fn(), navigate: vi.fn() }));
+const calls = vi.hoisted(() => ({ read: vi.fn(), answer: vi.fn(), navigate: vi.fn(), signOut: vi.fn().mockResolvedValue({}) }));
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => calls.navigate }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { signOut: calls.signOut } } }));
 vi.mock("@/lib/mob-confirmation.functions", () => ({
   readMobConfirmation: calls.read, answerMobConfirmation: calls.answer,
 }));
@@ -33,7 +34,19 @@ describe("mob confirmation interaction", () => {
     render(<QueryClientProvider client={cache}><MobConfirmation userId="player" required /></QueryClientProvider>);
     fireEvent.click(await screen.findByRole("button", { name: "[ 5 ]" }));
     await waitFor(() => expect(calls.navigate).toHaveBeenCalledWith({ to: "/game" }));
+    expect(calls.signOut).not.toHaveBeenCalled();
     expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("signs out and sends the player to the login page on the third wrong answer", async () => {
+    const id = "10000000-0000-4000-8000-000000000006";
+    calls.read.mockResolvedValue({ required: true, id, target: 3, choices: [3,5,8,1], retry_seconds: 0 });
+    calls.answer.mockResolvedValue({ required: true, wrong: true, id: "10000000-0000-4000-8000-000000000007", target: 1, choices: [1,2,3,4], retry_seconds: 600 });
+    const cache = new QueryClient();
+    render(<QueryClientProvider client={cache}><MobConfirmation userId="player" required /></QueryClientProvider>);
+    fireEvent.click(await screen.findByRole("button", { name: "[ 5 ]" }));
+    await waitFor(() => expect(calls.signOut).toHaveBeenCalledWith({ scope: "local" }));
+    await waitFor(() => expect(calls.navigate).toHaveBeenCalledWith({ to: "/", replace: true }));
   });
 
   it("submits the selected number with its challenge and clears on success", async () => {

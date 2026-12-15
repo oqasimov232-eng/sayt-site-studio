@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
 import { HUMAN_CHECK_EVENT } from "@/lib/human-check";
 import { readMobConfirmation, answerMobConfirmation } from "@/lib/mob-confirmation.functions";
 
@@ -43,6 +44,10 @@ export function MobConfirmation({ userId, required }: { userId: string; required
       const result = await answerMobConfirmation({ data: { id: data.id, choice } });
       cache.setQueryData(key, result);
       if (!result.required) await cache.invalidateQueries({ queryKey: ["profile", userId] });
+      else if (result.wrong && (result.retry_seconds ?? 0) > 10) {
+        await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+        await navigate({ to: "/", replace: true });
+      }
       else if (result.wrong) await navigate({ to: "/game" }); // silent: no warning text
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Yenidən cəhd edin.");
