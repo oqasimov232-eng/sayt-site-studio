@@ -90,7 +90,7 @@ function Warrior() {
     {error && <p role="alert" className="wap-error">{error}</p>}
     {!dragonGroup && canShowOwnBag(user.id, target) && <><div className="wap-divider h-[9px]!" /><GameRow icon={a.bag}><Link to="/bag">Menim çantam</Link></GameRow><div className="wap-divider h-[9px]!" /></>}
     {target !== user.id && <div className="wap-divider h-[9px]!" />}
-    <div className="game-inset game-profile-lines"><div>🔰Rank: <span className="game-stat">{base.rank_points}</span></div><div>⬆️ Qelebeler: <span className="game-stat">{p.wins}</span></div><div>⬇️ Meglubiyyetler: <span className="game-stat">{p.losses}</span></div><div>↪️ Heç-heçeler: <span className="game-stat">{p.draws}</span></div><div>❌ Cemi döyüşler: <span className="game-stat">{p.wins + p.losses + p.draws}</span></div></div>
+    <div className="game-inset game-profile-lines">{[[si.rankPoints, "Rank", base.rank_points], [si.wins, "Qelebeler", p.wins], [si.losses, "Meglubiyyetler", p.losses], [si.draws, "Heç-heçeler", p.draws], [si.battles, "Cemi döyüşler", p.wins + p.losses + p.draws]].map(([icon, label, value]) => <div key={label}><img className="stat-icon" src={String(icon)} alt="" width={16} height={16} loading="lazy" />{label}: <span className="game-stat">{value}</span></div>)}</div>
     <div className="wap-divider h-[9px]!" /><div className="game-inset game-profile-lines"><Suspense fallback={null}><WarriorActivity target={target} createdAt={base.created_at} /></Suspense></div>
     {!dragonGroup && <div className="game-profile-bottom"><GameRow icon={a.online}><Link to="/online">Online döyüşçüler</Link></GameRow></div>}
   </GameShell>;

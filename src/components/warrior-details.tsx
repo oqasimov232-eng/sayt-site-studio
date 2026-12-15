@@ -9,6 +9,7 @@ import { playerMedalsQuery } from "@/lib/medals-data";
 import { banScopeLabel, banDurationLabel } from "@/lib/moderation-rules";
 import { statIcons as si } from "@/lib/stat-icons";
 import giftsIcon from "@/assets/gifts-icon.png.asset.json";
+import { WarriorPresence } from "./warrior-presence";
 
 const fmt = (iso: string) => new Date(iso).toLocaleString("az-AZ", { timeZone: "Asia/Baku", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
@@ -36,5 +37,5 @@ export function WarriorActivity({ target, createdAt }: { target: string; created
   const { data: pres } = useSuspenseQuery(presenceQuery(target));
   const sec = pres && pres.today_date === pres.server_day ? pres.today_seconds : 0;
   const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
-  return <><div>{pres?.online ? "🟢" : "🔴"} <span className="game-stat">{pres?.online ? "Hal hazırda oyundadır" : "Hal hazırda oyunda deyil"}</span></div>{sec > 0 ? <div>⏱️ Bu gün aktiv olub: <span className="game-stat">{h > 0 ? `${h} saat ` : ""}{m} dəq</span></div> : <div>⏱️ Son giriş: <span className="game-stat">{pres ? fmt(pres.last_seen) : "—"}</span></div>}<div>📅 Qeydiyyat tarixi: <span className="game-stat">{fmt(createdAt)}</span></div></>;
+  return <><WarriorPresence online={pres?.online ?? false} lastSeen={pres?.last_seen ?? null} />{sec > 0 && <div>⏱️ Bu gün aktiv olub: <span className="game-stat">{h > 0 ? `${h} saat ` : ""}{m} dəq</span></div>}<div>📅 Qeydiyyat tarixi: <span className="game-stat">{fmt(createdAt)}</span></div></>;
 }
