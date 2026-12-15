@@ -1548,6 +1548,13 @@
       "when": 1797323782346,
       "tag": "0220_item_primary_balance_and_legacy_forge_steps",
       "breakpoints": true
+    },
+    {
+      "idx": 221,
+      "version": "7",
+      "when": 1797324446977,
+      "tag": "0221_damage_potion_max_only",
+      "breakpoints": true
     }
   ]
 }

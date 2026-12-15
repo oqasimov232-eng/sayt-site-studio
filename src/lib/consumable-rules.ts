@@ -23,7 +23,7 @@ export function canDrink(stat: string, effects: PotionEffect[], now: number) { r
 export function applyPotions<T extends { damage_min: number; damage_max: number; hp: number; defense: number }>(base: T, effects: PotionEffect[], now: number): T {
   const out = { ...base };
   for (const e of activeEffects(effects, now)) {
-    if (e.stat === "damage") { out.damage_min = enhancedStat(base.damage_min, e.boost_pct); out.damage_max = enhancedStat(base.damage_max, e.boost_pct); }
+    if (e.stat === "damage") out.damage_max = enhancedStat(base.damage_max, e.boost_pct);
     if (e.stat === "hp") out.hp = enhancedStat(base.hp, e.boost_pct);
     if (e.stat === "defense") out.defense = enhancedStat(base.defense, e.boost_pct);
   }

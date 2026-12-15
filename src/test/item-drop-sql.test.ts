@@ -24,6 +24,7 @@ beforeAll(async () => {
     ('${player}','${item}',false,'{"damage_min":11,"damage_max":22,"hp":110,"defense":44,"bonus_health":90,"crit":180}',120,12,'[120]','green',9901),
     ('${player}','${item}',false,'{"damage_min":10,"damage_max":20,"hp":100,"defense":40,"bonus_health":50,"crit":110}',0,0,'[]','blue',9902);`);
   await db.exec(readFileSync("drizzle/migrations/0220_item_primary_balance_and_legacy_forge_steps.sql", "utf8"));
+  await db.exec(readFileSync("drizzle/migrations/0221_damage_potion_max_only.sql", "utf8"));
   await db.exec("SELECT setseed(0.42)");
   await db.exec(`
     CREATE TABLE blue_rolls AS SELECT roll_item_stats(game_items,'blue') s FROM game_items CROSS JOIN generate_series(1,1000);
@@ -131,5 +132,13 @@ describe("isolated item drop SQL", () => {
     await db.query("INSERT INTO player_items(user_id,item_id,equipped,stats,enhancement_pct) VALUES($1,$2,true,$3,0)", [player, item, JSON.stringify({ hp: 50, bonus_health: 25, crit: 100, anti_crit: 0, dodge: 0, anti_dodge: 0, pct: { crit: 60 } })]);
     const r = await db.query<{ hp: number; crit: number }>("SELECT hp,crit FROM player_battle_stats($1)", [player]);
     expect(r.rows[0]).toEqual({ hp: 125, crit: 1600 });
+  });
+
+  it("keeps minimum damage unchanged while a 40% damage potion raises only maximum", async () => {
+    const potionPlayer = "10000000-0000-4000-8000-000000000002";
+    await db.query("INSERT INTO profiles VALUES($1,100,200,50,10,0,0,0,0)", [potionPlayer]);
+    await db.query("INSERT INTO player_potion_effects VALUES($1,'damage',40,now()+interval '3 hours'),($1,'hp',20,now()+interval '3 hours'),($1,'defense',10,now()+interval '3 hours')", [potionPlayer]);
+    const r = await db.query<{ dmin: number; dmax: number; hp: number; def: number }>("SELECT dmin,dmax,hp,def FROM player_battle_stats($1)", [potionPlayer]);
+    expect(r.rows[0]).toEqual({ dmin: 100, dmax: 280, hp: 60, def: 11 });
   });
 });

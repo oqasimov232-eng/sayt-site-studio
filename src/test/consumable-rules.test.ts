@@ -31,5 +31,6 @@ describe("consumable rules", () => {
   const effects = [{ stat: "damage", name: "Zərbə", boost_pct: 20, expires_at: expires }];
   it("blocks another potion of the same type before expiry", () => expect(canDrink("damage", effects, 10799999)).toBe(false));
   it("allows different types together", () => { expect(canDrink("defense", effects, 0)).toBe(true); expect(canDrink("hp", effects, 0)).toBe(true); });
-  it("removes boost exactly at expiry", () => { const base = { damage_min: 100, damage_max: 200, hp: 50, defense: 3, crit: 20, anti_crit: 20, dodge: 20, anti_dodge: 20 }; expect(applyPotions(base, effects, 10799999).damage_min).toBe(120); expect(applyPotions(base, effects, 10800000)).toEqual(base); });
+  it("raises only maximum damage while the damage potion is active", () => { const base = { damage_min: 100, damage_max: 200, hp: 50, defense: 3 }; expect(applyPotions(base, effects, 0)).toEqual({ ...base, damage_max: 240 }); });
+  it("removes boost exactly at expiry", () => { const base = { damage_min: 100, damage_max: 200, hp: 50, defense: 3, crit: 20, anti_crit: 20, dodge: 20, anti_dodge: 20 }; expect(applyPotions(base, effects, 10799999)).toEqual({ ...base, damage_max: 240 }); expect(applyPotions(base, effects, 10800000)).toEqual(base); });
 });
