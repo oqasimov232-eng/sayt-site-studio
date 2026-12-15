@@ -1576,6 +1576,13 @@
       "when": 1797333415974,
       "tag": "0224_item_primary_morning_restore",
       "breakpoints": true
+    },
+    {
+      "idx": 225,
+      "version": "7",
+      "when": 1797336659527,
+      "tag": "0225_bonus_health_equals_shop_health",
+      "breakpoints": true
     }
   ]
 }

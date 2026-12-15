@@ -26,6 +26,8 @@ beforeAll(async () => {
   await db.exec(readFileSync("drizzle/migrations/0220_item_primary_balance_and_legacy_forge_steps.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0221_damage_potion_max_only.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0224_item_primary_morning_restore.sql", "utf8"));
+  await db.exec("CREATE ROLE anon; CREATE ROLE authenticated;");
+  await db.exec(readFileSync("drizzle/migrations/0225_bonus_health_equals_shop_health.sql", "utf8"));
   await db.exec("SELECT setseed(0.42)");
   await db.exec(`
     CREATE TABLE blue_rolls AS SELECT roll_item_stats(game_items,'blue') s FROM game_items CROSS JOIN generate_series(1,1000);
@@ -72,10 +74,10 @@ describe("isolated item drop SQL", () => {
 
   it("returns owned items to their original scale and keeps twelve ten-percent legacy steps", async () => {
     const r = await db.query<{ stats: Stats; steps: number[] }>("SELECT stats,enhancement_steps steps FROM player_items WHERE item_no=9901");
-    expect(r.rows[0]?.stats).toMatchObject({ damage_min: 11, damage_max: 22, hp: 110, defense: 44, bonus_health: 90, crit: 180 });
+    expect(r.rows[0]?.stats).toMatchObject({ damage_min: 11, damage_max: 22, hp: 110, defense: 44, bonus_health: 100, crit: 180 });
     expect(r.rows[0]?.steps).toEqual(Array(12).fill(10));
     const blue = await db.query<{ stats: Stats }>("SELECT stats FROM player_items WHERE item_no=9902");
-    expect(blue.rows[0]?.stats).toMatchObject({ damage_min: 10, damage_max: 20, hp: 100, defense: 40, bonus_health: 50, crit: 110 });
+    expect(blue.rows[0]?.stats).toMatchObject({ damage_min: 10, damage_max: 20, hp: 100, defense: 40, bonus_health: 100, crit: 110 });
   });
 
   it.each([
@@ -106,7 +108,7 @@ describe("isolated item drop SQL", () => {
       count(*) FILTER(WHERE (SELECT count(*) FROM jsonb_object_keys(s->'pct'))=0)::int zero,
       count(*) FILTER(WHERE (SELECT count(*) FROM jsonb_object_keys(s->'pct'))=1)::int one,
       count(*) FILTER(WHERE (SELECT count(*) FROM jsonb_object_keys(s->'pct'))=2)::int two
-      FROM blue_rolls WHERE (s->>'bonus_health')::int=0`);
+      FROM blue_rolls`);
     const total = (r.rows[0]?.zero ?? 0) + (r.rows[0]?.one ?? 0) + (r.rows[0]?.two ?? 0);
     expect((r.rows[0]?.zero ?? 0) / total).toBeGreaterThan(0.24);
     expect((r.rows[0]?.zero ?? 0) / total).toBeLessThan(0.36);
@@ -116,23 +118,19 @@ describe("isolated item drop SQL", () => {
     expect((r.rows[0]?.two ?? 0) / total).toBeLessThan(0.21);
   });
 
-  it("keeps bonus HP within 50/90 and forces one tactical stat to zero", async () => {
-    for (const [table, cap] of [["blue_rolls", 50], ["green_rolls", 90]] as const) {
-      for (const s of await rolls(table)) {
-        expect(s["bonus_health"]).toBeGreaterThanOrEqual(0); expect(s["bonus_health"]).toBeLessThanOrEqual(cap);
-        if ((s["bonus_health"] ?? 0) > 0) {
-          const entirelyZero = ["crit", "anti_crit", "dodge", "anti_dodge"].filter(k => s[k] === 0 && !s.pct[k]);
-          expect(entirelyZero.length).toBeGreaterThanOrEqual(1);
-        }
-      }
+  it("gives every blue, green and special Dragon roll bonus HP equal to 100% of shop HP", async () => {
+    for (const table of ["blue_rolls", "green_rolls"] as const) {
+      for (const s of await rolls(table)) expect(s["bonus_health"]).toBe(100);
     }
+    const dragon = await db.query<{ stats: Stats }>("SELECT public.dragon_roll_50000_item_stats(to_jsonb(game_items)) stats FROM game_items WHERE id=$1", [item]);
+    expect(dragon.rows[0]?.stats["bonus_health"]).toBe(100);
   });
 
-  it("uses 60% tactically and adds 25 bonus HP in real battle stats", async () => {
+  it("keeps new item bonus HP at the 100 shop value in real battle stats", async () => {
     await db.query("INSERT INTO profiles VALUES($1,0,0,50,0,900,0,0,0)", [player]);
     await db.query("INSERT INTO player_items(user_id,item_id,equipped,stats,enhancement_pct) VALUES($1,$2,true,$3,0)", [player, item, JSON.stringify({ hp: 50, bonus_health: 25, crit: 100, anti_crit: 0, dodge: 0, anti_dodge: 0, pct: { crit: 60 } })]);
     const r = await db.query<{ hp: number; crit: number }>("SELECT hp,crit FROM player_battle_stats($1)", [player]);
-    expect(r.rows[0]).toEqual({ hp: 125, crit: 1600 });
+    expect(r.rows[0]).toEqual({ hp: 200, crit: 1600 });
   });
 
   it("keeps minimum damage unchanged while a 40% damage potion raises only maximum", async () => {
