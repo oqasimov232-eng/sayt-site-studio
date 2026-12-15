@@ -22,7 +22,9 @@ describe("protected tiered forge chance", () => {
     await db.exec(forge);
     await db.exec(readFileSync("drizzle/migrations/0182_forge_tiered_stone_chance.sql", "utf8"));
     await db.exec(readFileSync("drizzle/migrations/0188_forge_second_guaranteed.sql", "utf8"));
+    await db.exec("CREATE OR REPLACE FUNCTION public.enhanced_stat(_base integer,_pct integer) RETURNS integer LANGUAGE sql IMMUTABLE AS $$ SELECT CASE WHEN _base=0 THEN 0 ELSE round(_base::numeric*(100+_pct)/100)::integer END $$;");
     await db.exec(readFileSync("drizzle/migrations/0219_forge_compound_live_stats.sql", "utf8"));
+    await db.exec(readFileSync("drizzle/migrations/0222_forge_live_growth_capped_at_120.sql", "utf8"));
   }, 30000);
   afterAll(async () => { await db.close(); });
   it.each(["Ag Almaz", "Qara Almaz", "Sari Almaz"])("matches 100/100/standard for %s", async name => {
@@ -56,5 +58,11 @@ describe("protected tiered forge chance", () => {
     expect((await db.query("SELECT * FROM player_consumables")).rows).toHaveLength(0);
     const compound = await db.query<{ steps: number[]; result: number }>("SELECT enhancement_steps steps,public.enhanced_stat(1000,enhancement_pct,enhancement_steps) result FROM player_items");
     expect(compound.rows[0]).toEqual({ steps: [10, 10], result: 1210 });
+    const capped = await db.query<{ ten: number; five: number }>("SELECT public.enhanced_stat(2600,120,'[10,10,10,10,10,10,10,10,10,10,10,10]'::jsonb) ten,public.enhanced_stat(2600,120,(SELECT jsonb_agg(5) FROM generate_series(1,24))) five");
+    expect(capped.rows[0]).toEqual({ ten: 5720, five: 5720 });
+    await db.exec("UPDATE player_items SET enhancement_pct=90,enhancement_count=9,enhancement_steps='[10,10,10,10,10,10,10,10,10]'; UPDATE profiles SET gold=1000; INSERT INTO player_consumables VALUES('50000000-0000-4000-8000-000000000003',auth.uid(),'stone','40000000-0000-4000-8000-000000000001');");
+    await expect(db.query("SELECT forge_item('30000000-0000-4000-8000-000000000001','50000000-0000-4000-8000-000000000003')")).rejects.toThrow("Əşya artıq maksimum gücə çatıb");
+    expect((await db.query<{ gold: number }>("SELECT gold FROM profiles")).rows[0]?.gold).toBe(1000);
+    expect((await db.query("SELECT * FROM player_consumables")).rows).toHaveLength(1);
   });
 });

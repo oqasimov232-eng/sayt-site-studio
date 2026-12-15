@@ -1555,6 +1555,13 @@
       "when": 1797324446977,
       "tag": "0221_damage_potion_max_only",
       "breakpoints": true
+    },
+    {
+      "idx": 222,
+      "version": "7",
+      "when": 1797325502508,
+      "tag": "0222_forge_live_growth_capped_at_120",
+      "breakpoints": true
     }
   ]
 }

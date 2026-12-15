@@ -19,9 +19,11 @@ describe("owned-item forge transfer", () => {
       CREATE TABLE game_consumables(id uuid PRIMARY KEY,kind text,name text,boost_pct integer,success_pct integer);
       CREATE TABLE player_consumables(id uuid PRIMARY KEY,user_id uuid,kind text,consumable_id uuid);
       CREATE TABLE player_items(id uuid PRIMARY KEY,user_id uuid,item_id uuid,equipped boolean DEFAULT false,on_auction boolean DEFAULT false,enhancement_pct integer DEFAULT 0,enhancement_count integer DEFAULT 0,stats jsonb);
-      CREATE TABLE mob_battles(user_id uuid,status text);`);
+      CREATE TABLE mob_battles(user_id uuid,status text);
+      CREATE FUNCTION public.enhanced_stat(_base integer,_pct integer) RETURNS integer LANGUAGE sql IMMUTABLE AS $$ SELECT CASE WHEN _base=0 THEN 0 ELSE round(_base*(100+_pct)/100.0)::integer END $$;`);
     await db.exec(readFileSync("drizzle/migrations/0200_forge_with_owned_item.sql", "utf8"));
     await db.exec(readFileSync("drizzle/migrations/0219_forge_compound_live_stats.sql", "utf8"));
+    await db.exec(readFileSync("drizzle/migrations/0222_forge_live_growth_capped_at_120.sql", "utf8"));
   }, 30000);
   beforeEach(async () => {
     await db.exec(`TRUNCATE profiles,game_items,player_items,mob_battles;
