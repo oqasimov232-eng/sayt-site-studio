@@ -10,7 +10,7 @@ import { gameHead, profileQuery } from "@/lib/game-data";
 import { ownedItemsQuery, ownedStat, enhancementLabel, rarityText, rarityClass } from "@/lib/items-data";
 import { ownedConsumablesQuery } from "@/lib/consumables-data";
 import { strengthenItem, strengthenWithItem } from "@/lib/consumables.functions";
-import { enhancedStat, canEnhance, forgeSuccessChance, forgeTransferPct } from "@/lib/consumable-rules";
+import { enhancedStat, enhancementSteps, canEnhance, forgeSuccessChance, forgeTransferPct } from "@/lib/consumable-rules";
 import smith from "@/assets/forge-smith.png.asset.json";
 import { PlayerName } from "@/components/player-name";
 export const Route = createFileRoute("/_authenticated/blacksmith")({
@@ -29,7 +29,7 @@ function Forge() {
     try {
       const r = donor ? await transfer({ data: { item: itemId, donor: donor.id } }) : await forge({ data: { item: itemId, stone: stoneId } });
       setResult(r); setStage("result");
-      if (donor) cache.setQueryData(ownedItemsQuery(user.id).queryKey, items.filter(i => i.id !== donor.id).map(i => i.id === itemId ? { ...i, enhancement_pct: r.total_pct, enhancement_count: (i.enhancement_count ?? 0) + 1 } : i));
+      if (donor) cache.setQueryData(ownedItemsQuery(user.id).queryKey, items.filter(i => i.id !== donor.id).map(i => i.id === itemId ? { ...i, enhancement_pct: r.total_pct, enhancement_steps: [...enhancementSteps(i.enhancement_pct ?? 0, i.enhancement_steps), boost], enhancement_count: (i.enhancement_count ?? 0) + 1 } : i));
       void Promise.all([cache.invalidateQueries({ queryKey: ["profile", user.id] }), cache.invalidateQueries({ queryKey: ["owned", user.id] }), cache.invalidateQueries({ queryKey: ["item-owned", itemId] }), cache.invalidateQueries({ queryKey: ["item-owned", donorId] }), cache.invalidateQueries({ queryKey: ["consumables-owned", user.id] })]).catch(() => {});
     } catch (e) { setError(e instanceof Error ? e.message : "Əməliyyat alınmadı"); } finally { flight.current = false; setBusy(false); }
   }
@@ -42,7 +42,7 @@ function Forge() {
     {stage === "stone-ok" && <><div className="forge-success" role="status">İstifade olunacaq daş seçildi</div><Button variant="ghost" className="game-text-link bonus-link" onClick={() => setStage("preview")}>✔ OK</Button></>}
     {stage === "preview" && item && (stone || donor) && <><div className="forge-greeting"><img src={smith.url} alt="Dəmirçi" /><p>{item.item.name} əşyasına +{boost}% güc əlavə olunacaq. Haqq: {item.item.price_gold} Qızıl.</p></div>
       {donor ? <><div className="game-bag-box"><span className={`rarity-frame ${rarityClass(donor.rarity)}`}><RarityIcon src={donor.item.icon_url} rarity={donor.rarity} alt="" /></span><div>{donor.item.name}{enhancementLabel(donor.enhancement_pct)}<div>Uğurlu olma şansı: 100%</div></div></div><p className="wap-error">{donor.item.name} birdəfəlik silinəcək. Ötürülən güc: {donor.enhancement_pct}% × 40% = +{boost}%.</p></> : stone && <div className="game-bag-box">{stone.icon_url && <img src={stone.icon_url} alt="" />}<div>{stone.name}<div>{stone.description}</div><div>Uğurlu olma şansı: {forgeSuccessChance(stone.name, stone.success_pct, item.enhancement_count ?? 0)}%</div></div></div>}
-      <div className="game-bag-box"><span className={`rarity-frame ${rarityClass(item.rarity)}`}><RarityIcon src={item.item.icon_url} rarity={item.rarity} alt="" /></span><div><b>{item.item.name}</b>{([['damage_min', 'Mini.zerbe'], ['damage_max', 'Maks.zerbe'], ['hp', 'Can'], ['defense', 'Mudafie']] as const).filter(([key]) => !key.startsWith('damage') || ['sword', 'ring'].includes(item.item.slot)).map(([key, label]) => { const before = ownedStat(item, key); const after = enhancedStat(item.stats?.[key] ?? item.item[key], (item.enhancement_pct ?? 0) + boost); return <div key={key}>{label}: {before} <span className="game-player-name">+ {after - before}</span></div>; })}<div>Status: {item.enhancement_pct ? `+${item.enhancement_pct}%` : 'Güclendirilmeyib!'}</div></div></div>
+      <div className="game-bag-box"><span className={`rarity-frame ${rarityClass(item.rarity)}`}><RarityIcon src={item.item.icon_url} rarity={item.rarity} alt="" /></span><div><b>{item.item.name}</b>{([['damage_min', 'Mini.zerbe'], ['damage_max', 'Maks.zerbe'], ['hp', 'Can'], ['defense', 'Mudafie']] as const).filter(([key]) => !key.startsWith('damage') || ['sword', 'ring'].includes(item.item.slot)).map(([key, label]) => { const before = ownedStat(item, key); const after = enhancedStat(item.stats?.[key] ?? item.item[key], (item.enhancement_pct ?? 0) + boost, [...enhancementSteps(item.enhancement_pct ?? 0, item.enhancement_steps), boost]); return <div key={key}>{label}: {before} <span className="game-player-name">+ {after - before}</span></div>; })}<div>Status: {item.enhancement_pct ? `+${item.enhancement_pct}%` : 'Güclendirilmeyib!'}</div></div></div>
       <div className="game-item-block"><div>Teleb olunan Brilliant: 0</div><div>Teleb olunan qızıl: {item.item.price_gold}</div></div>
       {!canEnhance(item.enhancement_pct ?? 0, boost) && <p className="wap-error">Əşya maksimum 120% gücləndirilə bilər. Əşya və qızıl xərclənməyəcək.</p>}
       {p.gold < item.item.price_gold && <p className="wap-error">Qızıl kifayət etmir.</p>}

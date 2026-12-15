@@ -16,9 +16,12 @@ describe("owned-item forge transfer", () => {
       CREATE FUNCTION assert_game_access() RETURNS void LANGUAGE plpgsql AS $$ BEGIN END $$;
       CREATE TABLE profiles(id uuid PRIMARY KEY,gold integer);
       CREATE TABLE game_items(id uuid PRIMARY KEY,price_gold integer,damage_min integer,damage_max integer,hp integer,defense integer);
+      CREATE TABLE game_consumables(id uuid PRIMARY KEY,kind text,name text,boost_pct integer,success_pct integer);
+      CREATE TABLE player_consumables(id uuid PRIMARY KEY,user_id uuid,kind text,consumable_id uuid);
       CREATE TABLE player_items(id uuid PRIMARY KEY,user_id uuid,item_id uuid,equipped boolean DEFAULT false,on_auction boolean DEFAULT false,enhancement_pct integer DEFAULT 0,enhancement_count integer DEFAULT 0,stats jsonb);
       CREATE TABLE mob_battles(user_id uuid,status text);`);
     await db.exec(readFileSync("drizzle/migrations/0200_forge_with_owned_item.sql", "utf8"));
+    await db.exec(readFileSync("drizzle/migrations/0219_forge_compound_live_stats.sql", "utf8"));
   }, 30000);
   beforeEach(async () => {
     await db.exec(`TRUNCATE profiles,game_items,player_items,mob_battles;
@@ -46,6 +49,12 @@ describe("owned-item forge transfer", () => {
     expect(await transfer()).toMatchObject({ total_pct: 24 });
     const row = (await db.query<{ enhancement_count: number; stats: unknown }>("SELECT enhancement_count,stats FROM player_items WHERE id=$1",[target])).rows[0];
     expect(row).toEqual({ enhancement_count: 3, stats: { damage_min: 15, crit: 190, pct: { crit: 24 } } });
+  });
+  it("compounds a donor step on the target's current live stat", async () => {
+    await db.query("UPDATE player_items SET enhancement_pct=10,enhancement_steps='[10]' WHERE id=$1",[target]);
+    expect(await transfer()).toMatchObject({ total_pct: 14 });
+    const row = await db.query<{ steps: number[]; result: number }>("SELECT enhancement_steps steps,public.enhanced_stat(1000,enhancement_pct,enhancement_steps) result FROM player_items WHERE id=$1",[target]);
+    expect(row.rows[0]).toEqual({ steps: [10, 4], result: 1144 });
   });
   it("allows exactly 120 percent", async () => {
     await db.query("UPDATE player_items SET enhancement_pct=116 WHERE id=$1",[target]);

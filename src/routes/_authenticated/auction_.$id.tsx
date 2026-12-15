@@ -42,7 +42,7 @@ function Lot() {
   </GameShell>;
   const rs = (owned?.stats ?? null) as Record<string, unknown> | null;
   const pct = owned?.enhancement_pct ?? 0;
-  const prim = (k: "damage_min" | "damage_max" | "hp" | "defense") => item ? enhancedStat(rs && typeof rs[k] === "number" ? Number(rs[k]) : item[k], pct) : 0;
+  const prim = (k: "damage_min" | "damage_max" | "hp" | "defense") => item ? enhancedStat(rs && typeof rs[k] === "number" ? Number(rs[k]) : item[k], pct, owned?.enhancement_steps) : 0;
   const tac = (k: TacticalKey) => item ? (rs && typeof rs[k] === "number" ? Number(rs[k]) : item[k]) : 0;
   const active = lot.status === "active" && new Date(lot.expires_at).getTime() > Date.now();
   const mine = lot.seller_id === user.id;

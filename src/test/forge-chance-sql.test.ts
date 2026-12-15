@@ -9,6 +9,7 @@ describe("protected tiered forge chance", () => {
     await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
       CREATE SCHEMA auth;
       CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT '10000000-0000-4000-8000-000000000001'::uuid $$;
+      CREATE FUNCTION public.assert_game_access() RETURNS void LANGUAGE plpgsql AS $$ BEGIN END $$;
       CREATE TABLE profiles(id uuid PRIMARY KEY,gold integer);
       CREATE TABLE player_items(id uuid PRIMARY KEY,user_id uuid,item_id uuid,equipped boolean,enhancement_pct integer,enhancement_count integer);
       CREATE TABLE game_items(id uuid PRIMARY KEY,price_gold integer,damage_min integer,damage_max integer,hp integer,defense integer);
@@ -21,6 +22,7 @@ describe("protected tiered forge chance", () => {
     await db.exec(forge);
     await db.exec(readFileSync("drizzle/migrations/0182_forge_tiered_stone_chance.sql", "utf8"));
     await db.exec(readFileSync("drizzle/migrations/0188_forge_second_guaranteed.sql", "utf8"));
+    await db.exec(readFileSync("drizzle/migrations/0219_forge_compound_live_stats.sql", "utf8"));
   }, 30000);
   afterAll(async () => { await db.close(); });
   it.each(["Ag Almaz", "Qara Almaz", "Sari Almaz"])("matches 100/100/standard for %s", async name => {
@@ -52,5 +54,7 @@ describe("protected tiered forge chance", () => {
     expect((await db.query<{ gold: number }>("SELECT gold FROM profiles")).rows[0]?.gold).toBe(800);
     expect((await db.query<{ enhancement_count: number }>("SELECT enhancement_count FROM player_items")).rows[0]?.enhancement_count).toBe(2);
     expect((await db.query("SELECT * FROM player_consumables")).rows).toHaveLength(0);
+    const compound = await db.query<{ steps: number[]; result: number }>("SELECT enhancement_steps steps,public.enhanced_stat(1000,enhancement_pct,enhancement_steps) result FROM player_items");
+    expect(compound.rows[0]).toEqual({ steps: [10, 10], result: 1210 });
   });
 });

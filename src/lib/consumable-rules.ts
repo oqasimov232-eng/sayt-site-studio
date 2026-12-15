@@ -3,7 +3,13 @@ export const maxEnhancement = 120;
 export type PotionStat = "damage" | "defense" | "hp" | "heal" | "exp";
 export const potionLabels: Record<PotionStat, string> = { damage: "Zərbə", defense: "Müdafiə", hp: "Can", heal: "Döyüş can məcunu", exp: "Təcrübə" };
 export function boostedExp(base: number, pct: number) { return Math.round(base * (100 + pct) / 100); }
-export function enhancedStat(base: number, pct: number) { return base === 0 ? 0 : Math.round(base * (100 + pct) / 100); }
+function validEnhancementSteps(value: unknown): value is number[] { return Array.isArray(value) && value.every(step => typeof step === "number" && Number.isInteger(step) && step >= 0 && step <= maxEnhancement); }
+export function enhancedStat(base: number, pct: number, steps?: unknown) {
+  if (base === 0) return 0;
+  if (validEnhancementSteps(steps) && steps.length) return steps.reduce((value, step) => Math.round(value * (100 + step) / 100), base);
+  return Math.round(base * (100 + pct) / 100);
+}
+export function enhancementSteps(pct: number, steps?: unknown) { return validEnhancementSteps(steps) && steps.length ? [...steps] : pct > 0 ? [pct] : []; }
 export function canEnhance(current: number, added: number) { return added > 0 && current + added <= maxEnhancement; }
 export function forgeTransferPct(pct: number) { return Number.isInteger(pct) && pct >= 1 && pct <= 120 ? Math.floor(pct * 2 / 5) : 0; }
 export function forgeSuccessChance(name: string, standardChance: number, enhancementCount: number) {

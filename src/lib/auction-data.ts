@@ -72,7 +72,7 @@ export const auctionLotQuery = (id: string) => queryOptions({
     if (lot.kind === "item") {
       const [{ data: it }, { data: o }] = await Promise.all([
         supabase.from("game_items").select("*").eq("id", lot.ref_id).maybeSingle(),
-        supabase.from("player_items").select("item_no,stats,rarity,enhancement_pct,enhancement_count").eq("id", lot.owned_id).maybeSingle(),
+        supabase.from("player_items").select("item_no,stats,rarity,enhancement_pct,enhancement_count,enhancement_steps").eq("id", lot.owned_id).maybeSingle(),
       ]);
       item = it; owned = o;
     }

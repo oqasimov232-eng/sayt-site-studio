@@ -24,7 +24,7 @@ const ownedQuery = (own?: string) => queryOptions({
   queryKey: ["item-owned", own ?? ""],
   queryFn: async () => {
     if (!own) return null;
-    const { data, error } = await supabase.from("player_items").select("id,item_no,equipped,price_paid,user_id,bound_to,rarity,stats,finder_id,enhancement_pct,enhancement_count").eq("id", own).maybeSingle();
+    const { data, error } = await supabase.from("player_items").select("id,item_no,equipped,price_paid,user_id,bound_to,rarity,stats,finder_id,enhancement_pct,enhancement_count,enhancement_steps").eq("id", own).maybeSingle();
     if (error) throw error;
     if (!data) return null;
     let login = "";
@@ -67,7 +67,7 @@ function ItemPage() {
   const rs = (o?.stats ?? null) as Record<string, unknown> | null;
   const st = (k: TacticalKey) => rs && typeof rs[k] === "number" ? (rs[k] as number) : it[k];
   const pct = (k: TacticalKey) => (rs ? statPctOf(rs, k) : 0);
-  const primary = (k: "damage_min" | "damage_max" | "hp" | "defense") => enhancedStat(rs && typeof rs[k] === "number" ? Number(rs[k]) : it[k], o?.enhancement_pct ?? 0);
+  const primary = (k: "damage_min" | "damage_max" | "hp" | "defense") => enhancedStat(rs && typeof rs[k] === "number" ? Number(rs[k]) : it[k], o?.enhancement_pct ?? 0, o?.enhancement_steps);
   const tacticalLabels: Record<TacticalKey, string> = { crit: "Krit", anti_crit: "Anti Krit", dodge: "Uvorot", anti_dodge: "Anti Uvorot" };
   return <GameShell userId={user.id}>
     <div className="game-item-head">

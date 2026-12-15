@@ -25,6 +25,8 @@ describe("consumable rules", () => {
   });
   it("leaves zero base parameters zero", () => expect(enhancedStat(0, 120)).toBe(0));
   it("raises nonzero parameters", () => expect(enhancedStat(100, 10)).toBe(110));
+  it("applies each stone to the current live stat", () => expect(enhancedStat(1000, 20, [10, 10])).toBe(1210));
+  it("keeps legacy items unchanged until their next enhancement", () => expect(enhancedStat(1000, 20, [20])).toBe(1200));
   const expires = new Date(10800000).toISOString();
   const effects = [{ stat: "damage", name: "Zərbə", boost_pct: 20, expires_at: expires }];
   it("blocks another potion of the same type before expiry", () => expect(canDrink("damage", effects, 10799999)).toBe(false));

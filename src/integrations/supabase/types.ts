@@ -2749,6 +2749,7 @@ export type Database = {
           created_at: string
           enhancement_count: number
           enhancement_pct: number
+          enhancement_steps: NonNullable<Json>
           equipped: boolean
           finder_id: string | null
           id: string
@@ -2769,6 +2770,7 @@ export type Database = {
           created_at?: string
           enhancement_count?: number
           enhancement_pct?: number
+          enhancement_steps?: NonNullable<Json>
           equipped?: boolean
           finder_id?: string | null
           id?: string
@@ -2788,6 +2790,7 @@ export type Database = {
           created_at?: string
           enhancement_count?: number
           enhancement_pct?: number
+          enhancement_steps?: NonNullable<Json>
           equipped?: boolean
           finder_id?: string | null
           id?: string
@@ -4253,7 +4256,12 @@ export type Database = {
         }
         Returns: string[]
       }
-      enhanced_stat: { Args: { _base: number; _pct: number }; Returns: number }
+      enhanced_stat:
+        | { Args: { _base: number; _pct: number }; Returns: number }
+        | {
+            Args: { _base: number; _pct: number; _steps: Json }
+            Returns: number
+          }
       equip_item: { Args: { _id: string }; Returns: undefined }
       experience_level: { Args: { _exp: number }; Returns: number }
       forge_item: { Args: { _item: string; _stone: string }; Returns: Json }
