@@ -1,4 +1,5 @@
 # Tasks
+- [x] Geyimdən aşağı statistika və onlayn ikonlarını göndərilən şəklin özündən kəsilən PNG-lərlə əvəz et; tarix və oyun qaydaları dəyişmir.
 - [x] Döyüşçü və rəqibin alt statistikalarında pikselli ikonlar; oyunda olmayanlarda son girişin Bakı tarixi və saatı, günlük aktivlikdən asılı olmadan. Altı sınaq və ayrıca brauzer nümunəsi keçdi; real hesab görünüşü yoxlanılmadı.
 - [x] Draqonun 50 minlik qutusunda 30% xüsusi güclü əşya şansı və Bakı günü üzrə maksimum bir xüsusi tapıntı limiti; əvvəlki tapıntılar sayılır, sonrakı qutular standart yaşıl əşya verir. 46 sınaq və canlı qayda yoxlaması keçdi; real hesabda açılış istifadəçinin giriş qadağasına görə yoxlanmadı.
 - [x] Labirint sandıq qazanclarını yalnız uğurlu çıxışda ver, yarımçıq/vaxtı bitmiş gəzintidə yandır; qayda qala haqqında yazıldı və admin jurnalı yekun nəticə formatına keçdi. 20 sınaq keçdi; real hesabda yoxlama qadağası saxlanıldı.
