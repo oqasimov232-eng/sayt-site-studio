@@ -2,6 +2,10 @@ import { ONLINE_WINDOW_MS } from "./game-time";
 
 // Shared across route changes and tabs, but never used for authorization.
 export const activityKey = (userId: string) => `player-activity:${userId}`;
+export const PLAYER_PRESENCE_REFRESH_EVENT = "player-presence-refresh";
+export function requestOnlinePresenceRefresh() {
+  window.dispatchEvent(new Event(PLAYER_PRESENCE_REFRESH_EVENT));
+}
 export function activityExpired(lastActivity: number, now: number) {
   return now - lastActivity >= ONLINE_WINDOW_MS;
 }

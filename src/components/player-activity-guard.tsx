@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { gameHeartbeat } from "@/lib/game-time.functions";
 import { ONLINE_WINDOW_MS } from "@/lib/game-time";
-import { watchPlayerActivity } from "@/lib/player-activity";
+import { PLAYER_PRESENCE_REFRESH_EVENT, watchPlayerActivity } from "@/lib/player-activity";
 import { PlayerAccessRecorder } from "@/components/player-access-recorder";
 
 export function PlayerActivityGuard({ children }: { children: ReactNode }) {
@@ -19,9 +19,9 @@ export function PlayerActivityGuard({ children }: { children: ReactNode }) {
     let lastSent = 0;
     // Inactivity pauses presence only: retain the session and current game page.
     const activity = watchPlayerActivity(userId, () => {}, window.localStorage, () => { void beat(); });
-    const beat = async () => {
+    const beat = async (force = false) => {
       const idleMs = activity.idleMs();
-      if (stopped || sending || Date.now() - lastSent < 20_000 || idleMs >= ONLINE_WINDOW_MS || document.visibilityState !== "visible") return;
+      if (stopped || sending || (!force && Date.now() - lastSent < 20_000) || idleMs >= ONLINE_WINDOW_MS || document.visibilityState !== "visible") return;
       sending = true;
       lastSent = Date.now();
       try {
@@ -35,10 +35,12 @@ export function PlayerActivityGuard({ children }: { children: ReactNode }) {
       finally { sending = false; }
     };
     const onActivity = (event: Event) => { if (event.isTrusted) void beat(); };
+    const onPresenceRefresh = () => { void beat(true); };
     const events = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"];
     events.forEach(name => document.addEventListener(name, onActivity, { passive: true, capture: true }));
+    window.addEventListener(PLAYER_PRESENCE_REFRESH_EVENT, onPresenceRefresh);
     void beat();
-    return () => { stopped = true; activity.stop(); events.forEach(name => document.removeEventListener(name, onActivity, true)); };
+    return () => { stopped = true; activity.stop(); events.forEach(name => document.removeEventListener(name, onActivity, true)); window.removeEventListener(PLAYER_PRESENCE_REFRESH_EVENT, onPresenceRefresh); };
   }, [cache, heartbeat, userId]);
   return <>{userId && <PlayerAccessRecorder key={userId} userId={userId} />}{children}</>;
 }
