@@ -1597,6 +1597,13 @@
       "when": 1797441538747,
       "tag": "0227_dragon_written_instruction_restore",
       "breakpoints": true
+    },
+    {
+      "idx": 228,
+      "version": "7",
+      "when": 1797444041798,
+      "tag": "0228_dragon_own_json_without_svg",
+      "breakpoints": true
     }
   ]
 }

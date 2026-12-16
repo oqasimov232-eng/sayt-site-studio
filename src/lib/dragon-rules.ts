@@ -23,7 +23,7 @@ export function dragonCanContinue(date: Date, hp: number, createdAt: Date) {
   return dragonIsOpen(date) || (hour === 22 && hp < DRAGON_HP * 0.3);
 }
 export type DragonGroup = { id: string; name: string; leader_id: string; hp: number; status: "active" | "won" | "closed"; created_at: string; count?: number };
-export type DragonOwn = { group_id: string; user_id: string; hp: number; damage: number; spent: number; active: boolean; hint: string | null; instruction: string | null; version: number };
+export type DragonOwn = { group_id: string; user_id: string; hp: number; damage: number; spent: number; active: boolean; hint?: string | null; instruction: string | null; version: number };
 export type DragonPlayer = { id: string; login: string; level: number; side: string; hp: number; damage: number; active: boolean };
 export type DragonReward = { box: number; reward_name: string; created_at: string };
 export type DragonPendingGroup = { id: string; name: string; hp: number; damage: number; created_at: string; rewards: DragonReward[] };
