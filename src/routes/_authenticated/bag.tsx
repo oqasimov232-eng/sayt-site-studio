@@ -18,6 +18,7 @@ import { GamePagination } from "@/components/game-pagination";
 import { BAG_PAGE_SIZE, newestFirst, paginate } from "@/lib/list-rules";
 import { RarityIcon } from "@/components/rarity-icon";
 import { completeBagSale } from "@/lib/bag-sale";
+import { completeBagEquip } from "@/lib/bag-equipment";
 
 export const Route = createFileRoute("/_authenticated/bag")({
   staticData: { sitemap: false }, validateSearch: (s: Record<string, unknown>): { view?: "items" | "potions"; page?: number } => { const o: { view?: "items" | "potions"; page?: number } = {}; if (s["view"] === "items" || s["view"] === "potions") o.view = s["view"]; const n = Number(s["page"]); if (Number.isInteger(n) && n > 1) o.page = n; return o; }, loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(ownedItemsQuery(context.user.id)), context.queryClient.ensureQueryData(ownedConsumablesQuery(context.user.id)), context.queryClient.ensureQueryData(potionEffectsQuery(context.user.id)), context.queryClient.ensureQueryData(bagUpgradeQuery(context.user.id))]); }, head: () => gameHead("Eşya Çantası", "Döyüşçünün əşyaları və təchizatı."), component: Bag });
@@ -52,7 +53,7 @@ function Bag() {
         setSell(null);
         setMsg(ok);
       } else {
-        await Promise.all([cache.invalidateQueries({ queryKey: ["owned", user.id] }), cache.invalidateQueries({ queryKey: ["profile", user.id] }), cache.invalidateQueries({ queryKey: ["sysmsg", user.id] })]);
+        completeBagEquip(cache, user.id, id);
         setMsg(ok);
       }
     } catch (error) { toast(error instanceof Error ? error.message : "Əməliyyat tamamlanmadı"); }
