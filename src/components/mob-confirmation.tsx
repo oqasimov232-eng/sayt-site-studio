@@ -58,9 +58,7 @@ export function MobConfirmation({ userId, required }: { userId: string; required
   return <section className="mob-confirmation" aria-label="Rəqəm təsdiqi">
     <b>Təsdiq</b>
     {data?.required && <>
-      {data.image
-        ? <><p>Davam etmək üçün şəkildəki rəqəmi seçin:</p><img className="mob-confirmation-digit" alt="Təsdiq rəqəmi" width={52} height={70} src={`data:image/svg+xml;utf8,${encodeURIComponent(data.image)}`} /></>
-        : <p>Döyüşə davam etmək üçün <strong>[ {data.target} ]</strong> rəqəmini seçin:</p>}
+      {data.image && <><p>Davam etmək üçün şəkildəki rəqəmi seçin:</p><img className="mob-confirmation-digit" alt="Təsdiq rəqəmi" width={52} height={70} src={`data:image/svg+xml;utf8,${encodeURIComponent(data.image)}`} /></>}
       {cooling && (data.retry_seconds ?? 0) > 10 && <p className="text-destructive">Ardıcıl səhv cavab. 10 dəqiqə gözləyin.</p>}
       <div className="mob-confirmation-choices">
         {data.choices?.map(choice => <Button key={`${data.id}-${choice}`} variant="ghost"

@@ -2,10 +2,9 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-const confirmationSchema = z.object({
+export const mobConfirmationResponseSchema = z.object({
   required: z.boolean(),
   id: z.string().uuid().optional(),
-  target: z.number().int().optional(),
   image: z.string().max(4000).optional(),
   choices: z.array(z.number().int()).optional(),
   retry_seconds: z.number().int().optional(),
@@ -17,7 +16,7 @@ export const readMobConfirmation = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase.rpc("read_mob_confirmation");
     if (error) throw new Error(error.message);
-    return confirmationSchema.parse(data);
+    return mobConfirmationResponseSchema.parse(data);
   });
 
 export const answerMobConfirmation = createServerFn({ method: "POST" })
@@ -28,5 +27,5 @@ export const answerMobConfirmation = createServerFn({ method: "POST" })
       _challenge: data.id, _choice: data.choice,
     });
     if (error) throw new Error(error.message);
-    return confirmationSchema.parse(result);
+    return mobConfirmationResponseSchema.parse(result);
   });
