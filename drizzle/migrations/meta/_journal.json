@@ -1618,6 +1618,13 @@
       "when": 1797455506176,
       "tag": "0230_zombie_item_boxes_strong_chance",
       "breakpoints": true
+    },
+    {
+      "idx": 231,
+      "version": "7",
+      "when": 1797458258475,
+      "tag": "0231_online_presence_live_updates",
+      "breakpoints": true
     }
   ]
 }

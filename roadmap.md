@@ -225,3 +225,5 @@
 - [x] Add manifest-only CLAN.AZ home-screen support, branded icons and the installation control in the dark homepage footer; no offline cache, new game queries or service worker.
 
 - [x] Zombi: 50 min daxil qutulardan yalnız əşya, 50 mində 10% xüsusi güclü əşya; canlı SQL təsdiqləndi, 20 sınaq keçdi. Hesab daxilində qutu açılışı yoxlanılmadı.
+
+- [x] Onlayn siyahısında sabit öz-nik üstünlüyü silindi; girişdə təzə aktivlik, real kliklər və canlı yer dəyişməsi əlavə edildi. 17 sınaq keçdi; hesabla yoxlama istifadəçinin giriş qadağasına görə aparılmadı.

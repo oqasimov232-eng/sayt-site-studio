@@ -25,7 +25,7 @@ it("sends presence at most once per twenty seconds during continuous real input"
   render(<PlayerActivityGuard><div>Game</div></PlayerActivityGuard>);
   await act(async () => {});
   expect(mocks.heartbeat).toHaveBeenCalledTimes(1);
-  const handlers = listeners.mock.calls.filter(([name]) => name === "pointerdown").map(([, handler]) => handler);
+  const handlers = listeners.mock.calls.filter(([name]) => name === "pointermove").map(([, handler]) => handler);
   const tap = async () => {
     await act(async () => {
       for (const handler of handlers) {
@@ -64,4 +64,32 @@ it("keeps the session and page after fifteen idle minutes, then resumes presence
   await act(async () => { handler.call(document, { isTrusted: true } as Event); });
   expect(mocks.heartbeat).toHaveBeenCalledTimes(idleCalls + 1);
   expect(mocks.heartbeat).toHaveBeenLastCalledWith({ data: { idleMs: 0 } });
+});
+
+it("records a real click after one second instead of waiting twenty seconds", async () => {
+  vi.useFakeTimers(); vi.setSystemTime(1000000);
+  Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
+  const listeners = vi.spyOn(document, "addEventListener");
+  render(<PlayerActivityGuard><div>Game</div></PlayerActivityGuard>);
+  await act(async () => {});
+  await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+  const activity = listeners.mock.calls.find(([name]) => name === "pointerdown")?.[1];
+  const click = listeners.mock.calls.find(([name]) => name === "click")?.[1];
+  if (typeof activity !== "function" || typeof click !== "function") throw new Error("Missing input listeners");
+  await act(async () => {
+    activity.call(document, { isTrusted: true, type: "pointerdown" } as Event);
+    click.call(document, { isTrusted: true, type: "click" } as Event);
+    click.call(document, { isTrusted: true, type: "click" } as Event);
+  });
+  expect(mocks.heartbeat).toHaveBeenCalledTimes(2);
+  expect(mocks.heartbeat).toHaveBeenLastCalledWith({ data: { idleMs: 0 } });
+});
+
+it("refreshes online immediately even within the usual activity interval", async () => {
+  vi.useFakeTimers(); vi.setSystemTime(1000000);
+  Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
+  render(<PlayerActivityGuard><div>Game</div></PlayerActivityGuard>);
+  await act(async () => {});
+  await act(async () => { window.dispatchEvent(new Event("player-presence-refresh")); });
+  expect(mocks.heartbeat).toHaveBeenCalledTimes(2);
 });
