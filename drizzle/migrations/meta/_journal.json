@@ -1583,6 +1583,13 @@
       "when": 1797336659527,
       "tag": "0225_bonus_health_equals_shop_health",
       "breakpoints": true
+    },
+    {
+      "idx": 226,
+      "version": "7",
+      "when": 1797400766339,
+      "tag": "0226_dragon_hidden_direction_visual_hint",
+      "breakpoints": true
     }
   ]
 }

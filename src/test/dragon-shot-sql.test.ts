@@ -56,6 +56,7 @@ beforeAll(async () => {
   await db.exec(readFileSync("drizzle/migrations/0213_dragon_50000_one_strong_item_daily.sql", "utf8"));
   await db.exec("CREATE TABLE bot_suspicions(user_id uuid, note text, created_at timestamptz DEFAULT now());");
   await db.exec(readFileSync("drizzle/migrations/0214_dragon_radar_no_stone_and_25_rhythm.sql", "utf8"));
+  await db.exec(readFileSync("drizzle/migrations/0226_dragon_hidden_direction_visual_hint.sql", "utf8"));
 }, 30000);
 
 beforeEach(async () => {
@@ -271,13 +272,20 @@ it("keeps every 50000-box parameter within the agreed ranges and chances", async
   expect(bonusHealth).toBeLessThan(550);
 });
 
-it("restores the numeric position for the original written instructions", async () => {
+it("hides the numeric and plain-text position in both reads and shot responses", async () => {
   await db.query("SELECT set_config('test.user',$1,false)", [player]);
-  const read = await db.query<{ own: Record<string, unknown> }>("SELECT dragon_read($1)->'own' own", [group]);
-  expect(read.rows[0]?.own?.["direction"]).toBe(0);
-  expect(read.rows[0]?.own).not.toHaveProperty("hint");
+  for (const reader of ["dragon_read", "dragon_shot_snapshot"]) {
+    const read = await db.query<{ own: Record<string, unknown> }>(`SELECT ${reader}($1)->'own' own`, [group]);
+    const own = read.rows[0]?.own;
+    expect(own).not.toHaveProperty("direction");
+    expect(own?.["hint"]).toContain("<svg");
+    expect(own?.["hint"]).not.toContain("YAXINLAŞ");
+  }
+  const shot = await db.query<{ result: { shot: { own: Record<string, unknown> } } }>("SELECT dragon_action('shoot',_group=>$1,_direction=>0,_version=>0) result", [group]);
+  expect(shot.rows[0]?.result.shot.own).not.toHaveProperty("direction");
+  expect(shot.rows[0]?.result.shot.own["hint"]).toContain("<svg");
   const grant = await db.query<{ ok: boolean }>("SELECT has_column_privilege('authenticated','dragon_members','direction','SELECT') ok");
-  expect(grant.rows[0]?.ok).toBe(true);
+  expect(grant.rows[0]?.ok).toBe(false);
 });
 
  it("uses exactly three percent for the Dragon green stone including the boundary", async () => {

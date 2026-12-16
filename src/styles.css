@@ -732,6 +732,7 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .dragon-stats { padding:18px 4px; color:var(--wap-logo); }
 .dragon-damage { color:var(--game-anket); }
 .dragon-instruction { margin:0; padding:8px 4px; border-top:1px dotted var(--wap-rule); border-bottom:1px dotted var(--wap-rule); color:var(--wap-note); }
+.dragon-instruction img { display:block; max-width:100%; }
 .dragon-shot { padding:16px 0; }
 .dragon-shot label { display:block; font-weight:bold; }
 .dragon-shot select { display:block; width:150px; max-width:100%; }

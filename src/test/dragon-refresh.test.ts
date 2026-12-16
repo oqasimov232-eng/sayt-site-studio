@@ -6,7 +6,7 @@ import type { DragonData } from "../lib/dragon-rules";
 const snapshot: DragonData = {
   is_open: true, groups: [], members: [], chat: [], rewards: [],
   group: { id: "group", name: "Group", leader_id: "player", hp: 499800, status: "active", created_at: "2026-11-21T17:00:00Z" },
-  own: { group_id: "group", user_id: "player", hp: 2000, damage: 200, spent: 0, active: true, direction: 2, version: 1 },
+  own: { group_id: "group", user_id: "player", hp: 2000, damage: 200, spent: 0, active: true, hint: "<svg />", version: 1 },
 };
 
 it("merges a light shot immediately while preserving chat, rewards and other groups without reads", () => {
@@ -73,7 +73,7 @@ it("applies confirmed damage and next instruction without a second fetch or chan
   cache.setQueryData(["dragon", "other", "group"], { marker: 1 });
   await applyDragonSnapshot(cache, "player", "group", snapshot);
   expect(read).toHaveBeenCalledTimes(1);
-  expect(cache.getQueryData<DragonData>(["dragon", "player", "group"])?.own).toMatchObject({ damage: 200, version: 1, direction: 2 });
+  expect(cache.getQueryData<DragonData>(["dragon", "player", "group"])?.own).toMatchObject({ damage: 200, version: 1, hint: "<svg />" });
   expect(cache.getQueryData(["dragon-access", "player"])).toBe("group");
   expect(cache.getQueryData(["dragon", "other", "group"])).toEqual({ marker: 1 });
   cache.clear();
