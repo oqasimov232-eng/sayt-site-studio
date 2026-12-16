@@ -59,6 +59,12 @@ function Chat() {
   });
   return <GameShell userId={user.id}>
     {isAdmin && <div className="game-inset"><Button variant="ghost" className="game-text-link" disabled={busy} onClick={async () => { if (busy || !window.confirm("Ümumi çatın bütün mesajları silinsin?")) return; setBusy(true); setError(""); try { await clearChat(); await cache.cancelQueries({ queryKey: ["chat"] }); cache.setQueriesData({ queryKey: ["chat", "page"] }, { messages: [], pages: 1 }); if (channel === "general") setPage(1); await cache.invalidateQueries({ queryKey: ["chat"] }); } catch (e) { setError(e instanceof Error ? e.message : "Çat silinmədi"); } finally { setBusy(false); } }}>Çatı ümumi sil</Button></div>}
+    <div className="game-inset">
+      <b>Yeni! Döyüşümüz TikTok-da!</b><br />
+      <a href="https://vt.tiktok.com/ZSGapBemp/" target="_blank" rel="noopener noreferrer">Videonu izlə</a><br />
+      Videonu bəyənib şərh yazan hər kəsə <b>50 Brilliant hədiyyə!</b><br />
+      Hədiyyə üçün Adminə yazın.
+    </div>
     <div className="game-chat-tabs"><Button variant="ghost" className="game-text-link" onClick={() => cache.invalidateQueries({ queryKey: channel === "clan" ? ["clan-chat"] : ["chat"] })}>Yenile</Button> | <Button variant="ghost" className="game-text-link" onClick={() => { setChannel("general"); setPage(1); setError(""); }}>Ümumi</Button> | <Button variant="ghost" className="game-text-link" onClick={() => { if (membership) { setChannel("clan"); setPage(1); setError(""); } else setError("Heç bir klana üzv deyil"); }}>Klan</Button></div>
     <form className="game-chat-form" onSubmit={e => { e.preventDefault(); if (p.level < CHAT_MIN_LEVEL && !isAdmin) { setError("Çatda yazmaq üçün minimum 3 lvl olmalısınız"); return; } if (!body.trim() || busy || sending.isPending) return; if (channel === "clan" && !membership) { setError("Heç bir klana üzv deyil"); return; } setError(""); sending.mutate({ body, color: isVip(p.vip_until) ? color : "normal", ...(channel === "clan" && membership ? { clan: membership.clan_id } : {}) }); }}>
       <input ref={input} aria-label="Mesaj" value={body} onChange={e => setBody(e.target.value)} maxLength={500} required />
