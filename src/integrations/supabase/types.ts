@@ -4567,6 +4567,7 @@ export type Database = {
         Returns: Json
       }
       zombie_expire: { Args: Record<PropertyKey, never>; Returns: undefined }
+      zombie_strong_item_wins: { Args: { _roll: number }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "user" | "room_moderator"

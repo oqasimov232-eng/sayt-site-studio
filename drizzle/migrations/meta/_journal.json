@@ -1611,6 +1611,13 @@
       "when": 1797451892006,
       "tag": "0229_die_happy_mail_staff_visibility",
       "breakpoints": true
+    },
+    {
+      "idx": 230,
+      "version": "7",
+      "when": 1797455506176,
+      "tag": "0230_zombie_item_boxes_strong_chance",
+      "breakpoints": true
     }
   ]
 }

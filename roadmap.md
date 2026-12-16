@@ -223,3 +223,5 @@
 - [x] Döyüş otağı gedişatı və arenadan izləmə son 5 raundu səhifələmə ilə göstərir; cavab gözləyən duel təklifi olan tərəflə adi hücum serverdə qadağandır; döyüşçüm səhifəsinin üç sarı xətti menyudakı ölçüdədir. Hesaba giriş qadağasına görə oyun daxilində yoxlanılmadı.
 
 - [x] Add manifest-only CLAN.AZ home-screen support, branded icons and the installation control in the dark homepage footer; no offline cache, new game queries or service worker.
+
+- [x] Zombi: 50 min daxil qutulardan yalnız əşya, 50 mində 10% xüsusi güclü əşya; canlı SQL təsdiqləndi, 20 sınaq keçdi. Hesab daxilində qutu açılışı yoxlanılmadı.
