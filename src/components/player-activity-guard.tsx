@@ -21,7 +21,7 @@ export function PlayerActivityGuard({ children }: { children: ReactNode }) {
     const activity = watchPlayerActivity(userId, () => {}, window.localStorage, () => { void beat(); });
     const beat = async () => {
       const idleMs = activity.idleMs();
-      if (stopped || sending || Date.now() - lastSent < 2_000 || idleMs >= ONLINE_WINDOW_MS || document.visibilityState !== "visible") return;
+      if (stopped || sending || Date.now() - lastSent < 20_000 || idleMs >= ONLINE_WINDOW_MS || document.visibilityState !== "visible") return;
       sending = true;
       lastSent = Date.now();
       try {

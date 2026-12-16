@@ -18,6 +18,34 @@ vi.mock("@/components/player-access-recorder", () => ({ PlayerAccessRecorder: ()
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { signOut: mocks.signOut } } }));
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); vi.clearAllMocks(); localStorage.clear(); });
 
+it("sends presence at most once per twenty seconds during continuous real input", async () => {
+  vi.useFakeTimers(); vi.setSystemTime(1000000);
+  Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
+  const listeners = vi.spyOn(document, "addEventListener");
+  render(<PlayerActivityGuard><div>Game</div></PlayerActivityGuard>);
+  await act(async () => {});
+  expect(mocks.heartbeat).toHaveBeenCalledTimes(1);
+  const handlers = listeners.mock.calls.filter(([name]) => name === "pointerdown").map(([, handler]) => handler);
+  const tap = async () => {
+    await act(async () => {
+      for (const handler of handlers) {
+        if (typeof handler === "function") handler.call(document, { isTrusted: true } as Event);
+      }
+    });
+  };
+  for (let second = 1; second < 20; second++) {
+    await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+    await tap();
+  }
+  expect(mocks.heartbeat).toHaveBeenCalledTimes(1);
+  await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+  await tap();
+  expect(mocks.heartbeat).toHaveBeenCalledTimes(2);
+  expect(mocks.heartbeat).toHaveBeenLastCalledWith({ data: { idleMs: 0 } });
+  await act(async () => { await vi.advanceTimersByTimeAsync(60000); });
+  expect(mocks.heartbeat).toHaveBeenCalledTimes(2);
+});
+
 it("keeps the session and page after fifteen idle minutes, then resumes presence on real input", async () => {
   vi.useFakeTimers(); vi.setSystemTime(1000000);
   Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
