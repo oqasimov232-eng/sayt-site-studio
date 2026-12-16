@@ -14,7 +14,7 @@ import { arenaQuery, gameHead, onlineQuery, profileQuery } from "@/lib/game-data
 import { gameAssets } from "@/lib/game-assets";
 import { freeBonus } from "@/lib/bonus-rules";
 import { bagItemCountQuery, bagStoneCountQuery } from "@/lib/menu-counts";
-import { ItemTransfers } from "@/components/item-transfers";
+import { ItemTransfers, transfersQuery } from "@/components/item-transfers";
 import { PlayerGuide } from "@/components/player-guide";
 import { ZombieInvitations } from "@/components/zombie-invitations";
 import transparentDiamond from "@/assets/game-diamond-transparent.png";
@@ -26,7 +26,7 @@ const a = { ...gameAssets, transparentDiamond, yolka: yolkaAssets.menu, lottery:
 
 export const Route = createFileRoute("/_authenticated/game")({
   staticData: { sitemap: false },
-  loader: async ({ context }) => { const q = context.queryClient; await Promise.all([q.ensureQueryData(profileQuery(context.user.id)), q.ensureQueryData({ ...onlineQuery, staleTime: 0 }), q.ensureQueryData(bagUpgradeQuery(context.user.id)), q.ensureQueryData(bagItemCountQuery(context.user.id)), q.ensureQueryData(bagStoneCountQuery(context.user.id)), q.ensureQueryData({ ...arenaQuery, staleTime: 0 }), q.ensureQueryData({ ...auctionCountQuery, staleTime: 0 }), q.ensureQueryData({ ...lotteryFundQuery, staleTime: 0 }), q.ensureQueryData({ ...clansQuery, staleTime: 0 })]); },
+  loader: async ({ context }) => { const q = context.queryClient; await Promise.all([q.ensureQueryData(profileQuery(context.user.id)), q.ensureQueryData({ ...onlineQuery, staleTime: 0 }), q.ensureQueryData(bagUpgradeQuery(context.user.id)), q.ensureQueryData(bagItemCountQuery(context.user.id)), q.ensureQueryData(bagStoneCountQuery(context.user.id)), q.ensureQueryData({ ...arenaQuery, staleTime: 0 }), q.ensureQueryData({ ...auctionCountQuery, staleTime: 0 }), q.ensureQueryData({ ...lotteryFundQuery, staleTime: 0 }), q.ensureQueryData({ ...clansQuery, staleTime: 0 }), q.ensureQueryData(transfersQuery(context.user.id))]); },
   head: () => gameHead("Oyun menyusu", "CLAN.AZ döyüşçü menyusu, çat və onlayn oyunçular."), component: Game,
 });
 function Game() {

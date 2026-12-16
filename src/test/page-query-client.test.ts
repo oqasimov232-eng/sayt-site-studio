@@ -65,16 +65,20 @@ describe("cached page navigation", () => {
     cache.clear();
   });
 
-  it("opens a recently seen page at once and refreshes it in the background", async () => {
+  it("waits for the latest value on every dynamic page navigation", async () => {
     const cache = new PageQueryClient();
     const queryKey = ["profile", "player-a"];
-    cache.setQueryData(queryKey, { gold: 100 }, { updatedAt: Date.now() - 30_000 });
+    cache.setQueryData(queryKey, { gold: 100 }, { updatedAt: Date.now() - 1_000 });
     let finish: ((data: { gold: number }) => void) | undefined;
     const queryFn = vi.fn(() => new Promise<{ gold: number }>(resolve => { finish = resolve; }));
-    expect(await cache.ensureQueryData({ queryKey, queryFn, staleTime: 5_000 })).toEqual({ gold: 100 });
+    let completed = false;
+    const read = cache.ensureQueryData({ queryKey, queryFn, staleTime: 5_000 }).then(data => { completed = true; return data; });
+    await Promise.resolve();
+    expect(completed).toBe(false);
     expect(queryFn).toHaveBeenCalledTimes(1);
     finish?.({ gold: 150 });
-    await vi.waitFor(() => expect(cache.getQueryData(queryKey)).toEqual({ gold: 150 }));
+    expect(await read).toEqual({ gold: 150 });
+    expect(cache.getQueryData(queryKey)).toEqual({ gold: 150 });
     cache.clear();
   });
 
