@@ -83,13 +83,10 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-function RootComponent() {
-  const { queryClient } = Route.useRouteContext();
-  const router = useRouter();
-  const { pathname } = useLocation();
+// Own state: a tap re-renders only this bar, never the page tree under the root.
+function NavProgress() {
   const pending = useRouterState({ select: s => s.status === "pending" || s.isLoading });
   const [flash, setFlash] = useState(0);
-  useEffect(() => protectImageTouch(document), []);
   useEffect(() => {
     let t: ReturnType<typeof setTimeout> | undefined;
     const onClick = (e: MouseEvent) => {
@@ -102,7 +99,15 @@ function RootComponent() {
     document.addEventListener("click", onClick, true);
     return () => { document.removeEventListener("click", onClick, true); clearTimeout(t); };
   }, []);
-  const navigating = pending || flash > 0;
+  if (!pending && flash === 0) return null;
+  return <div key={flash} className={pending ? "nav-progress" : "nav-progress nav-progress-quick"} role="progressbar" aria-label="Səhifə açılır" />;
+}
+
+function RootComponent() {
+  const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+  const { pathname } = useLocation();
+  useEffect(() => protectImageTouch(document), []);
   useEffect(() => {
     const transition = sessionTransitions();
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
@@ -127,7 +132,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {navigating && <div key={flash} className={pending ? "nav-progress" : "nav-progress nav-progress-quick"} role="progressbar" aria-label="Səhifə açılır" />}
+      <NavProgress />
       <PlayerActivityGuard><ZombieAccessGuard><DragonAccessGuard><PvpAccessGuard><GroupAccessGuard><BrowserEntryGuard><Outlet /></BrowserEntryGuard></GroupAccessGuard></PvpAccessGuard></DragonAccessGuard></ZombieAccessGuard></PlayerActivityGuard>
       {(pathname === "/" || pathname === "/index") && <div className="wap-shell"><WapSeoText /><WapFooter /></div>}
       <VersionGuard />

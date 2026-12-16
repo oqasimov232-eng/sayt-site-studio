@@ -56,11 +56,9 @@ export function VersionGuard() {
     };
     check.current = (force = false) => { void run(force); };
     const onVisible = () => { if (document.visibilityState === "visible") void run(true); };
-    const onInput = () => { void run(); };
     document.addEventListener("visibilitychange", onVisible);
-    document.addEventListener("pointerdown", onInput, { passive: true });
     window.addEventListener("pageshow", onVisible);
-    return () => { document.removeEventListener("visibilitychange", onVisible); document.removeEventListener("pointerdown", onInput); window.removeEventListener("pageshow", onVisible); };
+    return () => { document.removeEventListener("visibilitychange", onVisible); window.removeEventListener("pageshow", onVisible); };
   }, []);
   useEffect(() => { check.current(); }, [pathname]);
   return null;

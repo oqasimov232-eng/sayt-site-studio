@@ -65,6 +65,27 @@ describe("cached page navigation", () => {
     cache.clear();
   });
 
+  it("opens a recently seen page at once and refreshes it in the background", async () => {
+    const cache = new PageQueryClient();
+    const queryKey = ["profile", "player-a"];
+    cache.setQueryData(queryKey, { gold: 100 }, { updatedAt: Date.now() - 30_000 });
+    let finish: ((data: { gold: number }) => void) | undefined;
+    const queryFn = vi.fn(() => new Promise<{ gold: number }>(resolve => { finish = resolve; }));
+    expect(await cache.ensureQueryData({ queryKey, queryFn, staleTime: 5_000 })).toEqual({ gold: 100 });
+    expect(queryFn).toHaveBeenCalledTimes(1);
+    finish?.({ gold: 150 });
+    await vi.waitFor(() => expect(cache.getQueryData(queryKey)).toEqual({ gold: 150 }));
+    cache.clear();
+  });
+
+  it("still waits when a page must always be fresh", async () => {
+    const cache = new PageQueryClient();
+    const queryKey = ["battle", "b1"];
+    cache.setQueryData(queryKey, { hp: 10 }, { updatedAt: Date.now() - 2_000 });
+    expect(await cache.ensureQueryData({ queryKey, queryFn: async () => ({ hp: 5 }), staleTime: 0 })).toEqual({ hp: 5 });
+    cache.clear();
+  });
+
   it("keeps fresh data without making another request", async () => {
     const cache = new PageQueryClient();
     const queryKey = ["owned", "player-a"];

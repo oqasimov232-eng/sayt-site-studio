@@ -6,7 +6,7 @@ import { installBatchedFetch } from "@/lib/batched-fetch";
 export const getRouter = () => {
   installBatchedFetch();
   const queryClient = new PageQueryClient({
-    defaultOptions: { queries: { staleTime: 20_000, gcTime: 10 * 60_000, refetchOnWindowFocus: false, retry: 1 } },
+    defaultOptions: { queries: { staleTime: 5_000, gcTime: 10 * 60_000, refetchOnWindowFocus: false, retry: 1 } },
   });
 
   const router = createRouter({

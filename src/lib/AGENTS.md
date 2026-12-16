@@ -49,3 +49,4 @@
 - Dragon box penalties read today's bot_suspicions through dragon_radar_flagged inside dragon_action (boxes 4 and 5 only) and append a 'Draqon cəzası' note; those notes never count as flags, so a penalty cannot re-trigger itself.
 
 - Forge steps compound the live stat in enhanced_stat (SQL) and enhancedStat (TS) with no result clamp; only the summed percent is limited, so change both together to keep displays and battles equal.
+- PageQueryClient opens recently cached pages instantly and refreshes them in the background; invalidated, staleTime-0 or old data is awaited, and tap feedback lives in NavProgress so taps never re-render the page tree or start version checks.
