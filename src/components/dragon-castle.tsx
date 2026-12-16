@@ -92,7 +92,7 @@ export function DragonCastle({ userId, mode, groupId }: { userId: string; mode: 
       {mode === "room" && <>
         <div className="dragon-stats"><div className="dragon-damage">✊ Cəmi vurduğum Zərbə: {own.damage}</div><div>♥ Mənim canım: {own.hp}</div><div>♥ Əjdahanın Canı: {group.hp}</div></div>
         {group.status === "active" && own.active ? <>
-          <div className="dragon-instruction">{own.hint && <img src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(own.hint)}`} width={160} height={38} alt="Ox atış göstərişi" />}</div>
+          <div className="dragon-instruction">{own.instruction}</div>
           <form className="dragon-shot" aria-busy={shooting} onSubmit={e => { e.preventDefault(); void run({ action: "shoot", group: group.id, direction, version: own.version }); }}><label>Mövqe:<select className="wap-select" value={direction} onChange={e => setDirection(Number(e.target.value))}>{dragonPositions.map((p,i) => <option key={p} value={i}>{p}</option>)}</select></label><Button variant="wap" disabled={busy}>{shooting ? "Ox atılır..." : "Ox At"}</Button></form>
         </> : <p className="dragon-instruction">{group.status === "won" ? "Qələbə! Əjdaha məğlub edildi." : own.hp === 0 ? "Canınız bitdi. Döyüşünüz sona çatdı." : "Qrupda döyüşünüz bitib."}</p>}
         <div className="dragon-health"><span>{dragonHealthPercent(group.hp,DRAGON_HP)}%</span><progress aria-label="Əjdahanın canı" max={DRAGON_HP} value={group.hp} /></div>

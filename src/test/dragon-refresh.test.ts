@@ -6,7 +6,7 @@ import type { DragonData } from "../lib/dragon-rules";
 const snapshot: DragonData = {
   is_open: true, groups: [], members: [], chat: [], rewards: [],
   group: { id: "group", name: "Group", leader_id: "player", hp: 499800, status: "active", created_at: "2026-11-21T17:00:00Z" },
-  own: { group_id: "group", user_id: "player", hp: 2000, damage: 200, spent: 0, active: true, hint: "<svg />", version: 1 },
+  own: { group_id: "group", user_id: "player", hp: 2000, damage: 200, spent: 0, active: true, hint: "<svg />", instruction: "Yaxınlaşıb ox-u atın", version: 1 },
 };
 
 it("merges a light shot immediately while preserving chat, rewards and other groups without reads", () => {

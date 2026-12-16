@@ -43,7 +43,7 @@
 
 - Bot protection is judged in SQL, never from browser values: mob_battles, dragon_members and pvp_members triggers call bot_tick, which times the caller's own actions and, on a metronome rhythm, reuses the mob digit check (image-only digit, nine choices, lockout after three misses) to block all three; admin-only bot_suspicions keeps the notes apart from moderation_events so discipline medals are unaffected.
 
-- Dragon's required position stays server-side: dragon_read and dragon_shot_snapshot remove own.direction and return only a generated SVG hint; direct Data API column grants exclude direction, and the UI never receives the numeric or plain-text answer.
+- Dragon room and shot reads share dragon_own_json's caller-only written instruction; keep numeric direction column grants restricted and legacy SVG compatibility so presentation changes do not alter combat or other players' reads.
 - Dragon special equipment claims use dragon_rewards.strong_item under a profile lock and indexed Baku-day lookup; ordinary drops never spend the special allowance, and selling or transferring cannot reset it.
 - report_script_click raises the digit check itself but returns early while one is pending, so a client call can never clear a lockout; answer_mob_confirmation restarts flagged accounts' win counter near the threshold instead of adding a second threshold, keeping every `wins>=50` guard valid.
 - Dragon box penalties read today's bot_suspicions through dragon_radar_flagged inside dragon_action (boxes 4 and 5 only) and append a 'Draqon cəzası' note; those notes never count as flags, so a penalty cannot re-trigger itself.
