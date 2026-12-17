@@ -10,6 +10,7 @@ describe("confirmed bag equipment", () => {
     const cache = new QueryClient();
     const key = ["owned", "player"];
     cache.setQueryData(key, [item("old-sword", "sword", true), item("new-sword", "sword"), item("armor", "armor", true)]);
+    cache.setQueryData([...key, "bag"], [item("old-sword", "sword", true), item("new-sword", "sword")]);
     cache.setQueryData(["owned", "other-player"], [item("other", "sword")]);
     const refresh = vi.spyOn(cache, "invalidateQueries").mockReturnValue(new Promise<void>(() => {}));
 
@@ -17,7 +18,8 @@ describe("confirmed bag equipment", () => {
     expect(cache.getQueryData<OwnedItem[]>(key)?.map(row => [row.id, row.equipped])).toEqual([
       ["old-sword", false], ["new-sword", true], ["armor", true],
     ]);
-    expect(cache.getQueryData<OwnedItem[]>([...key, "equipped"])?.map(row => row.id)).toEqual(["new-sword", "armor"]);
+    expect(cache.getQueryData<OwnedItem[]>([...key, "bag"])?.map(row => [row.id, row.equipped])).toEqual([["old-sword", false], ["new-sword", true]]);
+    expect(cache.getQueryData([...key, "equipped"])).toBeUndefined();
     expect(cache.getQueryData(["owned", "other-player"])).toEqual([item("other", "sword")]);
     expect(refresh).toHaveBeenCalledWith({ queryKey: key, refetchType: "none" });
   });

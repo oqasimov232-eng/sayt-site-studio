@@ -79,11 +79,12 @@ export const allItemsQuery = queryOptions({
     return data;
   },
 });
+// Whole-bag lists never carry body layers (megabytes for a large bag); only equippedItemsQuery reads them.
 export const ownedItemsQuery = (userId: string) => queryOptions({
   queryKey: ["owned", userId],
   queryFn: async () => {
     await supabase.rpc("auction_settle_expired");
-    const { data, error } = await supabase.from("player_items").select("id,created_at,bagged_at,equipped,bound_to,price_paid,sell_percent,rarity,stats,enhancement_pct,enhancement_count,enhancement_steps,item:game_items(*)").eq("user_id", userId).eq("on_auction", false).order("bagged_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false });
+    const { data, error } = await supabase.from("player_items").select("id,created_at,bagged_at,equipped,bound_to,price_paid,sell_percent,rarity,stats,enhancement_pct,enhancement_count,enhancement_steps,item:game_items(id,name,slot,level,price_gold,damage_min,damage_max,hp,defense,crit,anti_crit,dodge,anti_dodge,icon_url,in_shop,created_at)").eq("user_id", userId).eq("on_auction", false).order("bagged_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false });
     if (error) throw error;
     return (data ?? []).filter((r) => r.item) as unknown as OwnedItem[];
   },
