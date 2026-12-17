@@ -1,6 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { profileQuery } from "./game-data";
-import { ownedItemsQuery } from "./items-data";
+import { bagItemsQuery } from "./items-data";
 import { ownedConsumablesQuery, potionEffectsQuery } from "./consumables-data";
 import { bagUpgradeQuery } from "./bag-upgrades-data";
 import { bagItemCountQuery, bagStoneCountQuery, bagPotionCountQuery } from "./menu-counts";
@@ -9,7 +9,7 @@ import { bagItemCountQuery, bagStoneCountQuery, bagPotionCountQuery } from "./me
 export async function loadBagPage(cache: QueryClient, userId: string, view?: "items" | "potions") {
   void cache.prefetchQuery(bagUpgradeQuery(userId));
   if (view) {
-    void cache.prefetchQuery(ownedItemsQuery(userId));
+    if (view === "items") void cache.prefetchQuery(bagItemsQuery(userId));
     void cache.prefetchQuery(ownedConsumablesQuery(userId));
     if (view === "potions") void cache.prefetchQuery(potionEffectsQuery(userId));
   } else {

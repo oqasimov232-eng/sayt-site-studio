@@ -1,12 +1,12 @@
 import { useNavigate } from "@tanstack/react-router";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery, useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Suspense, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { GameShell, GameRow } from "@/components/game-shell";
 import { gameHead } from "@/lib/game-data";
-import { rarityClass, rarityText, ownedItemsQuery, sellPrice, slotInfo } from "@/lib/items-data";
+import { rarityClass, rarityText, bagItemsQuery, sellPrice, slotInfo } from "@/lib/items-data";
 import { bagUpgradeQuery, useBagUpgrade } from "@/lib/bag-upgrades-data";
 import { activeBagCapacity } from "@/lib/bag-rules";
 import { supabase } from "@/integrations/supabase/client";
@@ -65,17 +65,24 @@ function BagPotionCount() {
 }
 
 function BagContents() {
-  const { user } = Route.useRouteContext(); const { data } = useSuspenseQuery(ownedItemsQuery(user.id)); const cache = useQueryClient();
+  const { user } = Route.useRouteContext(); const cache = useQueryClient();
   const { capacity: bagCapacity } = useBagUpgrade(user.id);
   const initial = Route.useSearch().view;
   const [view, setViewState] = useState<"menu" | "items" | "potions">(initial ?? "menu");
+  // Potions never wait for the item list, and a failed read offers a retry instead of closing the bag.
+  const itemsQuery = useQuery({ ...bagItemsQuery(user.id), enabled: view !== "potions", throwOnError: false });
+  const consumablesQuery = useQuery({ ...ownedConsumablesQuery(user.id), throwOnError: false });
+  const data = itemsQuery.data ?? [];
+  const needItems = view !== "potions";
+  const listFailed = (consumablesQuery.isError && !consumablesQuery.data) || (needItems && itemsQuery.isError && !itemsQuery.data);
+  const listPending = !consumablesQuery.data || (needItems && !itemsQuery.data);
   const navBag = useNavigate();
   const page = Route.useSearch().page ?? 1;
   const setPage = (n: number) => navBag({ to: "/bag", search: { ...(view === "menu" ? {} : { view }), ...(n > 1 ? { page: n } : {}) } });
   const setView = (v: "menu" | "items" | "potions") => { setViewState(v); navBag({ to: "/bag", search: v === "menu" ? {} : { view: v }, replace: true }); };
   const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(""); const [sell, setSell] = useState<(typeof data)[number] | null>(null);
   const salePending = useRef(false);
-  const { data: consumables } = useSuspenseQuery(ownedConsumablesQuery(user.id));
+  const consumables = consumablesQuery.data ?? [];
   const effectQuery = useQuery({ ...potionEffectsQuery(user.id), enabled: view === "potions", throwOnError: false });
   const effects = effectQuery.data;
   const drink = useServerFn(consumePotion);
@@ -134,6 +141,11 @@ function BagContents() {
     <div className="game-inset">"{sellStone.item?.name}" daşını <b>0 qızıla</b> dükana satmaq istəyirsiz?</div>
     <div className="game-confirm"><Button className="wap-btn" disabled={!!busy} onClick={() => sellConsumable(sellStone.id)}>Bəli, sat</Button>
     <Button className="wap-btn" onClick={() => setSellStone(null)}>Xeyr</Button></div>
+    {footer}
+  </GameShell>;
+  if (listFailed || listPending) return <GameShell userId={user.id}>
+    <div className="wap-title">{view === "potions" ? "Məcunlar" : view === "items" ? "Eşyalar" : "Eşya çantası"}</div>
+    {listFailed && <GameRow>Siyahı açılmadı. <Button variant="ghost" className="game-text-link" onClick={() => { void consumablesQuery.refetch(); if (needItems) void itemsQuery.refetch(); }}>Yenidən aç</Button></GameRow>}
     {footer}
   </GameShell>;
   if (view === "menu") return <GameShell userId={user.id}>

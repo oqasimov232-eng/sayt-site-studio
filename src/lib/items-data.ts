@@ -88,6 +88,17 @@ export const ownedItemsQuery = (userId: string) => queryOptions({
     return (data ?? []).filter((r) => r.item) as unknown as OwnedItem[];
   },
 });
+// The bag list shows only names and icons; body layers (megabytes per bag) stay out of it.
+export type BagItem = Pick<OwnedItem, "id" | "equipped" | "bound_to" | "price_paid" | "sell_percent" | "created_at" | "bagged_at" | "rarity" | "enhancement_pct"> & { item: Pick<GameItem, "id" | "name" | "slot" | "icon_url"> };
+export const bagItemsQuery = (userId: string) => queryOptions({
+  queryKey: ["owned", userId, "bag"],
+  queryFn: async () => {
+    await supabase.rpc("auction_settle_expired");
+    const { data, error } = await supabase.from("player_items").select("id,created_at,bagged_at,equipped,bound_to,price_paid,sell_percent,rarity,enhancement_pct,item:game_items(id,name,slot,icon_url)").eq("user_id", userId).eq("on_auction", false).order("bagged_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false });
+    if (error) throw error;
+    return (data ?? []).filter((r) => r.item) as unknown as BagItem[];
+  },
+});
 // Character views need only the eight worn rows, never the private bag or auction settlement.
 export const equippedItemsQuery = (userId: string) => queryOptions({
   queryKey: ["owned", userId, "equipped"],
