@@ -24,3 +24,14 @@ export const bagStoneCountQuery = (userId: string) => queryOptions({
   },
   staleTime: 0,
 });
+
+export const bagPotionCountQuery = (userId: string) => queryOptions({
+  queryKey: ["consumables-owned", userId, "potions-count"],
+  queryFn: async () => {
+    await supabase.rpc("auction_settle_expired");
+    const { count, error } = await supabase.from("player_consumables").select("id,item:game_consumables!inner(kind)", { count: "exact", head: true }).eq("user_id", userId).eq("on_auction", false).eq("item.kind", "potion");
+    if (error) throw error;
+    return count ?? 0;
+  },
+  staleTime: 0,
+});

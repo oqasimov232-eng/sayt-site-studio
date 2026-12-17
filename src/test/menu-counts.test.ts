@@ -9,9 +9,17 @@ const builder = {
   then: (resolve: (value: { count: number; error: null }) => unknown) => Promise.resolve({ count: 3, error: null }).then(resolve),
 };
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: () => builder, rpc: vi.fn(async () => ({ error: null })) } }));
-import { bagItemCountQuery, bagStoneCountQuery } from "../lib/menu-counts";
+import { bagItemCountQuery, bagStoneCountQuery, bagPotionCountQuery } from "../lib/menu-counts";
 
 describe("lightweight menu inventory", () => {
+  it("counts only non-auction potions without downloading their images", async () => {
+    filters.length = 0; select.mockClear();
+    const cache = new QueryClient();
+    expect(await cache.fetchQuery(bagPotionCountQuery("player"))).toBe(3);
+    expect(filters).toEqual([["user_id", "player"], ["on_auction", false], ["item.kind", "potion"]]);
+    expect(select).toHaveBeenCalledWith("id,item:game_consumables!inner(kind)", { count: "exact", head: true });
+    cache.clear();
+  });
   it("counts only unequipped non-auction items without retrieving image rows", async () => {
     filters.length = 0; select.mockClear();
     const cache = new QueryClient();

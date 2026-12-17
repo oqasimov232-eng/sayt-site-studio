@@ -1,4 +1,5 @@
 # Tasks
+- [x] Çanta girişi auksion hesablanması və geniş əşya məlumatlarını gözləmir; saylar ayrıca, siyahılar bölmə seçiləndə gəlir. 10 sınaq keçdi; hesab daxilində sürət istifadəçinin giriş qadağasına görə yoxlanılmır, dərc sorğusu verilir.
 - [x] Geyimdən aşağı statistika və onlayn ikonlarını göndərilən şəklin özündən kəsilən PNG-lərlə əvəz et; tarix və oyun qaydaları dəyişmir.
 - [x] Döyüşçü və rəqibin alt statistikalarında pikselli ikonlar; oyunda olmayanlarda son girişin Bakı tarixi və saatı, günlük aktivlikdən asılı olmadan. Altı sınaq və ayrıca brauzer nümunəsi keçdi; real hesab görünüşü yoxlanılmadı.
 - [x] Draqonun 50 minlik qutusunda 30% xüsusi güclü əşya şansı və Bakı günü üzrə maksimum bir xüsusi tapıntı limiti; əvvəlki tapıntılar sayılır, sonrakı qutular standart yaşıl əşya verir. 46 sınaq və canlı qayda yoxlaması keçdi; real hesabda açılış istifadəçinin giriş qadağasına görə yoxlanmadı.

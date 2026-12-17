@@ -1,13 +1,13 @@
 import { useNavigate } from "@tanstack/react-router";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { GameShell, GameRow } from "@/components/game-shell";
-import { gameHead, profileQuery } from "@/lib/game-data";
+import { gameHead } from "@/lib/game-data";
 import { rarityClass, rarityText, ownedItemsQuery, sellPrice, slotInfo } from "@/lib/items-data";
-import { bagUpgradeQuery, useBagUpgrade } from "@/lib/bag-upgrades-data";
+import { useBagUpgrade } from "@/lib/bag-upgrades-data";
 import { supabase } from "@/integrations/supabase/client";
 import { enhancementLabel } from "@/lib/items-data";
 import { ownedConsumablesQuery, potionEffectsQuery } from "@/lib/consumables-data";
@@ -19,11 +19,48 @@ import { BAG_PAGE_SIZE, newestFirst, paginate } from "@/lib/list-rules";
 import { RarityIcon } from "@/components/rarity-icon";
 import { completeBagSale } from "@/lib/bag-sale";
 import { completeBagEquip } from "@/lib/bag-equipment";
+import { loadBagPage } from "@/lib/bag-loading";
+import { bagItemCountQuery, bagStoneCountQuery, bagPotionCountQuery } from "@/lib/menu-counts";
 
 export const Route = createFileRoute("/_authenticated/bag")({
-  staticData: { sitemap: false }, validateSearch: (s: Record<string, unknown>): { view?: "items" | "potions"; page?: number } => { const o: { view?: "items" | "potions"; page?: number } = {}; if (s["view"] === "items" || s["view"] === "potions") o.view = s["view"]; const n = Number(s["page"]); if (Number.isInteger(n) && n > 1) o.page = n; return o; }, loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(profileQuery(context.user.id)), context.queryClient.ensureQueryData(ownedItemsQuery(context.user.id)), context.queryClient.ensureQueryData(ownedConsumablesQuery(context.user.id)), context.queryClient.ensureQueryData(potionEffectsQuery(context.user.id)), context.queryClient.ensureQueryData(bagUpgradeQuery(context.user.id))]); }, head: () => gameHead("Eşya Çantası", "Döyüşçünün əşyaları və təchizatı."), component: Bag });
+  staticData: { sitemap: false }, validateSearch: (s: Record<string, unknown>): { view?: "items" | "potions"; page?: number } => { const o: { view?: "items" | "potions"; page?: number } = {}; if (s["view"] === "items" || s["view"] === "potions") o.view = s["view"]; const n = Number(s["page"]); if (Number.isInteger(n) && n > 1) o.page = n; return o; },
+  loaderDeps: ({ search }) => ({ view: search.view }),
+  loader: ({ context, deps }) => loadBagPage(context.queryClient, context.user.id, deps.view),
+  errorComponent: () => <div className="game-inset">Çanta açılmadı. <Link to="/bag" search={{}}>Yenidən aç</Link></div>,
+  notFoundComponent: () => <div className="game-inset">Çanta tapılmadı.</div>,
+  head: () => gameHead("Eşya Çantası", "Döyüşçünün əşyaları və təchizatı."), component: Bag });
 
 function Bag() {
+  const { user } = Route.useRouteContext();
+  const { view } = Route.useSearch();
+  if (view) return <Suspense fallback={<GameShell userId={user.id}><div className="wap-title">{view === "items" ? "Eşyalar" : "Məcunlar"}</div><GameRow><Link to="/bag" search={{}}>Eşya çantası</Link></GameRow><GameRow><Link to="/warrior" search={{}}>Menim döyüşçüm</Link></GameRow></GameShell>}><BagContents key={view} /></Suspense>;
+  return <GameShell userId={user.id}>
+    <div className="wap-title">Eşya çantası</div>
+    <div className="game-inset game-bag-menu">
+      <div><Link className="game-text-link" to="/bag" search={{ view: "items" }}><strong>Eşyalar</strong></Link> <Suspense fallback={null}><BagItemCount /></Suspense></div>
+      <div><Link className="game-text-link" to="/bag" search={{ view: "potions" }}><strong>Mecunlar</strong></Link> <Suspense fallback={null}><BagPotionCount /></Suspense></div>
+      <div><Button variant="ghost" className="game-text-link" onClick={() => toast("Digər əşyalar hələ yoxdur")}><strong>Diger</strong></Button> (0/10)</div>
+      <div><Link to="/yolka" className="game-text-link"><strong>Yolka bəzəkləri</strong></Link></div>
+    </div>
+    <div className="wap-divider" /><GameRow><Link to="/warrior" search={{}}>Menim döyüşçüm</Link></GameRow>
+  </GameShell>;
+}
+
+function BagItemCount() {
+  const { user } = Route.useRouteContext();
+  const { data: items } = useSuspenseQuery(bagItemCountQuery(user.id));
+  const { data: stones } = useSuspenseQuery(bagStoneCountQuery(user.id));
+  const { capacity } = useBagUpgrade(user.id);
+  return <>({items + stones}/{capacity})</>;
+}
+
+function BagPotionCount() {
+  const { user } = Route.useRouteContext();
+  const { data: count } = useSuspenseQuery(bagPotionCountQuery(user.id));
+  return <>({count})</>;
+}
+
+function BagContents() {
   const { user } = Route.useRouteContext(); const { data } = useSuspenseQuery(ownedItemsQuery(user.id)); const cache = useQueryClient();
   const { capacity: bagCapacity } = useBagUpgrade(user.id);
   const initial = Route.useSearch().view;
