@@ -1,4 +1,5 @@
 # Tasks
+- [x] Çanta və menyu sayğacı səhifəni bağlamır, sayğac auksionu və əşya bölməsi məcun təsirini gözləmir; 12 sınaq keçdi, yoxlama uğurludur. Hesaba giriş qadağasına görə real çanta yoxlanmadı; girişsiz brauzer yoxlamasında ümumi görünüş uyğunlaşması xəbərdarlığı qaldı.
 - [x] Çanta girişi auksion hesablanması və geniş əşya məlumatlarını gözləmir; saylar ayrıca, siyahılar bölmə seçiləndə gəlir. 10 sınaq keçdi; hesab daxilində sürət istifadəçinin giriş qadağasına görə yoxlanılmır, dərc sorğusu verilir.
 - [x] Geyimdən aşağı statistika və onlayn ikonlarını göndərilən şəklin özündən kəsilən PNG-lərlə əvəz et; tarix və oyun qaydaları dəyişmir.
 - [x] Döyüşçü və rəqibin alt statistikalarında pikselli ikonlar; oyunda olmayanlarda son girişin Bakı tarixi və saatı, günlük aktivlikdən asılı olmadan. Altı sınaq və ayrıca brauzer nümunəsi keçdi; real hesab görünüşü yoxlanılmadı.

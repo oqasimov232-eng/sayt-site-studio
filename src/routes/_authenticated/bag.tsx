@@ -1,13 +1,14 @@
 import { useNavigate } from "@tanstack/react-router";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { Suspense, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { GameShell, GameRow } from "@/components/game-shell";
 import { gameHead } from "@/lib/game-data";
 import { rarityClass, rarityText, ownedItemsQuery, sellPrice, slotInfo } from "@/lib/items-data";
-import { useBagUpgrade } from "@/lib/bag-upgrades-data";
+import { bagUpgradeQuery, useBagUpgrade } from "@/lib/bag-upgrades-data";
+import { activeBagCapacity } from "@/lib/bag-rules";
 import { supabase } from "@/integrations/supabase/client";
 import { enhancementLabel } from "@/lib/items-data";
 import { ownedConsumablesQuery, potionEffectsQuery } from "@/lib/consumables-data";
@@ -37,8 +38,8 @@ function Bag() {
   return <GameShell userId={user.id}>
     <div className="wap-title">Eşya çantası</div>
     <div className="game-inset game-bag-menu">
-      <div><Link className="game-text-link" to="/bag" search={{ view: "items" }}><strong>Eşyalar</strong></Link> <Suspense fallback={null}><BagItemCount /></Suspense></div>
-      <div><Link className="game-text-link" to="/bag" search={{ view: "potions" }}><strong>Mecunlar</strong></Link> <Suspense fallback={null}><BagPotionCount /></Suspense></div>
+      <div><Link className="game-text-link" to="/bag" search={{ view: "items" }}><strong>Eşyalar</strong></Link> <BagItemCount /></div>
+      <div><Link className="game-text-link" to="/bag" search={{ view: "potions" }}><strong>Mecunlar</strong></Link> <BagPotionCount /></div>
       <div><Button variant="ghost" className="game-text-link" onClick={() => toast("Digər əşyalar hələ yoxdur")}><strong>Diger</strong></Button> (0/10)</div>
       <div><Link to="/yolka" className="game-text-link"><strong>Yolka bəzəkləri</strong></Link></div>
     </div>
@@ -48,16 +49,19 @@ function Bag() {
 
 function BagItemCount() {
   const { user } = Route.useRouteContext();
-  const { data: items } = useSuspenseQuery(bagItemCountQuery(user.id));
-  const { data: stones } = useSuspenseQuery(bagStoneCountQuery(user.id));
-  const { capacity } = useBagUpgrade(user.id);
-  return <>({items + stones}/{capacity})</>;
+  const items = useQuery({ ...bagItemCountQuery(user.id), throwOnError: false });
+  const stones = useQuery({ ...bagStoneCountQuery(user.id), throwOnError: false });
+  const upgrade = useQuery({ ...bagUpgradeQuery(user.id), throwOnError: false });
+  if (items.isError || stones.isError || upgrade.isError) return <Button variant="ghost" className="game-text-link" onClick={() => { void items.refetch(); void stones.refetch(); void upgrade.refetch(); }}>Sayı yenilə</Button>;
+  if (items.data === undefined || stones.data === undefined || !upgrade.data) return null;
+  return <>({items.data + stones.data}/{activeBagCapacity(upgrade.data, upgrade.data.server_now)})</>;
 }
 
 function BagPotionCount() {
   const { user } = Route.useRouteContext();
-  const { data: count } = useSuspenseQuery(bagPotionCountQuery(user.id));
-  return <>({count})</>;
+  const count = useQuery({ ...bagPotionCountQuery(user.id), throwOnError: false });
+  if (count.isError) return <Button variant="ghost" className="game-text-link" onClick={() => { void count.refetch(); }}>Məcun sayını yenilə</Button>;
+  return count.data === undefined ? null : <>({count.data})</>;
 }
 
 function BagContents() {
@@ -71,7 +75,10 @@ function BagContents() {
   const setView = (v: "menu" | "items" | "potions") => { setViewState(v); navBag({ to: "/bag", search: v === "menu" ? {} : { view: v }, replace: true }); };
   const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(""); const [sell, setSell] = useState<(typeof data)[number] | null>(null);
   const salePending = useRef(false);
-  const { data: consumables } = useSuspenseQuery(ownedConsumablesQuery(user.id)); const { data: effects } = useSuspenseQuery(potionEffectsQuery(user.id)); const drink = useServerFn(consumePotion);
+  const { data: consumables } = useSuspenseQuery(ownedConsumablesQuery(user.id));
+  const effectQuery = useQuery({ ...potionEffectsQuery(user.id), enabled: view === "potions", throwOnError: false });
+  const effects = effectQuery.data;
+  const drink = useServerFn(consumePotion);
   const [sellStone, setSellStone] = useState<(typeof consumables)[number] | null>(null);
   const stones = consumables.filter(c => c.kind === "stone"); const potions = consumables.filter(c => c.kind === "potion");
   const bag = data.filter((o) => !o.equipped);
@@ -139,7 +146,7 @@ function BagContents() {
     </div>
     {footer}
   </GameShell>;
-  if (view === "potions") return <GameShell userId={user.id}><div className="wap-title">Məcunlar</div>{potions.length === 0 && <p className="game-item-block">Məcun yoxdur.</p>}{potionPage.rows.map(c => <div className="game-bag-box" key={c.id}>{c.item?.icon_url && <img src={c.item.icon_url} alt="" />}<div><Link className="bonus-link" to="/consumable/$id" params={{ id: c.consumable_id }} search={{ own: c.id }}>{c.item?.name}</Link><div>{c.item?.potion_stat !== "heal" && <><Button variant="ghost" className="game-text-link bonus-link" disabled={!!busy || !canDrink(c.item?.potion_stat ?? "", effects, Date.now())} onClick={async () => { if (busy) return; setBusy(c.id); try { await drink({ data: { id: c.id } }); await Promise.all([cache.invalidateQueries({ queryKey: ["consumables-owned", user.id] }), cache.invalidateQueries({ queryKey: ["potion-effects", user.id] })]); setMsg("Məcun içildi. Təsir müddəti: 3 saat."); } catch (e) { toast(e instanceof Error ? e.message : "Məcun içilmədi"); } finally { setBusy(""); } }}>İç</Button>{" | "}</>}<Link className="game-text-link" to="/auction-sell" search={{ kind: "consumable", id: c.id }}>Auksiona çıxart</Link></div></div></div>)}<GamePagination classic page={potionPage.page} pages={potionPage.pages} onChange={setPage} />{footer}</GameShell>;
+  if (view === "potions") return <GameShell userId={user.id}><div className="wap-title">Məcunlar</div>{effectQuery.isError && <GameRow><Button variant="ghost" className="game-text-link" onClick={() => { void effectQuery.refetch(); }}>Məcun təsirini yenilə</Button></GameRow>}{potions.length === 0 && <p className="game-item-block">Məcun yoxdur.</p>}{potionPage.rows.map(c => <div className="game-bag-box" key={c.id}>{c.item?.icon_url && <img src={c.item.icon_url} alt="" />}<div><Link className="bonus-link" to="/consumable/$id" params={{ id: c.consumable_id }} search={{ own: c.id }}>{c.item?.name}</Link><div>{c.item?.potion_stat !== "heal" && <><Button variant="ghost" className="game-text-link bonus-link" disabled={!!busy || !effects || effectQuery.isError || !canDrink(c.item?.potion_stat ?? "", effects, Date.now())} onClick={async () => { if (busy) return; setBusy(c.id); try { await drink({ data: { id: c.id } }); await Promise.all([cache.invalidateQueries({ queryKey: ["consumables-owned", user.id] }), cache.invalidateQueries({ queryKey: ["potion-effects", user.id] })]); setMsg("Məcun içildi. Təsir müddəti: 3 saat."); } catch (e) { toast(e instanceof Error ? e.message : "Məcun içilmədi"); } finally { setBusy(""); } }}>İç</Button>{" | "}</>}<Link className="game-text-link" to="/auction-sell" search={{ kind: "consumable", id: c.id }}>Auksiona çıxart</Link></div></div></div>)}<GamePagination classic page={potionPage.page} pages={potionPage.pages} onChange={setPage} />{footer}</GameShell>;
   return <GameShell userId={user.id}>
     <div>Eşyaların sayı: ({bag.length + stones.length}) | Qutunun tutumu: ({bagCapacity})</div>
     {bag.length + stones.length === 0 && <p className="game-inset">Çanta boşdur. <Link to="/shop">Merkez dükan</Link></p>}

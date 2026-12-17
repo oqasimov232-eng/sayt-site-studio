@@ -10,8 +10,16 @@ const builder = {
 };
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: () => builder, rpc: vi.fn(async () => ({ error: null })) } }));
 import { bagItemCountQuery, bagStoneCountQuery, bagPotionCountQuery } from "../lib/menu-counts";
+import { supabase } from "@/integrations/supabase/client";
 
 describe("lightweight menu inventory", () => {
+  it("reads all counts without waiting for auction settlement", async () => {
+    vi.mocked(supabase.rpc).mockClear();
+    const cache = new QueryClient();
+    expect(await Promise.all([cache.fetchQuery(bagItemCountQuery("player")), cache.fetchQuery(bagStoneCountQuery("player")), cache.fetchQuery(bagPotionCountQuery("player"))])).toEqual([3, 3, 3]);
+    expect(supabase.rpc).not.toHaveBeenCalled();
+    cache.clear();
+  });
   it("counts only non-auction potions without downloading their images", async () => {
     filters.length = 0; select.mockClear();
     const cache = new QueryClient();

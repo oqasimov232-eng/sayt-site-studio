@@ -11,7 +11,7 @@ export async function loadBagPage(cache: QueryClient, userId: string, view?: "it
   if (view) {
     void cache.prefetchQuery(ownedItemsQuery(userId));
     void cache.prefetchQuery(ownedConsumablesQuery(userId));
-    void cache.prefetchQuery(potionEffectsQuery(userId));
+    if (view === "potions") void cache.prefetchQuery(potionEffectsQuery(userId));
   } else {
     void cache.prefetchQuery(bagItemCountQuery(userId));
     void cache.prefetchQuery(bagStoneCountQuery(userId));
