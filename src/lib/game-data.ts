@@ -13,7 +13,7 @@ export const profileQuery = (id: string) => queryOptions({
   },
 });
 export const onlineQuery = queryOptions({
-  queryKey: ["online"], refetchInterval: 15000,
+  queryKey: ["online"], refetchInterval: false, refetchOnWindowFocus: false, refetchOnReconnect: false, refetchOnMount: false,
   queryFn: async () => {
     const now = await readGameTime();
     const { data, error } = await supabase.from("player_presence").select("user_id,last_seen,profiles(id,login,level,side,vip_until)").gte("last_seen", new Date(now - ONLINE_WINDOW_MS).toISOString()).order("last_seen", { ascending: false });
