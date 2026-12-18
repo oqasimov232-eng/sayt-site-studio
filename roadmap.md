@@ -1,4 +1,5 @@
 # Tasks
+- [x] Draqon radarı və qutu cəzası, avtomatik yazışma banı ləğv edildi; əl ilə banlar, rəqəm təsdiqi və günlük qutu limitləri saxlanıldı. Canlı qaydalar yoxlandı, 53 sınaq keçdi; istifadəçinin giriş qadağasına görə hesab daxilində yoxlanmadı.
 - [x] Çanta və menyu sayğacı səhifəni bağlamır, sayğac auksionu və əşya bölməsi məcun təsirini gözləmir; 12 sınaq keçdi, yoxlama uğurludur. Hesaba giriş qadağasına görə real çanta yoxlanmadı; girişsiz brauzer yoxlamasında ümumi görünüş uyğunlaşması xəbərdarlığı qaldı.
 - [x] Çanta girişi auksion hesablanması və geniş əşya məlumatlarını gözləmir; saylar ayrıca, siyahılar bölmə seçiləndə gəlir. 10 sınaq keçdi; hesab daxilində sürət istifadəçinin giriş qadağasına görə yoxlanılmır, dərc sorğusu verilir.
 - [x] Geyimdən aşağı statistika və onlayn ikonlarını göndərilən şəklin özündən kəsilən PNG-lərlə əvəz et; tarix və oyun qaydaları dəyişmir.

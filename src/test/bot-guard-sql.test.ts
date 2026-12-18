@@ -36,6 +36,8 @@ describe("bot guard", () => {
     await db.exec(radar.slice(0, radar.indexOf("-- [dragon-radar]")));
     await db.exec(readFileSync(readdirSync("drizzle/migrations").map(f => "drizzle/migrations/" + f).find(f => f.includes("script_click_instant_check"))!, "utf8"));
     await db.exec(readFileSync("drizzle/migrations/0216_mob_check_always_fifty.sql", "utf8"));
+    const disabled = readFileSync("drizzle/migrations/0232_disable_dragon_radar_and_automatic_chat_bans.sql", "utf8");
+    await db.exec(disabled.slice(0, disabled.indexOf("-- [dragon-radar]")));
   }, 30000);
   afterAll(async () => { await db.close(); });
 
@@ -79,11 +81,12 @@ describe("bot guard", () => {
     await db.query("UPDATE dragon_members SET version=version+1 WHERE user_id=$1", [bot]);
   });
 
-  it("notes a flawless sub-second dragon run for the admin without blocking it", async () => {
+  it("does not flag rapid manual Dragon shots or the 200-shot milestone", async () => {
     await as(human);
     await db.query("UPDATE dragon_members SET version=199, joined_at=now()-interval '160 seconds' WHERE user_id=$1", [human]);
     await db.query("UPDATE dragon_members SET version=200 WHERE user_id=$1", [human]);
-    expect((await notes(human))[0]).toContain("Draqon: 200 atış, 0 səhv");
+    await play(human, "dragon", Array.from({ length: 30 }, () => 500));
+    expect(await notes(human)).toEqual([]);
     expect(await due(human)).toBe(false);
   });
 

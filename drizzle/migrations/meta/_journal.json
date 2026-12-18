@@ -1625,6 +1625,20 @@
       "when": 1797458258475,
       "tag": "0231_online_presence_live_updates",
       "breakpoints": true
+    },
+    {
+      "idx": 232,
+      "version": "7",
+      "when": 1797571743654,
+      "tag": "0232_disable_dragon_radar_and_automatic_chat_bans",
+      "breakpoints": true
+    },
+    {
+      "idx": 233,
+      "version": "7",
+      "when": 1797571762275,
+      "tag": "0233_ignore_automatic_ban_history_on_send",
+      "breakpoints": true
     }
   ]
 }

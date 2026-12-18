@@ -58,6 +58,8 @@ beforeAll(async () => {
   await db.exec(readFileSync("drizzle/migrations/0214_dragon_radar_no_stone_and_25_rhythm.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0226_dragon_hidden_direction_visual_hint.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0227_dragon_written_instruction_restore.sql", "utf8"));
+  const disabled = readFileSync("drizzle/migrations/0232_disable_dragon_radar_and_automatic_chat_bans.sql", "utf8");
+  await db.exec(disabled.slice(disabled.indexOf("-- [dragon-radar]"), disabled.indexOf("-- [manual-moderation]")));
 }, 30000);
 
 beforeEach(async () => {
@@ -330,7 +332,7 @@ it("scopes the limit to the account, fifth box and Baku day, not the bag", async
   expect((await db.query<{ claimed:boolean }>("SELECT dragon_stone_claimed($1,'2026-12-15 10:00:00+00') claimed",[player])).rows[0]?.claimed).toBe(false);
 });
 
-it("gives a radar-flagged player no stone and no special item, and notes the reward for the admin", async () => {
+it("keeps a previously radar-flagged player eligible for a stone and special item", async () => {
   await db.exec(`CREATE OR REPLACE FUNCTION dragon_strong_item_wins(_roll double precision) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$ SELECT true $$;
     CREATE OR REPLACE FUNCTION dragon_green_stone_wins(_roll double precision) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$ SELECT true $$;
     TRUNCATE game_items,player_items,game_consumables,player_consumables;
@@ -344,13 +346,13 @@ it("gives a radar-flagged player no stone and no special item, and notes the rew
   await db.query("SELECT dragon_action('box',_group=>$1,_box=>5)", [group]);
   await db.query("SELECT dragon_action('box',_group=>$1,_box=>4)", [group]);
   const rewards = (await db.query<{ box:number; reward_name:string; strong_item:boolean }>("SELECT box,reward_name,strong_item FROM dragon_rewards ORDER BY box")).rows;
-  expect(rewards).toEqual([{ box:4, reward_name:'Sword', strong_item:false }, { box:5, reward_name:'Can 40', strong_item:false }]);
-  expect((await db.query<{ stats: Record<string, unknown> }>("SELECT stats FROM player_items")).rows[0]?.stats).toEqual({ ordinary: true });
+  expect(rewards).toEqual([{ box:4, reward_name:'Sword', strong_item:true }, { box:5, reward_name:'Yaşıl Almaz', strong_item:false }]);
+  expect((await db.query<{ stats: Record<string, unknown> }>("SELECT stats FROM player_items")).rows[0]?.stats["ordinary"]).toBeUndefined();
   const notes = (await db.query<{ note:string }>("SELECT note FROM bot_suspicions WHERE note LIKE 'Draqon cəzası%' ORDER BY note")).rows.map(r=>r.note);
-  expect(notes).toEqual(["Draqon cəzası: radara düşdüyü üçün 50 minlik qutudan yalnız «Sword» verildi","Draqon cəzası: radara düşdüyü üçün 70 minlik qutudan yalnız «Can 40» verildi"]);
+  expect(notes).toEqual([]);
 });
 
-it("counts only today's Dragon flags and Dragon-hour script clicks, and leaves clean players their stone", async () => {
+it("never applies the retired radar to historical flags and preserves private helper permissions", async () => {
   await db.query(`INSERT INTO bot_suspicions(user_id,note,created_at) VALUES
     ($1,'Mob döyüşü: 25 ardıcıl hərəkət eyni ritmlə','2026-12-14 17:30:00+00'),
     ($1,'Skript kliki: proqramla basılıb','2026-12-14 16:30:00+00'),
@@ -358,7 +360,7 @@ it("counts only today's Dragon flags and Dragon-hour script clicks, and leaves c
   const q = (at: string) => db.query<{ f:boolean }>("SELECT dragon_radar_flagged($1,$2::timestamptz) f", [player, at]).then(r => r.rows[0]?.f);
   expect(await q('2026-12-14 18:00:00+00')).toBe(false);
   await db.query("INSERT INTO bot_suspicions(user_id,note,created_at) VALUES($1,'Skript kliki: proqramla basılıb','2026-12-14 17:05:00+00')", [player]);
-  expect(await q('2026-12-14 18:00:00+00')).toBe(true);
+  expect(await q('2026-12-14 18:00:00+00')).toBe(false);
   expect(await q('2026-12-14 20:00:00+00')).toBe(false);
   await db.exec(`TRUNCATE bot_suspicions,game_consumables,player_consumables;
     CREATE OR REPLACE FUNCTION dragon_green_stone_wins(_roll double precision) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$ SELECT true $$;

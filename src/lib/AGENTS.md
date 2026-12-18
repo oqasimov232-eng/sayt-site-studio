@@ -40,12 +40,12 @@
 
 - Labyrinth walking time is player_labyrinth.used_secs, added inside labyrinth_action only between walk-page reports under 30 seconds apart (the page sends `tick` every 15 seconds while visible), so time away never counts and skipping reports only blocks chests; the countdown displays the server's `left`. Chest stones are capped by `stones` per walk. Chest rewards stay in pending JSON and are credited only by a successful exit; leaving or timing out burns them. One exit/leave/timeout summary is appended to service-only labyrinth_log in the same transaction, read through role-checked admin_labyrinth_log.
 
-- Bot protection is judged in SQL, never from browser values: mob_battles, dragon_members and pvp_members triggers call bot_tick, which times the caller's own actions and, on a metronome rhythm, reuses the mob digit check (image-only digit, nine choices, lockout after three misses) to block all three; admin-only bot_suspicions keeps the notes apart from moderation_events so discipline medals are unaffected.
+- Mob/PvP bot_tick retains caller-scoped rhythm checks; Dragon only enforces an already-pending digit check, without rhythm or shot-count flags, to avoid punishing manual play.
 
 - Dragon room and shot reads share dragon_own_json's caller-only written instruction; keep numeric direction column grants restricted and legacy SVG compatibility so presentation changes do not alter combat or other players' reads.
 - Dragon special equipment claims use dragon_rewards.strong_item under a profile lock and indexed Baku-day lookup; ordinary drops never spend the special allowance, and selling or transferring cannot reset it.
 - report_script_click raises the digit check itself but returns early while one is pending, so a client call can never clear a lockout; answer_mob_confirmation restarts flagged accounts' win counter near the threshold instead of adding a second threshold, keeping every `wins>=50` guard valid.
-- Dragon box penalties read today's bot_suspicions through dragon_radar_flagged inside dragon_action (boxes 4 and 5 only) and append a 'Draqon cəzası' note; those notes never count as flags, so a penalty cannot re-trigger itself.
+- dragon_radar_flagged is a private compatibility helper returning false; historical suspicions never restrict Dragon rewards, while ordinary Baku-day claim limits remain enforced.
 
 - Forge steps compound the live stat in enhanced_stat (SQL) and enhancedStat (TS) with no result clamp; only the summed percent is limited, so change both together to keep displays and battles equal.
 - PageQueryClient opens recently cached pages instantly and refreshes them in the background; invalidated, staleTime-0 or old data is awaited, and tap feedback lives in NavProgress so taps never re-render the page tree or start version checks.
