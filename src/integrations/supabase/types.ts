@@ -1214,6 +1214,72 @@ export type Database = {
           },
         ]
       }
+      faction_tickets: {
+        Row: {
+          created_at: string
+          entered_at: string | null
+          event_at: string
+          paid: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          entered_at?: string | null
+          event_at: string
+          paid: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          entered_at?: string | null
+          event_at?: string
+          paid?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "faction_tickets_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      faction_tournaments: {
+        Row: {
+          battle_id: string | null
+          event_at: string
+          finished_at: string | null
+          status: string
+          winner_side: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          battle_id?: string | null
+          event_at: string
+          finished_at?: string | null
+          status?: string
+          winner_side?: string | null
+        }
+        Update: {
+          battle_id?: string | null
+          event_at?: string
+          finished_at?: string | null
+          status?: string
+          winner_side?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "faction_tournaments_battle_id_fkey"
+            columns: ["battle_id"]
+            isOneToOne: false
+            referencedRelation: "pvp_battles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       flood_violations: {
         Row: {
           blocked_until: string | null
@@ -4264,6 +4330,14 @@ export type Database = {
           }
       equip_item: { Args: { _id: string }; Returns: undefined }
       experience_level: { Args: { _exp: number }; Returns: number }
+      faction_tour_buy: { Args: Record<PropertyKey, never>; Returns: undefined }
+      faction_tour_enter: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      faction_tour_event: { Args: { _at?: string }; Returns: string }
+      faction_tour_read: { Args: Record<PropertyKey, never>; Returns: Json }
+      faction_tour_start: { Args: { _e: string }; Returns: undefined }
       forge_item: { Args: { _item: string; _stone: string }; Returns: Json }
       forge_success_chance: {
         Args: { _count: number; _name: string; _standard: number }
