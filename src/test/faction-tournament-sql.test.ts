@@ -1,0 +1,73 @@
+import { PGlite } from "@electric-sql/pglite";
+import { readFileSync } from "node:fs";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+
+const db = new PGlite();
+const human = "10000000-0000-4000-8000-000000000001";
+const vampire = "10000000-0000-4000-8000-000000000002";
+describe("faction tournament isolated SQL", () => {
+  beforeAll(async () => {
+    await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE SCHEMA auth;
+      CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT nullif(current_setting('test.user',true),'')::uuid $$;
+      CREATE FUNCTION assert_game_access() RETURNS void LANGUAGE sql AS $$ SELECT $$;
+      CREATE TABLE profiles(id uuid PRIMARY KEY, login text, side text, level integer DEFAULT 3, gold integer DEFAULT 100000, brilliant integer DEFAULT 0, exp integer DEFAULT 0, vip_until timestamptz);
+      CREATE TABLE pvp_battles(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), attacker_id uuid, defender_id uuid, rank_reward integer, is_group boolean, status text DEFAULT 'active', winner integer);
+      CREATE TABLE pvp_members(battle_id uuid, user_id uuid, team integer, hp integer, max_hp integer, stats jsonb, fighting boolean);
+      CREATE TABLE mob_battles(user_id uuid,status text);
+      CREATE TABLE dragon_members(user_id uuid,active boolean);
+      CREATE TABLE zombie_members(user_id uuid,active boolean);
+      CREATE TABLE group_rooms(id uuid,status text);
+      CREATE TABLE group_members(user_id uuid,room_id uuid,active boolean);
+      CREATE TABLE system_messages(user_id uuid,body text);
+      CREATE FUNCTION pvp_current(uuid) RETURNS uuid LANGUAGE sql AS $$ SELECT b.id FROM pvp_battles b JOIN pvp_members m ON m.battle_id=b.id WHERE m.user_id=$1 AND b.status='active' LIMIT 1 $$;
+      CREATE FUNCTION pvp_rank_reward(text,text) RETURNS integer LANGUAGE sql AS $$ SELECT 1 $$;
+      CREATE FUNCTION player_battle_stats(uuid) RETURNS TABLE(hp integer) LANGUAGE sql AS $$ SELECT 100 $$;
+      CREATE FUNCTION apply_level_up(uuid) RETURNS integer LANGUAGE sql AS $$ SELECT 3 $$;
+      GRANT SELECT ON profiles TO authenticated;`);
+    await db.exec(readFileSync("drizzle/migrations/0234_faction_tournament.sql", "utf8"));
+  });
+  afterAll(async () => db.close());
+  beforeEach(async () => {
+    await db.exec("RESET ROLE; TRUNCATE profiles,pvp_battles,pvp_members,system_messages,mob_battles CASCADE;");
+    await db.query("INSERT INTO profiles(id,login,side) VALUES($1,'Human','insan'),($2,'Vampire','vampir')", [human, vampire]);
+    await db.query("SELECT set_config('test.user',$1,false)", [human]);
+  });
+  it("charges exactly 20000 and prevents a duplicate ticket", async () => {
+    await db.exec("SELECT faction_tour_buy()");
+    expect((await db.query<{ gold: number }>("SELECT gold FROM profiles WHERE id=auth.uid()")).rows[0]?.gold).toBe(80000);
+    await expect(db.exec("SELECT faction_tour_buy()")).rejects.toThrow(/artıq var/);
+  });
+  it("requires level 3 and sufficient gold", async () => {
+    await db.exec("UPDATE profiles SET level=2 WHERE id=auth.uid()");
+    await expect(db.exec("SELECT faction_tour_buy()")).rejects.toThrow(/3-cü/);
+    await db.exec("UPDATE profiles SET level=3,gold=19999 WHERE id=auth.uid()");
+    await expect(db.exec("SELECT faction_tour_buy()")).rejects.toThrow(/20000/);
+  });
+  it("schedules Sunday at 23:30 Baku", async () => {
+    const result = await db.query<{ event: string }>("SELECT faction_tour_event('2026-12-20T08:30:00+04'::timestamptz)::text event");
+    expect(Date.parse(result.rows[0]?.event ?? "")).toBe(Date.parse("2026-12-20T19:30:00Z"));
+  });
+  it("creates two teams and pays the winning faction once", async () => {
+    await db.exec(`INSERT INTO faction_tickets(event_at,user_id,paid,entered_at) SELECT now()-interval '10 minutes',id,20000,now()-interval '9 minutes' FROM profiles;
+      SELECT faction_tour_start(now()-interval '10 minutes');`);
+    const teams = await db.query<{ team: number; user_id: string }>("SELECT team,user_id FROM pvp_members ORDER BY team");
+    expect(teams.rows).toEqual([{ team: 0, user_id: human }, { team: 1, user_id: vampire }]);
+    await db.exec("UPDATE pvp_battles SET status='finished',winner=0; UPDATE pvp_battles SET status='finished';");
+    const rewards = await db.query<{ id: string; gold: number; brilliant: number; exp: number }>("SELECT id,gold,brilliant,exp FROM profiles ORDER BY id");
+    expect(rewards.rows).toEqual([{ id: human, gold: 150000, brilliant: 20, exp: 1000 }, { id: vampire, gold: 100000, brilliant: 0, exp: 0 }]);
+  });
+  it("refunds a missing-side event", async () => {
+    await db.query("INSERT INTO faction_tickets(event_at,user_id,paid,entered_at) VALUES(now()-interval '10 minutes',$1,20000,now())", [human]);
+    await db.exec("SELECT faction_tour_start(now()-interval '10 minutes')");
+    expect((await db.query<{ gold: number }>("SELECT gold FROM profiles WHERE id=auth.uid()")).rows[0]?.gold).toBe(120000);
+    expect((await db.query("SELECT id FROM pvp_battles")).rows).toHaveLength(0);
+  });
+  it("denies player balance writes and anonymous ticket purchases", async () => {
+    await db.exec("SET ROLE authenticated");
+    await expect(db.exec("UPDATE profiles SET gold=999999")).rejects.toThrow(/permission denied/);
+    await expect(db.exec("INSERT INTO faction_tickets DEFAULT VALUES")).rejects.toThrow(/permission denied/);
+    await db.exec("RESET ROLE; SET ROLE anon");
+    await expect(db.exec("SELECT faction_tour_buy()")).rejects.toThrow(/permission denied/);
+    await db.exec("RESET ROLE");
+  });
+});

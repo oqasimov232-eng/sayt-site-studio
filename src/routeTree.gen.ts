@@ -45,6 +45,7 @@ import { Route as AuthenticatedClansRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedConsumablesRouteImport } from './routes/_authenticated/consumables'
 import { Route as AuthenticatedContactRouteImport } from './routes/_authenticated/contact'
 import { Route as AuthenticatedEnergyRouteImport } from './routes/_authenticated/energy'
+import { Route as AuthenticatedFactionTournamentRouteImport } from './routes/_authenticated/faction-tournament'
 import { Route as AuthenticatedForumRouteImport } from './routes/_authenticated/forum'
 import { Route as AuthenticatedGameRouteImport } from './routes/_authenticated/game'
 import { Route as AuthenticatedGiftsRouteImport } from './routes/_authenticated/gifts'
@@ -310,6 +311,12 @@ const AuthenticatedEnergyRoute = AuthenticatedEnergyRouteImport.update({
   path: '/energy',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedFactionTournamentRoute =
+  AuthenticatedFactionTournamentRouteImport.update({
+    id: '/faction-tournament',
+    path: '/faction-tournament',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedForumRoute = AuthenticatedForumRouteImport.update({
   id: '/forum',
   path: '/forum',
@@ -745,6 +752,7 @@ export interface FileRoutesByFullPath {
   '/consumables': typeof AuthenticatedConsumablesRoute
   '/contact': typeof AuthenticatedContactRoute
   '/energy': typeof AuthenticatedEnergyRoute
+  '/faction-tournament': typeof AuthenticatedFactionTournamentRoute
   '/forum': typeof AuthenticatedForumRoute
   '/game': typeof AuthenticatedGameRoute
   '/gifts': typeof AuthenticatedGiftsRoute
@@ -855,6 +863,7 @@ export interface FileRoutesByTo {
   '/consumables': typeof AuthenticatedConsumablesRoute
   '/contact': typeof AuthenticatedContactRoute
   '/energy': typeof AuthenticatedEnergyRoute
+  '/faction-tournament': typeof AuthenticatedFactionTournamentRoute
   '/forum': typeof AuthenticatedForumRoute
   '/game': typeof AuthenticatedGameRoute
   '/gifts': typeof AuthenticatedGiftsRoute
@@ -967,6 +976,7 @@ export interface FileRoutesById {
   '/_authenticated/consumables': typeof AuthenticatedConsumablesRoute
   '/_authenticated/contact': typeof AuthenticatedContactRoute
   '/_authenticated/energy': typeof AuthenticatedEnergyRoute
+  '/_authenticated/faction-tournament': typeof AuthenticatedFactionTournamentRoute
   '/_authenticated/forum': typeof AuthenticatedForumRoute
   '/_authenticated/game': typeof AuthenticatedGameRoute
   '/_authenticated/gifts': typeof AuthenticatedGiftsRoute
@@ -1079,6 +1089,7 @@ export interface FileRouteTypes {
     | '/consumables'
     | '/contact'
     | '/energy'
+    | '/faction-tournament'
     | '/forum'
     | '/game'
     | '/gifts'
@@ -1189,6 +1200,7 @@ export interface FileRouteTypes {
     | '/consumables'
     | '/contact'
     | '/energy'
+    | '/faction-tournament'
     | '/forum'
     | '/game'
     | '/gifts'
@@ -1300,6 +1312,7 @@ export interface FileRouteTypes {
     | '/_authenticated/consumables'
     | '/_authenticated/contact'
     | '/_authenticated/energy'
+    | '/_authenticated/faction-tournament'
     | '/_authenticated/forum'
     | '/_authenticated/game'
     | '/_authenticated/gifts'
@@ -1636,6 +1649,13 @@ declare module '@tanstack/react-router' {
       path: '/energy'
       fullPath: '/energy'
       preLoaderRoute: typeof AuthenticatedEnergyRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/faction-tournament': {
+      id: '/_authenticated/faction-tournament'
+      path: '/faction-tournament'
+      fullPath: '/faction-tournament'
+      preLoaderRoute: typeof AuthenticatedFactionTournamentRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/forum': {
@@ -2184,6 +2204,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedConsumablesRoute: typeof AuthenticatedConsumablesRoute
   AuthenticatedContactRoute: typeof AuthenticatedContactRoute
   AuthenticatedEnergyRoute: typeof AuthenticatedEnergyRoute
+  AuthenticatedFactionTournamentRoute: typeof AuthenticatedFactionTournamentRoute
   AuthenticatedForumRoute: typeof AuthenticatedForumRoute
   AuthenticatedGameRoute: typeof AuthenticatedGameRoute
   AuthenticatedGiftsRoute: typeof AuthenticatedGiftsRoute
@@ -2290,6 +2311,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedConsumablesRoute: AuthenticatedConsumablesRoute,
   AuthenticatedContactRoute: AuthenticatedContactRoute,
   AuthenticatedEnergyRoute: AuthenticatedEnergyRoute,
+  AuthenticatedFactionTournamentRoute: AuthenticatedFactionTournamentRoute,
   AuthenticatedForumRoute: AuthenticatedForumRoute,
   AuthenticatedGameRoute: AuthenticatedGameRoute,
   AuthenticatedGiftsRoute: AuthenticatedGiftsRoute,
