@@ -2901,6 +2901,25 @@ export type Database = {
           },
         ]
       }
+      player_items_damage_backup_20261221: {
+        Row: {
+          id: string | null
+          saved_at: string | null
+          stats: Json | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string | null
+          saved_at?: string | null
+          stats?: Json | null
+        }
+        Update: {
+          id?: string | null
+          saved_at?: string | null
+          stats?: Json | null
+        }
+        Relationships: []
+      }
       player_labyrinth: {
         Row: {
           boss_dead: boolean

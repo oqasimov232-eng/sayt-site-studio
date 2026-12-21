@@ -1653,6 +1653,13 @@
       "when": 1797872975593,
       "tag": "0235_pvp_final_fighters_and_opposite_exp",
       "breakpoints": true
+    },
+    {
+      "idx": 236,
+      "version": "7",
+      "when": 1797875606723,
+      "tag": "0236_weapon_ring_damage_16",
+      "breakpoints": true
     }
   ]
 }
