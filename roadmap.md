@@ -1,4 +1,5 @@
 # Tasks
+- [x] Son döyüşçülərin qılıncları, Zombi dəvət adı və əks mövqeli qaliblərə 60/30 təcrübə; 59 sınaq keçdi. Real hesaba giriş qadağasına görə hesab daxilində yoxlanılmadı; dərc sorğusu verilir.
 - [x] Aşağıda «Razılıq» linki və Clan.az üçün istifadə şərtləri; girişsiz kompüter/telefon açılışı, yeniləmə və geri keçid yoxlandı. Hesab daxilində yoxlama istifadəçi qadağasına görə aparılmadı; dərc tələb olunur.
 - [ ] İnsan vs Vampir turnir səhifəsi, menyu keçidi, iştirakçı döyüşçüləri, sınaq və canlıya çıxarılma.
 - [x] Draqon radarı və qutu cəzası, avtomatik yazışma banı ləğv edildi; əl ilə banlar, rəqəm təsdiqi və günlük qutu limitləri saxlanıldı. Canlı qaydalar yoxlandı, 53 sınaq keçdi; istifadəçinin giriş qadağasına görə hesab daxilində yoxlanmadı.

@@ -54,13 +54,45 @@ describe("PvP handover and return protection in isolated PostgreSQL", () => {
     await db.exec(readFileSync("drizzle/migrations/0180_pvp_shared_principal_help_levels.sql","utf8"));
     await db.exec("CREATE OR REPLACE FUNCTION public.duel_accepting(uuid,uuid) RETURNS boolean LANGUAGE sql AS 'select false'");
     await db.exec(readFileSync("drizzle/migrations/0202_pvp_go_leader_only.sql","utf8"));
+    await db.exec(`ALTER TABLE profiles ADD COLUMN exp integer DEFAULT 0, ADD COLUMN vip_until timestamptz;
+      CREATE TABLE level_checks(user_id uuid);
+      CREATE FUNCTION apply_level_up(uuid) RETURNS integer LANGUAGE plpgsql AS $$ BEGIN INSERT INTO level_checks VALUES($1); RETURN 5; END $$;`);
+    await db.exec(readFileSync("drizzle/migrations/0235_pvp_final_fighters_and_opposite_exp.sql","utf8"));
   },30000);
   afterAll(async()=>db.close());
   beforeEach(async()=>{
-    await db.exec(`TRUNCATE duel_requests,pvp_chat_messages,pvp_invitations,pvp_members,pvp_battles,system_messages,profiles,player_presence,mob_battles,dragon_members,zombie_members,vip_castle_runs,dragon_chat,dragon_groups CASCADE;
+    await db.exec(`TRUNCATE level_checks,duel_requests,pvp_chat_messages,pvp_invitations,pvp_members,pvp_battles,system_messages,profiles,player_presence,mob_battles,dragon_members,zombie_members,vip_castle_runs,dragon_chat,dragon_groups CASCADE;
       INSERT INTO profiles(id,login,side,level) VALUES ('${a}','A','insan',5),('${b}','B','vampir',5),('${c}','C','insan',6);
       INSERT INTO player_presence VALUES('${a}',now()),('${b}',now()),('${c}',now());`);
     await asUser(a);
+  });
+
+  it.each([false,true])("pays opposite-side winners once, including VIP helpers (group=%s)",async group=>{
+    const id=await helperBattle(group);
+    await db.query("update profiles set vip_until=now()+interval '1 day' where id=$1",[c]);
+    await db.query("select pvp_finish($1,0)",[id]);
+    await db.query("select pvp_finish($1,0)",[id]);
+    const result=await db.query<{id:string;exp:number}>("select id,exp from profiles order by id");
+    expect(result.rows).toEqual([{id:a,exp:30},{id:b,exp:0},{id:c,exp:60}]);
+    const levels=await db.query<{user_id:string}>("select user_id from level_checks order by user_id");
+    expect(levels.rows.map(r=>r.user_id)).toEqual([a,c]);
+  });
+  it.each(["same","duel","draw"])("does not pay experience for %s",async kind=>{
+    const id=await helperBattle();
+    if(kind==="same")await db.query("update profiles set side='insan'");
+    if(kind==="duel")await db.query("update pvp_battles set is_duel=true where id=$1",[id]);
+    await db.query("select pvp_finish($1,$2)",[id,kind==="draw"?null:0]);
+    const result=await db.query<{total:number}>("select sum(exp)::int total from profiles");
+    expect(result.rows[0]?.total).toBe(0);
+  });
+  it.each([false,true])("keeps both final swords, including a defeated fighter (duel=%s)",async duel=>{
+    const id=await helperBattle();
+    await db.query("update pvp_battles set is_duel=$2,deadline=now()-interval '1 second' where id=$1",[id,duel]);
+    await db.query("update pvp_members set hp=0 where battle_id=$1 and user_id=$2",[id,c]);
+    await db.query("update pvp_members set attack=0,defend=2 where battle_id=$1 and user_id=$2",[id,a]);
+    await db.query("select pvp_resolve($1)",[id]);
+    const result=await db.query<{user_id:string;fighting:boolean;active:boolean;hp:number}>("select user_id,fighting,active,hp from pvp_members where battle_id=$1 order by user_id",[id]);
+    expect(result.rows).toEqual([{user_id:a,fighting:true,active:false,hp:50},{user_id:b,fighting:true,active:false,hp:0},{user_id:c,fighting:false,active:false,hp:0}]);
   });
 
   async function helperBattle(group = false) {

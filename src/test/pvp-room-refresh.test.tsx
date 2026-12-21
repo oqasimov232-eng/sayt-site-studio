@@ -33,6 +33,16 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("döyüş otağının yenilənməsi", () => {
+  it.each(["room", "strike"] as const)("bitmiş döyüşdə son iki qılınc qalır: %s", view => {
+    const member = { user_id: "captain", login: "Rəhbər", team: 0, hp: 50, max_hp: 50, fighting: true, switched_at: null, attack: null, defend: null, side: "insan", level: 5 };
+    mocks.data = {
+      server_now: "2026-12-21T17:00:00Z", active: null, candidates: [], invitations: [],
+      battle: { id: "battle", attacker_id: "captain", defender_id: "rival", status: "finished", winner: 0, round: 1, deadline: "2026-12-21T17:00:00Z", rank_reward: 4, log: [] },
+      members: [member, { ...member, user_id: "rival", login: "Rəqib", team: 1, hp: 0, side: "vampir" }, { ...member, user_id: "helper", login: "Köməkçi", fighting: false }],
+    };
+    render(<PvpRoom id="battle" userId="captain" view={view} />);
+    expect(screen.getAllByRole("img", { name: "Son döyüşçü" })).toHaveLength(2);
+  });
   it.each([false, true])("köməkçi döyüşə keçəndə Yenilə otaqdan çıxarmır (qrup: %s)", async isGroup => {
     const own = { user_id: "helper", login: "Köməkçi", team: 0, hp: 50, max_hp: 50, fighting: false, switched_at: null, attack: null, defend: null, side: "insan", level: 5 };
     mocks.data = {
