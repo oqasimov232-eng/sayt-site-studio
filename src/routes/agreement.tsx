@@ -6,7 +6,7 @@ export const Route = createFileRoute("/agreement")({
   head: () => ({
     meta: [
       { title: "Razılıq — CLAN.AZ" },
-      { name: "description", content: "CLAN.AZ — Qanlı Əfsanə oyununun istifadə şərtləri, davranış qaydaları və məlumatların istifadəsi." },
+      { name: "description", content: "CLAN.AZ — Qanlı Əfsanə oyununun istifadə şərtləri və davranış qaydaları." },
       { property: "og:title", content: "Razılıq — CLAN.AZ" },
       { property: "og:description", content: "Qanlı Əfsanə oyununun istifadə şərtləri və davranış qaydaları." },
       { property: "og:type", content: "website" },
@@ -48,15 +48,7 @@ function AgreementPage() {
       <p>Administrasiya və səlahiyyətli Otaq Nəzarətçiləri öz səlahiyyətləri daxilində qayda pozan yazıları silə, yazışma məhdudiyyəti tətbiq edə və pozuntuları araşdıra bilər. Hesaba giriş məhdudiyyətləri administrasiyanın səlahiyyətinə aiddir.</p>
       <p>Oyunçuların yerləşdirdiyi məzmun onların öz fikridir. Pozuntu və ya qərarla bağlı etirazınızı oyun daxilində administrasiyaya göndərin; hadisəni, niki və vaxtı qeyd edin.</p>
 
-      <h2>6. Məlumatların istifadəsi</h2>
-      <p>Hesab məlumatları, oyun irəliləyişi, alışlar və yazışmalar oyunun işləməsi üçün saxlanılır. Nik, profilin görünən hissələri, geyinilmiş əşyalar, reytinqlər və açıq çat yazıları digər oyunçulara görünə bilər. Şəxsi yazışmaları səlahiyyətli əməkdaşlar moderasiya məqsədilə öz icazələri daxilində yoxlaya bilər.</p>
-      <p>Girişin təhlükəsizliyi və sui-istifadənin qarşısının alınması üçün IP ünvanı, brauzer və cihaz barədə texniki məlumatlar işlənir. Brauzerdə giriş sessiyası, təhlükəsizlik açarları və bəzi görünüş seçimləri saxlanılır. Bunlar ziyarət statistikasından ayrıdır.</p>
-      <p>Saytda ziyarət statistikası toplanır. Bu statistika kukilərdən istifadə etmir, cihazınızda məlumat saxlamır, IP ünvanlarını saxlamır və sizi müəyyənləşdirmir.</p>
-      <p>Statistikaya baxılan səhifələr, gəldiyiniz mənbə, ölkə, brauzer, əməliyyat sistemi, cihaz növü, səhifədə qalma müddəti, açılma sürəti, xətalar və kliklər daxildir. Ətraflı məlumatlar 90 gün, günlük yekunlar bir il saxlanılır.</p>
-      <p>Brauzeriniz Global Privacy Control siqnalı göndərmirsə, ziyarətçilərin klikləri və digər hərəkətləri qeydə alınır. Əsas ziyarət statistikası — baxılan səhifələr, qalma müddəti, səhifə sürəti və xətalar — hər ziyarətçi üçün sayılır; bunun üçün kuki istifadə edilmir və şəxsiyyətiniz müəyyənləşdirilmir.</p>
-      <p>Hostinq təminatçımız yüklədiyiniz səhifələrin saytın eyni versiyasından gəlməsini təmin edən bir zəruri kuki yerləşdirir. Bu kuki sizin haqqınızda məlumat daşımır və ən gec 7 gün ərzində bitir.</p>
-
-      <h2>7. Şərtlərin yenilənməsi</h2>
+      <h2>6. Şərtlərin yenilənməsi</h2>
       <p>Razılığın cari versiyası bu səhifədə yerləşdirilir. Yeni şərtləri qəbul etmirsinizsə, oyundan istifadəni dayandıraraq administrasiyaya müraciət edə bilərsiniz. Bu səhifənin açılması ayrıca qəbul təsdiqi kimi qeydə alınmır.</p>
       <p><Link to="/">CLAN.AZ — Ana səhifə</Link></p>
     </main>
