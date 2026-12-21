@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as Char91indexChar93RouteImport } from './routes/[index]'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AgreementRouteImport } from './routes/agreement'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
@@ -132,6 +133,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgreementRoute = AgreementRouteImport.update({
+  id: '/agreement',
+  path: '/agreement',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -718,6 +724,7 @@ const AuthenticatedCastlesZombieRoomIdInviteRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/agreement': typeof AgreementRoute
   '/auth': typeof AuthRoute
   '/index': typeof Char91indexChar93Route
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -829,6 +836,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/agreement': typeof AgreementRoute
   '/auth': typeof AuthRoute
   '/index': typeof Char91indexChar93Route
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -942,6 +950,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/agreement': typeof AgreementRoute
   '/auth': typeof AuthRoute
   '/index': typeof Char91indexChar93Route
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -1055,6 +1064,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/agreement'
     | '/auth'
     | '/index'
     | '/sitemap.xml'
@@ -1166,6 +1176,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/agreement'
     | '/auth'
     | '/index'
     | '/sitemap.xml'
@@ -1278,6 +1289,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/agreement'
     | '/auth'
     | '/index'
     | '/sitemap.xml'
@@ -1391,6 +1403,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AgreementRoute: typeof AgreementRoute
   AuthRoute: typeof AuthRoute
   Char91indexChar93Route: typeof Char91indexChar93Route
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -1418,6 +1431,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agreement': {
+      id: '/agreement'
+      path: '/agreement'
+      fullPath: '/agreement'
+      preLoaderRoute: typeof AgreementRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -2397,6 +2417,7 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AgreementRoute: AgreementRoute,
   AuthRoute: AuthRoute,
   Char91indexChar93Route: Char91indexChar93Route,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

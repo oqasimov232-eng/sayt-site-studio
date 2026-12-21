@@ -1,4 +1,5 @@
 # Tasks
+- [x] Aşağıda «Razılıq» linki və Clan.az üçün istifadə şərtləri; girişsiz kompüter/telefon açılışı, yeniləmə və geri keçid yoxlandı. Hesab daxilində yoxlama istifadəçi qadağasına görə aparılmadı; dərc tələb olunur.
 - [ ] İnsan vs Vampir turnir səhifəsi, menyu keçidi, iştirakçı döyüşçüləri, sınaq və canlıya çıxarılma.
 - [x] Draqon radarı və qutu cəzası, avtomatik yazışma banı ləğv edildi; əl ilə banlar, rəqəm təsdiqi və günlük qutu limitləri saxlanıldı. Canlı qaydalar yoxlandı, 53 sınaq keçdi; istifadəçinin giriş qadağasına görə hesab daxilində yoxlanmadı.
 - [x] Çanta və menyu sayğacı səhifəni bağlamır, sayğac auksionu və əşya bölməsi məcun təsirini gözləmir; 12 sınaq keçdi, yoxlama uğurludur. Hesaba giriş qadağasına görə real çanta yoxlanmadı; girişsiz brauzer yoxlamasında ümumi görünüş uyğunlaşması xəbərdarlığı qaldı.

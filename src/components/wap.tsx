@@ -62,6 +62,7 @@ export function WapFooter() {
     <footer className="wap-footer">
       <AppInstall />
       <span>CLAN.AZ — Qanlı Əfsanə<br />Mobil WAP və WEB üçün mətn əsaslı onlayn RPG oyunu: döyüş, klan, auksion və dostluq bir arada.<br />© CLAN.AZ {new Date().getFullYear()}</span>
+      <div><Link to="/agreement" className="agreement-footer-link">Razılıq</Link></div>
       <hr />
     </footer>
   );

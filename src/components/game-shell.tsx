@@ -96,6 +96,7 @@ export function GameShell({ userId, children, locked = false, bare = false, drag
       <LanguageSwitch className="game-footer-language" />
       <div>Sciript name: Qanlı efsane(modern version)</div>
       <strong>© CLAN.AZ {new Date().getFullYear()}</strong>
+      <div><Link to="/agreement" className="agreement-footer-link">Razılıq</Link></div>
     </footer>}
   </div></VipPlayersProvider>;
 }
