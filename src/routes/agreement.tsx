@@ -28,28 +28,28 @@ function AgreementPage() {
       <p>Fasiləsiz və səhvsiz xidmətə zəmanət verilmir. Texniki nasazlıq, təmir, hostinq və ya internet bağlantısı səbəbindən müvəqqəti fasilə yarana bilər. Mobil internet və rabitə xərclərini istifadəçi öz operatoruna ödəyir.</p>
 
       <h2>2. Hesab və təhlükəsizlik</h2>
-      <p>Parolunuzu gizli saxlayın və başqa şəxslə paylaşmayın. Hesabınızdan edilən hərəkətlərə diqqət yetirmək sizin məsuliyyətinizdir. İcazəsiz girişdən şübhələndikdə parolu dəyişin və oyun daxilində administrasiyaya məlumat verin.</p>
-      <p>Başqasının hesabına icazəsiz daxil olmaq, parolunu əldə etməyə çalışmaq və özünü administrasiya və ya başqa oyunçu kimi təqdim etməklə aldatmaq qadağandır.</p>
+      <p>Parolunuzu gizli saxlayın və başqa şəxslə paylaşmayın. Hesabınızdan edilən hərəkətlərə diqqət yetirmək sizin məsuliyyətinizdir. İcazəsiz girişdən şübhələndikdə parolu dəyişin və oyun daxilində Adminə məlumat verin.</p>
+      <p>Başqasının hesabına icazəsiz daxil olmaq, parolunu əldə etməyə çalışmaq və özünü Admin və ya başqa oyunçu kimi təqdim etməklə aldatmaq qadağandır.</p>
 
       <h2>3. Davranış qaydaları</h2>
       <ul>
         <li>Oyunçuları təhqir etmək, hədələmək, ayrı-seçkilik və nifrət məzmunu yaymaq olmaz.</li>
         <li>Spam, aldadıcı reklam və digər şəxslərin şəxsi məlumatlarını icazəsiz paylaşmaq olmaz.</li>
         <li>Bot, avtokliker, skript və oyunu avtomatik idarə edən kənar vasitələrlə üstünlük qazanmaq olmaz.</li>
-        <li>Texniki səhvlərdən istifadə edərək valyuta, əşya və ya döyüş üstünlüyü əldə etmək olmaz. Aşkarlanan nasazlığı administrasiyaya bildirin.</li>
+        <li>Texniki səhvlərdən istifadə edərək valyuta, əşya və ya döyüş üstünlüyü əldə etmək olmaz. Aşkarlanan nasazlığı Adminə bildirin.</li>
         <li>Saytın normal işini pozmaq, təhlükəsizlik məhdudiyyətlərini keçməyə çalışmaq və başqa oyunçuları aldatmaq olmaz.</li>
       </ul>
 
       <h2>4. Oyun valyutası və xidmətlər</h2>
       <p>Qızıl, Brilliant, əşyalar və digər oyun göstəriciləri oyun daxilində istifadə üçündür; real pul qazancı və ya investisiya vədi deyil.</p>
-      <p>Ödənişdən əvvəl Brilliant səhifəsindəki təlimat və qiymətlərlə, alışdan əvvəl isə seçilən xidmətin müddəti və şərtləri ilə tanış olun. Ödənişlə bağlı uyğunsuzluğu təsdiq sənədi ilə administrasiyaya bildirin.</p>
+      <p>Brilliant alarkən səhifədəki qiymətlərlə tanış olun. Hər hansı sual və ya çətinlik olarsa, oyun daxilində birbaşa Adminə müraciət edin.</p>
 
       <h2>5. Moderasiya və müraciətlər</h2>
-      <p>Administrasiya və səlahiyyətli Otaq Nəzarətçiləri öz səlahiyyətləri daxilində qayda pozan yazıları silə, yazışma məhdudiyyəti tətbiq edə və pozuntuları araşdıra bilər. Hesaba giriş məhdudiyyətləri administrasiyanın səlahiyyətinə aiddir.</p>
-      <p>Oyunçuların yerləşdirdiyi məzmun onların öz fikridir. Pozuntu və ya qərarla bağlı etirazınızı oyun daxilində administrasiyaya göndərin; hadisəni, niki və vaxtı qeyd edin.</p>
+      <p>Admin və səlahiyyətli Otaq Nəzarətçiləri öz səlahiyyətləri daxilində qayda pozan yazıları silə, yazışma məhdudiyyəti tətbiq edə və pozuntuları araşdıra bilər. Hesaba giriş məhdudiyyətləri Adminin səlahiyyətinə aiddir.</p>
+      <p>Oyunçuların yerləşdirdiyi məzmun onların öz fikridir. Pozuntu və ya qərarla bağlı etirazınızı oyun daxilində Adminə göndərin; hadisəni, niki və vaxtı qeyd edin.</p>
 
       <h2>6. Şərtlərin yenilənməsi</h2>
-      <p>Razılığın cari versiyası bu səhifədə yerləşdirilir. Yeni şərtləri qəbul etmirsinizsə, oyundan istifadəni dayandıraraq administrasiyaya müraciət edə bilərsiniz. Bu səhifənin açılması ayrıca qəbul təsdiqi kimi qeydə alınmır.</p>
+      <p>Razılığın cari versiyası bu səhifədə yerləşdirilir. Yeni şərtləri qəbul etmirsinizsə, oyundan istifadəni dayandıraraq Adminə müraciət edə bilərsiniz. Bu səhifənin açılması ayrıca qəbul təsdiqi kimi qeydə alınmır.</p>
       <p><Link to="/">CLAN.AZ — Ana səhifə</Link></p>
     </main>
   </WapShell>;
