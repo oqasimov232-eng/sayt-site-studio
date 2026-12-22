@@ -4311,6 +4311,7 @@ export type Database = {
         Returns: boolean
       }
       dragon_read: { Args: { _group?: string }; Returns: Json }
+      dragon_roll_50000_damage_16: { Args: { _it: Json }; Returns: Json }
       dragon_roll_50000_item_stats: { Args: { _it: Json }; Returns: Json }
       dragon_shot_snapshot: { Args: { _group: string }; Returns: Json }
       dragon_stone_claimed: {

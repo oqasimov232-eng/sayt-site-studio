@@ -1660,6 +1660,13 @@
       "when": 1797875606723,
       "tag": "0236_weapon_ring_damage_16",
       "breakpoints": true
+    },
+    {
+      "idx": 237,
+      "version": "7",
+      "when": 1797922005266,
+      "tag": "0237_dragon_50000_weapon_ring_12_16",
+      "breakpoints": true
     }
   ]
 }
