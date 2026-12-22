@@ -5,7 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 export type FactionPlayer = { id: string; login: string; level: number; side: string; vip_until: string | null; entered: boolean };
 export type FactionState = {
   server_now: string; event_at: string; enter_until: string; ticket: boolean; entered: boolean;
-  active_battle: string | null; running: string | null;
+  active_seconds: number; active_battle: string | null; running: string | null;
   last: { event_at: string; winner_side: string | null } | null; players: FactionPlayer[];
 };
 export const readFactionTournament = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])

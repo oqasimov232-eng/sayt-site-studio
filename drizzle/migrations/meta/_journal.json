@@ -1674,6 +1674,13 @@
       "when": 1797922993038,
       "tag": "0238_faction_daily_auto",
       "breakpoints": true
+    },
+    {
+      "idx": 239,
+      "version": "7",
+      "when": 1797923571890,
+      "tag": "0239_faction_2000_daily_activity",
+      "breakpoints": true
     }
   ]
 }

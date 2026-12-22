@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_authenticated/faction-tournament")({
     context.queryClient.ensureQueryData(factionTournamentQuery(context.user.id)),
     context.queryClient.ensureQueryData(profileQuery(context.user.id)),
   ]); },
-  head: () => gameHead("İnsan vs Vampir", "CLAN.AZ gündəlik turniri: hər gün saat 23:30, bilet 20 000 Qızıl, İnsan və Vampir komandaları."),
+  head: () => gameHead("İnsan vs Vampir", "CLAN.AZ gündəlik turniri: hər gün saat 20:00, bilet 20 000 Qızıl, İnsan və Vampir komandaları."),
   errorComponent: NavigationError,
   notFoundComponent: () => <p className="game-inset">Turnir tapılmadı.</p>,
   component: Tournament,
@@ -40,7 +40,7 @@ function Tournament() {
   const mutation = useMutation({ mutationFn: act, retry: false,
     onSuccess: () => {
       cache.setQueryData(query.queryKey, { ...data, ticket: true });
-      setConfirm(false); setNotice("Bilet alındı — 20 000 Qızıl. 23:35-də avtomatik döyüşə atılacaqsınız.");
+      setConfirm(false); setNotice("Bilet alındı — 20 000 Qızıl. 20:05-də avtomatik döyüşə atılacaqsınız.");
       void cache.invalidateQueries({ queryKey: ["profile", user.id] });
       void cache.invalidateQueries({ queryKey: query.queryKey });
     },
@@ -58,13 +58,13 @@ function Tournament() {
     const timer = setTimeout(() => { void cache.invalidateQueries({ queryKey: ["faction-tournament", user.id] }); void cache.invalidateQueries({ queryKey: ["pvp", user.id] }); }, delay);
     return () => clearTimeout(timer);
   }, [data.enter_until, data.server_now, data.ticket, cache, user.id]);
-  const canBuy = factionCanBuy(profile.level, profile.side, profile.gold, data.ticket);
+  const canBuy = factionCanBuy(profile.level, profile.side, profile.gold, data.ticket, data.active_seconds ?? 0);
   const eventDate = new Intl.DateTimeFormat("az-AZ", { timeZone: "Asia/Baku", day: "numeric", month: "long" }).format(new Date(data.event_at));
   return <GameShell userId={user.id}>
     <h1 className="wap-title">İnsan vs Vampir</h1>
     <img className="lottery-cover" src={cover.url} alt="İnsan və Vampir komandaları qala qarşısında" width={1760} height={880} fetchPriority="high" />
     <div className="faction-summary">
-      <b>Gündəlik turnir · {eventDate} · 23:30 (Bakı)</b>
+      <b>Gündəlik turnir · {eventDate} · 20:00 (Bakı)</b>
       <p>Ötən turun qalibi: <strong>{data.last?.winner_side === "insan" ? "İnsan" : data.last?.winner_side === "vampir" ? "Vampir" : "Hələ qalib yoxdur"}</strong></p>
       <p>Qalib tərəfin hər iştirakçısına: <b>7 Brilliant + 1000 təcrübə + 50 000 Qızıl</b>.</p>
       <Button variant="ghost" className="game-text-link" disabled={isFetching || mutation.isPending} onClick={() => { setError(""); void refetch().then(result => { if (result.error) setError("Turnir yenilənmədi."); }); }}>Yenilə</Button>
@@ -72,12 +72,13 @@ function Tournament() {
     {notice && <p className="lottery-success" role="status">{notice}</p>}
     {error && <p className="wap-error" role="alert">{error}</p>}
     <div className="faction-summary">
-      {data.ticket ? <b>Biletiniz var. 23:35-də avtomatik döyüşə atılacaqsınız.</b> : <>
-        <p>Bilet: <b>20 000 Qızıl</b> · minimum <b>3-cü səviyyə</b>.</p>
+      {data.ticket ? <b>Biletiniz var. 20:05-də avtomatik döyüşə atılacaqsınız.</b> : <>
+        <p>Bilet: <b>20 000 Qızıl</b> · minimum <b>3-cü səviyyə</b> və bu gün <b>1 saat aktivlik</b>.</p>
         {confirm ? <><p>20 000 Qızıl çıxılsın?</p><Button variant="wap" disabled={!canBuy || mutation.isPending} onClick={() => submit("buy")}>Təsdiq et</Button> <Button variant="ghost" className="game-text-link" disabled={mutation.isPending} onClick={() => setConfirm(false)}>İmtina et</Button></> : <Button variant="wap" disabled={!canBuy || mutation.isPending} onClick={() => setConfirm(true)}>Bilet al</Button>}
-        {!canBuy && <p className="wap-note">İnsan və Vampir mövqeyi, 3-cü səviyyə və 20 000 Qızıl tələb olunur.</p>}
+        {!canBuy && <p className="wap-note">İnsan və Vampir mövqeyi, 3-cü səviyyə, 20 000 Qızıl və bu gün ən azı 1 saat aktivlik tələb olunur.</p>}
       </>}
-      <p>Hər gün 23:30. Döyüş 23:35-də özü başlayır və bilet alan hər kəs birbaşa döyüşə atılır.</p>
+      <p>Bugünkü aktivlik: <b>{Math.floor((data.active_seconds ?? 0) / 60)} / 60 dəqiqə</b>.</p>
+      <p>Hər gün 20:00. Döyüş 20:05-də özü başlayır və bilet alan hər kəs birbaşa döyüşə atılır.</p>
       {data.active_battle && <p><Link to="/pvp/$id" params={{ id: data.active_battle }}>Döyüşə gir</Link></p>}
       {data.running && data.running !== data.active_battle && <p><Link to="/pvp/$id/watch" params={{ id: data.running }}>Turniri izlə</Link></p>}
     </div>

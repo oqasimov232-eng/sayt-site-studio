@@ -26,16 +26,18 @@ describe("faction tournament isolated SQL", () => {
       GRANT SELECT ON profiles TO authenticated;`);
     await db.exec(readFileSync("drizzle/migrations/0234_faction_tournament.sql", "utf8"));
     await db.exec(`CREATE SCHEMA cron; CREATE FUNCTION cron.schedule(text,text,text) RETURNS bigint LANGUAGE sql AS $$ SELECT 1::bigint $$;
-      CREATE TABLE player_presence(user_id uuid,last_seen timestamptz); CREATE TABLE pvp_invitations(battle_id uuid,status text);
+      CREATE TABLE player_presence(user_id uuid,last_seen timestamptz,today_date date,today_seconds integer); CREATE TABLE pvp_invitations(battle_id uuid,status text);
       ALTER TABLE pvp_members ADD COLUMN active boolean DEFAULT true; ALTER TABLE pvp_battles ADD COLUMN completed_at timestamptz;
       CREATE FUNCTION group_cancel(uuid) RETURNS void LANGUAGE sql AS $$ UPDATE group_rooms SET status='cancelled' WHERE id=$1 $$;`);
     const daily = readdirSync("drizzle/migrations").find(file => file.endsWith("faction_daily_auto.sql")) ?? "";
     await db.exec(readFileSync(`drizzle/migrations/${daily}`, "utf8"));
+    await db.exec(readFileSync("drizzle/migrations/0239_faction_2000_daily_activity.sql", "utf8"));
   });
   afterAll(async () => db.close());
   beforeEach(async () => {
-    await db.exec("RESET ROLE; TRUNCATE profiles,pvp_battles,pvp_members,system_messages,mob_battles CASCADE;");
+    await db.exec("RESET ROLE; TRUNCATE profiles,pvp_battles,pvp_members,system_messages,mob_battles,player_presence CASCADE;");
     await db.query("INSERT INTO profiles(id,login,side) VALUES($1,'Human','insan'),($2,'Vampire','vampir')", [human, vampire]);
+    await db.exec("INSERT INTO player_presence SELECT id,now(),(now() AT TIME ZONE 'Asia/Baku')::date,3600 FROM profiles");
     await db.query("SELECT set_config('test.user',$1,false)", [human]);
   });
   it("charges exactly 20000 and prevents a duplicate ticket", async () => {
@@ -49,13 +51,23 @@ describe("faction tournament isolated SQL", () => {
     await db.exec("UPDATE profiles SET level=3,gold=19999 WHERE id=auth.uid()");
     await expect(db.exec("SELECT faction_tour_buy()")).rejects.toThrow(/20000/);
   });
-  it("schedules every day at 23:30 Baku", async () => {
+  it("schedules every day at 20:00 Baku", async () => {
     const tuesday = await db.query<{ event: string }>("SELECT faction_tour_event('2026-12-22T08:30:00+04'::timestamptz)::text event");
-    expect(Date.parse(tuesday.rows[0]?.event ?? "")).toBe(Date.parse("2026-12-22T19:30:00Z"));
-    const late = await db.query<{ event: string }>("SELECT faction_tour_event('2026-12-22T23:35:00+04'::timestamptz)::text event");
-    expect(Date.parse(late.rows[0]?.event ?? "")).toBe(Date.parse("2026-12-23T19:30:00Z"));
+    expect(Date.parse(tuesday.rows[0]?.event ?? "")).toBe(Date.parse("2026-12-22T16:00:00Z"));
+    const late = await db.query<{ event: string }>("SELECT faction_tour_event('2026-12-22T20:05:00+04'::timestamptz)::text event");
+    expect(Date.parse(late.rows[0]?.event ?? "")).toBe(Date.parse("2026-12-23T16:00:00Z"));
     const result = await db.query<{ event: string }>("SELECT faction_tour_event('2026-12-20T08:30:00+04'::timestamptz)::text event");
-    expect(Date.parse(result.rows[0]?.event ?? "")).toBe(Date.parse("2026-12-20T19:30:00Z"));
+    expect(Date.parse(result.rows[0]?.event ?? "")).toBe(Date.parse("2026-12-20T16:00:00Z"));
+  });
+  it("enforces today’s hour before charging", async () => {
+    await db.exec("UPDATE player_presence SET today_seconds=3599 WHERE user_id=auth.uid()");
+    await expect(db.exec("SELECT faction_tour_buy()")).rejects.toThrow(/1 saat/);
+    expect((await db.query<{ gold: number }>("SELECT gold FROM profiles WHERE id=auth.uid()")).rows[0]?.gold).toBe(100000);
+    await db.exec("UPDATE player_presence SET today_seconds=3600,today_date=today_date-1 WHERE user_id=auth.uid()");
+    await expect(db.exec("SELECT faction_tour_buy()")).rejects.toThrow(/1 saat/);
+    await db.exec("UPDATE player_presence SET today_date=(now() AT TIME ZONE 'Asia/Baku')::date WHERE user_id=auth.uid()");
+    await db.exec("SELECT faction_tour_buy()");
+    expect((await db.query<{ gold: number }>("SELECT gold FROM profiles WHERE id=auth.uid()")).rows[0]?.gold).toBe(80000);
   });
   it("creates two teams and pays the winning faction once", async () => {
     await db.exec(`INSERT INTO faction_tickets(event_at,user_id,paid,entered_at) SELECT now()-interval '10 minutes',id,20000,now()-interval '9 minutes' FROM profiles;
