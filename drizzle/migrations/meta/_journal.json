@@ -1681,6 +1681,13 @@
       "when": 1797923571890,
       "tag": "0239_faction_2000_daily_activity",
       "breakpoints": true
+    },
+    {
+      "idx": 240,
+      "version": "7",
+      "when": 1797929319936,
+      "tag": "0240_pvp_loser_return_protection",
+      "breakpoints": true
     }
   ]
 }
