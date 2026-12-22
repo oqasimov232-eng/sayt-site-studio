@@ -1214,3 +1214,6 @@ i.foe u { background:var(--arena-red); }
 .faction-fighter { position:relative; width:70px; height:112px; overflow:hidden; }
 .faction-fighter .game-figure-frame { transform:scale(.7); transform-origin:top left; }
 .faction-empty { padding:8px; }
+
+.game-join-blink { color:#e00000; font-weight:bold; animation:game-join-blink 1s steps(1, end) infinite; }
+@keyframes game-join-blink { 0%, 100% { opacity:1; } 50% { opacity:.15; } }
