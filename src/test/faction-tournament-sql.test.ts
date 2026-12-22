@@ -32,13 +32,34 @@ describe("faction tournament isolated SQL", () => {
     const daily = readdirSync("drizzle/migrations").find(file => file.endsWith("faction_daily_auto.sql")) ?? "";
     await db.exec(readFileSync(`drizzle/migrations/${daily}`, "utf8"));
     await db.exec(readFileSync("drizzle/migrations/0239_faction_2000_daily_activity.sql", "utf8"));
+    await db.exec(readFileSync("drizzle/migrations/0241_faction_ticket_same_day_sales.sql", "utf8"));
+    // Freeze only fixture functions at noon Baku; never depend on the test machine clock.
+    const functions = await db.query<{ definition: string }>("SELECT pg_get_functiondef(oid) definition FROM pg_proc WHERE pronamespace='public'::regnamespace AND proname IN ('faction_tour_event','faction_tour_buy','faction_tour_read')");
+    for (const fn of functions.rows) await db.exec(fn.definition.replaceAll("now()", "'2026-12-22T08:00:00Z'::timestamptz"));
   });
   afterAll(async () => db.close());
   beforeEach(async () => {
     await db.exec("RESET ROLE; TRUNCATE profiles,pvp_battles,pvp_members,system_messages,mob_battles,player_presence CASCADE;");
     await db.query("INSERT INTO profiles(id,login,side) VALUES($1,'Human','insan'),($2,'Vampire','vampir')", [human, vampire]);
-    await db.exec("INSERT INTO player_presence SELECT id,now(),(now() AT TIME ZONE 'Asia/Baku')::date,3600 FROM profiles");
+    await db.exec("INSERT INTO player_presence SELECT id,now(),('2026-12-22T08:00:00Z'::timestamptz AT TIME ZONE 'Asia/Baku')::date,3600 FROM profiles");
     await db.query("SELECT set_config('test.user',$1,false)", [human]);
+  });
+  it("opens only on the event day from midnight until 20:00 Baku", async () => {
+    const event = "2026-12-23T16:00:00Z";
+    for (const [at, expected] of [["2026-12-22T19:59:59Z", false], ["2026-12-22T20:00:00Z", true], ["2026-12-23T15:59:59Z", true], [event, false], ["2026-12-23T16:30:00Z", false]] as const) {
+      const result = await db.query<{ open: boolean }>("SELECT faction_ticket_sales_open($1::timestamptz,$2::timestamptz) open", [at, event]);
+      expect(result.rows[0]?.open).toBe(expected);
+    }
+  });
+  it("rejects tomorrow tickets without charging and reports closed sales", async () => {
+    await db.exec("CREATE OR REPLACE FUNCTION faction_tour_event(_at timestamptz DEFAULT now()) RETURNS timestamptz LANGUAGE sql AS $$ SELECT '2026-12-23T16:00:00Z'::timestamptz $$");
+    try {
+      await expect(db.exec("SELECT faction_tour_buy()")).rejects.toThrow(/00:00/);
+      expect((await db.query<{ gold: number }>("SELECT gold FROM profiles WHERE id=auth.uid()")).rows[0]?.gold).toBe(100000);
+      expect((await db.query<{ open: boolean }>("SELECT (faction_tour_read()->>'sales_open')::boolean open")).rows[0]?.open).toBe(false);
+    } finally {
+      await db.exec(readFileSync("drizzle/migrations/0239_faction_2000_daily_activity.sql", "utf8").split("DO $patch$")[0]!.replaceAll("now()", "'2026-12-22T08:00:00Z'::timestamptz"));
+    }
   });
   it("charges exactly 20000 and prevents a duplicate ticket", async () => {
     await db.exec("SELECT faction_tour_buy()");
@@ -65,7 +86,7 @@ describe("faction tournament isolated SQL", () => {
     expect((await db.query<{ gold: number }>("SELECT gold FROM profiles WHERE id=auth.uid()")).rows[0]?.gold).toBe(100000);
     await db.exec("UPDATE player_presence SET today_seconds=3600,today_date=today_date-1 WHERE user_id=auth.uid()");
     await expect(db.exec("SELECT faction_tour_buy()")).rejects.toThrow(/1 saat/);
-    await db.exec("UPDATE player_presence SET today_date=(now() AT TIME ZONE 'Asia/Baku')::date WHERE user_id=auth.uid()");
+    await db.exec("UPDATE player_presence SET today_date=('2026-12-22T08:00:00Z'::timestamptz AT TIME ZONE 'Asia/Baku')::date WHERE user_id=auth.uid()");
     await db.exec("SELECT faction_tour_buy()");
     expect((await db.query<{ gold: number }>("SELECT gold FROM profiles WHERE id=auth.uid()")).rows[0]?.gold).toBe(80000);
   });

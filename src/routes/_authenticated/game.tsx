@@ -49,7 +49,7 @@ function Game() {
   const { data: isAdmin } = useQuery(isAdminQuery(user.id));
   // Read after the menu is shown, so the invitation never delays opening it.
   const { data: tour } = useQuery({ ...factionTournamentQuery(user.id), staleTime: 60_000, throwOnError: false });
-  const canJoin = tour !== undefined && factionCanBuy(p.level, p.side, p.gold, tour.ticket, tour.active_seconds ?? 0);
+  const canJoin = tour !== undefined && factionCanBuy(p.level, p.side, p.gold, tour.ticket, tour.active_seconds ?? 0, tour.sales_open === true);
   const t = useT();
   const groups: string[][][] = [
     [["online", `${t("Hal-hazırda Online")} (${online.length})`, "/online"], ["yolka", "Yeni İl Yolkası", "/yolka"], ["arena", `${t("Arena")} (${arena.length})`, "/arena"], ["group", t("Qrup Döyüşləri"), "/groups"], ["tournament", "Turnir", "/faction-tournament"], ["group", t("Klan Döyüşləri")], ["labyrinth", "Labirint", "/labyrinth"], ["chat", t("Çat Söhbət"), "/chat"], ["forum", t("Forum Müzakire"), "/forum"]],

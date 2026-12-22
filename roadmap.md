@@ -1,4 +1,5 @@
 # Tasks
+- [x] Turnir biletləri yalnız həmin gün 00:00–20:00; qabaqcadan alınmış 6 bilet ləğv edildi, 120 000 Qızıl qaytarıldı. 17 sınaq və canlı satış/qalıq yoxlanışı keçdi; hesab daxilində görünüş istifadəçi qadağasına görə yoxlanılmadı; dərc sorğusu verilir.
 - [x] Son döyüşçülərin qılıncları, Zombi dəvət adı və əks mövqeli qaliblərə 60/30 təcrübə; 59 sınaq keçdi. Real hesaba giriş qadağasına görə hesab daxilində yoxlanılmadı; dərc sorğusu verilir.
 - [x] Aşağıda «Razılıq» linki və Clan.az üçün istifadə şərtləri; girişsiz kompüter/telefon açılışı, yeniləmə və geri keçid yoxlandı. Hesab daxilində yoxlama istifadəçi qadağasına görə aparılmadı; dərc tələb olunur.
 - [x] İnsan vs Vampir turnir səhifəsi, menyu keçidi və iştirakçı döyüşçüləri.

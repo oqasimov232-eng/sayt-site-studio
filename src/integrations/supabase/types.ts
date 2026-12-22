@@ -4350,6 +4350,10 @@ export type Database = {
           }
       equip_item: { Args: { _id: string }; Returns: undefined }
       experience_level: { Args: { _exp: number }; Returns: number }
+      faction_ticket_sales_open: {
+        Args: { _event: string; _now: string }
+        Returns: boolean
+      }
       faction_tour_buy: { Args: Record<PropertyKey, never>; Returns: undefined }
       faction_tour_enter: {
         Args: Record<PropertyKey, never>

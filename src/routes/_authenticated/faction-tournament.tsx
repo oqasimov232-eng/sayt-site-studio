@@ -58,7 +58,7 @@ function Tournament() {
     const timer = setTimeout(() => { void cache.invalidateQueries({ queryKey: ["faction-tournament", user.id] }); void cache.invalidateQueries({ queryKey: ["pvp", user.id] }); }, delay);
     return () => clearTimeout(timer);
   }, [data.enter_until, data.server_now, data.ticket, cache, user.id]);
-  const canBuy = factionCanBuy(profile.level, profile.side, profile.gold, data.ticket, data.active_seconds ?? 0);
+  const canBuy = factionCanBuy(profile.level, profile.side, profile.gold, data.ticket, data.active_seconds ?? 0, data.sales_open === true);
   const eventDate = new Intl.DateTimeFormat("az-AZ", { timeZone: "Asia/Baku", day: "numeric", month: "long" }).format(new Date(data.event_at));
   return <GameShell userId={user.id}>
     <h1 className="wap-title">İnsan vs Vampir</h1>
@@ -75,7 +75,8 @@ function Tournament() {
       {data.ticket ? <b>Biletiniz var. 20:05-də avtomatik döyüşə atılacaqsınız.</b> : <>
         <p>Bilet: <b>20 000 Qızıl</b> · minimum <b>3-cü səviyyə</b> və bu gün <b>1 saat aktivlik</b>.</p>
         {confirm ? <><p>20 000 Qızıl çıxılsın?</p><Button variant="wap" disabled={!canBuy || mutation.isPending} onClick={() => submit("buy")}>Təsdiq et</Button> <Button variant="ghost" className="game-text-link" disabled={mutation.isPending} onClick={() => setConfirm(false)}>İmtina et</Button></> : <Button variant="wap" disabled={!canBuy || mutation.isPending} onClick={() => setConfirm(true)}>Bilet al</Button>}
-        {!canBuy && <p className="wap-note">İnsan və Vampir mövqeyi, 3-cü səviyyə, 20 000 Qızıl və bu gün ən azı 1 saat aktivlik tələb olunur.</p>}
+        {!data.sales_open && <p className="wap-note">Bilet satışı yalnız turnir günü 00:00–20:00 arası açıqdır. Sabahkı turnir üçün gecə 00:00-dan sonra bilet ala bilərsiniz.</p>}
+        {!canBuy && data.sales_open && <p className="wap-note">İnsan və Vampir mövqeyi, 3-cü səviyyə, 20 000 Qızıl və bu gün ən azı 1 saat aktivlik tələb olunur.</p>}
       </>}
       <p>Bugünkü aktivlik: <b>{Math.floor((data.active_seconds ?? 0) / 60)} / 60 dəqiqə</b>.</p>
       <p>Hər gün 20:00. Döyüş 20:05-də özü başlayır və bilet alan hər kəs birbaşa döyüşə atılır.</p>
