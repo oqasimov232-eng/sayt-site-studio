@@ -1,5 +1,5 @@
 import { PGlite } from "@electric-sql/pglite";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 const db = new PGlite();
@@ -25,6 +25,12 @@ describe("faction tournament isolated SQL", () => {
       CREATE FUNCTION apply_level_up(uuid) RETURNS integer LANGUAGE sql AS $$ SELECT 3 $$;
       GRANT SELECT ON profiles TO authenticated;`);
     await db.exec(readFileSync("drizzle/migrations/0234_faction_tournament.sql", "utf8"));
+    await db.exec(`CREATE SCHEMA cron; CREATE FUNCTION cron.schedule(text,text,text) RETURNS bigint LANGUAGE sql AS $$ SELECT 1::bigint $$;
+      CREATE TABLE player_presence(user_id uuid,last_seen timestamptz); CREATE TABLE pvp_invitations(battle_id uuid,status text);
+      ALTER TABLE pvp_members ADD COLUMN active boolean DEFAULT true; ALTER TABLE pvp_battles ADD COLUMN completed_at timestamptz;
+      CREATE FUNCTION group_cancel(uuid) RETURNS void LANGUAGE sql AS $$ UPDATE group_rooms SET status='cancelled' WHERE id=$1 $$;`);
+    const daily = readdirSync("drizzle/migrations").find(file => file.endsWith("faction_daily_auto.sql")) ?? "";
+    await db.exec(readFileSync(`drizzle/migrations/${daily}`, "utf8"));
   });
   afterAll(async () => db.close());
   beforeEach(async () => {
@@ -43,7 +49,11 @@ describe("faction tournament isolated SQL", () => {
     await db.exec("UPDATE profiles SET level=3,gold=19999 WHERE id=auth.uid()");
     await expect(db.exec("SELECT faction_tour_buy()")).rejects.toThrow(/20000/);
   });
-  it("schedules Sunday at 23:30 Baku", async () => {
+  it("schedules every day at 23:30 Baku", async () => {
+    const tuesday = await db.query<{ event: string }>("SELECT faction_tour_event('2026-12-22T08:30:00+04'::timestamptz)::text event");
+    expect(Date.parse(tuesday.rows[0]?.event ?? "")).toBe(Date.parse("2026-12-22T19:30:00Z"));
+    const late = await db.query<{ event: string }>("SELECT faction_tour_event('2026-12-22T23:35:00+04'::timestamptz)::text event");
+    expect(Date.parse(late.rows[0]?.event ?? "")).toBe(Date.parse("2026-12-23T19:30:00Z"));
     const result = await db.query<{ event: string }>("SELECT faction_tour_event('2026-12-20T08:30:00+04'::timestamptz)::text event");
     expect(Date.parse(result.rows[0]?.event ?? "")).toBe(Date.parse("2026-12-20T19:30:00Z"));
   });
@@ -54,11 +64,25 @@ describe("faction tournament isolated SQL", () => {
     expect(teams.rows).toEqual([{ team: 0, user_id: human }, { team: 1, user_id: vampire }]);
     await db.exec("UPDATE pvp_battles SET status='finished',winner=0; UPDATE pvp_battles SET status='finished';");
     const rewards = await db.query<{ id: string; gold: number; brilliant: number; exp: number }>("SELECT id,gold,brilliant,exp FROM profiles ORDER BY id");
-    expect(rewards.rows).toEqual([{ id: human, gold: 150000, brilliant: 20, exp: 1000 }, { id: vampire, gold: 100000, brilliant: 0, exp: 0 }]);
+    expect(rewards.rows).toEqual([{ id: human, gold: 150000, brilliant: 7, exp: 1000 }, { id: vampire, gold: 100000, brilliant: 0, exp: 0 }]);
+  });
+  it("enrols every ticket holder without a join step and cancels their other fights", async () => {
+    const old = "20000000-0000-4000-8000-000000000001";
+    await db.query("INSERT INTO mob_battles(user_id,status) VALUES($1,'active')", [human]);
+    await db.query("INSERT INTO pvp_battles(id,attacker_id,defender_id,is_group) VALUES($1,$2,$3,false)", [old, human, vampire]);
+    await db.query("INSERT INTO pvp_members(battle_id,user_id,team) VALUES($1,$2,0)", [old, human]);
+    await db.exec(`INSERT INTO faction_tickets(event_at,user_id,paid) SELECT now()-interval '10 minutes',id,20000 FROM profiles;
+      SELECT faction_tour_start(now()-interval '10 minutes');`);
+    expect((await db.query("SELECT 1 FROM mob_battles")).rows).toHaveLength(0);
+    const cancelled = await db.query<{ status: string; winner: number | null }>("SELECT status,winner FROM pvp_battles WHERE id=$1", [old]);
+    expect(cancelled.rows[0]).toEqual({ status: "finished", winner: null });
+    const members = await db.query("SELECT 1 FROM pvp_members m JOIN faction_tournaments f ON f.battle_id=m.battle_id WHERE f.status='active' AND m.active");
+    expect(members.rows).toHaveLength(2);
+    expect((await db.query<{ gold: number }>("SELECT gold FROM profiles WHERE id=auth.uid()")).rows[0]?.gold).toBe(100000);
   });
   it("refunds a missing-side event", async () => {
-    await db.query("INSERT INTO faction_tickets(event_at,user_id,paid,entered_at) VALUES(now()-interval '10 minutes',$1,20000,now())", [human]);
-    await db.exec("SELECT faction_tour_start(now()-interval '10 minutes')");
+    await db.exec(`INSERT INTO faction_tickets(event_at,user_id,paid) VALUES(now()-interval '10 minutes','${human}',20000);
+      SELECT faction_tour_start(now()-interval '10 minutes');`);
     expect((await db.query<{ gold: number }>("SELECT gold FROM profiles WHERE id=auth.uid()")).rows[0]?.gold).toBe(120000);
     expect((await db.query("SELECT id FROM pvp_battles")).rows).toHaveLength(0);
   });

@@ -1667,6 +1667,13 @@
       "when": 1797922005266,
       "tag": "0237_dragon_50000_weapon_ring_12_16",
       "breakpoints": true
+    },
+    {
+      "idx": 238,
+      "version": "7",
+      "when": 1797922993038,
+      "tag": "0238_faction_daily_auto",
+      "breakpoints": true
     }
   ]
 }

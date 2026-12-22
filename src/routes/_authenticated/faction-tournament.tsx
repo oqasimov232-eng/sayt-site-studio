@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
@@ -11,7 +11,7 @@ import { gameHead, profileQuery } from "@/lib/game-data";
 import { gameAssets } from "@/lib/game-assets";
 import { factionTournamentQuery } from "@/lib/faction-tournament-data";
 import { actFactionTournament } from "@/lib/faction-tournament.functions";
-import { factionCanBuy, factionEntryOpen } from "@/lib/faction-tournament-rules";
+import { factionCanBuy } from "@/lib/faction-tournament-rules";
 import { positionClass } from "@/lib/player-position";
 import cover from "@/assets/faction-tournament.webp.asset.json";
 
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_authenticated/faction-tournament")({
     context.queryClient.ensureQueryData(factionTournamentQuery(context.user.id)),
     context.queryClient.ensureQueryData(profileQuery(context.user.id)),
   ]); },
-  head: () => gameHead("İnsan vs Vampir", "CLAN.AZ həftəlik bazar turniri: saat 23:30, bilet 20 000 Qızıl, İnsan və Vampir komandaları."),
+  head: () => gameHead("İnsan vs Vampir", "CLAN.AZ gündəlik turniri: hər gün saat 23:30, bilet 20 000 Qızıl, İnsan və Vampir komandaları."),
   errorComponent: NavigationError,
   notFoundComponent: () => <p className="game-inset">Turnir tapılmadı.</p>,
   component: Tournament,
@@ -38,42 +38,46 @@ function Tournament() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const mutation = useMutation({ mutationFn: act, retry: false,
-    onSuccess: (_result, variables) => {
-      cache.setQueryData(query.queryKey, { ...data, ticket: true, entered: variables.data.action === "enter" || data.entered });
-      setConfirm(false); setNotice(variables.data.action === "buy" ? "Bilet alındı — 20 000 Qızıl." : "Turnirə qoşuldunuz. Döyüş 23:35-də başlayır.");
+    onSuccess: () => {
+      cache.setQueryData(query.queryKey, { ...data, ticket: true });
+      setConfirm(false); setNotice("Bilet alındı — 20 000 Qızıl. 23:35-də avtomatik döyüşə atılacaqsınız.");
       void cache.invalidateQueries({ queryKey: ["profile", user.id] });
       void cache.invalidateQueries({ queryKey: query.queryKey });
     },
     onError: e => setError(e instanceof Error ? e.message : "Əməliyyat alınmadı."),
     onSettled: () => { gate.current = false; },
   });
-  function submit(action: "buy" | "enter") {
+  function submit(action: "buy") {
     if (gate.current) return;
     gate.current = true; setError(""); setNotice(""); mutation.mutate({ data: { action } });
   }
-  const open = factionEntryOpen(data.server_now, data.event_at, data.enter_until);
+  // At the start time the access guard re-reads the fight state and opens the battle by itself.
+  useEffect(() => {
+    const delay = Date.parse(data.enter_until) - Date.parse(data.server_now) + 2000;
+    if (!data.ticket || !(delay > 0) || delay > 86400000) return;
+    const timer = setTimeout(() => { void cache.invalidateQueries({ queryKey: ["faction-tournament", user.id] }); void cache.invalidateQueries({ queryKey: ["pvp", user.id] }); }, delay);
+    return () => clearTimeout(timer);
+  }, [data.enter_until, data.server_now, data.ticket, cache, user.id]);
   const canBuy = factionCanBuy(profile.level, profile.side, profile.gold, data.ticket);
   const eventDate = new Intl.DateTimeFormat("az-AZ", { timeZone: "Asia/Baku", day: "numeric", month: "long" }).format(new Date(data.event_at));
   return <GameShell userId={user.id}>
     <h1 className="wap-title">İnsan vs Vampir</h1>
     <img className="lottery-cover" src={cover.url} alt="İnsan və Vampir komandaları qala qarşısında" width={1760} height={880} fetchPriority="high" />
     <div className="faction-summary">
-      <b>Bazar turniri · {eventDate} · 23:30 (Bakı)</b>
+      <b>Gündəlik turnir · {eventDate} · 23:30 (Bakı)</b>
       <p>Ötən turun qalibi: <strong>{data.last?.winner_side === "insan" ? "İnsan" : data.last?.winner_side === "vampir" ? "Vampir" : "Hələ qalib yoxdur"}</strong></p>
-      <p>Qalib tərəfin hər iştirakçısına: <b>20 Brilliant + 1000 təcrübə + 50 000 Qızıl</b>.</p>
+      <p>Qalib tərəfin hər iştirakçısına: <b>7 Brilliant + 1000 təcrübə + 50 000 Qızıl</b>.</p>
       <Button variant="ghost" className="game-text-link" disabled={isFetching || mutation.isPending} onClick={() => { setError(""); void refetch().then(result => { if (result.error) setError("Turnir yenilənmədi."); }); }}>Yenilə</Button>
     </div>
     {notice && <p className="lottery-success" role="status">{notice}</p>}
     {error && <p className="wap-error" role="alert">{error}</p>}
     <div className="faction-summary">
-      {data.ticket ? <b>{data.entered ? "Turnirə qoşulmusunuz." : "Biletiniz var."}</b> : <>
+      {data.ticket ? <b>Biletiniz var. 23:35-də avtomatik döyüşə atılacaqsınız.</b> : <>
         <p>Bilet: <b>20 000 Qızıl</b> · minimum <b>3-cü səviyyə</b>.</p>
         {confirm ? <><p>20 000 Qızıl çıxılsın?</p><Button variant="wap" disabled={!canBuy || mutation.isPending} onClick={() => submit("buy")}>Təsdiq et</Button> <Button variant="ghost" className="game-text-link" disabled={mutation.isPending} onClick={() => setConfirm(false)}>İmtina et</Button></> : <Button variant="wap" disabled={!canBuy || mutation.isPending} onClick={() => setConfirm(true)}>Bilet al</Button>}
         {!canBuy && <p className="wap-note">İnsan və Vampir mövqeyi, 3-cü səviyyə və 20 000 Qızıl tələb olunur.</p>}
       </>}
-      {data.ticket && !data.entered && <p><Button variant="wap" disabled={!open || mutation.isPending} onClick={() => submit("enter")}>Turnirə qoşul</Button></p>}
-      <p>Giriş: bazar 23:30–23:35. Saat çatanda «Yenilə» basın; yalnız qoşulanlar döyüşür.</p>
-      {data.entered && <p>23:35-də «Yenilə» basaraq döyüşü açın.</p>}
+      <p>Hər gün 23:30. Döyüş 23:35-də özü başlayır və bilet alan hər kəs birbaşa döyüşə atılır.</p>
       {data.active_battle && <p><Link to="/pvp/$id" params={{ id: data.active_battle }}>Döyüşə gir</Link></p>}
       {data.running && data.running !== data.active_battle && <p><Link to="/pvp/$id/watch" params={{ id: data.running }}>Turniri izlə</Link></p>}
     </div>
@@ -84,12 +88,12 @@ function Tournament() {
         <h2 className={`game-section-title ${positionClass(side)}`}>{side === "insan" ? "İnsanlar" : "Vampirlər"} ({players.length})</h2>
         {players.length === 0 ? <p className="faction-empty">Hələ bilet alan yoxdur.</p> : players.map(player => <div className="faction-player" key={player.id}>
           <Link to="/warrior" search={{ id: player.id }}><PlayerName player={player} /></Link>
-          <FactionFighter playerId={player.id} /><span>{player.level} lvl · {player.entered ? "Qoşulub" : "Bilet alıb"}</span>
+          <FactionFighter playerId={player.id} /><span>{player.level} lvl</span>
         </div>)}
       </section>;
     })}</div>
     <div className="wap-divider" />
-    <p className="faction-summary">Bir tərəf gəlməsə turnir ləğv olunur və biletlər qaytarılır. Başlanğıcda başqa döyüşdə olanın bileti qaytarılır. Qoşulmayanın bileti yanır.</p>
+    <p className="faction-summary">Bir tərəfdə bilet alan olmasa turnir ləğv olunur və biletlər qaytarılır. Başlanğıcda mob, hücum və ya qrup döyüşündə olanın həmin döyüşü ləğv edilir və o, turnirə atılır. Oyunda olmayan da komandasına yazılır və girən kimi döyüşə düşür.</p>
     <GameRow icon={gameAssets.city}><Link to="/game">Menyuya qayıt</Link></GameRow>
   </GameShell>;
 }
