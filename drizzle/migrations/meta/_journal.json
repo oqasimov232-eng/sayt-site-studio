@@ -1695,6 +1695,13 @@
       "when": 1797957201526,
       "tag": "0241_faction_ticket_same_day_sales",
       "breakpoints": true
+    },
+    {
+      "idx": 242,
+      "version": "7",
+      "when": 1797957764945,
+      "tag": "0242_pvp_auto_fighter_keeps_switch_timer",
+      "breakpoints": true
     }
   ]
 }

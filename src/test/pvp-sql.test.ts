@@ -1,5 +1,5 @@
 import { PGlite } from "@electric-sql/pglite";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { beforeAll, afterAll, beforeEach, describe, expect, it } from "vitest";
 const db = new PGlite();
 const a="10000000-0000-4000-8000-000000000001", b="10000000-0000-4000-8000-000000000002", c="10000000-0000-4000-8000-000000000003";
@@ -47,6 +47,7 @@ describe("PvP SQL in isolated PostgreSQL", () => {
     await db.exec(readFileSync("drizzle/migrations/0181_pvp_block_attack_during_pending_duel.sql","utf8"));
     await db.exec(readFileSync("drizzle/migrations/0123_group_round_60s.sql","utf8"));
     await db.exec(readFileSync("drizzle/migrations/0189_pvp_following_rounds_60_seconds.sql","utf8"));
+    await db.exec(readFileSync("drizzle/migrations/"+readdirSync("drizzle/migrations").find(f=>f.endsWith("pvp_auto_fighter_keeps_switch_timer.sql")),"utf8"));
   },30000);
   afterAll(async()=>db.close());
   beforeEach(async()=>{
@@ -222,6 +223,15 @@ describe("PvP SQL in isolated PostgreSQL", () => {
     await action("go",`,_battle=>'${id}',_target=>'${a}'`);
     const r=await db.query<{user_id:string}>(`select user_id from pvp_members where battle_id='${id}' and team=0 and fighting`);
     expect(r.rows[0]?.user_id).toBe(a);
+  });
+  it("keeps the remaining manual Go cooldown when the chosen fighter dies and is replaced automatically",async()=>{
+    const id=await withHelper(); await action("go",`,_battle=>'${id}',_target=>'${c}'`);
+    await db.exec(`UPDATE pvp_members SET switched_at=now()-interval '30 seconds',hp=10 WHERE battle_id='${id}' AND user_id='${c}'`);
+    await asUser(c); await action("hit",`,_battle=>'${id}',_attack=>0,_defend=>2,_round=>1`);
+    await asUser(b); await action("hit",`,_battle=>'${id}',_attack=>0,_defend=>2,_round=>1`);
+    const r=await db.query<{fighting:boolean;left:number}>(`select fighting,round(60-extract(epoch from now()-switched_at))::int "left" from pvp_members where battle_id='${id}' and user_id='${a}'`);
+    expect(r.rows[0]?.fighting).toBe(true);
+    expect(r.rows[0]?.left).toBeGreaterThanOrEqual(28); expect(r.rows[0]?.left).toBeLessThanOrEqual(30);
   });
   it("rejects opponent handovers and handovers after a selected strike",async()=>{
     const id=await withHelper(); await expect(action("go",`,_battle=>'${id}',_target=>'${b}'`)).rejects.toThrow(/Uyğun gözləyən/);
