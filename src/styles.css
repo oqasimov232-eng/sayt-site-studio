@@ -634,6 +634,15 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .castle-encounter .game-mob-attack { margin:2px 0 0; width:98px; min-width:98px; }
 .castle-change { display:block; margin:14px auto 0; line-height:16px; }
 
+.game-player-rank { display:inline-flex; align-items:center; gap:4px; vertical-align:middle; }
+.game-rank-badge { flex:none; }
+.game-rank-field { fill:var(--game-rank-field); stroke:var(--game-rank-edge); }
+.game-rank-badge { --game-rank-field:#283e30; --game-rank-edge:#9b936c; color:#ddd7b4; }
+.game-rank-tier-1 { --game-rank-field:#35472a; color:#ead487; }
+.game-rank-tier-2 { --game-rank-field:#243d55; color:#ead487; }
+.game-rank-tier-3 { --game-rank-field:#612c30; color:#f5d777; }
+.game-rank-tier-4 { --game-rank-field:#493453; --game-rank-edge:#d4ac4c; color:#ffe496; }
+
 .vip-badge { color: var(--primary); font-weight: 700; text-decoration: underline; }
 
 .wap-logo { width:204px; max-width:calc(100% - 16px); height:40px; object-fit:contain; }
