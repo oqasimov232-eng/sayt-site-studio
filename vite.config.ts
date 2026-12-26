@@ -12,4 +12,25 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  vite: {
+    environments: {
+      client: {
+        build: {
+          rolldownOptions: {
+            output: {
+              // Merge only the modules every page already loads on first open into two files,
+              // so a weak connection opens the game with a few requests instead of ~40.
+              // Lazy route code keeps its own files; nothing is added to the first load.
+              codeSplitting: {
+                groups: [
+                  { name: "vendor", tags: ["$initial"], test: /node_modules/, priority: 2 },
+                  { name: "core", tags: ["$initial"], priority: 1 },
+                ],
+              },
+            },
+          },
+        },
+      },
+    },
+  },
 });
