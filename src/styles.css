@@ -635,13 +635,11 @@ a.rarity-text-green, .rarity-text-green { color:var(--rarity-link-green) !import
 .castle-change { display:block; margin:14px auto 0; line-height:16px; }
 
 .game-player-rank { display:inline-flex; align-items:center; gap:4px; vertical-align:middle; }
-.game-rank-badge { flex:none; }
-.game-rank-field { fill:var(--game-rank-field); stroke:var(--game-rank-edge); }
-.game-rank-badge { --game-rank-field:#283e30; --game-rank-edge:#9b936c; color:#ddd7b4; }
-.game-rank-tier-1 { --game-rank-field:#35472a; color:#ead487; }
-.game-rank-tier-2 { --game-rank-field:#243d55; color:#ead487; }
-.game-rank-tier-3 { --game-rank-field:#612c30; color:#f5d777; }
-.game-rank-tier-4 { --game-rank-field:#493453; --game-rank-edge:#d4ac4c; color:#ffe496; }
+.game-rank-badge { flex:none; --game-rank-field:#405d4d; --game-rank-shadow:#14251c; --game-rank-light:#fff8dc; --game-rank-dark:#6c705b; color:#d8dcc9; filter:drop-shadow(0 1px 1px #0005); }
+.game-rank-tier-1 { --game-rank-field:#53652d; --game-rank-shadow:#20290e; --game-rank-dark:#8c6425; color:#e8c66d; }
+.game-rank-tier-2 { --game-rank-field:#345a79; --game-rank-shadow:#101d35; --game-rank-dark:#967030; color:#f2cc72; }
+.game-rank-tier-3 { --game-rank-field:#863d43; --game-rank-shadow:#330e1a; --game-rank-dark:#9a6028; color:#f4cd68; }
+.game-rank-tier-4 { --game-rank-field:#725281; --game-rank-shadow:#261232; --game-rank-dark:#a16e26; color:#ffdf7b; }
 
 .vip-badge { color: var(--primary); font-weight: 700; text-decoration: underline; }
 

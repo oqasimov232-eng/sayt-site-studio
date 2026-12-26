@@ -1,4 +1,5 @@
 # Tasks
+- [x] Rütbə nişanları metal çərçivə, zolaq, romb, qılınc və tacla yeniləndi; 14 sınaq, 13 nişanın telefon/böyük ekran nümunəsi yoxlandı. Şəkil hazırdır; real hesaba giriş edilmədi, Contabo tətbiqi ayrıca tələb olunur.
 - [x] Profilin Rank xalına uyğun 13 rütbə və 20px kvadrat nişanlar; 14 sərhəd sınağı və telefon/kompüter nümunəsi yoxlandı, baza və reytinq dəyişmir. Hesaba giriş qadağasına görə real profil yoxlanmadı; Contabo-da tətbiq ayrıca tələb olunur.
 - [x] Turnir biletləri yalnız həmin gün 00:00–20:00; qabaqcadan alınmış 6 bilet ləğv edildi, 120 000 Qızıl qaytarıldı. 17 sınaq və canlı satış/qalıq yoxlanışı keçdi; hesab daxilində görünüş istifadəçi qadağasına görə yoxlanılmadı; dərc sorğusu verilir.
 - [x] Son döyüşçülərin qılıncları, Zombi dəvət adı və əks mövqeli qaliblərə 60/30 təcrübə; 59 sınaq keçdi. Real hesaba giriş qadağasına görə hesab daxilində yoxlanılmadı; dərc sorğusu verilir.
